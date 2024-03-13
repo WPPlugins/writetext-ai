@@ -1,0 +1,65 @@
+<?php
+/**
+ * Footer template
+ *
+ * @package WriteText
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+?>
+<div class="wta-footer-wrap" >
+	<div class="wta-footer-content-wrap" >
+		<div class="wta-footer-left-wrap" >
+			<div class="wta-footer-link-wrap" >
+				<?php
+				$is_hidden_guideline_checked = '';
+				if ( wtai_get_hide_guidelines_user_preference() ) {
+					$is_hidden_guideline_checked = ' checked="checked" ';
+				}
+
+				$hide_other_settings = '';
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( isset( $_GET['page'] ) && 'write-text-ai-settings' === $_GET['page'] ) {
+					$hide_other_settings = ' display: none; ';
+				}
+				if ( defined( 'WTAI_DOING_INSTALLATION' ) && WTAI_DOING_INSTALLATION ) {
+					$hide_other_settings = ' display: none; ';
+				}
+				?>
+
+				<div class="wta-restore-global-settings-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
+					<a href="#" id="wta-restore-global-settings" name="wta-restore-global-settings" class="wta-restore-global-settings" ><?php echo wp_kses_post( __( 'Restore global settings', 'writetextai' ) ); ?></a>
+				</div>
+				<div class="wta-hide-step-cb-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
+					<input type="checkbox" id="wta-hide-step-cb" name="wta-hide-step-cb" value="1" <?php echo esc_attr( $is_hidden_guideline_checked ); ?> /> <label for="wta-hide-step-cb" ><?php echo wp_kses_post( __( 'Hide step guides', 'writetextai' ) ); ?></label>
+				</div>
+			</div>
+		</div>
+		<div class="wta-footer-right-wrap" >
+			<div class="wta-site-credits-wrap" >
+				<div class="wta-site-credits wta-site-credits-1" >
+					<?php
+					/* translators: %1$s: wta ai site link, %2$s: 1902 WP site link */
+					echo wp_kses_post( sprintf( __( '<a href="%1$s" target="_blank" >WriteText.ai</a> is developed by <a href="%2$s" target="_blank" >1902 Software</a>', 'writetextai' ), 'https://writetext.ai/', 'https://1902software.com/wordpress/' ) );
+					?>
+				</div>
+				<div class="wta-footer-separator wta-hide-mobile"></div>
+				<div class="wta-site-credits" >
+					<?php
+					/* translators: %s: copy right year */
+					echo wp_kses_post( sprintf( __( '&copy; %s', 'writetextai' ), current_time( 'Y' ) ) );
+					?>
+				</div>
+				<div class="wta-footer-separator"></div>
+				<div class="wta-site-credits" >
+					<?php
+					/* translators: %s: wta version */
+					echo wp_kses_post( sprintf( __( 'version %s', 'writetextai' ), wtai_get_version( false ) ) );
+					?>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
