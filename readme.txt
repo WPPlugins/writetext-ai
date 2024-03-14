@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.4.3
-Stable tag: 1.20.6
+Stable tag: 1.20.7
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -137,6 +137,10 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.20.7 2024-03-14 =
+
+* Update - Updated plugin root filename.
 
 = 1.20.6 2024-03-14 =
 
@@ -486,6 +490,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.20.5 =
+= 1.20.7 =
 
 Please upgrade, to ensure all plugin features works as expected.

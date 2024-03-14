@@ -796,7 +796,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 		$columns = array(
 			'cb'        => '<input type="checkbox" class="cwe-selected" />',
-			'wta_thumb' => '<img src="/wp-content/plugins/writetextai/assets/images/ic_thumb.png" class="wtai-thumb" />',
+			'wta_thumb' => '<img src="' . WTAI_DIR_URL . 'assets/images/ic_thumb.png" class="wtai-thumb" />',
 			'wta_title' => __( 'Name', 'writetextai' ),
 			'wta_sku'   => __( 'SKU', 'writetextai' ),
 

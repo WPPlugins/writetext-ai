@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.20.7] - 2024-03-14
+
+### Changed
+
+- Updated plugin root filename.
+
 ## [1.20.6] - 2024-03-14
 
 ### Changed

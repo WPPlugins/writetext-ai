@@ -6996,6 +6996,8 @@ $(document).on('click', '.cwe-action-button', function(e){
         $('.product-generate-completed-popup .wtai-notif-error-wrap .wtai-notif-error-text-fields .wtai-notif-error-text-field' ).removeClass('shown');
 
         if (  status == 'show' ) {
+            $('#preprocess-image-loader').hide();
+            
             if( window.altImageIdsError && window.altImageIdsError.length > 0 ){
                 errorData.push( { type : 'alt_text', message : '' } );
                 
