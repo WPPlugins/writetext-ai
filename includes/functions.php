@@ -4576,3 +4576,33 @@ function wtai_get_field_type_labels() {
 
 	return $field_type_labels;
 }
+
+/**
+ * Get available credit count.
+ */
+function wtai_get_available_credit_count() {
+	$available_credits = 0;
+	$api_credits       = apply_filters( 'wtai_get_available_credits', array() );
+
+	if ( $api_credits && isset( $api_credits['totalCredits'] ) ) {
+		$available_credits = intval( $api_credits['totalCredits'] );
+	}
+
+	return $available_credits;
+}
+
+/**
+ * Get available credit label.
+ */
+function wtai_get_available_credit_label() {
+	$credit_count = wtai_get_available_credit_count();
+	if ( $credit_count <= 1 ) {
+		/* translators: %s: Credit count */
+		$available_credits_label = sprintf( __( '%s credit available', 'writetextai' ), $credit_count );
+	} else {
+		/* translators: %s: Credit count */
+		$available_credits_label = sprintf( __( '%s credits available', 'writetextai' ), $credit_count );
+	}
+
+	return $available_credits_label;
+}

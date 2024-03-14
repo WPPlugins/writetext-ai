@@ -9280,6 +9280,11 @@ transition: all .5s ease-in;
 	font-style: normal;
 	font-weight: 600;
 	line-height: normal;
+	margin-top: -2px;
+	display: none
+}
+
+.wta-hide-step-separator{
 	display: none
 }
 
@@ -9365,7 +9370,7 @@ transition: all .5s ease-in;
 }
 
 a.page-generate-all{
-	min-width: 215px;
+	min-width: 150px;
 }
 
 .page-generate-all .credLabel,
@@ -11063,3 +11068,4 @@ a#wta-restore-global-settings:focus {
 	top: 0;
 	left: 0;
 }
+

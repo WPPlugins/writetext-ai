@@ -130,6 +130,7 @@ class WTAI_API_Services extends WTAI_Init {
 		add_action( 'wp_ajax_wtai_transfer_image_alt_text', array( $this, 'transfer_image_alt_text' ) );
 
 		add_filter( 'wtai_save_alt_text_for_image_api', array( $this, 'save_alt_text_for_image_api' ), 10, 2 );
+		add_filter( 'wtai_get_available_credits', array( $this, 'get_available_credits' ), 10, 1 );
 	}
 
 	/**
@@ -1004,6 +1005,7 @@ class WTAI_API_Services extends WTAI_Init {
 					'default_excerpt_min'         => $excerpt_min_default,
 					'default_excerpt_max'         => $excerpt_max_default,
 					'is_premium'                  => $is_premium,
+					'available_credit_label'      => wtai_get_available_credit_label(),
 				)
 			);
 
@@ -1410,6 +1412,7 @@ class WTAI_API_Services extends WTAI_Init {
 					'is_premium'              => $is_premium,
 					'api_results'             => $api_results,
 					'error_alt_image_message' => $error_alt_image_message,
+					'available_credit_label'  => wtai_get_available_credit_label(),
 				)
 			);
 			exit;
@@ -4527,8 +4530,10 @@ class WTAI_API_Services extends WTAI_Init {
 
 	/**
 	 * Get available credits from API
+	 *
+	 * @param array $result Result.
 	 */
-	public function get_available_credits() {
+	public function get_available_credits( $result = array() ) {
 		$settings = array(
 			'remote_url' => 'https://' . $this->api_base_url . '/text/Credit',
 		);

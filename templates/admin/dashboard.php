@@ -207,7 +207,7 @@ $product_excerpt_length = array(
 								<div class="tooltiptext"><div class="tooltip__arrow"></div>'
 								. '<p>' . __( 'If you have already edited a certain product’s texts to fit the specific style and structure that you want, you can set it as a “Reference product” which WriteText.ai will use as the basis for generating text. When using a reference product, the individual settings for tone, style, and audience will be ignored. Note that image alt text generation will not be affected by the reference product.', 'writetextai' ) . '</p>
 								<p>' . __( 'Note: The texts that will be used as reference are the ones currently in WordPress. Only products with all text types saved in WordPress will be available for selection in this list.', 'writetextai' ) . '</p>
-								<p>' . __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit_cost" target="_blank" >how your credit cost is calculated</a>.', 'writetextai' ) . '</p>
+								<p>' . __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how your credit cost is calculated</a>.', 'writetextai' ) . '</p>
 								</div>
 							</div>
 					</div>';
@@ -221,7 +221,7 @@ $product_excerpt_length = array(
 			?>
 		</label>
 
-		<a class="button button-primary" id="generate-bulk-btn" onclick="bulkGenerate(this, event)" > <?php echo wp_kses_post( __( 'Generate', 'writetextai' ) ) . ' '; ?> (<?php echo wp_kses_post( __( '<span class="credvalue">0</span> <span class="credLabel" >credits</span>', 'writetextai' ) ); ?>)</a>
+		<a class="button button-primary" id="generate-bulk-btn" onclick="bulkGenerate(this, event)" > <?php echo wp_kses_post( __( 'Generate', 'writetextai' ) ) . ' '; ?><span class="wta-credit-cost-wrap" style="display: none;" > (<?php echo wp_kses_post( __( '<span class="credvalue">0</span> <span class="credLabel" >credits</span>', 'writetextai' ) ); ?>)</span></a>
 	</div>
 </div>
 

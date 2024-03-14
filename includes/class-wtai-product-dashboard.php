@@ -1885,6 +1885,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			$alt_images_html           = wtai_product_alt_image_html( $product_id, $product_images, $api_alt_results );
 			$result['alt_images_html'] = $alt_images_html;
 
+			$result['available_credit_label'] = wtai_get_available_credit_label();
+
 			echo wp_json_encode( array( 'result' => $result ) );
 			exit;
 		}
@@ -3839,8 +3841,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 		echo wp_json_encode(
 			array(
-				'success' => 1,
-				'results' => $results,
+				'success'                => 1,
+				'results'                => $results,
+				'available_credit_label' => wtai_get_available_credit_label(),
 			)
 		);
 

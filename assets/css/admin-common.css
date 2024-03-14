@@ -476,6 +476,12 @@ input[type="text"]:focus {
 	background: #A7AAAD;
 }
 
+.wta-footer-separator.light{
+	width: 1px;
+	height: 14px;
+	background: #C3C4C799;
+}
+
 .wta-footer-link a{
 	color: #2C3338;
 	font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;
@@ -1146,5 +1152,95 @@ body.wta-premium-badge-displayed .checkboxes-alt-text-all:disabled{
 	.writetext-ai_page_write-text-ai-settings .product-attr-item-featured-image .wta-premium-featured-image-settings{
 		margin-top: 5px;
 		margin-left: 0;
+	}
+}
+
+.wta-credit-cost-wrap{
+	display: none!important
+}
+
+.wta-credit-info-wrap{
+	display: flex;
+	gap: 15px;
+	align-items: center;
+}
+
+.wta-credit-info-links-wrap{
+	display: flex;
+	align-items: center;
+	gap: 10px
+}
+
+.wta-credit-info-links-wrap a{
+	display: block;
+}
+
+@media (max-width: 1620px) {	
+	body.open-single-slider  .wta-footer-content-wrap .wta-footer-right-wrap, 
+	body.open-single-slider  .wta-footer-content-wrap .wta-footer-left-wrap{
+		width: 100%;
+	}
+
+	body.open-single-slider  .wta-footer-content-wrap .wta-footer-left-wrap{
+		margin-bottom: 10px;
+	}
+
+	body.open-single-slider  .wta-site-credits-wrap, 
+	body.open-single-slider  .wta-footer-link-wrap{
+		text-align: center;
+		justify-content: center;
+	}
+}
+
+@media (max-width: 1620px) {
+	.wta-footer-content-wrap .wta-footer-right-wrap, 
+	.wta-footer-content-wrap .wta-footer-left-wrap{
+		width: 100%;
+	}
+
+	.wta-footer-content-wrap .wta-footer-left-wrap{
+		margin-bottom: 10px;
+	}
+
+	.wta-site-credits-wrap, 
+	.wta-footer-link-wrap{
+		text-align: center;
+		justify-content: center;
+	}
+}
+
+@media (max-width: 680px) {
+	.wta-site-credits-wrap, 
+	.wta-footer-link-wrap{
+		flex-wrap: wrap;
+	}
+
+	.wta-restore-global-settings-wrap{
+		width: 100%
+	}
+
+	.wta-credit-info-separator{
+		display: none!important
+	}
+}
+
+@media (max-width: 460px) {
+	.wta-credit-info-wrap{
+		flex-wrap: wrap;
+	}
+
+	.wta-credit-info-links-wrap,
+	.wta-credit-available-wrap{
+		width: 100%;
+		text-align: center;
+		justify-content: center;
+	}
+
+	.wta-footer-credit-available-separator{
+		display: none!important
+	}
+
+	.wta-credit-info-wrap{
+		gap: 5px
 	}
 }

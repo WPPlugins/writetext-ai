@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.4.3
-Stable tag: 1.20.5
+Stable tag: 1.20.6
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -50,7 +50,7 @@ WriteText.ai auto-adjusts its output to your webshop's language. Should the lang
 
 = Other Details =
 
-WriteText.ai relies on third-party services to fulfill different functions in the plugin. Our own proprietary API (https://writetext.ai/) is used for:
+WriteText.ai relies on third-party services to fulfill different functions in the plugin. Our own proprietary API ([https://writetext.ai/](https://writetext.ai/)) is used for:
 
 - Connecting to the appropriate regional server to ensure performance
 - Validating the user’s premium status or subscription and monitoring credit balance
@@ -65,7 +65,7 @@ The user must have a valid account at [https://platform.writetext.ai](https://pl
 SignalR is a third-party JS file that is used to send asynchronous notifications. In WriteText.ai, this is in the form of streaming text to the user as soon as the generation starts while the rest of the text is still being processed and received.
 This is used to improve the user experience by providing a visual signal that progress is being made (i.e., via streaming the text) while text generation is not yet fully finished and to display notifications for certain bulk actions.
 
-The user only needs their WriteText.ai account at https://platform.writetext.ai in order to connect to this service. raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE points to the license text for SignalR and is required to be included in the plugin as part of the license conditions.
+The user only needs their WriteText.ai account at [https://platform.writetext.ai](https://platform.writetext.ai) in order to connect to this service. [https://raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE](raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE) points to the license text for SignalR and is required to be included in the plugin as part of the license conditions.
 
 == Installation ==
 
@@ -114,10 +114,10 @@ In general, the more information that you provide about your product (e.g., keyw
 
 If you encounter nonsensical phrases in the generated text, try the following:
 
-Provide more context by adding target keywords and selecting semantic keywords.
-Ensure that the product attributes are properly set.
-Add more information in the "Other product details" field.
-Set a shorter maximum length for product descriptions.
+- Provide more context by adding target keywords and selecting semantic keywords.
+- Ensure that the product attributes are properly set.
+- Add more information in the "Other product details" field.
+- Set a shorter maximum length for product descriptions.
 
 = How can I ensure that the generated product text is SEO friendly? =
 
@@ -137,6 +137,12 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.20.6 2024-03-14 =
+
+* Update - Removed credit cost in Generate / Rewrite CTAs for both single and bulk generation.
+* Update - Removed credit cost in Get Data CTA in Keyword Analysis.
+* Update - Added available credit display in the sticky footer together with other links. Available credit display is updated during page reload, after each field generation in single edit page and after each progress in bulk generation.
 
 = 1.20.5 2024-03-07 =
 

@@ -1198,7 +1198,7 @@ jQuery(document).ready(function( $ ){
                         credLabel = WTAI_OBJ.creditLabelSingular;
                     }
 
-                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" onclick="goBulkGenerateDirect(this, event)" class="button action bulk-generate-action direct">'+$('#doaction').val()+' (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</a>';
+                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" onclick="goBulkGenerateDirect(this, event)" class="button action bulk-generate-action direct">'+$('#doaction').val()+'<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</span></a>';
                     $( '.actions.bulkactions input#doaction' ).after( html );
                 } else {
                     $('.bulk-generate-action').css('display','inline');    
@@ -1212,7 +1212,7 @@ jQuery(document).ready(function( $ ){
                         credLabel = WTAI_OBJ.creditLabelSingular;
                     }
 
-                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" data-modal="bulk-generate-modal" onclick="getProductAttr(this, this.event)" class="button action bulk-generate-action modal">'+$('#doaction').val()+' (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</a>';
+                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" data-modal="bulk-generate-modal" onclick="getProductAttr(this, this.event)" class="button action bulk-generate-action modal">'+$('#doaction').val()+'<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</span></a>';
                     $( '.actions.bulkactions input#doaction' ).after( html );
                     setTimeout(function(){
                         var checkbox = $('#TB_ajaxContent').find('.product-attr-container').find('.product-attr-cb:checked').length;
@@ -2402,6 +2402,8 @@ jQuery(document).ready(function( $ ){
                                                 fetchFreshImageAltTextFromAPI( altimages.join(','), '0' );                                                
                                             }
 
+                                            $('#preprocess-image-loader').hide();
+
                                             maybeDisableBulkButtons();
                                         }
 
@@ -3333,6 +3335,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                 var data = event_tr.data('values');
 
                 $('.wta-hide-step-cb-wrap').show();
+                $('.wta-hide-step-separator').show();
                 
                 $('.post-data-json').each(function(){
                     var postfield = $(this).data('postfield');
@@ -4490,6 +4493,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                 }
                 else{
                     $('.wta-step-guideline').removeClass('wta-hide');
+                }
+
+                if( res.result['available_credit_label'] != '' ){
+                    $('.wta-credit-available-wrap .wta-credit-available').html( res.result['available_credit_label'] );
                 }
 
                 var wta_preselected_types = res.result.wta_preselected_types;
@@ -6051,6 +6058,12 @@ $(document).on('click', '.cwe-action-button', function(e){
                     $('.wta-keyword-filter-wrapper').find('.button-primary').addClass('disabled');
                 },
                 success: function( data ){
+                    if( refresh == 'yes' ){
+                        if( data.available_credit_label != '' ){
+                            $('.wta-credit-available-wrap .wta-credit-available').html( data.available_credit_label );
+                        }
+                    }
+
                     var keywordsFound = [];
                     if( data.result['keyword_statistic_values'].length > 0 ){
                         $('.wta-your-keyword table tbody.post-data tr').each(function(){
@@ -7356,6 +7369,7 @@ $(document).on('click', '.cwe-action-button', function(e){
         lastGenerationTypeSelected = null;
 
         $('.wta-hide-step-cb-wrap').hide();
+        $('.wta-hide-step-separator').hide();
 
         var tooltipElements = $('.tooltip_hover.tooltipstered');
         if( $('#comparison').is(':checked') ) {
@@ -7499,6 +7513,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                 show_hidden: show_hidden
             },
             success: function(data) {
+                if( data.available_credit_label != '' ){
+                    $('.wta-credit-available-wrap .wta-credit-available').html( data.available_credit_label );
+                }
+
                 //display loader progress bars here
                 if( data.html ){                    
                     displayLoaderNotif( data.html, data.jobs_user_ids, data.job_loader_data, data.has_error );
@@ -9485,6 +9503,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                 bulkQueue : bulk
             },
             success: function(res){
+                if( res.result['available_credit_label'] != '' ){
+                    $('.wta-credit-available-wrap .wta-credit-available').html( res.result['available_credit_label'] );
+                }
+
                 if( bulk == 0 ){
                     $('.loading_metabox').find('.generate-text').each(function(){
                         var data_object = $(this).closest('.loading_metabox');
@@ -9870,7 +9892,41 @@ $(document).on('click', '.cwe-action-button', function(e){
                         else if( data.has_transfer == '1' ){
                             if( data.transfer_pending_ids.length > 0 && data.transfer_pending_ids[0] != '' ){
                                 hasOngoingBulkAction = 1;
-                                if( data.own_transfer_job == '1' ){                                
+                                if( data.own_transfer_job == '1' ){    
+                                    if( $('#loader-estimated-time').is(':visible') == false ) {
+                                        $.each(data.transfer_product_ids, function( index, post_id ) {
+                                            $('#wta_table_list_' + post_id).find('.cwe-selected').prop('checked', true);
+                                        });
+
+                                        $.each(data.transfer_pending_ids, function( index, post_id ) {
+                                            $('#wta_table_list_' + post_id).addClass('processing');
+                                            $('#wta_table_list_' + post_id).addClass('processing-transfer');
+                                        });
+
+                                        var attr        = [];
+                                        $('#bulk-transfer-modal').find('.product-attr-container').find('.product-attr-item').each(function(){
+                                            if ( $(this).find('.product-attr-cb').prop('checked') ) {
+                                                attr.push( $(this).find('.product-attr-cb').val() ) ;
+                                            }
+                                        });
+
+                                        var hasDoneTransfer = false;
+                                        if( $('.loading-estimate-time-container-user-'+WTAI_OBJ.current_user_id+'.loading-estimate-time-container-transfer.done').length ){
+                                            hasDoneTransfer = true;
+                                        }
+
+                                        restartPollBackgroundTimer();
+                                        maybe_remove_done_bulk_container();
+
+                                        if( $('.loading-estimate-time-container-user-' + WTAI_OBJ.current_user_id ).length <= 0 ){
+                                            //lets load a temp container
+                                            loader_transfer_temp_container( data.transfer_product_ids.length, data.transfer_pending_ids );
+                                        }
+                                        
+                                        var date = new Date();
+                                        var offset = date.getTimezoneOffset();
+                                        process_bulk_transfer( offset, attr, data.transfer_product_ids.length );
+                                    }
                                 }
                                 else{
                                     refresh_loader_html();
@@ -10152,7 +10208,7 @@ $(document).on('click', '.cwe-action-button', function(e){
             dont_show_bulk_generate_popup('true');
 
             $('.bulk-generate-action.modal').remove();
-            html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" onclick="goBulkGenerateDirect(this, event)" class="button action bulk-generate-action direct">'+$('#doaction').val()+' (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</a>';
+            html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" onclick="goBulkGenerateDirect(this, event)" class="button action bulk-generate-action direct">'+$('#doaction').val()+'<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</span></a>';
             $( '.actions.bulkactions input#doaction' ).after( html );
             $('#wta_bulk_generate_ppopup').val(1);
         } 
@@ -10170,7 +10226,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                     credLabel = WTAI_OBJ.creditLabelSingular;
                 }
 
-                html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" data-modal="bulk-generate-modal" onclick="getProductAttr(this, this.event)" class="button action bulk-generate-action modal">'+$('#doaction').val()+' (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</a>';
+                html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" data-modal="bulk-generate-modal" onclick="getProductAttr(this, this.event)" class="button action bulk-generate-action modal">'+$('#doaction').val()+'<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</span></a>';
                 $( '.actions.bulkactions input#doaction' ).after( html );
                 setTimeout(function(){
                     var checkbox = $('#TB_ajaxContent').find('.product-attr-container').find('.product-attr-cb:checked').length;
@@ -10738,9 +10794,9 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                 $('#doaction').hide();
                 if ( wta_bulk_generate_ppopup ){
-                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" onclick="goBulkGenerateDirect(this, event)" class="button action bulk-generate-action direct">'+$('#doaction').val()+' (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</a>';
+                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" onclick="goBulkGenerateDirect(this, event)" class="button action bulk-generate-action direct">'+$('#doaction').val()+'<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</span></a>';
                 } else {
-                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" data-modal="bulk-generate-modal" onclick="getProductAttr(this, this.event)" class="button action bulk-generate-action modal">'+$('#doaction').val()+' (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</a>';
+                    html ='<a href="#" data-title="'+WTAI_OBJ.bulk_generate+'" data-modal="bulk-generate-modal" onclick="getProductAttr(this, this.event)" class="button action bulk-generate-action modal">'+$('#doaction').val()+'<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">' + bulkGenerateCredit + '</span> <span class="credLabel" >'+credLabel+'</span>)</span></a>';
                 }
                 $( '.actions.bulkactions input#doaction' ).after( html );
                 break;
@@ -15013,6 +15069,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                 product_id: product_id,
             },
             success: function(data) {
+                if( data.available_credit_label != '' ){
+                    $('.wta-credit-available-wrap .wta-credit-available').html( data.available_credit_label );
+                }
+
                 // todo: transfer this to completed message
                 //$('.alt-writetext-metabox').attr( 'data-message', data.results.message_notice );
 

@@ -9,6 +9,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.20.6] - 2024-03-14
+
+### Changed
+
+- Removed credit cost in Generate / Rewrite CTAs for both single and bulk generation.
+- Removed credit cost in Get Data CTA in Keyword Analysis.
+- Added available credit display in the sticky footer together with other links. Available credit display is updated during page reload, after each field generation in single edit page and after each progress in bulk generation.
+
 ## [1.20.5] - 2024-03-07
 
 ### Changed

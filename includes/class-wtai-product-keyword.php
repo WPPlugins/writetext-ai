@@ -228,6 +228,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$access                   = 0;
 			$result_location          = 0;
 			$error                    = '';
+			$refresh                  = false;
 			$keyword_ideas_values     = array();
 			$keyword_statistic_values = array();
 			if ( wtai_current_user_can( 'writeai_keywords' ) ) {
@@ -360,9 +361,10 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$is_premium = wtai_is_premium_account() ? '1' : '0';
 
 			$output = array(
-				'access' => $access,
-				'error'  => $error,
-				'result' => array(
+				'access'                 => $access,
+				'error'                  => $error,
+				'available_credit_label' => $refresh ? wtai_get_available_credit_label() : '',
+				'result'                 => array(
 					'keyword_ideas'            => $keyword_ideas_values,
 					'keyword_statistic_values' => $keyword_statistic_values,
 					'result_count'             => $result_count,

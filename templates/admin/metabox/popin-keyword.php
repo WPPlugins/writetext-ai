@@ -57,10 +57,10 @@ $credit_keyword_count = isset( $credit_array['keywordAnalysis'] ) ? intval( $cre
 				if ( $credit_keyword_count > 0 ) {
 					if ( $credit_keyword_count > 1 ) {
 						/* translators: %s: credit keyword count */
-						echo wp_kses_post( sprintf( __( 'Get data (<span class="credvalue">%s</span> credits)', 'writetextai' ), $credit_keyword_count ) );
+						echo wp_kses_post( sprintf( __( 'Get data<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">%s</span> credits)</span>', 'writetextai' ), $credit_keyword_count ) );
 					} else {
 						/* translators: %s: credit keyword count */
-						echo wp_kses_post( sprintf( __( 'Get data (<span class="credvalue">%s</span> credit)', 'writetextai' ), $credit_keyword_count ) );
+						echo wp_kses_post( sprintf( __( 'Get data<span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">%s</span> credit)</span>', 'writetextai' ), $credit_keyword_count ) );
 					}
 				} else {
 					echo wp_kses_post( __( 'Get data', 'writetextai' ) );

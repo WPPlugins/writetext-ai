@@ -111,7 +111,7 @@ echo '<input type="hidden" id="settting_audiences" value="' . esc_attr( wp_unsla
 						<?php
 						echo '<p>' . wp_kses_post( __( 'If you have already edited a certain product’s texts to fit the specific style and structure that you want, you can set it as a “Reference product” which WriteText.ai will use as the basis for generating text. When using a reference product, the individual settings for tone, style, and audience will be ignored. Note that image alt text generation will not be affected by the reference product.', 'writetextai' ) ) . '</p>
 						<p>' . wp_kses_post( __( 'Note: The texts that will be used as reference are the ones currently in WordPress. Only products with all text types saved in WordPress will be available for selection in this list.', 'writetextai' ) ) . '</p>' .
-						'<p>' . wp_kses_post( __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit_cost" target="_blank" >how your credit cost is calculated</a>.', 'writetextai' ) ) . '</p>';
+						'<p>' . wp_kses_post( __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how your credit cost is calculated</a>.', 'writetextai' ) ) . '</p>';
 						?>
 						</div>
 					</div>
@@ -159,7 +159,7 @@ echo '<input type="hidden" id="settting_audiences" value="' . esc_attr( wp_unsla
 		</div>
 		<div class="wta-generate-cta-wrap" >
 			<div class="toggle-wrapper">
-				<a type="button" class="button button-primary page-generate-all disabled" data-rewrite="0" ><?php echo '<span class="wta-cta-type-label" >' . wp_kses_post( __( 'Generate Selected', 'writetextai' ) ) . '</span> (<span class="credvalue">0</span> <span class="credLabel" >' . wp_kses_post( __( 'credits', 'writetextai' ) ) . '</span>)'; ?></a>
+				<a type="button" class="button button-primary page-generate-all disabled" data-rewrite="0" ><?php echo '<span class="wta-cta-type-label" >' . wp_kses_post( __( 'Generate Selected', 'writetextai' ) ) . '</span><span class="wta-credit-cost-wrap" style="display: none;" > (<span class="credvalue">0</span> <span class="credLabel" >' . wp_kses_post( __( 'credits', 'writetextai' ) ) . '</span>)'; ?></span></a>
 			</div>
 		
 			<div class="tooltip d-flex wta-generate-tooltip">
@@ -172,7 +172,7 @@ echo '<input type="hidden" id="settting_audiences" value="' . esc_attr( wp_unsla
 					<p class="heading">' . wp_kses_post( __( 'Rewrite existing', 'writetextai' ) ) . '</p>
 					<p>' . wp_kses_post( __( 'If any of your settings (e.g., keywords, product attributes, tone, style, and audiences) have changed but you don’t necessarily want to generate completely new text, you can use the Rewrite feature to keep the existing structure of the text but rewrite it to reflect any changes. Note that for the image alt text, only the product name and keywords are considered in the rewrite.', 'writetextai' ) ) . '</p>
 					<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted into the existing text will not be included in the rewritten version. The language of the text you are rewriting will be the same language used in the output.', 'writetextai' ) ) . '</p>' .
-					'<p>' . wp_kses_post( __( 'The credit cost for rewriting text will depend on the length of the original text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit_cost" target="_blank" >how your credit cost is calculated</a>.', 'writetextai' ) ) . '</p>';
+					'<p>' . wp_kses_post( __( 'The credit cost for rewriting text will depend on the length of the original text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how your credit cost is calculated</a>.', 'writetextai' ) ) . '</p>';
 					?>
 				</div>
 			</div>

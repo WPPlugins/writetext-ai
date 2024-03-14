@@ -19,19 +19,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 					$is_hidden_guideline_checked = ' checked="checked" ';
 				}
 
-				$hide_other_settings = '';
+				$hide_other_settings  = '';
+				$hide_credit_settings = '';
 				// phpcs:ignore WordPress.Security.NonceVerification
 				if ( isset( $_GET['page'] ) && 'write-text-ai-settings' === $_GET['page'] ) {
 					$hide_other_settings = ' display: none; ';
 				}
 				if ( defined( 'WTAI_DOING_INSTALLATION' ) && WTAI_DOING_INSTALLATION ) {
-					$hide_other_settings = ' display: none; ';
+					$hide_other_settings  = ' display: none; ';
+					$hide_credit_settings = ' display: none; ';
 				}
 				?>
 
 				<div class="wta-restore-global-settings-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
 					<a href="#" id="wta-restore-global-settings" name="wta-restore-global-settings" class="wta-restore-global-settings" ><?php echo wp_kses_post( __( 'Restore global settings', 'writetextai' ) ); ?></a>
 				</div>
+				<div class="wta-footer-separator wta-credit-info-separator" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
+				<div class="wta-credit-info-wrap" style="<?php echo esc_attr( $hide_credit_settings ); ?>" >
+					<div class="wta-credit-available-wrap" >
+						<span class="wta-credit-available" ><?php echo wp_kses_post( wtai_get_available_credit_label() ); ?></span>
+					</div>
+					<div class="wta-footer-separator wta-footer-credit-available-separator"></div>
+					<div class="wta-credit-info-links-wrap" >
+						<a href="https://platform.writetext.ai/home#buy-credits" target="_blank" ><?php echo wp_kses_post( __( 'Top up', 'writetextai' ) ); ?></a>
+						<div class="wta-footer-separator light"></div>
+						<a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" ><?php echo wp_kses_post( __( 'How is credit cost calculated', 'writetextai' ) ); ?></a>
+					</div>
+				</div>
+				
+				<div class="wta-footer-separator wta-hide-step-separator" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
 				<div class="wta-hide-step-cb-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
 					<input type="checkbox" id="wta-hide-step-cb" name="wta-hide-step-cb" value="1" <?php echo esc_attr( $is_hidden_guideline_checked ); ?> /> <label for="wta-hide-step-cb" ><?php echo wp_kses_post( __( 'Hide step guides', 'writetextai' ) ); ?></label>
 				</div>
