@@ -41,8 +41,8 @@ class WTAI_Init {
 		add_action( 'admin_init', array( $this, 'add_userrole_plus_caps' ) );
 
 		// WPML functions.
-		add_filter( 'wtai_language_code_by_product', array( $this, 'get_language_locale_by_product' ), 10, 2 );
-		add_filter( 'wtai_language_code', array( $this, 'get_language_locale' ), 10 );
+		add_filter( 'wtai_language_code_by_product', array( $this, 'get_language_locale_by_product' ), 10, 3 );
+		add_filter( 'wtai_language_code', array( $this, 'get_language_locale' ), 10, 2 );
 		add_filter( 'wtai_language_active', array( $this, 'get_language_actives' ), 10 );
 
 		// Translate user role names.
@@ -50,6 +50,8 @@ class WTAI_Init {
 
 		add_action( 'woocommerce_new_product', array( $this, 'save_new_product_attributes' ), 10, 2 );
 		add_action( 'woocommerce_update_product', array( $this, 'save_new_product_attributes' ), 10, 2 );
+
+		add_filter( 'plugin_action_links', array( $this, 'plugin_action_links' ), 10, 2 );
 	}
 
 	/**
@@ -107,8 +109,9 @@ class WTAI_Init {
 	 * Get language locale for the site.
 	 *
 	 * @param  string $language_code Language Code.
+	 * @param  bool   $do_language_mapping Do Language Mapping.
 	 */
-	public function get_language_locale( $language_code ) {
+	public function get_language_locale( $language_code, $do_language_mapping = true ) {
 		if ( function_exists( 'pll_current_language' ) ) {
 			$lang = pll_current_language( 'locale' );
 			if ( ! $lang ) {
@@ -126,7 +129,9 @@ class WTAI_Init {
 			}
 		}
 
-		$language_code = wtai_match_language_locale( $language_code );
+		if ( $do_language_mapping ) {
+			$language_code = wtai_match_language_locale( $language_code );
+		}
 
 		return $language_code;
 	}
@@ -136,8 +141,9 @@ class WTAI_Init {
 	 *
 	 * @param  string $language_code Language Code.
 	 * @param  array  $product_ids   Product IDs.
+	 * @param  bool   $do_language_mapping Do Language Mapping.
 	 */
-	public function get_language_locale_by_product( $language_code, $product_ids = array() ) {
+	public function get_language_locale_by_product( $language_code, $product_ids = array(), $do_language_mapping = true ) {
 		if ( ! is_array( $product_ids ) && ! empty( $product_ids ) ) {
 			$product_ids = ( strpos( $product_ids, ',' ) !== false ) ? explode( ',', $product_ids ) : array( $product_ids );
 		}
@@ -158,7 +164,9 @@ class WTAI_Init {
 					$language = str_replace( '_', '-', str_replace( '_formal', '', $language ) );
 					$language = str_replace( '_', '-', str_replace( '_informal', '', $language ) );
 
-					$language = wtai_match_language_locale( $language );
+					if ( $do_language_mapping ) {
+						$language = wtai_match_language_locale( $language );
+					}
 
 					return $language;
 				} else {
@@ -168,7 +176,9 @@ class WTAI_Init {
 						$language = str_replace( '_', '-', str_replace( '_formal', '', $wpml_language_code['locale'] ) );
 						$language = str_replace( '_', '-', str_replace( '_informal', '', $language ) );
 
-						$language = wtai_match_language_locale( $language );
+						if ( $do_language_mapping ) {
+							$language = wtai_match_language_locale( $language );
+						}
 
 						return $language;
 					}
@@ -200,7 +210,9 @@ class WTAI_Init {
 		$language_code = str_replace( '_', '-', str_replace( '_formal', '', $language_code ) );
 		$language_code = str_replace( '_', '-', str_replace( '_informal', '', $language_code ) );
 
-		$language_code = wtai_match_language_locale( $language_code );
+		if ( $do_language_mapping ) {
+			$language_code = wtai_match_language_locale( $language_code );
+		}
 
 		return $language_code;
 	}
@@ -1196,6 +1208,25 @@ class WTAI_Init {
 		}
 
 		return $translation;
+	}
+
+	/**
+	 * Show action links on the plugin screen.
+	 *
+	 * @param mixed  $actions Plugin Action links.
+	 * @param string $plugin_file Plugin file.
+	 *
+	 * @return array
+	 */
+	public function plugin_action_links( $actions, $plugin_file ) {
+		$new_actions = array();
+
+		if ( WTAI_PLUGIN_BASENAME . '/writetext-ai.php' === $plugin_file ) {
+			/* translators: %s: settings url */
+			$new_actions['wtai_settings'] = sprintf( __( '<a href="%s">Settings</a>', 'comment-limiter' ), esc_url( admin_url( 'admin.php?page=write-text-ai-settings' ) ) );
+		}
+
+		return array_merge( $new_actions, $actions );
 	}
 }
 

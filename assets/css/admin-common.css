@@ -1209,7 +1209,7 @@ body.wta-premium-badge-displayed .checkboxes-alt-text-all:disabled{
 	}
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
 	.wta-site-credits-wrap, 
 	.wta-footer-link-wrap{
 		flex-wrap: wrap;

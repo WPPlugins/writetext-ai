@@ -320,7 +320,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						'creditLabelPlural'               => __( 'credits', 'writetextai' ),
 						'bulkDirectTonesError'            => __( 'Default tone is not selected in the settings.', 'writetextai' ),
 						'generateCompleteTextPopup'       => __( 'Text generation completed.', 'writetextai' ),
-						'generateCompleteWithErrorTextPopup' => __( 'Some text has been generated but there has been an error generating other text. See error below.', 'writetextai' ) . '<div class="alt-image-notice" ></div><div class="generate-text-complete-sub" >' . __( 'Please remember to check the output for any factual errors or inaccuracies before you publish the text to your live site.', 'writetextai' ) . '</div>',
+						'generateCompleteWithErrorTextPopup' => __( 'Some text has been generated but there has been an error generating other text. See error below.', 'writetextai' ) . '<div class="alt-image-notice" ></div><div class="generate-text-complete-sub" >' . __( 'Please remember to check the output for any factual mistakes or inaccuracies before you publish the text to your live site.', 'writetextai' ) . '</div>',
 						'rewriteCompleteTextPopup'        => __( 'Text rewrite completed.', 'writetextai' ),
 						'searchProductLabelText'          => __( 'Search product name or SKU.', 'writetextai' ),
 						'searchNoResult'                  => __( 'No result found.', 'writetextai' ),
@@ -355,6 +355,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						'current_user_can_generate'       => $current_user_can_generate,
 						'translation_ongoing'             => WTAI_TRANSLATION_ONGOING ? '1' : '0',
 						'translationOngoingMessage'       => __( 'Notice: Translation of plugin help text and labels is ongoing. Please stay tuned.', 'writetextai' ),
+						'isCurrentLocaleEN'               => wtai_is_current_locale_en() ? '1' : '0',
 						'WTAI_DIR_URL'                    => WTAI_DIR_URL,
 						'extReviewlabel1'                 => __( 'For rewrite', 'writetextai' ),
 						'extReviewlabel2'                 => __( 'For fact checking', 'writetextai' ),
@@ -495,6 +496,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Tooltip text.
 	 */
 	public function get_generated_tooltip_text_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$product_id   = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -680,9 +683,14 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process other product details callback.
 	 */
 	public function process_otherproductdetails_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
+		$account_credit_details = wtai_get_account_credit_details();
+		$is_premium             = $account_credit_details['is_premium'];
+
 		$access = 0;
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
-			if ( wtai_is_premium_account() ) {
+			if ( $is_premium ) {
 				$product_id = isset( $_POST['product_id'] ) ? intval( $_POST['product_id'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 				$value      = isset( $_POST['value'] ) ? sanitize_text_field( wp_unslash( $_POST['value'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 				update_post_meta( $product_id, 'wtai_otherproductdetails', $value );
@@ -699,6 +707,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process product name suffix callback.
 	 */
 	public function process_productnamesuffix_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$access = 0;
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
 			$product_id = isset( $_POST['product_id'] ) ? intval( $_POST['product_id'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -715,6 +725,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process product review callback.
 	 */
 	public function process_product_review_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$access        = 0;
 		$api_updated   = 0;
 		$error_message = '';
@@ -1027,7 +1039,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 								</div>
 
 								<div class="generate-text-complete-sub" >
-									<?php echo wp_kses_post( __( 'Please remember to check the output for any factual errors or inaccuracies before you publish the text to your live site.', 'writetextai' ) ); ?>
+									<?php echo wp_kses_post( __( 'Please remember to check the output for any factual mistakes or inaccuracies before you publish the text to your live site.', 'writetextai' ) ); ?>
 								</div>
 							</div>
 						</div>
@@ -1157,7 +1169,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 							</div>
 
 							<div class="generate-text-complete-sub" >
-								<?php echo wp_kses_post( __( 'Please remember to check the output for any factual errors or inaccuracies before you publish the text to your live site.', 'writetextai' ) ); ?>
+								<?php echo wp_kses_post( __( 'Please remember to check the output for any factual mistakes or inaccuracies before you publish the text to your live site.', 'writetextai' ) ); ?>
 							</div>
 						</div>
 					</div>
@@ -1177,6 +1189,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Get edit product form callback.
 	 */
 	public function get_edit_product_form_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$width = isset( $_POST['width'] ) ? sanitize_text_field( wp_unslash( $_POST['width'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1192,6 +1206,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Get product data callback.
 	 */
 	public function get_product_data_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$product_id                       = isset( $_POST['product_id'] ) ? intval( $_POST['product_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1306,11 +1322,14 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			$keyword_ideas_sort_selected = get_post_meta( $product_id, 'wtai_keyword_ideas_sort', true );
 			$keyword_ideas_sorting       = get_post_meta( $product_id, 'wtai_keyword_ideas_sorting', true );
 
+			$account_credit_details = wtai_get_account_credit_details();
+			$is_premium             = $account_credit_details['is_premium'];
+
 			$post_return['volumeFilterSelected']     = $volume_filter_selected;
 			$post_return['difficultyFilterSelected'] = $difficulty_filter_selected;
 			$post_return['keywordIdeasSortSelected'] = $keyword_ideas_sort_selected;
 			$post_return['keywordIdeasSorting']      = $keyword_ideas_sorting;
-			$post_return['is_premium']               = wtai_is_premium_account() ? '1' : '0';
+			$post_return['is_premium']               = $is_premium ? '1' : '0';
 
 			echo wp_json_encode( array( 'result' => $post_return ) );
 			exit;
@@ -1321,6 +1340,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Bulk generate success callback.
 	 */
 	public function get_generate_bulk_success_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$request_id = isset( $_POST['requestID'] ) ? sanitize_text_field( wp_unslash( $_POST['requestID'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1359,6 +1380,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Bulk generate cancel callback.
 	 */
 	public function get_generate_bulk_cancel_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		$results = array();
 		if ( $is_ajax ) {
@@ -1397,6 +1420,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Bulk transfer success callback.
 	 */
 	public function get_transfer_bulk_success_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$clear_response = wtai_clear_user_bulk_transfer();
@@ -1431,6 +1456,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Bulk transfer callback.
 	 */
 	public function get_transfer_bulk_cancel_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			wtai_clear_user_bulk_transfer();
@@ -1462,9 +1489,14 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Get product field data
 	 */
 	public function get_product_field_data_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
-			$is_premium = wtai_is_premium_account();
+			$account_credit_details = wtai_get_account_credit_details();
+			$is_premium             = $account_credit_details['is_premium'];
+			$available_credit_count = $credit_account_details['available_credits'];
+			$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
 
 			$product_id = isset( $_POST['product_id'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 			$field      = isset( $_POST['field'] ) ? sanitize_text_field( wp_unslash( $_POST['field'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1573,7 +1605,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				$result[ $field . '_platform_string_count_for_credit' ] = mb_strlen( $result[ $field . '_value' ], 'UTF-8' );
 
 				if ( isset( $result[ $field . '_value' ] ) && ( 'product_description' === $field || 'product_excerpt' === $field ) ) {
-					$result[ $field . '_value' ] = wpautop( nl2br( $result[ $field . '_value' ] ) );
+					$result[ $field . '_value' ] = wpautop( $result[ $field . '_value' ] );
 				} else {
 					$result[ $field . '_value' ] = $result[ $field . '_value' ];
 				}
@@ -1872,7 +1904,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			$result['is_premium'] = $is_premium ? '1' : '0';
 
 			// Product image main attribute html.
-			$main_image_product_html           = wtai_get_main_image( $product_id );
+			$main_image_product_html           = wtai_get_main_image( $product_id, $is_premium );
 			$result['main_image_product_html'] = $main_image_product_html;
 
 			$product_images              = wtai_get_product_image( $product_id );
@@ -1884,8 +1916,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 			$alt_images_html           = wtai_product_alt_image_html( $product_id, $product_images, $api_alt_results );
 			$result['alt_images_html'] = $alt_images_html;
+			$result['api_alt_results'] = $api_alt_results;
 
-			$result['available_credit_label'] = wtai_get_available_credit_label();
+			$result['available_credit_label'] = $available_credit_label;
 
 			echo wp_json_encode( array( 'result' => $result ) );
 			exit;
@@ -1896,6 +1929,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Product history callback.
 	 */
 	public function get_product_history_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$product_id     = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification
@@ -2030,6 +2065,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Global history callback.
 	 */
 	public function get_global_history_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$page_size      = isset( $_POST['pageSize'] ) && is_numeric( $_POST['pageSize'] ) ? sanitize_text_field( wp_unslash( $_POST['pageSize'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -2172,6 +2209,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Get product attribute.
 	 */
 	public function get_product_attribute() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$product_attr          = wtai_get_product_attr();
 		$product_attr_settings = get_option( 'wtai_installation_product_attr', array() );
 		$i                     = 0;
@@ -2284,6 +2323,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Get global product data density callback.
 	 */
 	public function get_product_global_density_data_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$product_id = isset( $_POST['product_id'] ) ? intval( $_POST['product_id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -2327,6 +2368,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Record generate preselected types callback.
 	 */
 	public function record_generate_preselected_types_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax        = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		$selected_types = array();
 		if ( $is_ajax ) {
@@ -2365,6 +2408,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process user highlight callback.
 	 */
 	public function process_user_highlight_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$access = 0;
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
 			$current_user_id = get_current_user_id();
@@ -2384,6 +2429,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process user comparison callback.
 	 */
 	public function process_user_comparison_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$current_user_id = get_current_user_id();
@@ -2401,6 +2448,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Poll background jobs callback.
 	 */
 	public function poll_background_jobs_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 
 		$current_user_id = get_current_user_id();
@@ -2512,6 +2561,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process user bulk generate callback.
 	 */
 	public function process_user_bulk_generate_popup_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$access = 0;
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
 			$current_user_id = get_current_user_id();
@@ -2687,6 +2738,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Bulk dismiss all.
 	 */
 	public function bulk_dismiss_all() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$request_id  = isset( $_POST['requestID'] ) ? sanitize_text_field( wp_unslash( $_POST['requestID'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -2777,6 +2830,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save bulk geenrate text field user preference.
 	 */
 	public function save_bulk_generate_text_field_user_preference() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$current_user_id = get_current_user_id();
@@ -2800,6 +2855,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save bulk transfer text field user preference.
 	 */
 	public function save_bulk_transfer_text_field_user_preference() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$current_user_id = get_current_user_id();
@@ -2818,10 +2875,13 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save tones and styles user preference.
 	 */
 	public function save_tones_styles_option_user_preference() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
-			$current_user_id = get_current_user_id();
-			$is_premium      = wtai_is_premium_account();
+			$current_user_id        = get_current_user_id();
+			$account_credit_details = wtai_get_account_credit_details();
+			$is_premium             = $account_credit_details['is_premium'];
 
 			$tones = isset( $_POST['wtai_installation_tones'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['wtai_installation_tones'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 			$tones = array_filter( $tones );
@@ -2882,6 +2942,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save product keyword location code.
 	 */
 	public function save_product_keyword_location_code() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$product_id    = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -2901,6 +2963,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save product reference id.
 	 */
 	public function save_product_reference_id() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$product_id           = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -2920,6 +2984,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save product reference by user.
 	 */
 	public function save_product_reference_id_by_user() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$reference_product_id = isset( $_POST['reference_product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['reference_product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -3011,7 +3077,12 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Search reference product.
 	 */
 	public function search_reference_product() {
-		if ( ! wtai_is_premium_account() ) {
+		define( 'WTAI_DOING_AJAX', true );
+
+		$account_credit_details = wtai_get_account_credit_details();
+		$is_premium             = $account_credit_details['is_premium'];
+
+		if ( ! $is_premium ) {
 			wp_send_json(
 				array(
 					'products'    => array(),
@@ -3145,6 +3216,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process user highlight pronouns callback.
 	 */
 	public function process_user_highlight_pronouns_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$access = 0;
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
 			$current_user_id = get_current_user_id();
@@ -3164,6 +3237,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Record single product attribute preference callback.
 	 */
 	public function record_single_product_attribute_preference_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 
 		$success = 0;
@@ -3172,7 +3247,10 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			$product_id         = isset( $_POST['product_id'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 
 			if ( $product_id ) {
-				if ( ! wtai_is_premium_account() ) {
+				$account_credit_details = wtai_get_account_credit_details();
+				$is_premium             = $account_credit_details['is_premium'];
+
+				if ( ! $is_premium ) {
 					foreach ( $product_attributes as $key => $attr ) {
 						if ( 'otherproductdetails' === $attr ) {
 							unset( $product_attributes[ $key ] );
@@ -3213,6 +3291,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Process hide guide per user settings callback.
 	 */
 	public function process_wta_user_hide_guidelines_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 
 		$success = 0;
@@ -3441,6 +3521,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save localized countries AJAX
 	 */
 	public function save_localized_countries() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$countries = isset( $_POST['countries'] ) ? map_deep( wp_unslash( $_POST['countries'] ), 'sanitize_text_field' ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 
 		update_option( 'wtai_localized_countries', $countries );
@@ -3459,6 +3541,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Reset user preference
 	 */
 	public function wta_reset_user_preferences() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$current_user_id = get_current_user_id();
 
 		if ( $current_user_id ) {
@@ -3541,6 +3625,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Save product reference by user.
 	 */
 	public function tag_extension_review_as_done() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$review_ids = isset( $_POST['review_ids'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['review_ids'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
@@ -3567,6 +3653,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Preprocess ajax image before using them ini generation.
 	 */
 	public function preprocess_images() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$alt_image_ids = array();
@@ -3727,7 +3815,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 */
 	public function preprocess_image_loader() {
 		?>
-		<div id="preprocess-image-loader" class="loader-generate" >
+		<div id="preprocess-image-loader" class="loader-generate preprocess-image-loader" >
 			<div class="loading-preprocess-image-container d-flex">
 				<div class="loading-details-container">
 					<div class="loading-header-wrapper">
@@ -3822,6 +3910,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Get alt image generated values.
 	 */
 	public function wtai_get_alt_text() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		$results = array();
 		if ( $is_ajax ) {
@@ -3839,11 +3929,18 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			}
 		}
 
+		$account_credit_details = wtai_get_account_credit_details();
+		$is_premium             = $account_credit_details['is_premium'];
+		$available_credit_count = $credit_account_details['available_credits'];
+
+		$is_premium             = $is_premium ? '1' : '0';
+		$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
+
 		echo wp_json_encode(
 			array(
 				'success'                => 1,
 				'results'                => $results,
-				'available_credit_label' => wtai_get_available_credit_label(),
+				'available_credit_label' => $available_credit_label,
 			)
 		);
 

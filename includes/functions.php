@@ -1956,7 +1956,7 @@ function wtai_get_finished_products_ids( $jobs ) {
 		$user_id            = $job['user_id'];
 		$request            = $job['request'];
 		$product_ids        = $job['product_ids'];
-		$request_job_status = $request['status'];
+		$request_job_status = isset( $request['status'] ) ? $request['status'] : '';
 
 		$is_finished = false;
 		if ( 'generate' === $job['type'] ) {
@@ -1967,7 +1967,7 @@ function wtai_get_finished_products_ids( $jobs ) {
 			} else {
 				$bulk_completed = 0;
 			}
-			$bulk_total = (int) $request['total'];
+			$bulk_total = isset( $request['total'] ) ? (int) $request['total'] : 0;
 			if ( 'Completed' === $request_job_status ) {
 				$is_finished = true;
 			} elseif ( $bulk_completed >= $bulk_total ) {
@@ -3460,12 +3460,13 @@ function wtai_clean_up_html_string( $html = '' ) {
 
 	$html = str_replace( '<!--more-->', '<p><a href="#"><span>(' . __( 'more...' ) . ')</span></a></p>', $html );
 
-	// Allowed tags and their corresponding allowed attributes.
 	$allowed_tags = array(
 		'ul'         => array(),
 		'li'         => array(),
 		'ol'         => array(),
-		'p'          => array( 'style' ),
+		'p'          => array(
+			'style' => array(),
+		),
 		'blockquote' => array(),
 		'strong'     => array(),
 		'em'         => array(),
@@ -3477,115 +3478,39 @@ function wtai_clean_up_html_string( $html = '' ) {
 		'h4'         => array(),
 		'h5'         => array(),
 		'h6'         => array(),
-		'a'          => array( 'href' ),
+		'a'          => array(
+			'href' => array(),
+		),
 		'hr'         => array(),
 		'br'         => array(),
-		'span'       => array( 'style' ),
+		'span'       => array(
+			'style' => array(),
+		),
 		'u'          => array(),
 	);
 
-	// Create a new DOMDocument.
-	$dom = new DOMDocument( '1.0', 'UTF-8' );
+	$html = wp_kses( $html, $allowed_tags );
 
-	libxml_use_internal_errors( true );
-
-	// Load the HTML string into the DOMDocument.
-	$dom->loadHTML( mb_convert_encoding( $html, 'HTML-ENTITIES', 'UTF-8' ), LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
-
-	libxml_use_internal_errors( false );
-
-	// Remove script elements.
-	$scripts = $dom->getElementsByTagName( 'script' );
-	foreach ( $scripts as $script ) {
-		$script->parentNode->removeChild( $script ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-	}
-
-	// Remove style elements.
-	$styles = $dom->getElementsByTagName( 'style' );
-	foreach ( $styles as $style ) {
-		$style->parentNode->removeChild( $style ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-	}
-
-	// Get all elements in the DOMDocument.
-	$elements = $dom->getElementsByTagName( '*' );
-
-	// Loop through each element.
-	foreach ( $elements as $element ) {
-		// Remove the element if it is not in the allowed tags list.
-		$tag_name = strtolower( $element->tagName ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-
-		if ( ! isset( $allowed_tags[ $tag_name ] ) ) {
-			$element->parentNode->removeChild( $element ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-			continue;
-		}
-
-		// Get a list of attribute names for the current element.
-		$attribute_names = array();
-		foreach ( $element->attributes as $attr ) {
-			$attribute_names[] = $attr->name;
-		}
-
-		// Remove all attributes except the allowed ones.
-		foreach ( $attribute_names as $attribute_name ) {
-			if ( in_array( $attribute_name, $allowed_tags[ $tag_name ], true ) ) {
-				// If the attribute is 'href' for <a> tag, replace it with '#'.
-				if ( 'a' === $tag_name && 'href' === $attribute_name ) {
-					$element->setAttribute( 'href', '#' );
-				}
-
-				if ( 'style' === $attribute_name ) {
-					$style_value    = $element->getAttribute( 'style' );
-					$allowed_styles = array();
-
-					// Specify allowed styles for specific tags.
-					if ( 'p' === $tag_name ) {
-						$allowed_styles[] = 'text-align';
-					} elseif ( 'span' === $tag_name ) {
-						$allowed_styles[] = 'text-decoration';
-						$allowed_styles[] = 'color';
-					}
-
-					// Parse the current 'style' attribute and keep only allowed styles.
-					$style_array = array();
-					$styles      = explode( ';', $style_value );
-					foreach ( $styles as $style ) {
-						list($key, $value) = explode( ':', $style );
-						$key               = trim( $key );
-						if ( in_array( $key, $allowed_styles, true ) ) {
-							$style_array[] = "$key:$value";
-						}
-					}
-
-					// Set the modified 'style' attribute.
-					$element->setAttribute( 'style', implode( ';', $style_array ) );
-				}
+	// Replace or add href attribute in <a> tags.
+	$html = preg_replace_callback(
+		'/<a([^>]*)>/',
+		function ( $matches ) {
+			$attributes = $matches[1];
+			// Check if href attribute already exists.
+			if ( preg_match( '/\bhref\s*=\s*[\'"]([^\'"]*)[\'"]/', $attributes, $href_matches ) ) {
+				// Href attribute exists, replace its value with #.
+				$new_attributes = preg_replace( '/\bhref\s*=\s*[\'"][^\'"]*[\'"]/', 'href="#"', $attributes );
 			} else {
-				$element->removeAttribute( $attribute_name );
+				// Href attribute does not exist, add href="#".
+				$new_attributes = $attributes . ' href="#"';
 			}
-		}
+			// Return modified <a> tag.
+			return '<a' . $new_attributes . '>';
+		},
+		$html
+	);
 
-		// If <a> tag doesn't have an 'href' attribute, add 'href="#"'.
-		if ( 'a' === $tag_name && ! $element->hasAttribute( 'href' ) ) {
-			$element->setAttribute( 'href', '#' );
-		}
-	}
-
-	// Remove empty <p></p> tags.
-	$empty_paragraphs = $dom->getElementsByTagName( 'p' );
-	foreach ( $empty_paragraphs as $empty_paragraph ) {
-		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-		if ( '' === $empty_paragraph->nodeValue ) {
-			$empty_paragraph->parentNode->removeChild( $empty_paragraph );// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-		}
-	}
-
-	// Save the cleaned HTML.
-	$cleaned_html = $dom->saveHTML();
-
-	$cleaned_html = preg_replace( '/(<br>)+$/', '', $cleaned_html );
-	$cleaned_html = preg_replace( '/\n$/', '', $cleaned_html );
-
-	return $cleaned_html;
+	return $html;
 }
 
 /**
@@ -3795,9 +3720,10 @@ function wtai_get_image_template_current( $attachment_id, $product_id ) {
 /**
  * Get main image.
  *
- * @param int $product_id Product ID.
+ * @param int  $product_id Product ID.
+ * @param bool $is_premium Is premium.
  */
-function wtai_get_main_image( $product_id ) {
+function wtai_get_main_image( $product_id, $is_premium = false ) {
 	$is_checked = wtai_get_generation_featured_image_user_preference();
 
 	$checked = '';
@@ -3805,7 +3731,7 @@ function wtai_get_main_image( $product_id ) {
 		$checked = ' checked ';
 	}
 
-	if ( ! WTAI_PREMIUM ) {
+	if ( ! $is_premium ) {
 		$checked = '';
 	}
 
@@ -3813,7 +3739,7 @@ function wtai_get_main_image( $product_id ) {
 	$html              = '';
 
 	if ( $featured_image_id ) {
-		$fi_extra_class = WTAI_PREMIUM ? '' : 'wta-disable-premium-feature';
+		$fi_extra_class = $is_premium ? '' : 'wta-disable-premium-feature';
 
 		$premium_badge = '';
 		ob_start();
@@ -4220,7 +4146,7 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 							</div>
 							<div class="d-flex flex-dir-col">
 								<label>' . __( 'Comments', 'writetextai' ) . '</label>
-								<span class="comments">' . wp_kses_post( $comment ) . '</span>
+								<span class="comments">' . wp_kses_post( nl2br( $comment ) ) . '</span>
 
 								<input type="hidden" class="wta-ext-review-id" value="' . $id . '" />
 								<input type="hidden" class="wta-ext-review-status" value="' . $status . '" />
@@ -4388,11 +4314,11 @@ function wtai_product_alt_image_html( $product_id = 0, $product_images = array()
 				$transfer_button_class = ' disabled_button ';
 			}
 
-			if ( '' === $api_alt_text_id ) {
+			if ( '' === $api_alt_text_id || '' === $api_alt_text ) {
 				$transfer_button_class = ' disabled_button ';
 			}
 
-			if ( $current_alt_text === $api_alt_text ) {
+			if ( $current_alt_text === $api_alt_text && '' !== $api_alt_text ) {
 				// lets check if current value is same as api value, then lets disable.
 				$transfer_button_class = ' disabled_button ';
 				$is_transferred        = true;
@@ -4500,7 +4426,11 @@ function wtai_get_image_for_api_generation( $product_id = 0, $attachment_id = 0,
 
 	$save_fresh = true;
 	if ( $image_api_data && isset( $image_api_data['url'] ) ) {
-		$save_fresh = false;
+		if ( isset( $image_api_data['imageDataExpires'] ) && strtotime( $image_api_data['imageDataExpires'] ) < strtotime( current_time( 'mysql' ) ) ) {
+			$save_fresh = true;
+		} else {
+			$save_fresh = false;
+		}
 	}
 
 	// Save if image is modified.
@@ -4581,11 +4511,11 @@ function wtai_get_field_type_labels() {
  * Get available credit count.
  */
 function wtai_get_available_credit_count() {
-	$available_credits = 0;
+	$available_credits = '--';
 	$api_credits       = apply_filters( 'wtai_get_available_credits', array() );
 
-	if ( $api_credits && isset( $api_credits['totalCredits'] ) ) {
-		$available_credits = intval( $api_credits['totalCredits'] );
+	if ( $api_credits && isset( $api_credits['availableCredits'] ) ) {
+		$available_credits = intval( $api_credits['availableCredits'] );
 	}
 
 	return $available_credits;
@@ -4593,10 +4523,19 @@ function wtai_get_available_credit_count() {
 
 /**
  * Get available credit label.
+ *
+ * @param int $credit_count Credit count.
  */
-function wtai_get_available_credit_label() {
-	$credit_count = wtai_get_available_credit_count();
-	if ( $credit_count <= 1 ) {
+function wtai_get_available_credit_label( $credit_count = '--' ) {
+	if ( ! $credit_count || '--' === $credit_count ) {
+		$account_credit_details = wtai_get_account_credit_details();
+		$credit_count           = $account_credit_details['available_credits'];
+	}
+
+	if ( '--' === $credit_count ) {
+		/* translators: %s: Credit count */
+		$available_credits_label = sprintf( __( '%s credits available', 'writetextai' ), $credit_count );
+	} elseif ( $credit_count <= 1 ) {
 		/* translators: %s: Credit count */
 		$available_credits_label = sprintf( __( '%s credit available', 'writetextai' ), $credit_count );
 	} else {
@@ -4605,4 +4544,94 @@ function wtai_get_available_credit_label() {
 	}
 
 	return $available_credits_label;
+}
+
+/**
+ * Check if the current site language is EN.
+ */
+function wtai_is_current_locale_en() {
+	$current_language = apply_filters( 'wtai_language_code', get_locale() );
+
+	$is_en = false;
+	if ( $current_language ) {
+		$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
+		$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
+
+		$locale_array = explode( '-', $current_language );
+		$locale_lang  = $locale_array[0];
+
+		if ( 'en' === $locale_lang ) {
+			$is_en = true;
+		}
+	}
+
+	return $is_en;
+}
+
+/**
+ * Get account credit details.
+ *
+ * @param bool $refresh Refresh the data.
+ */
+function wtai_get_account_credit_details( $refresh = false ) {
+	$web_token = apply_filters( 'wtai_web_token', '' );
+
+	if ( ! $web_token ) {
+		return array();
+	}
+
+	$credit_transient = get_transient( 'wtai_account_credit_details' );
+
+	if ( ! $credit_transient || $refresh ) {
+		$settings = array(
+			'remote_url' => 'https://' . wtai_get_api_base_url() . '/text/Credit',
+		);
+		$headers  = array(
+			'Cache-Control' => 'no-cache',
+			'Authorization' => 'Bearer ' . $web_token,
+		);
+		$content  = apply_filters( 'wtai_get_data_via_api', array(), array(), $settings, $headers, 'GET' );
+
+		$result = array(
+			'is_premium'        => false,
+			'available_credits' => '--',
+			'total_credits'     => '--',
+		);
+		if ( 200 === intval( $content['http_header'] ) ) {
+			$content = json_decode( $content['result'], true );
+
+			if ( isset( $content['isPremium'] ) && ( 'true' === $content['isPremium'] || 1 === intval( $content['isPremium'] ) ) ) {
+				$result['is_premium'] = true;
+			}
+			if ( isset( $content['availableCredits'] ) ) {
+				$result['available_credits'] = $content['availableCredits'];
+			}
+			if ( isset( $content['totalCredits'] ) ) {
+				$result['total_credits'] = $content['totalCredits'];
+			}
+		}
+
+		set_transient( 'wtai_account_credit_details', $result, 10 );
+	} else {
+		$result = $credit_transient;
+	}
+
+	return $result;
+}
+
+/**
+ * Get review extension language.
+ */
+function wtai_get_review_extension_language() {
+	$lang_attributes = get_language_attributes();
+
+	$pattern = '/lang="([^"]*)"/'; // Regular expression pattern to match any string inside lang="".
+	preg_match( $pattern, $lang_attributes, $matches ); // Perform the regex match.
+
+	$language_code = '';
+	if ( isset( $matches[1] ) ) {
+		$language_code = $matches[1];
+	}
+
+	return $language_code;
 }

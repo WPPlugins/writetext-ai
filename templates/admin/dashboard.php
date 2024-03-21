@@ -213,7 +213,7 @@ $product_excerpt_length = array(
 					</div>';
 					echo wp_kses( $html, wtai_kses_allowed_html() );
 	?>
-	<div class="footer-modal d-flex <?php echo esc_attr( $bulk_cb_class ); ?>" >
+	<div class="footer-modal d-flex" >
 	
 		<label class="dont_show_bulk_generate_popup_label" for="dont_show_bulk_generate_popup">
 			<?php

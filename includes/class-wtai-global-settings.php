@@ -106,6 +106,9 @@ class WTAI_Global_Settings extends WTAI_Init {
 				'wtai_installation_product_excerpt_max',
 			);
 
+			$account_credit_details = wtai_get_account_credit_details( true );
+			$is_premium             = $account_credit_details['is_premium'];
+
 			foreach ( $fields as $field ) {
 				if ( 'wtai_installation_product_attr' === $field ) {
 					if ( isset( $_POST[ $field ] ) ) {
@@ -116,7 +119,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 						}
 
 						if ( $value ) {
-							if ( ! wtai_is_premium_account() ) {
+							if ( ! $is_premium ) {
 								// Find the key of the value.
 								$featured_image_key = array_search( 'wta-featured-product-image', $value ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
 

@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.4.3
-Stable tag: 1.20.7
+Stable tag: 1.20.8
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -138,6 +138,21 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Changelog ==
 
+= 1.20.8 2024-03-21 =
+
+* Add - Added Settings link in the plugins page.
+* Update - Minor label updates.
+* Update - Do not allow empty fields in saving and transfer of text types and alt images.
+* Update - Consider "imageDataExpires" in checking if image is already uploaded in the server.
+* Update - Updated the available credits display source of data to "availableCredits" instead of "totalCredits".
+* Update - Do not allow Transfer selected and Saving in single edit page when generation is ongoing.
+* Update - Review extension API calls should use WP language code instead of the mapped language codes.
+* Update - Optimize calls to /Credit endpoint used in checking the accounts available credit and if account is premium.
+* Fix - Fixed issue when hiding the bulk progress bar, the current ongoing progress is not displayed.
+* Fix - Fixed incorrect bulk popup message left after clicking the OK button of the bulk prgress bar in edit page.
+* Fix - Handling available credits display when an error is encountered while fetching the available credit limit.
+* Fix - Other minor UI fixes.
+
 = 1.20.7 2024-03-14 =
 
 * Update - Updated plugin root filename.
@@ -223,7 +238,7 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 * Fix - Various issues from QA related to coding standards.
 
-= 1.12.4 2024-01-24 =
+= 1.12.4 2024-01-22 =
 
 * Update - Additional WP and PHP coding standard updates.
 * Update - Update "Save" button disable state in product edit page should not consider if the field type is checked or not.
@@ -490,6 +505,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.20.7 =
+= 1.20.8 =
 
 Please upgrade, to ensure all plugin features works as expected.

@@ -29,6 +29,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 					$hide_other_settings  = ' display: none; ';
 					$hide_credit_settings = ' display: none; ';
 				}
+
+				$credit_count_label = '';
+				if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) && WTAI_CREDIT_ACCOUNT_DETAILS ) {
+					$credit_account_details = WTAI_CREDIT_ACCOUNT_DETAILS;
+					$available_credit_count = $credit_account_details['available_credits'];
+					$credit_count_label     = wtai_get_available_credit_label( $available_credit_count );
+				}
 				?>
 
 				<div class="wta-restore-global-settings-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
@@ -37,13 +44,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="wta-footer-separator wta-credit-info-separator" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
 				<div class="wta-credit-info-wrap" style="<?php echo esc_attr( $hide_credit_settings ); ?>" >
 					<div class="wta-credit-available-wrap" >
-						<span class="wta-credit-available" ><?php echo wp_kses_post( wtai_get_available_credit_label() ); ?></span>
+						<span class="wta-credit-available" ><?php echo wp_kses_post( $credit_count_label ); ?></span>
 					</div>
 					<div class="wta-footer-separator wta-footer-credit-available-separator"></div>
 					<div class="wta-credit-info-links-wrap" >
 						<a href="https://platform.writetext.ai/home#buy-credits" target="_blank" ><?php echo wp_kses_post( __( 'Top up', 'writetextai' ) ); ?></a>
 						<div class="wta-footer-separator light"></div>
-						<a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" ><?php echo wp_kses_post( __( 'How is credit cost calculated', 'writetextai' ) ); ?></a>
+						<a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" ><?php echo wp_kses_post( __( 'How credit cost is calculated', 'writetextai' ) ); ?></a>
 					</div>
 				</div>
 				

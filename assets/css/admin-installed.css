@@ -11060,7 +11060,7 @@ a#wta-restore-global-settings:focus {
 	content: "";
 	position: absolute;
 	width: 100%;
-	height: calc(100% + 50px);
+	height: 100vh;
 	background: #000;
 	opacity: 0.7;
     filter: alpha(opacity = 70);
@@ -11069,3 +11069,23 @@ a#wta-restore-global-settings:focus {
 	left: 0;
 }
 
+@media (max-width: 1620px) {
+	.wta-your-keyword-ideas{
+		padding-bottom: 60px;
+	}
+}
+
+@media (max-width: 720px) {
+	.wta-your-keyword-ideas{
+		padding-bottom: 120px;
+	}
+}
+
+.bulk-button-text.disabled-during-generation{
+	color: #a7aaad !important;
+	border-color: #dcdcde !important;
+	background: #f6f7f7 !important;
+	box-shadow: none!important;
+	cursor: default;
+	transform: none !important;
+}

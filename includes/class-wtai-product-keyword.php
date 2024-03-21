@@ -117,6 +117,8 @@ class WTAI_Product_Keyword extends WTAI_Init {
 	 * Process keyword text callback.
 	 */
 	public function process_keyword_text_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			$access               = 0;
@@ -222,6 +224,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 	 * Get keyword ideas callback.
 	 */
 	public function get_keyword_ideas_callback() {
+		define( 'WTAI_DOING_AJAX', true );
 
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
@@ -357,13 +360,19 @@ class WTAI_Product_Keyword extends WTAI_Init {
 				$access = 1;
 			}
 
-			$referrer   = wp_get_referer();
-			$is_premium = wtai_is_premium_account() ? '1' : '0';
+			$referrer = wp_get_referer();
+
+			$account_credit_details = wtai_get_account_credit_details( true );
+			$is_premium             = $account_credit_details['is_premium'];
+			$available_credit_count = $credit_account_details['available_credits'];
+
+			$is_premium             = $is_premium ? '1' : '0';
+			$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
 
 			$output = array(
 				'access'                 => $access,
 				'error'                  => $error,
-				'available_credit_label' => $refresh ? wtai_get_available_credit_label() : '',
+				'available_credit_label' => $available_credit_label,
 				'result'                 => array(
 					'keyword_ideas'            => $keyword_ideas_values,
 					'keyword_statistic_values' => $keyword_statistic_values,
@@ -395,7 +404,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 	 *
 	 * @return array
 	 */
-	public function get_keyword_values( $values = array(), $product_id, $type = '', $skip_first_record = true ) {
+	public function get_keyword_values( $values = array(), $product_id = 0, $type = '', $skip_first_record = true ) {
 		$metas        = array(
 			'wtai_keyword',
 			'wtai_keyword_ideas',
@@ -517,6 +526,8 @@ class WTAI_Product_Keyword extends WTAI_Init {
 	 * Get product title semantics
 	 */
 	public function get_product_title_semantic_keyword_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax       = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		$result        = array();
 		$message_token = '';
@@ -625,6 +636,8 @@ class WTAI_Product_Keyword extends WTAI_Init {
 	 * Get semantic keywords
 	 */
 	public function set_semantic_keyword_callback() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax       = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		$result        = array();
 		$message_token = '';

@@ -121,6 +121,8 @@ class WTAI_Installation extends WTAI_Init {
 	 * Get SEO process step
 	 */
 	public function get_process_seo_step() {
+		define( 'WTAI_DOING_AJAX', true );
+
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
 			// phpcs:ignore WordPress.Security.NonceVerification
@@ -185,9 +187,12 @@ class WTAI_Installation extends WTAI_Init {
 						update_option( 'wtai_installation_styles', sanitize_text_field( wp_unslash( $_POST['select_text_styles'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 					}
 
+					$account_credit_details = wtai_get_account_credit_details( true );
+					$is_premium             = $account_credit_details['is_premium'];
+
 					$select_product_attr = isset( $_POST['select_product_attr'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['select_product_attr'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 					if ( is_array( $select_product_attr ) ) {
-						if ( ! wtai_is_premium_account() ) {
+						if ( ! $is_premium ) {
 							// Find the key of the value.
 							$featured_image_key = array_search( 'wta-featured-product-image', $select_product_attr ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
 

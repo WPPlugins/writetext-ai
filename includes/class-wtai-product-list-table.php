@@ -119,7 +119,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		// Get date of last xxx days from today.
 		$last_no_activity = isset( $_GET['no_activity_days'] ) ? intval( $_GET['no_activity_days'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $last_no_activity ) && 'no_activity' === $_GET['writetext_status'] ) {
+		if ( isset( $last_no_activity ) && isset( $_GET['writetext_status'] ) && 'no_activity' === $_GET['writetext_status'] ) {
 			$filter_date_from                = gmdate( 'Y-m-d', strtotime( "-{$last_no_activity} days" ) );
 			$data_search['filter_date_from'] = $filter_date_from;
 
@@ -185,7 +185,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	 * @param int    $post_per_page Post per page.
 	 * @param int    $page_number Page number.
 	 */
-	public function wta_list_table_data( $order_by = '', $order = '', $search_term = array(), $post_per_page, $page_number = 0 ) {
+	public function wta_list_table_data( $order_by = '', $order = '', $search_term = array(), $post_per_page = 10, $page_number = 0 ) {
 		$paged = isset( $_GET['paged'] ) ? sanitize_text_field( wp_unslash( $_GET['paged'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
 
 		if ( $page_number ) {
@@ -906,10 +906,10 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			case 'wta_transfer_date':
 				$item_value = '';
 				if ( 'wta_generate_date' === $column_name ) {
-					$item_value = $item['wtai_generate_date'];
+					$item_value = isset( $item['wtai_generate_date'] ) ? $item['wtai_generate_date'] : '';
 				}
 				if ( 'wta_transfer_date' === $column_name ) {
-					$item_value = $item['wtai_transfer_date'];
+					$item_value = isset( $item['wtai_transfer_date'] ) ? $item['wtai_transfer_date'] : '';
 				}
 				$item_value = $item[ $column_name ];
 
@@ -942,12 +942,18 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		$user_transfer_product_ids = wtai_get_current_user_bulk_transfer_products();
 		$disabled                  = '';
 		$checked                   = '';
-		if ( is_array( $wp_pending_bulk_ids ) && in_array( $items['wta_id'], $wp_pending_bulk_ids, true ) ) {
+
+		// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
+		if ( is_array( $wp_pending_bulk_ids ) && in_array( $items['wta_id'], $wp_pending_bulk_ids ) ) {
 			$disabled = 'disabled';
-			if ( $user_bulk_product_ids && in_array( $items['wta_id'], $user_bulk_product_ids, true ) ) {
+
+			// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
+			if ( $user_bulk_product_ids && in_array( $items['wta_id'], $user_bulk_product_ids ) ) {
 				$checked = 'checked';
 			}
-			if ( $user_transfer_product_ids && in_array( $items['wta_id'], $user_transfer_product_ids, true ) ) {
+
+			// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
+			if ( $user_transfer_product_ids && in_array( $items['wta_id'], $user_transfer_product_ids ) ) {
 				$checked = 'checked';
 			}
 		}
@@ -1803,7 +1809,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	public function single_row( $item ) {
 		$wtai_pending_ids = $this->get_wtai_pending_ids();
 		$class            = '';
-		if ( is_array( $wtai_pending_ids ) && in_array( $item['wta_id'], $wtai_pending_ids, true ) ) {
+		// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
+		if ( is_array( $wtai_pending_ids ) && in_array( $item['wta_id'], $wtai_pending_ids ) ) {
 			$class = 'processing';
 		}
 

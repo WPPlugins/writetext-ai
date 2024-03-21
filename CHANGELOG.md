@@ -9,6 +9,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.20.8] - 2024-03-21
+
+### Added
+
+- Added Settings link in the plugins page.
+
+### Changed
+
+- Minor label updates.
+- Do not allow empty fields in saving and transfer of text types and alt images.
+- Consider "imageDataExpires" in checking if image is already uploaded in the server.
+- Updated the available credits display source of data to "availableCredits" instead of "totalCredits".
+- Do not allow Transfer selected and Saving in single edit page when generation is ongoing.
+- Review extension API calls should use WP language code instead of the mapped language codes.
+- Optimize calls to /Credit endpoint used in checking the accounts available credit and if account is premium.
+
+### Fixed
+
+- Fixed issue when hiding the bulk progress bar, the current ongoing progress is not displayed.
+- Fixed incorrect bulk popup message left after clicking the OK button of the bulk prgress bar in edit page.
+- Handling available credits display when an error is encountered while fetching the available credit limit.
+- Other minor UI fixes.
+
 ## [1.20.7] - 2024-03-14
 
 ### Changed
@@ -138,7 +161,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Various issues from QA related to coding standards.
 
-## [1.12.4] - 2024-01-24
+## [1.12.4] - 2024-01-22
 
 ### Changed
 

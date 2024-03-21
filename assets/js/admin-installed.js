@@ -596,6 +596,7 @@ jQuery(document).ready(function( $ ){
         editor.on('change keyup', function(){
             handle_save_button_state();
             handle_single_transfer_button_state();
+            bulk_transfer_button_behavior();
         });
 
         editor.on('keydown', function(e){
@@ -663,24 +664,47 @@ jQuery(document).ready(function( $ ){
 
             if( do_single_checking ){
                 if ( content.trim() != '' ) {
-                        var source_newvalue = $(this).find('.data-newtext').text();
-                        var source_origvalue = $(this).find('.data-origtext').text();
-                        var current_value = $(this).find('.current-value p').text() + '|';
+                    var source_newvalue = $(this).find('.data-newtext').text();
+                    var source_origvalue = $(this).find('.data-origtext').text();
+                    var current_value = $(this).find('.current-value p.text-message').text() + '|';
 
-                        //console.log('NEW: ' + source_newvalue);
-                        //console.log('ORIG: ' + source_origvalue);
-                        //console.log('CURRENT: ' + current_value);
-                        if ( source_origvalue === source_newvalue || ( current_value != '' && source_newvalue === current_value ) ) {
-                            $(this).find('.wta-single-transfer-btn').addClass('disabled_button');
-                        }
-                        else{
-                            //maybe enable the single transfer button
-                            $(this).find('.wta-single-transfer-btn').removeClass('disabled_button');
-                        }
+                    /*console.log('source_newvalue', source_newvalue);
+                    console.log('source_origvalue', source_origvalue);
+                    console.log('current_value', current_value);*/
+                    if ( source_origvalue === source_newvalue || ( current_value != '' && source_newvalue === current_value ) ) {
+                        $(this).find('.wta-single-transfer-btn').addClass('disabled_button');
+                    }
+                    else{
+                        //maybe enable the single transfer button
+                        $(this).find('.wta-single-transfer-btn').removeClass('disabled_button');
+                    }
                 }
                 else{
                     $(this).find('.wta-single-transfer-btn').addClass('disabled_button');
                 }
+            }
+            else{
+                var source_newvalue = $(this).find('.data-newtext').text();
+                var source_newvalue_stripped = removeLastPipe( $(this).find('.data-newtext').text() );
+                var source_origvalue = $(this).find('.data-origtext').text();
+                var current_value = $(this).find('.current-value p.text-message').text() + '|';
+
+                if( source_newvalue_stripped == '' ){
+                    $(this).find('.wta-single-transfer-btn').addClass('disabled_button');
+                }
+                else{
+                    if ( current_value != '' && source_newvalue === current_value ) {
+                        $(this).find('.wta-single-transfer-btn').addClass('disabled_button');
+                    }
+                    else{
+                        //maybe enable the single transfer button
+                        $(this).find('.wta-single-transfer-btn').removeClass('disabled_button');
+                    }
+                }
+
+                /*console.log('source_newvalue A', source_newvalue);
+                console.log('source_origvalue A', source_origvalue);
+                console.log('current_value A', current_value);*/
             }
 
             updateToolTipForTransferSingleButton( 1 );
@@ -736,12 +760,17 @@ jQuery(document).ready(function( $ ){
             var id = $(this).find('.columns-3').find('.wp_editor_trigger').attr('id');
             var cbChecked = $(this).find('.checkboxes').is(':checked');
             var editor = tinymce.get(id);
-            var content = editor.getContent();
+            var content = '';
+            try{
+                content = editor.getContent();
+            }
+            catch( err ){
+            }
            
             if ( content.trim() != '' && cbChecked && $(this).find('.wta-single-transfer-btn').hasClass('disabled_button') == false ) {
                 hasDataToTransfer = true;
             }
-            else if( cbChecked && $(this).find('.wta-single-transfer-btn').hasClass('has-data-to-transfer') ){
+            else if( content.trim() != '' && cbChecked && $(this).find('.wta-single-transfer-btn').hasClass('has-data-to-transfer') ){
                 hasDataToTransfer = true;
             }
         });
@@ -1925,7 +1954,6 @@ jQuery(document).ready(function( $ ){
             }
        // }
 
-        
         var hasRefProd = false;
         var hasRefProdCheck = false;
         if( rewriteText != '1'){    
@@ -2218,7 +2246,9 @@ jQuery(document).ready(function( $ ){
                 return;
             }
             
+            $('.loader-generate #preprocess-image-loader').remove();
             $('#preprocess-image-loader').hide();
+
             //added 2024.03.05
             $('#wpcontent').removeClass('preprocess-image');
 
@@ -2248,6 +2278,8 @@ jQuery(document).ready(function( $ ){
 
             $('.postbox.alt-writetext-metabox').attr('data-message', '');
             $('#product-generate-completed .loading-header-details').find('.alt-image-notice').html( '' );
+
+            handle_single_bulk_buttons( 'disable' );
 
             setTimeout(function() {
                 if ( $('#postbox-container-2').find('.wta_bulk_process').length || altimages.length > 0 ) {
@@ -2636,6 +2668,11 @@ jQuery(document).ready(function( $ ){
 
                                     $('.page-generate-all').attr('data-rewrite', '0');
 
+                                    handle_single_bulk_buttons( 'enable' );
+                                    handle_save_button_state();
+                                    handle_single_transfer_button_state();
+                                    bulk_transfer_button_behavior();
+
                                     if( $('input.customStyleRefprod').is(':checked') == false ){
                                         $('.generate-wrapper .button-primary.toggle').removeClass('disabled');
                                     }
@@ -2666,10 +2703,15 @@ jQuery(document).ready(function( $ ){
     });
 
    $(document).on('click', '.bulk-button-text', function(e) {
+    var button = $(this);
+    
+    if ( button.hasClass('disabled-during-generation') ){
+        return;
+    }
     
     $('#restore-global-setting-completed').hide();
 
-    var button = $(this);
+    
     if( $('#message-text-type-error.error').length ) {
         $('#message-text-type-error.error').remove();
     }
@@ -2723,12 +2765,31 @@ jQuery(document).ready(function( $ ){
                     source_val =  data_object.find('.columns-3').find('textarea').val();
                 }
 
-                hasChange = true;
-                fieldsToProcess.push( type );
+                hasChange = false;
+                if ( submittype == 'bulk_transfer' ){
+                    hasChange = true;
+                    fieldsToProcess.push( type );
+                }
+                else{
+                    hasChange = true;
+
+                    var source_newvalue = data_object.find('.data-newtext').text();
+                    var source_newvalue_stripped = removeLastPipe( data_object.find('.data-newtext').text() );
+                    var source_origvalue = data_object.find('.data-origtext').text();
+                    var current_value = data_object.find('.current-value p.text-message').text() + '|';
+
+                    /*console.log('save ' + type);
+                    console.log('source_newvalue ' + type, source_newvalue);
+                    console.log('current_value ' + type, current_value);
+                    console.log('are equal ' + type, areEqualIgnoringWhitespaceAndNewline( source_newvalue, current_value ));*/
+                    if( areEqualIgnoringWhitespaceAndNewline( source_newvalue, current_value ) == false && source_newvalue_stripped != '' ){
+                        fieldsToProcess.push( type );
+                    }
+                }
 
                 updateHiddentext(id);
 
-                if ( submittype == 'bulk_transfer' && source_val == '' ){
+                if ( source_val == '' ){
                     hasChange = false;
                 }
 
@@ -2745,15 +2806,24 @@ jQuery(document).ready(function( $ ){
         var offset = date.getTimezoneOffset();
         
         var api_publish = 0;
+        var do_process = false;
         if ( submittype == 'bulk_transfer' ){
             api_publish = 1;
+
+            if( $('#postbox-container-2 .writetext-metabox .checkboxes:checked').length > 0 ){
+                do_process = true;
+            }
         } else {
             api_publish = 0;
+
+            do_process = true;
         }
-      
+
+        console.log('fieldsToProcess', fieldsToProcess);
+     
         //Save / Transfer normal text types
         //temp disable for testing
-        if( values != null && $('#postbox-container-2 .writetext-metabox .checkboxes:checked').length > 0 ){      
+        if( values != null && do_process ){      
        
             $.ajax({
             type: 'POST',
@@ -2824,6 +2894,7 @@ jQuery(document).ready(function( $ ){
                                         }
                                         else{
                                             generatedText = htmlContent.replace(/\n/g, '<br>');
+                                            generatedText = removeLastBR( generatedText );
                                         }
 
                                         var generatedCharCount = 0;
@@ -2865,7 +2936,7 @@ jQuery(document).ready(function( $ ){
                                     $('#save-action .bulk-button-text').addClass('disabled');
                                 }
                                 else{
-
+                                   
                                 } 
 
                                 if(submittype == 'bulk_generated'){
@@ -2983,6 +3054,11 @@ jQuery(document).ready(function( $ ){
                                 data_object.find('.wta-single-transfer-btn').addClass('disabled_button');
                                 data_object.find('.wta-single-transfer-btn').removeClass('has-data-to-transfer');
 
+                                // Trigger Done of extension review if there is any
+                                if( data_object.find('.wta-submit-extension-review-btn').length ){
+                                    data_object.find('.wta-submit-extension-review-btn').trigger('click');
+                                }
+                                
                                 // hide review status flags
                                 data_object.find('.wta-status-postheader .wta-status-label.rewrite .wta-extension-review-comment-form').html( '' );
                                 data_object.find('.wta-status-postheader .wta-status-label.rewrite .wta-extension-review-label').html('');
@@ -3016,9 +3092,14 @@ jQuery(document).ready(function( $ ){
                         if ( data_object.hasClass('metabox-update') ) {
                             data_object.removeClass('metabox-update');
                         }
+
+                        data_object.removeClass('disabled_click');
+
+                        console.log('remove disabled click');
                     }); 
 
                     //bulk transfer button behavior
+                    //handle_single_transfer_button_state();
                     bulk_transfer_button_behavior();
                 }
             }); 
@@ -3051,7 +3132,7 @@ jQuery(document).ready(function( $ ){
                 var text_id = data_object.find('.wta-api-data-image_alt_text_id').val();
                 var alt_text = data_object.find('.wp_editor_setup_alt').val();
 
-                if( saveField && text_id != '' ){
+                if( saveField && text_id != '' && alt_text != '' ){
                     var value = {
                         attachment_id: attachment_id,
                         text_id: text_id,
@@ -4067,6 +4148,8 @@ $(document).on('click', '.cwe-action-button', function(e){
             return;
         }
 
+        handle_single_bulk_buttons( 'enable' );
+
         $('#preprocess-image-loader').hide();
         //added 2024.03.05
         $('#wpcontent').removeClass('preprocess-image');
@@ -4745,6 +4828,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                             
                             generatedText = res.result[type].replace(/\n/g, '<br>');
                             wpGeneratedText = res.result[type+'_value'].replace(/\n/g, '<br>');
+                            wpGeneratedText = removeLastBR( wpGeneratedText );
 
                             updateHiddentext(id);
 
@@ -4923,6 +5007,12 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                     $(this).find('.current-value-wrapper .wta-static-count-display .char-count').text( textLengthAlt );
                     $(this).find('.current-value-wrapper .wta-static-count-display .word-count').text( wordsLengthAlt );
+
+                    if( alt_text == '' ){
+                        $(this).find('.wta-generated-status-label').html( WTAI_OBJ.notGeneratedStatusText );
+                        $(this).find('.wta-alt-transferred-status-label').addClass('hide-not-transferred-label');
+                        $(this).find('.wta-single-transfer-btn').addClass('disabled_button');
+                    }
                 });
 
                 $('.postbox.alt-writetext-metabox').removeClass('has-image');
@@ -4939,6 +5029,7 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                 rewrite_toggle_credit_behavior(); //set credit count for rewrite
 
+                handle_single_transfer_button_state();
                 bulk_transfer_button_behavior(); //state for transfer bulk button single
 
                 initializeToolTipForSingleTransferButtons();
@@ -5192,8 +5283,6 @@ $(document).on('click', '.cwe-action-button', function(e){
                 
                 $('.global-loader').removeClass('is-active');
                 $('.ai-logo').removeClass('hide');
-                
-               
             }   
         });
     });
@@ -5207,6 +5296,13 @@ $(document).on('click', '.cwe-action-button', function(e){
                 $('#loader-estimated-time').find('.bulk-popup-wrapper').addClass('hidden');
                 $('#loader-estimated-time').addClass('no-pad-top');
             }
+
+            if( $('.loading-estimate-time-container').length <= 0 ){
+                $('#loader-estimated-time').hide();
+            }
+            if( $('#loader-estimated-time .bulk-popup-wrapper .wta-job-list-wrapper').html().trim() == '' ){
+                $('#loader-estimated-time').hide();
+            }
         } else {
             if( $('.loading-estimate-time-container').length <= 0 ){
                 $('#loader-estimated-time').hide();
@@ -5214,9 +5310,7 @@ $(document).on('click', '.cwe-action-button', function(e){
             if( $('#loader-estimated-time .bulk-popup-wrapper .wta-job-list-wrapper').html().trim() == '' ){
                 $('#loader-estimated-time').hide();
             }
-    
         }
-
     }
 
     $(document).on('click', '.bulk-generate-cancel', function(e){
@@ -6367,6 +6461,8 @@ $(document).on('click', '.cwe-action-button', function(e){
         if( $('.wta-bulk-generate-error').length ){
             $('.wta-bulk-generate-error').remove();
         }
+
+        $('#product-generate-completed-bulk').hide();
         
         event_btn.prop('disabled', true);
 
@@ -6550,6 +6646,8 @@ $(document).on('click', '.cwe-action-button', function(e){
             return;
         }
 
+        $('#loader-estimated-time #preprocess-image-loader').remove();
+
         console.log('hasAltTextSelected ' + hasAltTextSelected + ' altimages ' + altimages + ' includeFeaturedImage ' + includeFeaturedImage );
 
         if ( ! no_error ){
@@ -6576,7 +6674,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                 maybe_display_featured_image_tooltip( false );
 
                 var loaderEstimatedTime = $('#loader-estimated-time');
-                var preprocessImageLoader = $('#preprocess-image-loader');
+                var preprocessImageLoader = $('#preprocess-image-loader');               
 
                 // Check if both elements exist
                 if (preprocessImageLoader.length > 0 && loaderEstimatedTime.length > 0) {
@@ -6899,6 +6997,7 @@ $(document).on('click', '.cwe-action-button', function(e){
         handle_single_transfer_button_state();
         record_preselected_field_types();
         handle_generate_button_state();
+        bulk_transfer_button_behavior();
     });
 
     //Image alt text checkbox
@@ -6995,9 +7094,9 @@ $(document).on('click', '.cwe-action-button', function(e){
         $('.product-generate-completed-popup .wtai-notif-error-altimage-fields').removeClass('shown');
         $('.product-generate-completed-popup .wtai-notif-error-wrap .wtai-notif-error-text-fields .wtai-notif-error-text-field' ).removeClass('shown');
 
+        $('.loader-generate #preprocess-image-loader').remove();
+        $('#preprocess-image-loader, .preprocess-image-loader').hide();
         if (  status == 'show' ) {
-            $('#preprocess-image-loader').hide();
-            
             if( window.altImageIdsError && window.altImageIdsError.length > 0 ){
                 errorData.push( { type : 'alt_text', message : '' } );
                 
@@ -7141,6 +7240,8 @@ $(document).on('click', '.cwe-action-button', function(e){
             //maybe disable generate buttons
             maybeDisableBulkButtons();
 
+            handle_single_bulk_buttons( 'enable' );
+            
             var prod_ids  = $('.wp-list-table').attr('data-ids');
 
             if ( prod_ids ){
@@ -8059,12 +8160,20 @@ $(document).on('click', '.cwe-action-button', function(e){
         window.open(product_url, '_blank');
     };
 
+    function removeLastPipe(str) {
+        if (str.endsWith('|')) {
+            return str.slice(0, str.lastIndexOf('|'));
+        }
+        return str;
+    }
+
     function checkChanges( checkType ) {
         var number_of_changes_unsave = 0;
         $('#postbox-container-2').find('.writetext-metabox').each(
             function(){
                 var parentdiv =  $(this);
                 var source_newvalue = parentdiv.find('.data-newtext').html();
+                var source_newvalue_stripped = removeLastPipe( parentdiv.find('.data-newtext').text() );
                 var source_origvalue = parentdiv.find('.data-origtext').html();
 
                 var addChange = true;
@@ -8080,7 +8189,9 @@ $(document).on('click', '.cwe-action-button', function(e){
                 if( addChange ){
                     if ( source_origvalue === source_newvalue ) {
                     } else {
-                        number_of_changes_unsave++;
+                        if( source_newvalue_stripped != '' ){
+                            number_of_changes_unsave++;
+                        }
                     }
                 }
             }
@@ -8092,17 +8203,21 @@ $(document).on('click', '.cwe-action-button', function(e){
                 function(){
                     var parentdiv =  $(this);
                     var source_newvalue = parentdiv.find('.data-newtext').html();
+                    var source_newvalue_stripped = removeLastPipe( parentdiv.find('.data-newtext').html() );
                     var source_origvalue = parentdiv.find('.data-origtext').html();
     
                     var addChange = true;
 
-                    //console.log('change orig: ' + source_origvalue);
-                    //console.log('change newv: ' + source_newvalue);
+                    /*console.log('source_newvalue', source_newvalue);
+                    console.log('source_newvalue_stripped', source_newvalue_stripped);
+                    console.log('source_origvalue', source_origvalue);*/
                        
                     if( addChange ){
                         if ( source_origvalue === source_newvalue ) {
                         } else {
-                            number_of_changes_unsave++;
+                            if( source_newvalue_stripped != '' ){
+                                number_of_changes_unsave++;
+                            }
                         }
                     }
                 }
@@ -9559,6 +9674,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                                         
                                         generatedText = res.result[type].replace(/\n/g, '<br>');
                                         wpGeneratedText = res.result[type+'_value'].replace(/\n/g, '<br>');
+                                        wpGeneratedText = removeLastBR( wpGeneratedText );
 
                                         updateHiddentext(id);
 
@@ -10399,8 +10515,6 @@ $(document).on('click', '.cwe-action-button', function(e){
 
     $(document).on('click', '.loading-actions-show-hide-cta', function(e){
         e.preventDefault();
-
-        restartPollBackgroundTimer();
 
         var type = $(this).attr('data-type');
         if( type == 'show' ){
@@ -12991,7 +13105,7 @@ $(document).on('click', '.cwe-action-button', function(e){
     }
 
     function display_language_translation_ongoing_message(){
-        if( WTAI_OBJ.translation_ongoing == '1' ){        
+        if( WTAI_OBJ.translation_ongoing == '1' && WTAI_OBJ.isCurrentLocaleEN != '1' ){        
             setTimeout(() => {
                 if ( $('.writetext-table-list-wrapper' ).find('#wta-language-translation-ongoing-notice').length > 0  ){
                     $('.writetext-table-list-wrapper' ).find('#wta-language-translation-ongoing-notice').remove();
@@ -13310,6 +13424,12 @@ $(document).on('click', '.cwe-action-button', function(e){
                     fieldsToProcess.push( type );
                 }
 
+                //hasChange = true;
+                //fieldsToProcess.push( type );
+
+                /*console.log('source_val', source_val);
+                console.log(' disabled ' + type, data_object.find('.wta-single-transfer-btn').hasClass('disabled_button'));*/
+
                 updateHiddentext(id);
 
                 if ( hasChange && source_val && data_object.find('.columns-3').find('input[type="hidden"]').attr('value') ) {
@@ -13399,6 +13519,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                                     }
                                     else{
                                         generatedText = htmlContent.replace(/\n/g, '<br>');
+                                        generatedText = removeLastBR( generatedText );
                                     }
 
                                     var generatedCharCount = 0;
@@ -13501,9 +13622,16 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                     data_object.removeClass('disabled_click');
 
+                   
+
                     data_object.find('.wta-transferred-status-label').hide();
                     data_object.find('.wta-single-transfer-btn').addClass('disabled_button');
                     data_object.find('.wta-single-transfer-btn').removeClass('has-data-to-transfer');
+
+                    // Trigger Done of extension review if there is any
+                    if( submittype == 'bulk_transfer' && data_object.find('.wta-submit-extension-review-btn').length ){
+                        data_object.find('.wta-submit-extension-review-btn').trigger('click');
+                    }
 
                     // hide review status
                     data_object.find('.wta-status-postheader .wta-status-label.rewrite .wta-extension-review-comment-form').html( '' );
@@ -13511,6 +13639,8 @@ $(document).on('click', '.cwe-action-button', function(e){
                     data_object.find('.wta-status-postheader .wta-status-label.rewrite').addClass('hidden');
 
                     updateToolTipForTransferSingleButton( 1 );
+
+                    
                 }); 
 
                 $('#postbox-container-2').find('.writetext-metabox' + type).each( function(){
@@ -13525,7 +13655,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                 bulk_transfer_button_behavior();
                 handle_save_button_state();
             }
-        }); 
+        });         
     });
 
     $(document).on('click', '.single-transfer-btn-wrapper button.wta-single-transfer-alt-btn', function(){
@@ -13556,21 +13686,23 @@ $(document).on('click', '.cwe-action-button', function(e){
         var product_id = $(this).attr('data-product-id');
         var text_id = $(this).attr('data-id');
         var alt_text = data_object.find('.wp_editor_setup_alt').val();
-        
-        var values = [];
-        var value = {
-            attachment_id: attachment_id,
-            text_id: text_id,
-            alt_text: alt_text,
+
+        if( alt_text != '' ){
+            var values = [];
+            var value = {
+                attachment_id: attachment_id,
+                text_id: text_id,
+                alt_text: alt_text,
+            }
+            values.push(value);
+
+            console.log("do alt text transfer single >> " + attachment_id + " >> " + product_id + ' >> ' + text_id);
+            
+            var api_publish = 1;
+            var submittype = 'transfer';
+
+            handle_alt_text_save_and_transfer( product_id, values, api_publish, submittype );
         }
-        values.push(value);
-
-        console.log("do alt text transfer single >> " + attachment_id + " >> " + product_id + ' >> ' + text_id);
-        
-        var api_publish = 1;
-        var submittype = 'transfer';
-
-        handle_alt_text_save_and_transfer( product_id, values, api_publish, submittype );
     });
 
     function handle_alt_text_save_and_transfer( product_id, values, api_publish, submittype ){
@@ -15090,7 +15222,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                             alt_data = data.results[image_id];
                         }
 
-                        if( meta_object.hasClass('wta-error-upload') == false && alt_data != null ){
+                        if( meta_object.hasClass('wta-error-upload') == false && alt_data != null && alt_data.altText != null ){
                             var alt_text = alt_data.altText.value;
                             var api_id = alt_data.altText.id;
 
@@ -15277,4 +15409,32 @@ $(document).on('click', '.cwe-action-button', function(e){
         $('.wp-table-list-filter #wta-filter-search').val( search_text );
         $('.wp-table-list-filter').submit();
     }
+
+    function removeLastBR(str) {
+        var lastIndex = str.lastIndexOf("<br>");
+        if (lastIndex !== -1) {
+            return str.slice(0, lastIndex) + str.slice(lastIndex + 4);
+        } else {
+            return str;
+        }
+    }
+
+    function areEqualIgnoringWhitespaceAndNewline(str1, str2) {
+        // Remove all whitespace and newline characters from both strings
+        const cleanStr1 = str1.replace(/[\s\n]/g, '');
+        const cleanStr2 = str2.replace(/[\s\n]/g, '');
+    
+        // Compare the cleaned strings
+        return cleanStr1 === cleanStr2;
+    }
+    
+    function handle_single_bulk_buttons( state ){
+        if( state == 'disable' ){
+            $('.submitbox .bulk-button-text').addClass('disabled-during-generation');
+        }
+        else{
+            $('.submitbox .bulk-button-text').removeClass('disabled-during-generation');
+        }
+    }
 });
+
