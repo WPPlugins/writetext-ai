@@ -147,7 +147,13 @@ class WTAI_Init {
 		if ( ! is_array( $product_ids ) && ! empty( $product_ids ) ) {
 			$product_ids = ( strpos( $product_ids, ',' ) !== false ) ? explode( ',', $product_ids ) : array( $product_ids );
 		}
+
+		if ( is_array( $product_ids ) ) {
+			$product_ids = array_filter( $product_ids );
+		}
+
 		if ( is_array( $product_ids ) && ! empty( $product_ids ) ) {
+
 			foreach ( $product_ids as $product_id ) {
 				if ( function_exists( 'pll_get_post_language' ) ) {
 					$language = pll_get_post_language( $product_id, 'locale' );
@@ -171,6 +177,7 @@ class WTAI_Init {
 					return $language;
 				} else {
 					$wpml_language_code = apply_filters( 'wpml_post_language_details', null, $product_id );
+
 					if ( ! is_wp_error( $wpml_language_code ) && isset( $wpml_language_code['locale'] ) && $wpml_language_code['locale'] ) {
 
 						$language = str_replace( '_', '-', str_replace( '_formal', '', $wpml_language_code['locale'] ) );
@@ -1222,8 +1229,13 @@ class WTAI_Init {
 		$new_actions = array();
 
 		if ( WTAI_PLUGIN_BASENAME . '/writetext-ai.php' === $plugin_file ) {
+			$settings_url = admin_url( 'admin.php?page=write-text-ai' );
+			if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && ! wta_is_token_expired() && wtai_has_api_base_url() ) {
+				$settings_url = admin_url( 'admin.php?page=write-text-ai-settings' );
+			}
+
 			/* translators: %s: settings url */
-			$new_actions['wtai_settings'] = sprintf( __( '<a href="%s">Settings</a>', 'comment-limiter' ), esc_url( admin_url( 'admin.php?page=write-text-ai-settings' ) ) );
+			$new_actions['wtai_settings'] = sprintf( __( '<a href="%s">Settings</a>', 'comment-limiter' ), esc_url( $settings_url ) );
 		}
 
 		return array_merge( $new_actions, $actions );

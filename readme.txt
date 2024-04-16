@@ -4,12 +4,13 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.4.3
-Stable tag: 1.20.8
+Stable tag: 1.20.9
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 WC requires at least: 7.0.0
 
+Copyright © 1902 Software Development Corporation
 WriteText.ai lets you generate product descriptions and SEO texts right inside WordPress. No more import-export for your AI-generated text.
 
 == Description ==
@@ -65,9 +66,21 @@ The user must have a valid account at [https://platform.writetext.ai](https://pl
 SignalR is a third-party JS file that is used to send asynchronous notifications. In WriteText.ai, this is in the form of streaming text to the user as soon as the generation starts while the rest of the text is still being processed and received.
 This is used to improve the user experience by providing a visual signal that progress is being made (i.e., via streaming the text) while text generation is not yet fully finished and to display notifications for certain bulk actions.
 
-The user only needs their WriteText.ai account at [https://platform.writetext.ai](https://platform.writetext.ai) in order to connect to this service. [https://raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE](raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE) points to the license text for SignalR and is required to be included in the plugin as part of the license conditions.
+The user only needs their WriteText.ai account at [https://platform.writetext.ai](https://platform.writetext.ai) in order to connect to this service. [raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE](https://raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE) points to the license text for SignalR and is required to be included in the plugin as part of the license conditions.
 
 == Installation ==
+= Minimum Requirements =
+
+* WordPress 6.0 or later. Tested up to 6.4.3.
+* PHP version 7.4 or later.
+* WooCommerce 7.0.0 or later. Tested up to 8.7.0.
+* Yoast SEO 20.7 or later. Tested up to 22.3.
+* All in One SEO 4.3.9 or later.
+* Rank Math SEO 1.0.114 or later.
+* Polylang 3.3.2 or later.
+* WPML Multilingual CMS 4.6.2 or later.
+
+= Setup =
 
 You can also view this guide with screenshots in our page: [https://writetext.ai/how-to-install-woocommerce](https://writetext.ai/how-to-install-woocommerce).
 
@@ -137,6 +150,19 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.20.9 2024-03-26 =
+
+* Add - Added wtai verification meta for security purposes.
+* Update - Tested with latest version of WordPress 6.4.3, Yoast SEO 22.3 and WooCommerce 8.7.0.
+* Update - Last edited date, last transferred date, history dates and review date should display in server timezone and format.
+* Fix - Tagging of extension review as Done during transfer for both bulk and single for some languages.
+* Fix - Formatting issue of transferred meta title, meta desc and open graph wherein breaks and new line was removed.
+* Fix - Credit not updating real time when only generating, rewriting, generating with reference product for only one field.
+* Fix - Fix wrong field generation status for first time generated texts.
+* Fix - Plugins > Setting link should go to setup page if setup is not yet done.
+* Fix - If newly setup plugin, the "select all" checbox in edit page is not selected by default.
+* Fix - Various minor UI issues.
 
 = 1.20.8 2024-03-21 =
 
@@ -505,6 +531,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.20.8 =
+= 1.20.9 =
 
 Please upgrade, to ensure all plugin features works as expected.

@@ -2422,6 +2422,7 @@ jQuery(document).ready(function( $ ){
                                             });
 
                                             if( altimages.length > 0 ){
+                                                $('.wta-image-alt-metabox').removeClass('loading');
                                                 $('.wta-image-alt-metabox').removeClass('wta_bulk_complete');
                                                 $('.alt-writetext-metabox .postbox-header .checkboxes').prop('disabled', false);
                                                 $('.alt-writetext-metabox').removeClass('disabled_click');
@@ -2431,7 +2432,7 @@ jQuery(document).ready(function( $ ){
 
                                                 console.log('error image premium to free ' + altimages.join(','));
 
-                                                fetchFreshImageAltTextFromAPI( altimages.join(','), '0' );                                                
+                                                fetchFreshImageAltTextFromAPI( altimages.join(','), '0', '1' );                                                
                                             }
 
                                             $('#preprocess-image-loader').hide();
@@ -2731,6 +2732,7 @@ jQuery(document).ready(function( $ ){
         var values = {};
         var ids = {};
         var fieldsToProcess = [];
+        var hasDataToProcess = false;
         $('#postbox-container-2').find('.writetext-metabox').each( function(){
             var data_object = $(this);
 
@@ -2798,6 +2800,8 @@ jQuery(document).ready(function( $ ){
                     values[type] = source_val;
 
                     data_object.addClass('disabled_click');
+
+                    hasDataToProcess = true;
                 }
             }           
         }); 
@@ -2819,11 +2823,29 @@ jQuery(document).ready(function( $ ){
             do_process = true;
         }
 
+        console.log('values ' + values.length, values);
         console.log('fieldsToProcess', fieldsToProcess);
+
+        /*if( values == null ){
+            do_process = false;
+        }
+        else{
+            if( values.length === undefined ){
+                do_process = false;
+                console.log('values is not an array');
+            }
+            if( values.length <= 0 ){
+                do_process = false;
+            }
+        }*/
+
+        if( hasDataToProcess ){
+            do_process = true;
+        }
      
         //Save / Transfer normal text types
         //temp disable for testing
-        if( values != null && do_process ){      
+        if( do_process ){      
        
             $.ajax({
             type: 'POST',
@@ -2893,7 +2915,8 @@ jQuery(document).ready(function( $ ){
                                             generatedText = htmlContent;
                                         }
                                         else{
-                                            generatedText = htmlContent.replace(/\n/g, '<br>');
+                                            //generatedText = htmlContent.replace(/\n/g, '<br>');
+                                            generatedText = htmlContent;
                                             generatedText = removeLastBR( generatedText );
                                         }
 
@@ -3053,11 +3076,6 @@ jQuery(document).ready(function( $ ){
                                 data_object.find('.wta-transferred-status-label').hide();
                                 data_object.find('.wta-single-transfer-btn').addClass('disabled_button');
                                 data_object.find('.wta-single-transfer-btn').removeClass('has-data-to-transfer');
-
-                                // Trigger Done of extension review if there is any
-                                if( data_object.find('.wta-submit-extension-review-btn').length ){
-                                    data_object.find('.wta-submit-extension-review-btn').trigger('click');
-                                }
                                 
                                 // hide review status flags
                                 data_object.find('.wta-status-postheader .wta-status-label.rewrite .wta-extension-review-comment-form').html( '' );
@@ -3469,7 +3487,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                     });
                 }, 300);
             
-                getDataPerProductBlockInit( post_id );
+                getDataPerProductBlockInit( post_id, 1 );
                 bulk_transfer_button_behavior();
                 break;
             case 'generate':
@@ -3713,7 +3731,7 @@ $(document).on('click', '.cwe-action-button', function(e){
             }
         });
         
-        getDataPerProductBlockInit( post_id );
+        getDataPerProductBlockInit( post_id, 0 );
         e.preventDefault();
     });
    
@@ -4545,7 +4563,7 @@ $(document).on('click', '.cwe-action-button', function(e){
         }
     };
 
-    function getDataPerProductBlockInit( post_id ){        
+    function getDataPerProductBlockInit( post_id, refresh_credits = 1 ){        
         removeHighlightkeywords();
 
         initializeToolTipForGenerateFilter();
@@ -4565,7 +4583,8 @@ $(document).on('click', '.cwe-action-button', function(e){
             url: WTAI_OBJ.ajax_url,
             data: {
                 action: 'wtai_single_product_data_text',
-                product_id: post_id
+                product_id: post_id,
+                refresh_credits : refresh_credits,
             },
             success: function(res){
                 var is_premium = res.result.is_premium;
@@ -4807,14 +4826,18 @@ $(document).on('click', '.cwe-action-button', function(e){
                     var generatedText = '';
                     var wpGeneratedText = '';
                     var id = '';
+                    var editorTinyMCEGeneratedText = '';
 
                     switch( type ){
                         case 'product_description':
                         case 'product_excerpt':
                             id = data_object.find('.columns-3').find('.wp_editor_setup').attr('id');
                             if( tinymce.get(id) ) {
-                             tinymce.get(id).setContent( res.result[type] );
+                                tinymce.get(id).setContent( res.result[type] );
+
+                                editorTinyMCEGeneratedText = tinymce.get(id).getContent({format: 'text'});
                             }
+
                             generatedText = res.result[type];
                             wpGeneratedText = res.result[type+'_value'];
 
@@ -4823,11 +4846,18 @@ $(document).on('click', '.cwe-action-button', function(e){
                         default:
                             id = data_object.find('.columns-3').find('.wp_editor_setup_others').attr('id');
                             if( tinymce.get(id) ) {
-                                tinymce.get(id).setContent( res.result[type].replace(/\n/g, '<br>') );
+                                tinymce.get(id).setContent( res.result[type] );
+
+                                editorTinyMCEGeneratedText = tinymce.get(id).getContent({format: 'text'});
                             }
+
+
                             
-                            generatedText = res.result[type].replace(/\n/g, '<br>');
-                            wpGeneratedText = res.result[type+'_value'].replace(/\n/g, '<br>');
+                            generatedText = res.result[type];
+                            generatedText = removeLastBR( generatedText );
+
+                            //wpGeneratedText = res.result[type+'_value'].replace(/\n/g, '<br>');
+                            wpGeneratedText = res.result[type+'_value'];
                             wpGeneratedText = removeLastBR( wpGeneratedText );
 
                             updateHiddentext(id);
@@ -4860,7 +4890,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                         data_object.find('.wta-api-data-'+type).parent().find('.char-counting').html(texthtml);
                     }
 
-                    typeCountMessage( type, generatedText );
+                    typeCountMessage( type, editorTinyMCEGeneratedText );
 
                     var words = res.result[type+'_value_words_count'];
                     words = '<span class="word-count">'+WTAI_OBJ.words.replace('%words%', words)+'</span>';
@@ -4875,11 +4905,13 @@ $(document).on('click', '.cwe-action-button', function(e){
                     data_object.find('.wta-api-data-'+type+'_id').val(res.result[type+'_id']);
                     data_object.find('.wta-api-data-'+type+'_value').html(wpGeneratedText);
 
+                    var platform_string_length = data_object.find('.current-value .text-message').text().trim().length;
+
                     //field product status
                     data_object.find('.wta-field-product-status').html(res.result['field_product_status']);
 
                     //display character and word count                   
-                    data_object.find('.wta-static-count-display .char-count').html(res.result[type+'_platform_string_count']);
+                    data_object.find('.wta-static-count-display .char-count').html(platform_string_length);
                     data_object.find('.wta-static-count-display .char-count').attr('char-count-credit', res.result[type+'_platform_string_count_for_credit']);
                     data_object.find('.wta-static-count-display .word-count').html(res.result[type+'_platform_words_count']);
                     
@@ -5745,9 +5777,6 @@ $(document).on('click', '.cwe-action-button', function(e){
                     $('#generate-bulk-btn .credLabel').text( credLabel );
                 }
 
-                // Lets refresh the bulk reference list.
-                setDynamicBulkReferenceProducts();
-
                 setTimeout(function() {
                     load_bulk_generate_filter_tooltip();
                 }, 100);
@@ -5765,6 +5794,22 @@ $(document).on('click', '.cwe-action-button', function(e){
                 tb_show('<h2>'+$(element).data('title')+'</h2><p class="wtai-bulk-message-notice" >'+bulk_message+'</p>','#TB_inline?&width=1090&inlineId='+$(element).data('modal'));
                 
                 $('#TB_window').addClass('modal_generate');
+
+                setTimeout(function() {
+                    if( $('.bulkcustomStyleRefprod').is(':checked') && $('select.bulkcustomStyleRefprodsel').val() == '' ){
+                        $('.bulkcustomStyleRefprod').trigger('click');
+                    }
+
+                    var refreshReferenceProducts = true;
+                    if( $('.bulkcustomStyleRefprod').is(':checked') ){
+                        refreshReferenceProducts = false;
+                    }
+
+                    if( refreshReferenceProducts ){
+                        // Lets refresh the bulk reference list.
+                        setDynamicBulkReferenceProducts();
+                    }
+                }, 50);
             }
            
         } else {
@@ -7365,7 +7410,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                     }
                 });
 
-                getDataPerProductBlockInit( product_id_now );
+                getDataPerProductBlockInit( product_id_now, 1 );
             }
         }
     }
@@ -7837,7 +7882,7 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                 updateHiddentext(elemId);
 
-                fetchFreshTextFromAPI( post_id, type, true, 1 );
+                fetchFreshTextFromAPI( post_id, type, true, 1, 0, 1, 1 );
 
                 maybeDisableBulkButtons();
 
@@ -7858,6 +7903,9 @@ $(document).on('click', '.cwe-action-button', function(e){
                     $('#' + elemId).closest('.wta_bulk_process').find('.wta-single-transfer-btn').addClass('disabled_button');
                     $('#' + elemId).closest('.wta_bulk_process').find('.wta-single-transfer-btn').removeClass('has-data-to-transfer');
                     $('#' + elemId).closest('.wta_bulk_process').find('.wta-generated-status-label').text(WTAI_OBJ.notGeneratedStatusText);
+                }
+                else{
+                    $('#' + elemId).closest('.wta_bulk_process').find('.wta-generated-status-label').text(WTAI_OBJ.generatedStatusText);
                 }
             }
         }   
@@ -8102,7 +8150,6 @@ $(document).on('click', '.cwe-action-button', function(e){
         $(parent_elem).find('.generate-value-wrapper').find('.word-count').html(WTAI_OBJ.words.replace('%words%', words_count.length ) );
         $(parent_elem).find('.generate-value-wrapper').find('.word-count').attr( 'data-count', words_count.length );        
     }
-
     function typeCountMessage(type, text ){
         if( type == 'alt_image' ){
             return;
@@ -9592,7 +9639,7 @@ $(document).on('click', '.cwe-action-button', function(e){
         $(this).toggleClass('hover');
     });
 
-    function fetchFreshTextFromAPI( product_id, type = '', reloadstats = false, clearQueue = 0, bulk = 0, bulkRemoveDisable = 1 ){        
+    function fetchFreshTextFromAPI( product_id, type = '', reloadstats = false, clearQueue = 0, bulk = 0, bulkRemoveDisable = 1, refresh_credits = 0 ){        
         var renderType = '';
         if( type != '' && bulk == 0 ){
             //force the box to load
@@ -9617,7 +9664,8 @@ $(document).on('click', '.cwe-action-button', function(e){
                 action: 'wtai_single_product_data_text',
                 product_id: product_id, 
                 clearQueue : clearQueue,
-                bulkQueue : bulk
+                bulkQueue : bulk,
+                refresh_credits : refresh_credits,
             },
             success: function(res){
                 if( res.result['available_credit_label'] != '' ){
@@ -9673,7 +9721,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                                         tinymce.get(id).setContent( res.result[type].replace(/\n/g, '<br>') );
                                         
                                         generatedText = res.result[type].replace(/\n/g, '<br>');
-                                        wpGeneratedText = res.result[type+'_value'].replace(/\n/g, '<br>');
+                                        generatedText = removeLastBR( generatedText );
+
+                                        //wpGeneratedText = res.result[type+'_value'].replace(/\n/g, '<br>');
+                                        wpGeneratedText = res.result[type+'_value'];
                                         wpGeneratedText = removeLastBR( wpGeneratedText );
 
                                         updateHiddentext(id);
@@ -11097,6 +11148,8 @@ $(document).on('click', '.cwe-action-button', function(e){
         }
 
         if ( $(this).is(':checked') ){
+            $('.wta-cta-type-label').text( WTAI_OBJ.generateCTAText );
+            
             $(this).closest('.refproduct_form_wrapper').find('.customStyleRefprodsel').removeClass('disabled');
             $(this).closest('.refproduct_form_wrapper').find('.customStyleRefprod').prop('checked', true);
             $(this).closest('.postbox-process').find('.button-label').addClass('disabled');
@@ -11836,7 +11889,7 @@ $(document).on('click', '.cwe-action-button', function(e){
             var cbChecked = $(this).find('.checkboxes-alt').is(':checked');
             var content = $(this).find('.current-value').find('.text-message').text();
 
-            console.log('alt ' + content + ' > ' + cbChecked);
+            //console.log('alt ' + content + ' > ' + cbChecked);
             if ( content.trim() != '' && cbChecked ) {
                 hasDataText = true;                
             }
@@ -13518,7 +13571,8 @@ $(document).on('click', '.cwe-action-button', function(e){
                                         generatedText = htmlContent;
                                     }
                                     else{
-                                        generatedText = htmlContent.replace(/\n/g, '<br>');
+                                        //generatedText = htmlContent.replace(/\n/g, '<br>');
+                                        generatedText = htmlContent;
                                         generatedText = removeLastBR( generatedText );
                                     }
 
@@ -13622,16 +13676,9 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                     data_object.removeClass('disabled_click');
 
-                   
-
                     data_object.find('.wta-transferred-status-label').hide();
                     data_object.find('.wta-single-transfer-btn').addClass('disabled_button');
                     data_object.find('.wta-single-transfer-btn').removeClass('has-data-to-transfer');
-
-                    // Trigger Done of extension review if there is any
-                    if( submittype == 'bulk_transfer' && data_object.find('.wta-submit-extension-review-btn').length ){
-                        data_object.find('.wta-submit-extension-review-btn').trigger('click');
-                    }
 
                     // hide review status
                     data_object.find('.wta-status-postheader .wta-status-label.rewrite .wta-extension-review-comment-form').html( '' );
@@ -14338,7 +14385,11 @@ $(document).on('click', '.cwe-action-button', function(e){
             //reference product
             $('.reference-product-label-wrapper').removeClass('wta-disable-premium-feature');
             $('.reference-product-select-wrapper').removeClass('wta-disable-premium-feature');
-            $('.customStyleRefprod').prop('disabled', false);
+            
+            var generationType = $('input[name="wta_cta_generate_type"]:checked').val();
+            if( generationType != 'rewrite' ){
+                $('.customStyleRefprod').prop('disabled', false);
+            }
 
             //rewrite
             $('.wta-cta-radio-label-rewrite').removeClass('wta-disable-premium-feature');
@@ -14781,7 +14832,7 @@ $(document).on('click', '.cwe-action-button', function(e){
         $('.wta-generate-cta-radio-wrap').removeClass('generation-ongoing');
         show_ongoing_generation_tooltip( 'hide' );
 
-        getDataPerProductBlockInit( product_id );
+        getDataPerProductBlockInit( product_id, 0 );
 
         $('.wta-image-alt-metabox').removeClass('wta-error-upload');
 
@@ -15187,7 +15238,7 @@ $(document).on('click', '.cwe-action-button', function(e){
         });
     }
 
-    function fetchFreshImageAltTextFromAPI( recordId, from_generate ){
+    function fetchFreshImageAltTextFromAPI( recordId, from_generate, is_error = '0' ){
         // Process alt text concurrent with the text generation.
         var date       = new Date();
         var offset     = date.getTimezoneOffset();    
@@ -15237,7 +15288,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                             meta_object.find('.wta-generated-status-label').html( WTAI_OBJ.generatedStatusText );
                             meta_object.find('#field-input-image_alt_text_id').val( api_id );
                             meta_object.removeClass('loading');
-                            meta_object.addClass('wta_bulk_complete');
+
+                            if( is_error != '1' ){
+                                meta_object.addClass('wta_bulk_complete');
+                            }
                             
                             if( from_generate == '1' ){
                                 meta_object.find('.wta-alt-transferred-status-label').show();

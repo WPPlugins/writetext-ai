@@ -218,6 +218,12 @@ class WTAI_Installation extends WTAI_Init {
 					update_option( 'wtai_installation_product_excerpt_min', $product_excerpt_min );
 					update_option( 'wtai_installation_product_excerpt_max', $product_excerpt_max );
 
+					$selected_types  = array( 'page_title', 'page_description', 'product_description', 'product_excerpt', 'open_graph', 'image_alt_text' );
+					$current_user_id = get_current_user_id();
+
+					delete_user_meta( $current_user_id, 'wtai_preselected_types' );
+					update_user_meta( $current_user_id, 'wtai_preselected_types', $selected_types );
+
 					$step = 4;
 
 					break;

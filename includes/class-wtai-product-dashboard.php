@@ -1493,7 +1493,14 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
-			$account_credit_details = wtai_get_account_credit_details();
+			$refresh_credits = isset( $_POST['refresh_credits'] ) ? intval( sanitize_text_field( wp_unslash( $_POST['refresh_credits'] ) ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+
+			$refresh_credits_bool = false;
+			if ( 1 === $refresh_credits ) {
+				$refresh_credits_bool = true;
+			}
+
+			$account_credit_details = wtai_get_account_credit_details( $refresh_credits_bool );
 			$is_premium             = $account_credit_details['is_premium'];
 			$available_credit_count = $credit_account_details['available_credits'];
 			$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
@@ -1592,12 +1599,16 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				if ( 'product_description' === $field || 'product_excerpt' === $field ) {
 					$result[ $field ] = wpautop( $result_api_field_value );
 				} else {
-					$result[ $field ] = $result_api_field_value;
+					$result[ $field ] = wpautop( $result_api_field_value );
 				}
 
 				$platform_field_value = $result[ $field . '_value' ];
 				$platform_field_value = preg_replace( '/<([^>]*(<|$))/', '&lt;$1', $platform_field_value );
 				$platform_field_value = html_entity_decode( wp_strip_all_tags( $platform_field_value ), ENT_COMPAT | ENT_HTML5, 'UTF-8' );
+
+				$generated_field_value = $result[ $field ];
+				$generated_field_value = preg_replace( '/<([^>]*(<|$))/', '&lt;$1', $generated_field_value );
+				$generated_field_value = html_entity_decode( wp_strip_all_tags( $generated_field_value ), ENT_COMPAT | ENT_HTML5, 'UTF-8' );
 
 				// Platform value word and string count.
 				$result[ $field . '_platform_words_count' ]             = wtai_word_count( wp_strip_all_tags( $platform_field_value ) );
@@ -1607,7 +1618,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				if ( isset( $result[ $field . '_value' ] ) && ( 'product_description' === $field || 'product_excerpt' === $field ) ) {
 					$result[ $field . '_value' ] = wpautop( $result[ $field . '_value' ] );
 				} else {
-					$result[ $field . '_value' ] = $result[ $field . '_value' ];
+					$result[ $field . '_value' ] = wpautop( nl2br( $result[ $field . '_value' ] ) );
 				}
 
 				$result[ $field . '_trimmed' ] = wp_trim_words( $result[ $field ], 15 );
@@ -2002,7 +2013,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						}
 
 						// Timezone convertion utc to browser time.
-						$timezone_converted_timestamp = strtotime( $history['timestamp'] ) + $browser_offset;
+						$timezone_converted_timestamp = strtotime( get_date_from_gmt( $history['timestamp'], 'Y-m-d H:i:s' ) );
 						$timekey                      = gmdate( 'Ymdhi', $timezone_converted_timestamp ) . '-' . md5( $history['actionDisplay'] );
 						$result                       = array(
 							'timestamp' => $history['timestamp'],
@@ -2139,14 +2150,15 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						}
 
 						// Timezone convertion utc to browser time.
-						$timezone_converted_timestamp = strtotime( $history['timestamp'] ) + $browser_offset;
+						$timezone_converted_timestamp = strtotime( get_date_from_gmt( $history['timestamp'], 'Y-m-d H:i:s' ) );
 						$timekey                      = gmdate( 'Ymdhi', $timezone_converted_timestamp ) . '-' . md5( $history['actionDisplay'] ) . '-' . $history['recordId'];
 
 						$result = array(
-							'timestamp' => $history['timestamp'],
-							'field'     => $text_display,
-							'field_key' => $history['textType'],
-							'value'     => str_replace( '\\', '', $history['value'] ),
+							'timestamp'   => $history['timestamp'],
+							'timestamp_o' => $history['timestamp'],
+							'field'       => $text_display,
+							'field_key'   => $history['textType'],
+							'value'       => str_replace( '\\', '', $history['value'] ),
 						);
 						if ( ! isset( $results[ $timekey ]['date'] ) ) {
 							$results[ $timekey ]['date'] = sprintf(
@@ -2161,6 +2173,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 							$results[ $timekey ]['product_link']        = get_permalink( $history['recordId'] );
 							$results[ $timekey ]['product_name']        = get_the_title( $history['recordId'] );
 							$results[ $timekey ]['product_data_values'] = esc_attr( wtai_get_product_data_values( $history['recordId'] ) );
+							$results[ $timekey ]['timestamp']           = get_date_from_gmt( $history['timestamp'], 'Y-m-d H:i:s' );
+							$results[ $timekey ]['timestamp_o']         = $history['timestamp'];
 						}
 
 						if ( ! isset( $results[ $timekey ]['action_desc'] ) ) {
@@ -3896,6 +3910,12 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * Custom head meta in frontend product page.
 	 */
 	public function add_product_custom_body_class() {
+		// Display custom verification.
+		$domain_id = preg_replace( '(^https?://)', '', site_url() );
+		?>
+		<meta name="wtai-verification" content="<?php echo esc_attr( sha1( $domain_id ) ); ?>" />
+		<?php
+
 		if ( function_exists( 'is_product' ) && is_product() ) {
 			global $post;
 			$post_id = $post->ID;

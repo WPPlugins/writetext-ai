@@ -596,7 +596,7 @@ class WTAI_API_Services extends WTAI_Init {
 								}
 
 								$browser_offset = isset( $_POST['browsertime'] ) ? ( sanitize_text_field( wp_unslash( $_POST['browsertime'] ) ) * -1 ) * 60 : 0; // phpcs:ignore WordPress.Security.NonceVerification
-								$time           = time() + $browser_offset;
+								$time           = strtotime( current_time( 'mysql' ) );
 								$generated_texts[ $product_id ]['generate_date'] = sprintf(
 									/* translators: %1$s: date  %2$s time */
 									__( '%1$s at %2$s' ),
@@ -1356,7 +1356,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 									if ( $generated ) {
 										$browser_offset = isset( $_POST['browsertime'] ) ? ( sanitize_text_field( wp_unslash( $_POST['browsertime'] ) ) * -1 ) * 60 : 0; // phpcs:ignore WordPress.Security.NonceVerification
-										$time           = time() + $browser_offset;
+										$time           = strtotime( current_time( 'mysql' ) );
 										update_post_meta( $product_id, 'wtai_generate_date', $time );
 
 										$results[ $product_id ]['generate_date'] = sprintf(
@@ -1390,7 +1390,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 								if ( $generated ) {
 									$browser_offset = isset( $_POST['browsertime'] ) ? ( sanitize_text_field( wp_unslash( $_POST['browsertime'] ) ) * -1 ) * 60 : 0; // phpcs:ignore WordPress.Security.NonceVerification
-									$time           = time() + $browser_offset;
+									$time           = strtotime( current_time( 'mysql' ) );
 									update_post_meta( $product_id, 'wtai_generate_date', $time );
 
 									$results[ $product_id ]['generate_date'] = sprintf(
@@ -1797,6 +1797,7 @@ class WTAI_API_Services extends WTAI_Init {
 				);
 
 				if ( $do_transfer ) {
+
 					foreach ( $product_ids as $product_id ) {
 						$api_result_values = apply_filters( 'wtai_generate_product_text', array(), $product_id, array( 'fields' => $fields ) );
 						foreach ( $fields as $field_key ) {
@@ -2164,7 +2165,12 @@ class WTAI_API_Services extends WTAI_Init {
 
 							$field_value = str_replace( "\\'", "'", $field_value );
 							$field_value = str_replace( '\\"', '"', $field_value );
-							$field_value = wpautop( $field_value );
+
+							if ( 'product_description' === $field || 'product_excerpt' === $field ) {
+								$field_value = wpautop( $field_value );
+							} else {
+								$field_value = wpautop( nl2br( $field_value ) );
+							}
 
 							$results[ $product_id ][ $field ] = array(
 								'trim'                => wp_trim_words( $field_value, 15, null ),
@@ -2753,7 +2759,9 @@ class WTAI_API_Services extends WTAI_Init {
 	 * @param array  $fields Fields to get from the API.
 	 */
 	public function get_generate_product_text( $results, $product_ids = null, $fields = array() ) {
-		$language = apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), $product_ids );
+		$locale_lang = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+
+		$language = apply_filters( 'wtai_language_code_by_product', $locale_lang, $product_ids );
 		$language = str_replace( '_', '-', $language );
 
 		$curl_params        = array();
@@ -3119,11 +3127,16 @@ class WTAI_API_Services extends WTAI_Init {
 				unset( $fields['reviewed'] );
 			}
 
+			$review_extension_lang = wtai_get_review_extension_language();
+
+			$extension_reviews_for_tagging = array();
 			foreach ( $results as $product_id => $result ) {
+				$language = isset( $fields['language'] ) ? str_replace( '_', '-', str_replace( '_formal', '', $fields['language'] ) ) : str_replace( '_', '-', apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $product_id ) ) );
+
 				$curl_params                = array();
 				$curl_params['Type']        = 'Product';
 				$curl_params['storeId']     = str_replace( array( 'http://', 'https://' ), '', get_site_url() );
-				$curl_params['language']    = isset( $fields['language'] ) ? str_replace( '_', '-', str_replace( '_formal', '', $fields['language'] ) ) : str_replace( '_', '-', apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $product_id ) ) );
+				$curl_params['language']    = $language;
 				$curl_params['recordId']    = (string) $product_id;
 				$curl_params['browsertime'] = $fields['browsertime'];
 				$curl_fields                = array();
@@ -3145,6 +3158,13 @@ class WTAI_API_Services extends WTAI_Init {
 					);
 				}
 
+				if ( $publish ) {
+					$extension_reviews_for_tagging[] = array(
+						'product_id' => $product_id,
+						'fields'     => array_keys( $result ),
+					);
+				}
+
 				$curl_params['fields'] = $curl_fields;
 
 				$meta_post_date = ( $publish ) ? 'transfer' : 'generate';
@@ -3155,7 +3175,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 				// Added browser.
 				$browser_offset = isset( $_POST['browsertime'] ) ? ( sanitize_text_field( wp_unslash( $_POST['browsertime'] ) ) * -1 ) * 60 : 0; // phpcs:ignore WordPress.Security.NonceVerification
-				$time           = time() + $browser_offset;
+				$time           = strtotime( current_time( 'mysql' ) );
 				update_post_meta( $product_id, 'wtai_' . $meta_post_date . '_date', $time );
 
 				// Added modified date.
@@ -3166,6 +3186,44 @@ class WTAI_API_Services extends WTAI_Init {
 				wp_update_post( $post_data );
 
 				$results = $this->get_data_via_api( wp_json_encode( $curl_params ), $settings, $headers, 'POST' );
+
+				if ( $extension_reviews_for_tagging && $review_extension_lang !== $language ) {
+					$allowed_statuses = array( 1, 2, 3 );
+					foreach ( $extension_reviews_for_tagging as $extension_review_t ) {
+						$e_product_id      = $extension_review_t['product_id'];
+						$extension_reviews = $this->get_product_extension_review( array(), $e_product_id );
+
+						if ( $extension_reviews && isset( $extension_reviews['reviews'] ) ) {
+							$e_reviews       = $extension_reviews['reviews'];
+							$e_review_fields = $extension_review_t['fields'];
+
+							$save_review_ids    = array();
+							$save_review_fields = array();
+							foreach ( $e_reviews as $e_review ) {
+								$e_review_id         = $e_review['id'];
+								$e_api_review_fields = $e_review['fields'];
+
+								foreach ( $e_api_review_fields as $e_api_review_field ) {
+									$field_type = $e_api_review_field['field'];
+									$status     = intval( $e_api_review_field['status'] );
+
+									foreach ( $e_review_fields as $et_field ) {
+										$current_field_to_api_key = apply_filters( 'wtai_field_conversion', trim( $et_field ) );
+
+										if ( $current_field_to_api_key === $field_type && in_array( $status, $allowed_statuses, true ) ) {
+											$save_review_ids[]    = $e_review_id;
+											$save_review_fields[] = $et_field;
+										}
+									}
+								}
+							}
+
+							if ( $save_review_ids && $save_review_fields ) {
+								$this->save_product_extension_review( array(), $save_review_ids, $e_product_id, $save_review_fields );
+							}
+						}
+					}
+				}
 			}
 		}
 		return $results;
@@ -3376,6 +3434,10 @@ class WTAI_API_Services extends WTAI_Init {
 	 * @param bool $is_expired  Is expired.
 	 */
 	public function validate_etag_token_expired( $is_expired = false ) {
+		if ( '' === $this->get_web_token() ) {
+			return $is_expired;
+		}
+
 		// Lets try to check etag.
 		$settings = array(
 			'remote_url' => 'https://' . $this->api_base_url . '/text/Generate/Etags',
@@ -3451,7 +3513,7 @@ class WTAI_API_Services extends WTAI_Init {
 			return array(
 				'status'         => 0,
 				'result'         => array(),
-				'http_header'    => 401, // Unauthorized.
+				'http_header'    => 404, // Unauthorized.
 				'headers'        => $headers,
 				'execution_time' => $time_elapsed_secs,
 			);
@@ -4740,24 +4802,18 @@ class WTAI_API_Services extends WTAI_Init {
 		$results = array();
 		if ( $review_ids ) {
 			foreach ( $review_ids as $review_id ) {
-				$languages = array();
-
 				$language = apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $product_id ), false );
 				$language = str_replace( '_', '-', $language );
 
-				if ( $language ) {
-					$languages[] = $language;
-				}
-
 				$review_extension_lang = wtai_get_review_extension_language();
 				if ( $review_extension_lang ) {
-					$languages[] = $review_extension_lang;
+					$language = $review_extension_lang;
 				}
 
 				$curl_params             = array();
 				$curl_params['id']       = $review_id;
 				$curl_params['type']     = 'Product';
-				$curl_params['recordId'] = $product_id;
+				$curl_params['recordId'] = (string) $product_id;
 				$curl_params['url']      = get_permalink( $product_id );
 
 				$fields = array();
@@ -4772,30 +4828,24 @@ class WTAI_API_Services extends WTAI_Init {
 
 				$curl_params['fields'] = $fields;
 
-				foreach ( $languages as $lang ) {
-					$curl_params['language'] = $lang;
+				$settings = array(
+					'remote_url' => 'https://' . $this->api_base_url . '/text/Review',
+				);
 
-					$settings = array(
-						'remote_url' => 'https://' . $this->api_base_url . '/text/Review',
-					);
+				$headers = array(
+					'Cache-Control'   => 'no-cache',
+					'Host'            => $this->api_base_url,
+					'Authorization'   => 'Bearer ' . $this->get_web_token(),
+					'Content-Type'    => 'application/json',
+					'Accept-Language' => str_replace( '_', '-', str_replace( '_formal', '', $language ) ),
+				);
 
-					$headers = array(
-						'Cache-Control'   => 'no-cache',
-						'Host'            => $this->api_base_url,
-						'Authorization'   => 'Bearer ' . $this->get_web_token(),
-						'Content-Type'    => 'application/json',
-						'Accept-Language' => str_replace( '_', '-', str_replace( '_formal', '', $language ) ),
-					);
+				$api_results = $this->get_data_via_api( wp_json_encode( $curl_params ), $settings, $headers );
 
-					$api_results = $this->get_data_via_api( wp_json_encode( $curl_params ), $settings, $headers );
+				if ( 200 === intval( $api_results['http_header'] ) ) {
+					$api_results = json_decode( $api_results['result'], true );
 
-					if ( 200 === intval( $api_results['http_header'] ) ) {
-						$api_results = json_decode( $api_results['result'], true );
-
-						$results[ $review_id ] = $api_results;
-
-						break;
-					}
+					$results[ $review_id ] = $api_results;
 				}
 			}
 		}

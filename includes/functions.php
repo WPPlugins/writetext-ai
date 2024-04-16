@@ -2651,6 +2651,7 @@ function wtai_get_login_callback_url() {
 	$login_callback_url  = 'https://' . WTAI_AUTH_HOST . '/?redirect=true&callback_url=' . rawurlencode( admin_url( 'admin.php?page=write-text-ai' ) );
 	$login_callback_url .= '&region=' . rawurlencode( $region );
 	$login_callback_url .= '&platform=WordPress';
+	$login_callback_url .= '&verification_url=' . rawurlencode( site_url() );
 
 	return $login_callback_url;
 }
@@ -4101,7 +4102,7 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 		$comment      = $extension_review_data['comment'];
 		$id           = $extension_review_data['id'];
 
-		$created_date_timestamp = strtotime( $created_date );
+		$created_date_timestamp = strtotime( get_date_from_gmt( $created_date, 'Y-m-d H:i:s' ) );
 		$created_date_formatted = sprintf(
 			/* translators: %1$s: date, %2$s: time */
 			__( '%1$s at %2$s', 'writetextai' ),

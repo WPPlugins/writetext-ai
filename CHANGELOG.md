@@ -9,6 +9,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.20.9] - 2024-03-26
+
+### Added
+
+- Added wtai verification meta for security purposes.
+
+### Changed
+
+- Tested with latest version of WordPress 6.4.3, Yoast SEO 22.3 and WooCommerce 8.7.0.
+- Last edited date, last transferred date, history dates and review date should display in server timezone and format.
+
+### Fixed
+
+- Tagging of extension review as Done during transfer for both bulk and single for some languages.
+- Formatting issue of transferred meta title, meta desc and open graph wherein breaks and new line was removed.
+- Credit not updating real time when only generating, rewriting, generating with reference product for only one field.
+- Fix wrong field generation status for first time generated texts.
+- Plugins > Setting link should go to setup page if setup is not yet done.
+- If newly setup plugin, the "select all" checbox in edit page is not selected by default.
+- Various minor UI issues.
+
 ## [1.20.8] - 2024-03-21
 
 ### Added
