@@ -10,7 +10,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $get_current_step = intval( $get_current_step );
+
+$installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 ?>
+
+<input type="hidden" id="wtai-install-nonce" value="<?php echo esc_attr( $installation_nonce ); ?>">
 
 <div class="woocommerce-layout__header">
 	<div class="woocommerce-layout__header-wrapper">

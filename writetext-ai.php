@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 1.20.9
+ * Version: 1.20.10
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -55,7 +55,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '1.20.9' );
+		define( 'WTAI_VERSION', '1.20.10' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -130,6 +130,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		define( 'WTAI_MAX_IMAGE_ALT_TEXT_LIMIT', 125 );
 	}
 
+	if ( ! defined( 'WTAI_INVALID_NONCE_MESSAGE' ) ) {
+		define( 'WTAI_INVALID_NONCE_MESSAGE', __( 'Security nonce verification failed. Reload this page to try again.', 'writetextai' ) );
+	}
+
 	/**
 	 * Redirects to the plugin page after activation.
 	 *
@@ -190,6 +194,9 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 			die();
 		}
+
+		// Record activation statistics.
+		do_action( 'wtai_record_installation_statistics', 'Activate', 0 );
 	}
 	register_activation_hook( __FILE__, 'wtai_plugin_activation_hook' );
 
@@ -230,6 +237,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_api_token', '' );
 		update_option( 'wtai_api_token_time', '' );
 		update_option( 'wtai_installation_source_updated', '' );
+		update_option( 'wtai_installation_step_1_loaded', '' );
 
 		wtai_reset_user_tokens();
 
@@ -364,26 +372,16 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_localized_countries', '' ); // Reset localized countries.
 		update_option( 'wtai_localized_countries_enabled', '' ); // Reset localized countries.
 
-		$keys = array( 'wtai_bulk_generated_ids', 'wtai_bulk_request_id', 'wtai_bulk_transfer_ids' );
-
-		// Generate placeholders for the usernames.
-		$placeholders = array_fill( 0, count( $keys ), '%s' );
-
-		// Generate placeholders in the query string.
-		$placeholders_string = implode( ', ', $placeholders );
-
-		// Create the placeholders in the query using sprintf.
-		$placeholder_query = sprintf( 'SELECT * FROM %s WHERE meta_key IN (%s)', $wpdb->usermeta, $placeholders_string );
-
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$user_data = $wpdb->get_results(
 			$wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$placeholder_query,
-				$keys
+				'SELECT * FROM ' . $wpdb->usermeta . ' WHERE meta_key IN (%s, %s, %s)',
+				'wtai_bulk_generated_ids',
+				'wtai_bulk_request_id',
+				'wtai_bulk_transfer_ids'
 			),
 			ARRAY_A
-		); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared.
+		);
 
 		if ( $user_data ) {
 			foreach ( $user_data as $user_meta ) {
@@ -469,14 +467,20 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 			'wtai_product_attribute_preference',
 		);
 
-		$in_str              = wtai_generate_wpdb_prepare_placeholders_from_array( $meta_keys );
-		$query_meta_post_ids = "SELECT post_id FROM $wpdb->postmeta WHERE meta_key IN {$in_str} ";
-
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$post_ids = $wpdb->get_col(
 			$wpdb->prepare(
-				$query_meta_post_ids, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$meta_keys
+				"SELECT post_id FROM $wpdb->postmeta WHERE meta_key IN (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) AND meta_value != '' ",
+				'wtai_product_reference_id',
+				'wtai_keyword_ideas_volume_filter',
+				'wtai_keyword_ideas_difficulty_filter',
+				'wtai_keyword_ideas_sorting',
+				'wtai_bulk_queue_id_product_description',
+				'wtai_bulk_queue_id_product_excerpt',
+				'wtai_bulk_queue_id_page_title',
+				'wtai_bulk_queue_id_page_description',
+				'wtai_bulk_queue_id_open_graph',
+				'wtai_product_attribute_preference'
 			)
 		);
 
@@ -523,6 +527,9 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	 */
 	function wtai_plugin_deactivate() {
 		wtai_reset_all_settings();
+
+		// Record deactivation statistics.
+		do_action( 'wtai_record_installation_statistics', 'Deactivate', 0 );
 	}
 	register_deactivation_hook( __FILE__, 'wtai_plugin_deactivate' );
 

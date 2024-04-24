@@ -41,8 +41,6 @@ class WTAI_Product_Keyword extends WTAI_Init {
 
 		add_action( 'wp_ajax_wtai_keyword_text', array( $this, 'process_keyword_text_callback' ) );
 		add_action( 'wp_ajax_wtai_keyword_ideas', array( $this, 'get_keyword_ideas_callback' ) );
-
-		add_action( 'wp_ajax_wtai_generate_product_title_semantic_keyword', array( $this, 'get_product_title_semantic_keyword_callback' ) );
 		add_action( 'wp_ajax_wtai_select_semantic_keyword', array( $this, 'set_semantic_keyword_callback' ) );
 
 		add_filter( 'wtai_keyword_match_found', array( $this, 'get_keyword_match_found' ), 10, 5 );
@@ -124,91 +122,98 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$access               = 0;
 			$keyword_input_values = array();
 			$keyword_ideas_values = array();
-			if ( wtai_current_user_can( 'writeai_keywords' ) ) {
-				$product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$type       = isset( $_POST['type'] ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$value      = isset( $_POST['value'] ) ? sanitize_text_field( wp_unslash( $_POST['value'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			$message              = '';
 
-				switch ( $type ) {
-					case 'add':
-					case 'remove':
-						$meta_type = 'wtai_keyword';
-						break;
-					case 'add_ideas':
-					case 'remove_ideas':
-							$meta_type = 'wtai_keyword_ideas';
-						break;
-				}
-
-				if ( 'wtai_keyword_ideas' === $meta_type ) {
-					$attributes = get_post_meta( $product_id, $meta_type, true );
-
-					if ( ! is_array( $attributes ) ) {
-						$attributes = array();
-					}
+			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
+				if ( wtai_current_user_can( 'writeai_keywords' ) ) {
+					$product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+					$type       = isset( $_POST['type'] ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+					$value      = isset( $_POST['value'] ) ? sanitize_text_field( wp_unslash( $_POST['value'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 
 					switch ( $type ) {
 						case 'add':
-						case 'add_ideas':
-							$attributes[] = $value;
-							break;
 						case 'remove':
+							$meta_type = 'wtai_keyword';
+							break;
+						case 'add_ideas':
 						case 'remove_ideas':
-							foreach ( $attributes as $attr_key => $attribute ) {
-								if ( $attribute === $value ) {
-									unset( $attributes[ $attr_key ] );
+								$meta_type = 'wtai_keyword_ideas';
+							break;
+					}
+
+					if ( 'wtai_keyword_ideas' === $meta_type ) {
+						$attributes = get_post_meta( $product_id, $meta_type, true );
+
+						if ( ! is_array( $attributes ) ) {
+							$attributes = array();
+						}
+
+						switch ( $type ) {
+							case 'add':
+							case 'add_ideas':
+								$attributes[] = $value;
+								break;
+							case 'remove':
+							case 'remove_ideas':
+								foreach ( $attributes as $attr_key => $attribute ) {
+									if ( $attribute === $value ) {
+										unset( $attributes[ $attr_key ] );
+									}
+								}
+								break;
+						}
+
+						update_post_meta( $product_id, $meta_type, $attributes );
+					} elseif ( 'wtai_keyword' === $meta_type ) {
+						$existing_keywords = isset( $_POST['existing_keywords'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['existing_keywords'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+
+						$keywords = array();
+
+						if ( $existing_keywords ) {
+							foreach ( $existing_keywords as $keyword ) {
+								if ( $keyword ) {
+									$keywords[] = $keyword;
 								}
 							}
-							break;
-					}
+						}
 
-					update_post_meta( $product_id, $meta_type, $attributes );
-				} elseif ( 'wtai_keyword' === $meta_type ) {
-					$existing_keywords = isset( $_POST['existing_keywords'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['existing_keywords'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+						$clearalltext = 0;
 
-					$keywords = array();
-
-					if ( $existing_keywords ) {
-						foreach ( $existing_keywords as $keyword ) {
-							if ( $keyword ) {
-								$keywords[] = $keyword;
+						if ( 'add' === $type ) {
+							// Newly added keyword.
+							if ( $value ) {
+								$keywords[] = $value;
+							}
+						} elseif ( 'remove' === $type ) {
+							foreach ( $keywords as $keyword_id => $keyword ) {
+								if ( $keyword === $value ) {
+									unset( $keywords[ $keyword_id ] );
+								}
 							}
 						}
-					}
 
-					$clearalltext = 0;
-
-					if ( 'add' === $type ) {
-						// Newly added keyword.
-						if ( $value ) {
-							$keywords[] = $value;
+						if ( count( $keywords ) <= 0 ) {
+							$clearalltext = 1;
 						}
-					} elseif ( 'remove' === $type ) {
-						foreach ( $keywords as $keyword_id => $keyword ) {
-							if ( $keyword === $value ) {
-								unset( $keywords[ $keyword_id ] );
-							}
-						}
+
+						// Call api to save keywords.
+						$results = $this->get_keyword_semantics( $product_id, $keywords, $clearalltext );
 					}
 
-					if ( count( $keywords ) <= 0 ) {
-						$clearalltext = 1;
-					}
+					$keyword_input_values = apply_filters( 'wtai_keyword_values', array(), $product_id, 'input' );
+					$keyword_ideas_values = apply_filters( 'wtai_keyword_values', array(), $product_id, 'ideas' );
 
-					// Call api to save keywords.
-					$results = $this->get_keyword_semantics( $product_id, $keywords, $clearalltext );
+					$access = 1;
 				}
-
-				$keyword_input_values = apply_filters( 'wtai_keyword_values', array(), $product_id, 'input' );
-				$keyword_ideas_values = apply_filters( 'wtai_keyword_values', array(), $product_id, 'ideas' );
-
-				$access = 1;
+			} else {
+				$message = WTAI_INVALID_NONCE_MESSAGE;
 			}
 
 			echo wp_json_encode(
 				array(
-					'access' => $access,
-					'result' => array(
+					'access'  => $access,
+					'message' => $message,
+					'result'  => array(
 						'keyword_input' => $keyword_input_values,
 						'keyword_ideas' => $keyword_ideas_values,
 					),
@@ -234,130 +239,136 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$refresh                  = false;
 			$keyword_ideas_values     = array();
 			$keyword_statistic_values = array();
-			if ( wtai_current_user_can( 'writeai_keywords' ) ) {
-				$product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			$message                  = '';
 
-				$keyword    = isset( $_POST['keywords'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['keywords'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
-				$refresh    = ( isset( $_POST['refresh'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['refresh'] ) ) ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification
-				$nogenerate = ( isset( $_POST['nogenerate'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['nogenerate'] ) ) ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification
+			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
+				if ( wtai_current_user_can( 'writeai_keywords' ) ) {
+					$product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 
-				$volume_filter     = isset( $_POST['volumeFilter'] ) ? sanitize_text_field( wp_unslash( $_POST['volumeFilter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$volume_sort       = isset( $_POST['volumeSort'] ) ? sanitize_text_field( wp_unslash( $_POST['volumeSort'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$difficulty_filter = isset( $_POST['difficultyFilter'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['difficultyFilter'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
-				$difficulty_sort   = isset( $_POST['difficultySort'] ) ? sanitize_text_field( wp_unslash( $_POST['difficultySort'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$keywords_sort     = isset( $_POST['keywordsSort'] ) ? sanitize_text_field( wp_unslash( $_POST['keywordsSort'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$sorting_filter    = isset( $_POST['sorting'] ) ? explode( ':', sanitize_text_field( wp_unslash( $_POST['sorting'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
-				$page_no           = isset( $_POST['pageNo'] ) ? sanitize_text_field( wp_unslash( $_POST['pageNo'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
-				$language_code     = isset( $_POST['language_code'] ) ? sanitize_text_field( wp_unslash( $_POST['language_code'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+					$keyword    = isset( $_POST['keywords'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['keywords'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+					$refresh    = ( isset( $_POST['refresh'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['refresh'] ) ) ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification
+					$nogenerate = ( isset( $_POST['nogenerate'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['nogenerate'] ) ) ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification
 
-				// Update filter and sorting selection global.
-				update_post_meta( $product_id, 'wtai_keyword_ideas_volume_filter', $volume_filter );
-				update_post_meta( $product_id, 'wtai_keyword_ideas_difficulty_filter', $difficulty_filter );
-				update_post_meta( $product_id, 'wtai_keyword_ideas_sorting', $sorting_filter );
+					$volume_filter     = isset( $_POST['volumeFilter'] ) ? sanitize_text_field( wp_unslash( $_POST['volumeFilter'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+					$volume_sort       = isset( $_POST['volumeSort'] ) ? sanitize_text_field( wp_unslash( $_POST['volumeSort'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+					$difficulty_filter = isset( $_POST['difficultyFilter'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['difficultyFilter'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+					$difficulty_sort   = isset( $_POST['difficultySort'] ) ? sanitize_text_field( wp_unslash( $_POST['difficultySort'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+					$keywords_sort     = isset( $_POST['keywordsSort'] ) ? sanitize_text_field( wp_unslash( $_POST['keywordsSort'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+					$sorting_filter    = isset( $_POST['sorting'] ) ? explode( ':', sanitize_text_field( wp_unslash( $_POST['sorting'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+					$page_no           = isset( $_POST['pageNo'] ) ? sanitize_text_field( wp_unslash( $_POST['pageNo'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification
+					$language_code     = isset( $_POST['language_code'] ) ? sanitize_text_field( wp_unslash( $_POST['language_code'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 
-				if ( is_array( $keyword ) && ! empty( $keyword ) ) {
-					$fields = array(
-						'keyword'       => $keyword,
-						'location_code' => $language_code,
-						'refresh'       => $refresh,
-						'nogenerate'    => $nogenerate,
-					);
+					// Update filter and sorting selection global.
+					update_post_meta( $product_id, 'wtai_keyword_ideas_volume_filter', $volume_filter );
+					update_post_meta( $product_id, 'wtai_keyword_ideas_difficulty_filter', $difficulty_filter );
+					update_post_meta( $product_id, 'wtai_keyword_ideas_sorting', $sorting_filter );
 
-					if ( $volume_filter ) {
-						if ( '0-10000' === $volume_filter ) {
-							$fields['filterBySearchVolumeMinimum'] = 0;
-							$fields['filterBySearchVolumeMaximum'] = 10000;
-						} elseif ( '10001-50000' === $volume_filter ) {
-							$fields['filterBySearchVolumeMinimum'] = 10001;
-							$fields['filterBySearchVolumeMaximum'] = 50000;
-						} elseif ( '50001' === $volume_filter ) {
-							$fields['filterBySearchVolumeMinimum'] = 50001;
-						}
-					}
+					if ( is_array( $keyword ) && ! empty( $keyword ) ) {
+						$fields = array(
+							'keyword'       => $keyword,
+							'location_code' => $language_code,
+							'refresh'       => $refresh,
+							'nogenerate'    => $nogenerate,
+						);
 
-					if ( $difficulty_filter ) {
-						$difficulty_filter_parsed = array();
-						foreach ( $difficulty_filter as $difficulty ) {
-							if ( 'all' !== $difficulty ) {
-								$difficulty_filter_parsed[] = $difficulty;
+						if ( $volume_filter ) {
+							if ( '0-10000' === $volume_filter ) {
+								$fields['filterBySearchVolumeMinimum'] = 0;
+								$fields['filterBySearchVolumeMaximum'] = 10000;
+							} elseif ( '10001-50000' === $volume_filter ) {
+								$fields['filterBySearchVolumeMinimum'] = 10001;
+								$fields['filterBySearchVolumeMaximum'] = 50000;
+							} elseif ( '50001' === $volume_filter ) {
+								$fields['filterBySearchVolumeMinimum'] = 50001;
 							}
 						}
 
-						if ( $difficulty_filter_parsed ) {
-							$fields['filterByCompetition'] = $difficulty_filter_parsed;
+						if ( $difficulty_filter ) {
+							$difficulty_filter_parsed = array();
+							foreach ( $difficulty_filter as $difficulty ) {
+								if ( 'all' !== $difficulty ) {
+									$difficulty_filter_parsed[] = $difficulty;
+								}
+							}
+
+							if ( $difficulty_filter_parsed ) {
+								$fields['filterByCompetition'] = $difficulty_filter_parsed;
+							}
 						}
-					}
 
-					$sorting_array = array();
-					$has_sorting   = false;
-					if ( $sorting_filter ) {
-						if ( isset( $sorting_filter[0] ) && '' !== $sorting_filter[0] && 'keyword' !== $sorting_filter[0] ) {
-							$sorting_bool = ( 'asc' === $sorting_filter[1] ) ? true : false;
+						$sorting_array = array();
+						$has_sorting   = false;
+						if ( $sorting_filter ) {
+							if ( isset( $sorting_filter[0] ) && '' !== $sorting_filter[0] && 'keyword' !== $sorting_filter[0] ) {
+								$sorting_bool = ( 'asc' === $sorting_filter[1] ) ? true : false;
 
-							$sorting_array[] = array(
-								'field'     => $sorting_filter[0],
-								'ascending' => $sorting_bool,
-							);
-
-							$has_sorting = true;
-						}
-					}
-
-					if ( $sorting_array ) {
-						$fields['sorting'] = $sorting_array;
-					}
-
-					$fields['page'] = $page_no;
-
-					$api_result = apply_filters( 'wtai_generate_keywordanalysis_ideas', array(), $product_id, $fields );
-
-					$result_count   = 0;
-					$posts_per_page = 25;
-					$total_pages    = 0;
-					$stale          = 0;
-
-					if ( isset( $api_result['error'] ) ) {
-						$error = $api_result['error'];
-					} elseif ( isset( $api_result['result'] ) ) {
-						if ( is_array( $api_result['result'] ) && ! empty( $api_result['result'] ) ) {
-							$keyword = array_map( 'strtolower', $keyword );
-							foreach ( $api_result['result'] as $result ) {
-								$keyword_ideas_values[] = array(
-									'active'     => 0,
-									'name'       => $result['keyword'],
-									'search_vol' => $result['search_volume'],
-									'diffuculty' => $result['competition'],
-									'type'       => 'ideas',
+								$sorting_array[] = array(
+									'field'     => $sorting_filter[0],
+									'ascending' => $sorting_bool,
 								);
+
+								$has_sorting = true;
 							}
 						}
 
-						if ( is_array( $api_result['keywords'] ) && ! empty( $api_result['keywords'] ) ) {
-							foreach ( $api_result['keywords'] as $result ) {
-								$keyword_statistic_values[] = array(
-									'active'     => 0,
-									'name'       => $result['keyword'],
-									'search_vol' => $result['search_volume'],
-									'diffuculty' => $result['competition'],
-									'type'       => 'ideas',
-								);
+						if ( $sorting_array ) {
+							$fields['sorting'] = $sorting_array;
+						}
+
+						$fields['page'] = $page_no;
+
+						$api_result = apply_filters( 'wtai_generate_keywordanalysis_ideas', array(), $product_id, $fields );
+
+						$result_count   = 0;
+						$posts_per_page = 25;
+						$total_pages    = 0;
+						$stale          = 0;
+
+						if ( isset( $api_result['error'] ) ) {
+							$error = $api_result['error'];
+						} elseif ( isset( $api_result['result'] ) ) {
+							if ( is_array( $api_result['result'] ) && ! empty( $api_result['result'] ) ) {
+								$keyword = array_map( 'strtolower', $keyword );
+								foreach ( $api_result['result'] as $result ) {
+									$keyword_ideas_values[] = array(
+										'active'     => 0,
+										'name'       => $result['keyword'],
+										'search_vol' => $result['search_volume'],
+										'diffuculty' => $result['competition'],
+										'type'       => 'ideas',
+									);
+								}
+							}
+
+							if ( is_array( $api_result['keywords'] ) && ! empty( $api_result['keywords'] ) ) {
+								foreach ( $api_result['keywords'] as $result ) {
+									$keyword_statistic_values[] = array(
+										'active'     => 0,
+										'name'       => $result['keyword'],
+										'search_vol' => $result['search_volume'],
+										'diffuculty' => $result['competition'],
+										'type'       => 'ideas',
+									);
+								}
+							}
+
+							$result_count    = $api_result['result_count'];
+							$stale           = true === $api_result['stale'] ? 1 : 0;
+							$total_pages     = ceil( $result_count / $posts_per_page );
+							$result_location = $api_result['raw_result']['api_result']['location_code'];
+
+							if ( $result_location && $result_location !== $language_code ) {
+								update_post_meta( $product_id, 'wtai_keyword_location_code', $result_location );
 							}
 						}
-
-						$result_count    = $api_result['result_count'];
-						$stale           = true === $api_result['stale'] ? 1 : 0;
-						$total_pages     = ceil( $result_count / $posts_per_page );
-						$result_location = $api_result['raw_result']['api_result']['location_code'];
-
-						if ( $result_location && $result_location !== $language_code ) {
-							update_post_meta( $product_id, 'wtai_keyword_location_code', $result_location );
-						}
+					} else {
+						$error = __( 'Estimated time remaining', 'writetextai' );
 					}
-				} else {
-					$error = __( 'Estimated time remaining', 'writetextai' );
+
+					$access = 1;
 				}
-
-				$access = 1;
+			} else {
+				$message = WTAI_INVALID_NONCE_MESSAGE;
 			}
 
 			$referrer = wp_get_referer();
@@ -370,6 +381,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
 
 			$output = array(
+				'message'                => $message,
 				'access'                 => $access,
 				'error'                  => $error,
 				'available_credit_label' => $available_credit_label,
@@ -442,10 +454,13 @@ class WTAI_Product_Keyword extends WTAI_Init {
 							continue;
 						}
 
-						// phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedIf
+						$process_the_keyword = true;
 						if ( 0 === $i && $skip_first_record ) {
 							// Do nothing, this is the product name.
-						} else {
+							$process_the_keyword = false;
+						}
+
+						if ( $process_the_keyword ) {
 							$values[ $i ] = array(
 								'active'     => '_writetextai_keyword' === $meta_key_ref ? 0 : rand( 0, 1 ), // phpcs:ignore WordPress.WP.AlternativeFunctions.rand_rand
 								'name'       => $semantic_text,
@@ -523,53 +538,6 @@ class WTAI_Product_Keyword extends WTAI_Init {
 	}
 
 	/**
-	 * Get product title semantics
-	 */
-	public function get_product_title_semantic_keyword_callback() {
-		define( 'WTAI_DOING_AJAX', true );
-
-		$is_ajax       = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
-		$result        = array();
-		$message_token = '';
-		$access        = 1;
-		$error         = 0;
-		if ( $is_ajax ) {
-			if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
-				$web_token = apply_filters( 'wtai_web_token', '' );
-				if ( $web_token ) {
-					$product_id    = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-					$product_title = isset( $_POST['productTitle'] ) ? sanitize_text_field( wp_unslash( $_POST['productTitle'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-
-					$fetch_keywords   = array();
-					$fetch_keywords[] = get_the_title( $product_id );
-
-					$values = array(
-						'keywords' => $fetch_keywords,
-					);
-
-					$clearalltext = 0;
-
-					$results              = apply_filters( 'wtai_get_keyword_semantics_text', array(), $product_id, $values, $clearalltext );
-					$results['semantics'] = $results['texts'][0]['values'];
-				} else {
-					$message_token = 'expire_token';
-				}
-			} else {
-				$access = 0;
-			}
-
-			echo wp_json_encode(
-				array(
-					'results' => $results,
-					'access'  => $access,
-					'message' => $message_token,
-				)
-			);
-			exit;
-		}
-	}
-
-	/**
 	 * Get page title semantic keywords
 	 *
 	 * @param array $results Results.
@@ -618,12 +586,9 @@ class WTAI_Product_Keyword extends WTAI_Init {
 				}
 			}
 
-			$browsertime = isset( $_POST['browsertime'] ) ? sanitize_text_field( wp_unslash( $_POST['browsertime'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-
 			$values = array(
-				'browsertime' => $browsertime,
-				'token'       => $web_token,
-				'keywords'    => $fetch_keywords,
+				'token'    => $web_token,
+				'keywords' => $fetch_keywords,
 			);
 
 			$results = apply_filters( 'wtai_get_keyword_semantics_text', array(), $product_id, $values, $clearalltext );
@@ -644,27 +609,31 @@ class WTAI_Product_Keyword extends WTAI_Init {
 		$access        = 1;
 		$error         = 0;
 		if ( $is_ajax ) {
-			if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
-				$web_token = apply_filters( 'wtai_web_token', '' );
-				if ( $web_token ) {
-					$product_id        = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-					$semantic_keywords = isset( $_POST['semantic_keywords'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['semantic_keywords'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
-					$keyword           = get_the_title( $product_id ); // phpcs:ignore WordPress.Security.NonceVerification
-					$browsertime       = isset( $_POST['browsertime'] ) ? sanitize_text_field( wp_unslash( $_POST['browsertime'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
+				if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
+					$web_token = apply_filters( 'wtai_web_token', '' );
+					if ( $web_token ) {
+						$product_id        = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+						$semantic_keywords = isset( $_POST['semantic_keywords'] ) ? explode( '|', sanitize_text_field( wp_unslash( $_POST['semantic_keywords'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+						$keyword           = get_the_title( $product_id ); // phpcs:ignore WordPress.Security.NonceVerification
+						$browsertime       = isset( $_POST['browsertime'] ) ? sanitize_text_field( wp_unslash( $_POST['browsertime'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 
-					$values = array(
-						'browsertime'       => $browsertime,
-						'token'             => $web_token,
-						'semantic_keywords' => $semantic_keywords,
-						'keyword'           => $keyword,
-					);
+						$values = array(
+							'browsertime'       => $browsertime,
+							'token'             => $web_token,
+							'semantic_keywords' => $semantic_keywords,
+							'keyword'           => $keyword,
+						);
 
-					$results = apply_filters( 'wtai_set_selected_keyword_semantics_text', array(), $product_id, $values );
+						$results = apply_filters( 'wtai_set_selected_keyword_semantics_text', array(), $product_id, $values );
+					} else {
+						$message_token = 'expire_token';
+					}
 				} else {
-					$message_token = 'expire_token';
+					$access = 0;
 				}
 			} else {
-				$access = 0;
+				$message_token = WTAI_INVALID_NONCE_MESSAGE;
 			}
 
 			echo wp_json_encode(

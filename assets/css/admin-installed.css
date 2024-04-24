@@ -5218,6 +5218,14 @@ display: block;
 	font-size: 13px;
 	line-height: 17px;
 }
+.wta-keyword .wta-keyword-content .wta-keyword-filter-wrapper .wta-keyword-input:disabled{
+	border-color: 1px solid #8C8F94!important;
+	cursor: not-allowed;
+	background: #f0f0f1;
+	box-shadow: inset 0 1px 2px rgba(0,0,0,.04);
+	color: #303030;
+	opacity: 0.5!important;
+}
 .wta-keyword .wta-keyword-input.border {
 	border: 1px solid red !important;
 }
@@ -11089,4 +11097,9 @@ a#wta-restore-global-settings:focus {
 	box-shadow: none!important;
 	cursor: default;
 	transform: none !important;
+}
+
+.semantic-keywords-wrapper-list-wrapper .semantic-keyword.max-reached,
+.semantic-keyword-counter-wrap.max-reached{
+	cursor: not-allowed!important;
 }

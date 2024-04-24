@@ -9,8 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-$product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
-
 $global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 $max_keyword_count  = isset( $global_rule_fields['maxKeywords'] ) ? $global_rule_fields['maxKeywords'] : WTAI_MAX_KEYWORD;
 
@@ -43,7 +41,9 @@ $credit_keyword_count = isset( $credit_array['keywordAnalysis'] ) ? intval( $cre
 				<input type="type" class="wta-keyword-input keyword_input wta-max-length-field" data-postfield="keyword_input" 
 					data-maxtext="<?php echo esc_attr( $global_rule_fields['maxKeywordLength'] ); ?>" 
 					maxlength="<?php echo esc_attr( $global_rule_fields['maxKeywordLength'] ); ?>"
-					placeholder="<?php echo wp_kses_post( __( 'Add your keyword here', 'writetextai' ) ); ?>..." />
+					placeholder="<?php echo wp_kses_post( __( 'Add your keyword here', 'writetextai' ) ); ?>..." 
+					title="<?php echo wp_kses_post( __( 'You have added the maximum number of keywords.', 'writetextai' ) ); ?>" 
+					/>
 				<div class="wta-char-count-wrap"><span class="char-count">0</span>/<span class="max-count"><?php echo wp_kses_post( $global_rule_fields['maxKeywordLength'] ); ?></span><?php echo wp_kses_post( __( ' Char', 'writetextai' ) ); ?></div>
 			</div>
 		</div>

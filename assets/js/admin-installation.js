@@ -96,6 +96,9 @@ jQuery(document).ready(function($){
                 return;
             }
 
+            var wtai_nonce = $('#wtai-install-nonce').val();
+            var_step_data['wtai_nonce'] = wtai_nonce;
+
             $.ajax({
                 type: 'POST',
                 url: WTAI_OBJ.ajax_url,
@@ -129,10 +132,11 @@ jQuery(document).ready(function($){
                         }
                     } else {
                         res_step = data.step;
+                        res_message = data.message;
                         if ( $( '.cart-install-wrapper' ).find('#message').length > 0  ){
                             $( '.cart-install-wrapper' ).find('#message').remove();
                         }
-                        $('<div id="message" class="error notice is-dismissible"><p>'+res_step+' </p></div>').insertAfter( $( '.cart-install-wrapper' ).find('.writetext-site-title') );
+                        $('<div id="message" class="error notice is-dismissible"><p>'+res_message+' </p></div>').insertAfter( $( '.cart-install-wrapper' ).find('.writetext-site-title') );
                         event.removeClass('disabled');
 
                         $('html, body').animate({ scrollTop: 0 }, 'fast');

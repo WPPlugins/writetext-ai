@@ -9,9 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 ?>
 
-<form method="post" id="writetext-edit-product-line-form">
+<form method="post" id="writetext-edit-product-line-form" data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" >
 <div class="wrap writetext-edit-product-line">
 	<div class="header-wrapper">
 		<div class="header-title">

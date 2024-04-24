@@ -1235,7 +1235,7 @@ class WTAI_Init {
 			}
 
 			/* translators: %s: settings url */
-			$new_actions['wtai_settings'] = sprintf( __( '<a href="%s">Settings</a>', 'comment-limiter' ), esc_url( $settings_url ) );
+			$new_actions['wtai_settings'] = sprintf( __( '<a href="%s">Settings</a>', 'writetextai' ), esc_url( $settings_url ) );
 		}
 
 		return array_merge( $new_actions, $actions );

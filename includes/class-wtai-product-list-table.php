@@ -980,14 +980,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	}
 
 	/**
-	 * Add bulk action process
-	 */
-	public function process_bulk_action() {
-
-		$action = $this->current_action();
-	}
-
-	/**
 	 * Add row actions
 	 *
 	 * @param array  $item The current item.
@@ -1066,25 +1058,23 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			global $wpdb;
 			$post_type = WTAI_POST_TYPE; // Replace with your post type.
 
-			// Get the post status counts for the current language.
-			$sql = $wpdb->prepare(
-				"
-                    SELECT post_status, COUNT(ID) AS count
-                    FROM {$wpdb->posts}
-                    INNER JOIN {$wpdb->prefix}icl_translations icl ON {$wpdb->posts}.ID = icl.element_id
-                    WHERE icl.language_code = %s
-                    AND icl.element_type = %s
-                    GROUP BY post_status
-                ",
-				$current_language,
-				'post_' . $post_type
-			);
-
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$results = $wpdb->get_results(
-				$sql, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				$wpdb->prepare(
+					"
+						SELECT post_status, COUNT(ID) AS count
+						FROM {$wpdb->posts}
+						INNER JOIN {$wpdb->prefix}icl_translations icl ON {$wpdb->posts}.ID = icl.element_id
+						WHERE icl.language_code = %s
+						AND icl.element_type = %s
+						GROUP BY post_status
+					",
+					$current_language,
+					'post_' . $post_type
+				),
 				ARRAY_A
 			);
+
 			foreach ( $results as $result ) {
 				switch ( $result['post_status'] ) {
 					case 'publish':
@@ -1481,9 +1471,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 		$wp_pending_bulk_ids = $this->get_wtai_pending_ids();
 
+		$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 		?>
 		<div class="outer" id="startSticky">
-			<table class="wp-list-table <?php echo esc_attr( implode( ' ', $this->get_table_classes() ) ); ?>" 
+			<table class="wtai-list-table wp-list-table <?php echo esc_attr( implode( ' ', $this->get_table_classes() ) ); ?>" 
+				data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" 
 				data-bulk-ids="<?php echo is_array( $wp_pending_bulk_ids ) ? implode( ',', map_deep( wp_unslash( $wp_pending_bulk_ids ), 'wp_kses_post' ) ) : ''; ?>" 
 				data-ids="<?php echo is_array( $product_ids ) ? implode( ',', map_deep( wp_unslash( $product_ids ), 'wp_kses_post' ) ) : ''; ?>">
 				<thead>
@@ -1501,8 +1493,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					>
 					<?php $this->display_rows_or_placeholder(); ?>
 				</tbody>
-
-
 			</table>
 		</div>
 		<?php
@@ -1771,8 +1761,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					}
 					// No break.
 				case 'open_graph':
-					if ( isset( $item[ 'wta_' . $column_class ] ) && strpos( $item[ 'wta_' . $column_class ], '&hellip;' ) !== false ||
-					isset( $item[ $column_class ] ) && strpos( $item[ $column_class ], '&hellip;' ) !== false ) {
+					if ( ( isset( $item[ 'wta_' . $column_class ] ) && strpos( $item[ 'wta_' . $column_class ], '&hellip;' ) !== false ) ||
+						( isset( $item[ $column_class ] ) && strpos( $item[ $column_class ], '&hellip;' ) !== false ) ) {
 						$classes .= ' tooltip_hover';
 					}
 					$data .= ' data-colgrp="' . $column_class . '"';

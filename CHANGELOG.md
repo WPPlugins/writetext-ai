@@ -9,6 +9,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.20.10] - 2024-04-19
+
+### Added
+
+- Added tooltip and disabled state for keyword input and semantic keyword selection if the total maximum value is reached.
+- Added improved API logging.
+
+### Changed
+
+- Updated some code to conform to WooCommerce coding standards while still adhering to the PHP Coding Standard Sniffer.
+
+### Fixed
+
+- Fix issue with product attribute not saving in the product edit page when the featured image checkbox is selected.
+- Fix issue with featured image not displaying invalid image warning.
+- Fix incorrect message displayed for only one or multiple invalid image in the alt text.
+
 ## [1.20.9] - 2024-03-26
 
 ### Added

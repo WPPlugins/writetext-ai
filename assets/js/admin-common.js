@@ -666,13 +666,16 @@ jQuery( document ).ready( function( $ ){
             return;
         }
 
+        var wtai_nonce = $('#wtai-country-nonce').val();
+
         $.ajax({
             type: 'POST',
             dataType: 'JSON',
             url: WTAI_OBJ.ajax_url,
             data: {
                 action: 'wtai_save_localized_countries',
-                countries: countries
+                countries: countries,
+                wtai_nonce: wtai_nonce,
             },
             success: function() {
                 show_hide_country_localized_popup( 'hide' );

@@ -72,7 +72,7 @@ $max_keyword_length = isset( $global_rule_fields['maxKeywords'] ) ? $global_rule
 							<span><?php echo wp_kses_post( __( 'Select semantic keywords', 'writetextai' ) ); ?> </span>
 
 							<?php if ( $max_semantic_keyword_count > 0 ) { ?>
-								<span class="semantic-keyword-counter-wrap" >
+								<span class="semantic-keyword-counter-wrap" title="<?php echo wp_kses_post( __( 'You have selected the maximum number of semantic keywords.', 'writetextai' ) ); ?>" >
 									(<span class="active-count">0</span>/<span class="max-count"><?php echo wp_kses_post( $max_semantic_keyword_count ); ?></span>)
 								</span>
 							<?php } ?>

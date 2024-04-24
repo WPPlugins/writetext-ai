@@ -1234,7 +1234,8 @@ add_action(
 				$new_meta      .= '<meta property="og:description" content="' . $opengraph_desc . '">';
 				$new_meta      .= '<meta property="twitter:description" content="' . $opengraph_desc . '">';
 			}
-			echo $new_meta; //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+
+			echo wp_kses( $new_meta, wtai_kses_allowed_html() ); //phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 	}
 );
@@ -2344,16 +2345,13 @@ function wtai_get_reference_product_list( $excluded_product_ids = array(), $sear
 
 	$additional_cond = '';
 	if ( $post__in ) {
-		$in_str            = wtai_generate_wpdb_prepare_placeholders_from_array( $post__in );
-		$query_product_ids = "SELECT ID FROM $wpdb->posts WHERE post_content != '' AND post_excerpt != '' AND post_type = 'product' AND ID IN {$in_str} ";
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$result_product_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				$query_product_ids, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$post__in
-			)
+		$query_args_product_ids  = array(
+			'post_type'      => 'product',
+			'posts_per_page' => -1,
+			'post__in'       => $post__in,
 		);
+		$result_product_ids_init = new WP_Query( $query_args_product_ids );
+		$result_product_ids      = $result_product_ids_init->posts;
 	} else {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$result_product_ids = $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_content != '' AND post_excerpt != '' AND post_type = 'product' " );
@@ -2361,43 +2359,55 @@ function wtai_get_reference_product_list( $excluded_product_ids = array(), $sear
 
 	$products_with_complete_data_ids = array();
 	if ( $result_product_ids ) {
-		$in_str                  = wtai_generate_wpdb_prepare_placeholders_from_array( $result_product_ids );
-		$query_meta1_product_ids = "SELECT post_id FROM {$wpdb->postmeta} 
-			WHERE meta_key = '{$seo_meta_key_title}' AND meta_value != '' AND post_id IN {$in_str} ";
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$meta1_product_ids = $wpdb->get_col(
-			$wpdb->prepare(
-				$query_meta1_product_ids, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$result_product_ids
-			)
+		$query_args_meta1_product_ids = array(
+			'post_type'      => 'product',
+			'posts_per_page' => -1,
+			'post__in'       => $result_product_ids,
+			'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+				array(
+					'key'     => $seo_meta_key_title,
+					'value'   => '',
+					'compare' => '!=',
+				),
+			),
+			'fields'         => 'ids',
 		);
+		$meta1_product_ids_init       = new WP_Query( $query_args_meta1_product_ids );
+		$meta1_product_ids            = $meta1_product_ids_init->posts;
 
 		if ( $meta1_product_ids ) {
-			$in_str                  = wtai_generate_wpdb_prepare_placeholders_from_array( $meta1_product_ids );
-			$query_meta2_product_ids = "SELECT post_id FROM {$wpdb->postmeta} 
-					WHERE meta_key = '{$seo_meta_key_page_desc}' AND meta_value != '' AND post_id IN {$in_str} ";
-
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$meta2_product_ids = $wpdb->get_col(
-				$wpdb->prepare(
-					$query_meta2_product_ids, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-					$meta1_product_ids
-				)
+			$query_args_meta2_product_ids = array(
+				'post_type'      => 'product',
+				'posts_per_page' => -1,
+				'post__in'       => $meta1_product_ids,
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+					array(
+						'key'     => $seo_meta_key_page_desc,
+						'value'   => '',
+						'compare' => '!=',
+					),
+				),
+				'fields'         => 'ids',
 			);
+			$meta2_product_ids_init       = new WP_Query( $query_args_meta2_product_ids );
+			$meta2_product_ids            = $meta2_product_ids_init->posts;
 
 			if ( $meta2_product_ids ) {
-				$in_str                  = wtai_generate_wpdb_prepare_placeholders_from_array( $meta2_product_ids );
-				$query_meta3_product_ids = "SELECT post_id FROM {$wpdb->postmeta} 
-						WHERE meta_key = '{$seo_meta_key_page_desc}' AND meta_value != '' AND post_id IN {$in_str} ";
-
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$products_with_complete_data_ids = $wpdb->get_col(
-					$wpdb->prepare(
-						$query_meta3_product_ids, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-						$meta2_product_ids
-					)
+				$query_args_meta3_product_ids    = array(
+					'post_type'      => 'product',
+					'posts_per_page' => -1,
+					'post__in'       => $meta2_product_ids,
+					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+						array(
+							'key'     => $seo_meta_key_open_graph,
+							'value'   => '',
+							'compare' => '!=',
+						),
+					),
+					'fields'         => 'ids',
 				);
+				$meta3_product_ids_init          = new WP_Query( $query_args_meta3_product_ids );
+				$products_with_complete_data_ids = $meta3_product_ids_init->posts;
 			}
 		}
 	}
@@ -2412,8 +2422,6 @@ function wtai_get_reference_product_list( $excluded_product_ids = array(), $sear
 		'order'          => 'ASC',
 	);
 
-	$post_content_data = array();
-	$post_excerpt_data = array();
 	if ( $products_with_complete_data_ids ) {
 		foreach ( $products_with_complete_data_ids as $cp_index => $cp_id ) {
 			if ( in_array( $cp_id, $excluded_product_ids, true ) ) {
@@ -2422,41 +2430,22 @@ function wtai_get_reference_product_list( $excluded_product_ids = array(), $sear
 		}
 
 		$query_args['post__in'] = $products_with_complete_data_ids;
-
-		// get lengths of meta fields.
-		$in_str              = wtai_generate_wpdb_prepare_placeholders_from_array( $products_with_complete_data_ids );
-		$query_length_fields = "SELECT ID, post_content, post_excerpt 
-			FROM $wpdb->posts WHERE ID IN {$in_str} ";
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$result_length_fields = $wpdb->get_results(
-			$wpdb->prepare(
-				$query_length_fields, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$products_with_complete_data_ids
-			),
-			ARRAY_A
-		);
-
-		$post_content_data = array_column( $result_length_fields, 'post_content', 'ID' );
-		$post_excerpt_data = array_column( $result_length_fields, 'post_excerpt', 'ID' );
 	} else {
 		$query_args['post__in'] = array( 0 );
 	}
 
-	$products = new WP_Query( $query_args );
+	$products       = new WP_Query( $query_args );
+	$products_posts = $products->posts;
 
 	$products_list = array();
-	if ( $products->have_posts() ) {
-		while ( $products->have_posts() ) {
-			$products->the_post();
+	if ( $products_posts ) {
+		foreach ( $products_posts as $product ) {
 
-			$product_id   = get_the_ID();
-			$product_name = get_the_title( $product_id );
+			$product_id   = $product->ID;
+			$product_name = $product->post_title;
 
-			$meta_values = wtai_get_meta_values( $product_id, array( 'product_excerpt', 'product_description' ) );
-
-			$post_content = $meta_values['product_description'];
-			$post_excerpt = $meta_values['product_excerpt'];
+			$post_content = wtai_clean_up_html_string( $product->post_content );
+			$post_excerpt = wtai_clean_up_html_string( $product->post_excerpt );
 
 			$products_list[ $product_id ] = array(
 				'name'        => $product_name,
@@ -2739,6 +2728,11 @@ function wtai_get_product_attribute_preference( $product_id = 0 ) {
 	}
 
 	$product_attributes = get_post_meta( $product_id, 'wtai_product_attribute_preference', true );
+
+	if ( $product_attributes ) {
+		$product_attributes = array_filter( $product_attributes );
+		$product_attributes = array_values( $product_attributes );
+	}
 
 	return $product_attributes;
 }
@@ -3825,13 +3819,14 @@ function wtai_kses_allowed_html() {
 			'data-image-ids'     => array(),
 		),
 		'form'     => array(
-			'method'          => array(),
-			'novalidate'      => array(),
-			'id'              => array(),
-			'style'           => array(),
-			'data-product-id' => array(),
-			'data-image-id'   => array(),
-			'data-image-ids'  => array(),
+			'method'             => array(),
+			'novalidate'         => array(),
+			'id'                 => array(),
+			'style'              => array(),
+			'data-product-id'    => array(),
+			'data-image-id'      => array(),
+			'data-image-ids'     => array(),
+			'data-product-nonce' => array(),
 		),
 		'img'      => array(
 			'class'           => array(),
@@ -4064,6 +4059,12 @@ function wtai_kses_allowed_html() {
 			'data-image-id'    => array(),
 			'data-image-ids'   => array(),
 		),
+		'meta'     => array(
+			'property'      => array(),
+			'content'       => array(),
+			'data-platform' => array(),
+			'name'          => array(),
+		),
 	);
 
 	return $allowed_tags;
@@ -4221,13 +4222,34 @@ function wtai_maybe_migrate_wta_metas() {
 		'wta_product_attribute_preference',
 	);
 
-	$in_str              = wtai_generate_wpdb_prepare_placeholders_from_array( $meta_keys );
-	$query_meta_post_ids = "SELECT post_id FROM $wpdb->postmeta WHERE meta_key IN {$in_str} AND meta_value != '' ";
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$post_ids = $wpdb->get_col(
 		$wpdb->prepare(
-			$query_meta_post_ids, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-			$meta_keys
+			"SELECT post_id FROM $wpdb->postmeta WHERE meta_key IN (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) AND meta_value != '' ",
+			'wta_product_reference_id',
+			'wta_keyword_ideas_volume_filter',
+			'wta_keyword_ideas_difficulty_filter',
+			'wta_keyword_ideas_sorting',
+			'wta_last_activity_date',
+			'wta_last_activity',
+			'wta_generate_date',
+			'wta_transfer_date',
+			'wta_last_activity_date_page_title',
+			'wta_last_activity_page_title',
+			'wta_last_activity_date_page_description',
+			'wta_last_activity_page_description',
+			'wta_last_activity_date_product_description',
+			'wta_last_activity_product_description',
+			'wta_last_activity_date_product_excerpt',
+			'wta_last_activity_product_excerpt',
+			'wta_last_activity_date_open_graph',
+			'wta_last_activity_open_graph',
+			'wta_bulk_queue_id_product_description',
+			'wta_bulk_queue_id_product_excerpt',
+			'wta_bulk_queue_id_page_title',
+			'wta_bulk_queue_id_page_description',
+			'wta_bulk_queue_id_open_graph',
+			'wta_product_attribute_preference'
 		)
 	);
 
@@ -4364,7 +4386,7 @@ function wtai_product_alt_image_html( $product_id = 0, $product_images = array()
 function wtai_get_generation_featured_image_user_preference() {
 	$current_user_id = get_current_user_id();
 
-	$wta_include_featured_image_in_generation = get_user_meta( get_current_user_id(), 'wta_include_featured_image_in_generation', true );
+	$wta_include_featured_image_in_generation = get_user_meta( get_current_user_id(), 'wtai_include_featured_image_in_generation', true );
 	$wta_include_featured_image_in_generation = intval( $wta_include_featured_image_in_generation );
 
 	$checked = false;

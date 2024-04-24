@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.4.3
-Stable tag: 1.20.9
+Stable tag: 1.20.10
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -150,6 +150,15 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.20.10 2024-04-19 =
+
+* Add - Added tooltip and disabled state for keyword input and semantic keyword selection if the total maximum value is reached.
+* Add - Added improved API logging.
+* Update - Updated some code to conform to WooCommerce coding standards while still adhering to the PHP Coding Standard Sniffer.
+* Fix - Fix issue with product attribute not saving in the product edit page when the featured image checkbox is selected.
+* Fix - Fix issue with featured image not displaying invalid image warning.
+* Fix - Fix incorrect message displayed for only one or multiple invalid image in the alt text.
 
 = 1.20.9 2024-03-26 =
 
@@ -531,6 +540,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.20.9 =
+= 1.20.10 =
 
 Please upgrade, to ensure all plugin features works as expected.
