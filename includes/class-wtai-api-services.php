@@ -1273,7 +1273,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 							if ( $error_alt_images ) {
 								$error_alt_images = array_unique( $error_alt_images );
-								
+
 								ob_start();
 								?>
 								<div class="wtai-error-thumbnail-wrap" >
