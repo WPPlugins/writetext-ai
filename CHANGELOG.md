@@ -9,6 +9,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.30.1] - 2024-06-28
+
+### Added
+
+- Added MO/PO translations for CA, DA, DE, ES, FR, IT, NL, NO, PT and SV languages.
+- New meta "wtai-fid" for field list used by the extension.
+- Additional sections to keyword analysis: Selected keywords, ranked keywords, competitor keywords, your own keywords and suggested keywords.
+- Added Start AI-powered keyword analysis action in keyword analysis. Removed Get Data CTA.
+- Refresh data for selected keywords, competitor keywords and suggested keywords in keyword analysis.
+- Sorting, filtering and load more for ranked keywords, competitor keywords and suggested keywords in keyword analysis.
+- Adding of selected keywords from ranked keywords, competitor keywords, your own keywords and suggested keywords in keyword analysis.
+- SERP data for ranked and competitor for keyword analysis.
+- Additional option in bulk generation to use keywords you're currently ranking on.
+- Additional option to add special instructions in bulk generation.
+- Pass productName when doing keyword analysis and refresh data.
+
+### Changed
+
+- Mark as reviewed for image alt text.
+- Keyword Ideas > Notice: The server is currently handling a lot of requests. Please retry after a few minutes.
+- Display proceed button when a normal text field is generated together with an invalid image.
+- Update for country selection popup to only allow one country selection instead of multiple. Country will now be mapped per language based on WP locale. The country will now be based on the locale unless the locale has no default country like "ca" language.
+- UI overlay for keyword analysis and history popup.
+- Various responsive UI fixes
+
 ## [1.20.11] - 2024-04-24
 
 ### Changed

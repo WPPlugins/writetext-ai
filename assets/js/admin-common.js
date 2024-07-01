@@ -658,13 +658,7 @@ jQuery( document ).ready( function( $ ){
     }
 
     $('.wta-country-selection-cta').on('click', function(){
-        var countries = $('#wta-localized-country-dropdown').val();
-
-        $('.wta-country-selection-dropdown-wrap .selectize-input').removeClass('error-required');
-        if( countries.length <= 0 ){
-            $('.wta-country-selection-dropdown-wrap .selectize-input').addClass('error-required');
-            return;
-        }
+        var country = $('#wta-country-single-dropdown').val();
 
         var wtai_nonce = $('#wtai-country-nonce').val();
 
@@ -674,7 +668,7 @@ jQuery( document ).ready( function( $ ){
             url: WTAI_OBJ.ajax_url,
             data: {
                 action: 'wtai_save_localized_countries',
-                countries: countries,
+                country: country,
                 wtai_nonce: wtai_nonce,
             },
             success: function() {
@@ -690,30 +684,33 @@ jQuery( document ).ready( function( $ ){
             $('.wta-country-selection-popup-overlay').removeClass('shown');
             $('.wta-country-selection-popup-wrap').removeClass('shown');
 
-            // Reload list.
-            $('.selected-items').html('');
-            var countries = window.WTAI_COUNTRY_SELECTED;
-            $.each(countries, function( index, item ){
-                $('.selected-items').append( '<div class="item" data-value="' + item.value + '">' + item.text + '</div>' );
-            });
+            if( $('.selected-items').length ){            
+                // Reload list.
+                $('.selected-items').html('');
+                var countries = window.WTAI_COUNTRY_SELECTED;
+                $.each(countries, function( index, item ){
+                    $('.selected-items').append( '<div class="item" data-value="' + item.value + '">' + item.text + '</div>' );
+                });
 
-            var $select = $('#wta-localized-country-dropdown');
-            var selectize = $select[0].selectize;
-            selectize.clear();
-            selectize.clearOptions();
-            selectize.refreshOptions(); // Refresh the dropdown.
-            selectize.refreshItems(); // Refresh the selected items.
+                var $select = $('#wta-localized-country-dropdown');
+                var selectize = $select[0].selectize;
+                selectize.clear();
+                selectize.clearOptions();
+                selectize.refreshOptions(); // Refresh the dropdown.
+                selectize.refreshItems(); // Refresh the selected items.
+                
+                /* Add options and item and then refresh state*/                    
+                selectize.addOption(get_countries());
             
-            /* Add options and item and then refresh state*/                    
-            selectize.addOption(get_countries());
-           
-            selectize.refreshState();
+                selectize.refreshState();
+            }
         }
         else{
             $('.wta-country-selection-popup-overlay').addClass('shown');
             $('.wta-country-selection-popup-wrap').addClass('shown');
         }
     } 
+
 
     $('.wta-country-global').on('click', function(){
         show_hide_country_localized_popup( 'show' );

@@ -797,28 +797,28 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		$columns = array(
 			'cb'        => '<input type="checkbox" class="cwe-selected" />',
 			'wta_thumb' => '<img src="' . WTAI_DIR_URL . 'assets/images/ic_thumb.png" class="wtai-thumb" />',
-			'wta_title' => __( 'Name', 'writetextai' ),
-			'wta_sku'   => __( 'SKU', 'writetextai' ),
+			'wta_title' => __( 'Name', 'writetext-ai' ),
+			'wta_sku'   => __( 'SKU', 'writetext-ai' ),
 
 		);
 		foreach ( $column_objs as $column_obj_key => $column_obj_value ) {
 			$wp_header_label  = '';
 			$wta_header_label = '';
 			if ( 'page_title' === $column_obj_key ) {
-				$wp_header_label  = __( 'WordPress meta title', 'writetextai' );
-				$wta_header_label = __( 'WriteText.ai meta title', 'writetextai' );
+				$wp_header_label  = __( 'WordPress meta title', 'writetext-ai' );
+				$wta_header_label = __( 'WriteText.ai meta title', 'writetext-ai' );
 			} elseif ( 'page_description' === $column_obj_key ) {
-				$wp_header_label  = __( 'WordPress meta description', 'writetextai' );
-				$wta_header_label = __( 'WriteText.ai meta description', 'writetextai' );
+				$wp_header_label  = __( 'WordPress meta description', 'writetext-ai' );
+				$wta_header_label = __( 'WriteText.ai meta description', 'writetext-ai' );
 			} elseif ( 'product_description' === $column_obj_key ) {
-				$wp_header_label  = __( 'WordPress product description', 'writetextai' );
-				$wta_header_label = __( 'WriteText.ai product description', 'writetextai' );
+				$wp_header_label  = __( 'WordPress product description', 'writetext-ai' );
+				$wta_header_label = __( 'WriteText.ai product description', 'writetext-ai' );
 			} elseif ( 'product_excerpt' === $column_obj_key ) {
-				$wp_header_label  = __( 'WordPress product short description', 'writetextai' );
-				$wta_header_label = __( 'WriteText.ai product short description', 'writetextai' );
+				$wp_header_label  = __( 'WordPress product short description', 'writetext-ai' );
+				$wta_header_label = __( 'WriteText.ai product short description', 'writetext-ai' );
 			} elseif ( 'open_graph' === $column_obj_key ) {
-				$wp_header_label  = __( 'WordPress Open Graph text', 'writetextai' );
-				$wta_header_label = __( 'WriteText.ai Open Graph text', 'writetextai' );
+				$wp_header_label  = __( 'WordPress Open Graph text', 'writetext-ai' );
+				$wta_header_label = __( 'WriteText.ai Open Graph text', 'writetext-ai' );
 			}
 
 			if ( $wta_header_label ) {
@@ -828,10 +828,10 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$columns[ $column_obj_key ] = $wp_header_label;
 			}
 		}
-		$columns['wta_language']      = __( 'Language', 'writetextai' );
-		$columns['wta_generate_date'] = __( 'Last edited in WriteText.ai', 'writetextai' );
-		$columns['wta_transfer_date'] = __( 'Last transferred to WordPress', 'writetextai' );
-		$columns['wta_publish_date']  = __( 'Date', 'writetextai' );
+		$columns['wta_language']      = __( 'Language', 'writetext-ai' );
+		$columns['wta_generate_date'] = __( 'Last edited in WriteText.ai', 'writetext-ai' );
+		$columns['wta_transfer_date'] = __( 'Last transferred to WordPress', 'writetext-ai' );
+		$columns['wta_publish_date']  = __( 'Date', 'writetext-ai' );
 
 		return $columns;
 	}
@@ -886,7 +886,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					$disable_tranasfer_class = 'disabled_button';
 				}
 
-				$transfer_text = __( 'Transfer', 'writetextai' );
+				$transfer_text = __( 'Transfer', 'writetext-ai' );
 				$title_attr    = $field_wta && wtai_current_user_can( 'writeai_transfer_generated_text' ) ? 'title="' . $transfer_text . '"' : '';
 
 				$field_hidden = 'hidden';
@@ -969,11 +969,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		$actions = array();
 
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
-			$actions['wta_Bulk_Generate'] = __( 'Bulk generate', 'writetextai' );
+			$actions['wta_Bulk_Generate'] = __( 'Bulk generate', 'writetext-ai' );
 		}
 
 		if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) {
-			$actions['wta_Bulk_Transfer'] = __( 'Bulk transfer', 'writetextai' );
+			$actions['wta_Bulk_Transfer'] = __( 'Bulk transfer', 'writetext-ai' );
 		}
 
 		return $actions;
@@ -1006,14 +1006,14 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$action['pid'] = '<span>ID: ' . $item_id . '</span>';
 		}
 		if ( ! in_array( $post_status, array( 'trash' ), true ) ) {
-			$action['edit'] = '<a href="#" class="cwe-action-button edit" data-action="edit" >' . __( 'Edit', 'writetextai' ) . '</a>';
+			$action['edit'] = '<a href="#" class="cwe-action-button edit" data-action="edit" >' . __( 'Edit', 'writetext-ai' ) . '</a>';
 		}
 		if ( ! in_array( $post_status, array( 'trash' ), true ) ) {
-			$action['view'] = '<a href="' . get_permalink( $item_id ) . '" class="view" data-action="view" target="_blank">' . __( 'View', 'writetextai' ) . '</a>';
+			$action['view'] = '<a href="' . get_permalink( $item_id ) . '" class="view" data-action="view" target="_blank">' . __( 'View', 'writetext-ai' ) . '</a>';
 		}
 
 		if ( ! in_array( $post_status, array( 'trash' ), true ) && wtai_current_user_can( 'writeai_transfer_generated_text' ) && WTAI_PREMIUM ) {
-			$action['transfer'] = '<a href="#" class="cwe-action-button transfer ' . $disable_bulk_class . '" data-action="transfer">' . __( 'Transfer to WordPress', 'writetextai' ) . '</a>';
+			$action['transfer'] = '<a href="#" class="cwe-action-button transfer ' . $disable_bulk_class . '" data-action="transfer">' . __( 'Transfer to WordPress', 'writetext-ai' ) . '</a>';
 		}
 
 		return $this->row_actions( $action );
@@ -1236,7 +1236,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					<?php endif; ?>
 				<?php
 				$cat_args = array(
-					'show_option_all' => __( 'All categories', 'writetextai' ),
+					'show_option_all' => __( 'All categories' ),
 					'taxonomy'        => 'product_cat',
 					'hide_empty'      => 0,
 					'hierarchical'    => 1,
@@ -1275,7 +1275,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				?>
 					
 					<div class="checkbox-dropdown" id="sel_writetext_status">
-						<div class="select wta_filter_option_label"><span><?php echo wp_kses_post( __( 'Filter by WriteText.ai status', 'writetextai' ) ); ?></span></div>
+						<div class="select wta_filter_option_label"><span><?php echo wp_kses_post( __( 'Filter by WriteText.ai status', 'writetext-ai' ) ); ?></span></div>
 						<div class="writetext_status-checkbox-options <?php echo esc_attr( $option_box ); ?>">
 							
 							<div class="d-flex">
@@ -1299,15 +1299,15 @@ class WTAI_Product_List_Table extends WP_List_Table {
 								<div class="col col-2">
 									<label>
 										<input type="radio" class="wta-status-rd wta-all-status-rd" name="writetext_status" value="all" <?php echo $wta_status ? checked( $wta_status, 'all', false ) : 'checked'; ?> />
-										<?php echo wp_kses_post( __( 'All', 'writetextai' ) ); ?>
+										<?php echo wp_kses_post( __( 'All', 'writetext-ai' ) ); ?>
 										</label>
 									<label>
 										<input type="radio" class="wta-status-rd" name="writetext_status" value="not_generated" <?php echo $wta_status ? checked( $wta_status, 'not_generated', false ) : 'checked'; ?> />
-										<?php echo wp_kses_post( __( 'Not generated', 'writetextai' ) ); ?>
+										<?php echo wp_kses_post( __( 'Not generated', 'writetext-ai' ) ); ?>
 									</label>
 									<label>
 										<input type="radio" class="wta-status-rd wta-custom-status-rd" name="writetext_status" value="wta_custom_status" <?php $wta_status ? checked( $wta_status, 'wta_custom_status' ) : ''; ?> />
-										<?php echo wp_kses_post( __( 'WriteText.ai status', 'writetextai' ) ); ?>
+										<?php echo wp_kses_post( __( 'WriteText.ai status', 'writetext-ai' ) ); ?>
 									</label>
 									<?php
 									$wta_status_disabled              = '';
@@ -1317,24 +1317,24 @@ class WTAI_Product_List_Table extends WP_List_Table {
 									<div class="wta-custom-grid-status-wrap" >
 										<label class="wta-custom-status-label <?php echo esc_attr( $wta_label_status_disabled ); ?>">
 											<input type="checkbox" class="wta-custom-status-cb" <?php echo esc_attr( $wta_status_disabled ); ?> name="writetext_custom_status[]" value="generated" <?php echo in_array( 'generated', $writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
-											<span><?php echo wp_kses_post( __( 'Generated', 'writetextai' ) ); ?></span>
+											<span><?php echo wp_kses_post( __( 'Generated', 'writetext-ai' ) ); ?></span>
 										</label>
 										<label class="wta-custom-status-label <?php echo esc_attr( $wta_label_status_disabled ); ?>">
 											<input type="checkbox" class="wta-custom-status-cb" <?php echo esc_attr( $wta_status_disabled ); ?> name="writetext_custom_status[]" value="edited" <?php echo in_array( 'edited', $writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
-											<span><?php echo wp_kses_post( __( 'Edited', 'writetextai' ) ); ?></span>
+											<span><?php echo wp_kses_post( __( 'Edited', 'writetext-ai' ) ); ?></span>
 										</label>
 										<label class="wta-custom-status-label wta-custom-status-reviewed-label <?php echo esc_attr( $wta_label_status_disabled ); ?>" >
 											<input type="checkbox" class="wta-custom-status-cb" <?php echo esc_attr( $wta_status_disabled ); ?> name="writetext_custom_status[]" value="reviewed_not_transferred" <?php echo in_array( 'reviewed_not_transferred', $writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
-											<span><?php echo wp_kses_post( __( 'Reviewed', 'writetextai' ) ); ?></span>
+											<span><?php echo wp_kses_post( __( 'Reviewed', 'writetext-ai' ) ); ?></span>
 										</label>
 										<label class="wta-custom-status-label <?php echo esc_attr( $wta_label_status_disabled ); ?>">
 											<input type="checkbox" class="wta-custom-status-cb" <?php echo esc_attr( $wta_status_disabled ); ?> name="writetext_custom_status[]" value="transfered" <?php echo in_array( 'transfered', $writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
-											<span><?php echo wp_kses_post( __( 'Transferred', 'writetextai' ) ); ?></span>
+											<span><?php echo wp_kses_post( __( 'Transferred', 'writetext-ai' ) ); ?></span>
 										</label>
 									</div>
 									<label>
 										<input type="radio" class="wta-status-rd wta-custom-status-rv" name="writetext_status" value="wta_review_status" <?php $wta_status ? checked( $wta_status, 'wta_review_status' ) : ''; ?> />
-										<?php echo wp_kses_post( __( 'Review status', 'writetextai' ) ); ?>&nbsp;<em><?php echo wp_kses_post( __( '(from browser ext.)', 'writetextai' ) ); ?></em>
+										<?php echo wp_kses_post( __( 'Review status', 'writetext-ai' ) ); ?>&nbsp;<em><?php echo wp_kses_post( __( '(from browser ext.)', 'writetext-ai' ) ); ?></em>
 									</label>
 									<?php
 									$wta_review_status_disabled       = '';
@@ -1350,11 +1350,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 									<div class="wta-custom-grid-review-status-wrap <?php echo esc_attr( $class_show ); ?>">
 										<label class="wta-custom-status-label <?php echo esc_attr( $wta_label_status_disabled ); ?>">
 											<input type="checkbox" class="wta-custom-reviewer-status-cb" <?php echo esc_attr( $wta_status_disabled ); ?> name="writetext_custom_review_status[]" value="for_rewrite" <?php echo in_array( 'for_rewrite', $writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
-											<span><?php echo wp_kses_post( __( 'For rewrite', 'writetextai' ) ); ?></span>
+											<span><?php echo wp_kses_post( __( 'For rewrite', 'writetext-ai' ) ); ?></span>
 										</label>
 										<label class="wta-custom-status-label <?php echo esc_attr( $wta_label_status_disabled ); ?>">
 											<input type="checkbox" class="wta-custom-reviewer-status-cb" <?php echo esc_attr( $wta_status_disabled ); ?> name="writetext_custom_review_status[]" value="for_fact_checking" <?php echo in_array( 'for_fact_checking', $writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
-											<span><?php echo wp_kses_post( __( 'For fact checking', 'writetextai' ) ); ?></span>
+											<span><?php echo wp_kses_post( __( 'For fact checking', 'writetext-ai' ) ); ?></span>
 										</label>
 									</div>
 								</div>
@@ -1379,7 +1379,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 								?>
 									<label class="lbl">
 										<input type="radio" class="wta-status-rd" name="writetext_status" value="no_activity" <?php $wta_status ? checked( $wta_status, 'no_activity' ) : ''; ?> />
-									<?php echo wp_kses_post( __( 'Show products without activity for the last', 'writetextai' ) ); ?>
+									<?php echo wp_kses_post( __( 'Show products without activity for the last', 'writetext-ai' ) ); ?>
 									</label>
 									<span class="input-group">
 										<input type="number" class="no_activity_days" id="no_activity_days" 
@@ -1389,7 +1389,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 											class="specs-input noactivity" value="<?php echo esc_attr( wp_unslash( $last_no_activity ) ); ?>" 
 											data-mintext="1" 
 											data-maxtext="365" 
-											data-original-value="7" title="<?php echo wp_kses_post( __( 'Please enter a value less than or equal to 365 days.', 'writetextai' ) ); ?>" >
+											data-original-value="7" title="<?php echo wp_kses_post( __( 'Please enter a value less than or equal to 365 days.', 'writetext-ai' ) ); ?>" >
 
 										<span class="plus-minus-wrapper">
 											<span class="dashicons dashicons-plus txt-plus noactivity noactivity-btn"></span>
@@ -1397,11 +1397,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 										</span>
 									</span>
 									<span>
-									<?php echo wp_kses_post( __( 'day/s', 'writetextai' ) ); ?>
+									<?php echo wp_kses_post( __( 'day/s', 'writetext-ai' ) ); ?>
 									</span>
 							</div>
 							<div class="reset btn-reset-status-wrapper">
-								<a href="<?php echo esc_url( admin_url( 'admin.php?page=write-text-ai' ) ); ?>" class="btn-reset-status"><?php echo wp_kses_post( __( 'Reset', 'writetextai' ) ); ?></a>
+								<a href="<?php echo esc_url( admin_url( 'admin.php?page=write-text-ai' ) ); ?>" class="btn-reset-status"><?php echo wp_kses_post( __( 'Reset', 'writetext-ai' ) ); ?></a>
 							</div>
 						</div>
 					</div>
@@ -1412,31 +1412,31 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						<input type="hidden" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_GET['post_status'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification ?>" name="post_status">
 					<?php endif; ?>
 					<div class="button-wrapper">
-						<input type="submit" value="<?php echo wp_kses_post( __( 'Filter', 'writetextai' ) ); ?>" class="button" id="filter-submit">
+						<input type="submit" value="<?php echo wp_kses_post( __( 'Filter', 'writetext-ai' ) ); ?>" class="button" id="filter-submit">
 					</div>
 					<div class="tooltip two-cols"><span class="icon-tooltip dashicons dashicons-editor-help"></span>
 						<div class="tooltiptext"><div class="tooltip__arrow noshadow"></div>
 							<div class="col col-1">
 							<?php
-							echo '<p class="heading">' . wp_kses_post( __( 'Not generated', 'writetextai' ) ) . '</p>
-                            <p>' . wp_kses_post( __( 'You have not yet generated any text for these products. Basically, these are the products that are "untouched" by WriteText.ai.', 'writetextai' ) ) . '</p>
+							echo '<p class="heading">' . wp_kses_post( __( 'Not generated', 'writetext-ai' ) ) . '</p>
+                            <p>' . wp_kses_post( __( 'You have not yet generated any text for these products. Basically, these are the products that are "untouched" by WriteText.ai.', 'writetext-ai' ) ) . '</p>
 
-                            <p class="heading">' . wp_kses_post( __( 'Generated', 'writetextai' ) ) . '</p>
-                            <p>' . wp_kses_post( __( 'You have generated at least one text type (meta title, meta description, product description, product short description, or Open Graph text) for these products, but you have not yet done any editing to the text.', 'writetextai' ) ) . '</p>
+                            <p class="heading">' . wp_kses_post( __( 'Generated', 'writetext-ai' ) ) . '</p>
+                            <p>' . wp_kses_post( __( 'You have generated at least one text type (meta title, meta description, product description, product short description, or Open Graph text) for these products, but you have not yet done any editing to the text.', 'writetext-ai' ) ) . '</p>
 
-                            <p class="heading">' . wp_kses_post( __( 'Edited', 'writetextai' ) ) . '</p>
-                            <p>' . wp_kses_post( __( 'You have generated and edited at least one text type for these products, but you have not yet marked any of them as "Reviewed".', 'writetextai' ) ) . '</p>
-                            <p class="heading">' . wp_kses_post( __( 'Reviewed', 'writetextai' ) ) . '</p>
-                            <p>' . wp_kses_post( __( 'You have marked these products as "Reviewed" using the checkbox in the individual product editing page.', 'writetextai' ) ) . '</p>';
+                            <p class="heading">' . wp_kses_post( __( 'Edited', 'writetext-ai' ) ) . '</p>
+                            <p>' . wp_kses_post( __( 'You have generated and edited at least one text type for these products, but you have not yet marked any of them as "Reviewed".', 'writetext-ai' ) ) . '</p>
+                            <p class="heading">' . wp_kses_post( __( 'Reviewed', 'writetext-ai' ) ) . '</p>
+                            <p>' . wp_kses_post( __( 'You have marked these products as "Reviewed" using the checkbox in the individual product editing page.', 'writetext-ai' ) ) . '</p>';
 							?>
 							</div>
 							<div class="col col-2">
 							<?php
-							echo '<p class="heading">' . wp_kses_post( __( 'Transferred', 'writetextai' ) ) . '</p>
-                            <p>' . wp_kses_post( __( 'You have transferred the text from WriteText.ai (whether edited by you or not) to WordPress. Transferred does not automatically mean published on your live site. If your product is still in draft, then transferring only saves text in the draft as well. If the product is already published, then transferring publishes the text changes.', 'writetextai' ) ) . '</p>
-                            <p class="heading">' . wp_kses_post( __( 'Show products without activity', 'writetextai' ) ) . '</p>
-                            <p>' . wp_kses_post( __( 'Select this box to see products without any activity (i.e., generating text, editing, reviewing, and transferring to WordPress) for the past number of days as defined in the field.', 'writetextai' ) ) . '</p>
-                            <p><br><i>' . wp_kses_post( __( 'Note that WriteText.ai status is based on the last action done in the product.', 'writetextai' ) ) . '</i></p>';
+							echo '<p class="heading">' . wp_kses_post( __( 'Transferred', 'writetext-ai' ) ) . '</p>
+                            <p>' . wp_kses_post( __( 'You have transferred the text from WriteText.ai (whether edited by you or not) to WordPress. Transferred does not automatically mean published on your live site. If your product is still in draft, then transferring only saves text in the draft as well. If the product is already published, then transferring publishes the text changes.', 'writetext-ai' ) ) . '</p>
+                            <p class="heading">' . wp_kses_post( __( 'Show products without activity', 'writetext-ai' ) ) . '</p>
+                            <p>' . wp_kses_post( __( 'Select this box to see products without any activity (i.e., generating text, editing, reviewing, and transferring to WordPress) for the past number of days as defined in the field.', 'writetext-ai' ) ) . '</p>
+                            <p><br><i>' . wp_kses_post( __( 'Note that WriteText.ai status is based on the last action done in the product.', 'writetext-ai' ) ) . '</i></p>';
 							?>
 							</div>
 						</div>
@@ -1617,18 +1617,18 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						<?php
 						echo '
 						<div class="col col-1">
-						<p class="heading">' . wp_kses_post( __( 'Bulk generate', 'writetextai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Generate multiple or all product text types (meta title, meta description, product description, product short description, and Open Graph text) at once for the products you have selected.', 'writetextai' ) ) . '</p>
-						<p class="heading">' . wp_kses_post( __( 'Bulk generate pop-up settings', 'writetextai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Choose your preferred tones, style, and audiences, as well as the product attributes that you want to be considered in generating text, including your product images. Note that only the featured image per product will be used in generating text. You can check what image is used as the featured image in the individual product page. Make sure that the featured image set accurately represents the product (i.e., it is not some kind of placeholder or a generic image for your shop) in order for AI to generate relevant text. You can also set the target length for your product descriptions here. Note that your credit cost will depend on the target length you set so make sure to set a reasonable target range.', 'writetextai' ) ) . '</p>
+						<p class="heading">' . wp_kses_post( __( 'Bulk generate', 'writetext-ai' ) ) . '</p>
+						<p>' . wp_kses_post( __( 'Generate multiple or all product text types (meta title, meta description, product description, product short description, and Open Graph text) at once for the products you have selected.', 'writetext-ai' ) ) . '</p>
+						<p class="heading">' . wp_kses_post( __( 'Bulk generate pop-up settings', 'writetext-ai' ) ) . '</p>
+						<p>' . wp_kses_post( __( 'Choose your preferred tones, style, and audiences, as well as the product attributes that you want to be considered in generating text, including your product images. Note that only the featured image per product will be used in generating text. You can check what image is used as the featured image in the individual product page. Make sure that the featured image set accurately represents the product (i.e., it is not some kind of placeholder or a generic image for your shop) in order for AI to generate relevant text. You can also set the target length for your product descriptions here. Note that your credit cost will depend on the target length you set so make sure to set a reasonable target range.', 'writetext-ai' ) ) . '</p>
 						<p>&nbsp;</p>
 						<p>&nbsp;</p>
 						</div>
 						<div class="col col-2">
-						<p class="heading">' . wp_kses_post( __( 'Bulk transfer', 'writetextai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Transferring your text to WordPress will either save it as a draft or publish it on the website, depending on the current status of your product. For example, if the product is already published, the text you transfer from WriteText.ai will automatically be published live. If the product is still in draft, the text you transfer will also be saved as a draft, and you will need to publish the product first if you want to see the text live. ', 'writetextai' ) ) . '</p>						
-						<p>' . wp_kses_post( __( 'To see the current status of your product, click on Edit and look for the “Transfer to WordPress” box in the upper right corner of the page.', 'writetextai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WordPress text will be overwritten when you transfer from WriteText.ai.', 'writetextai' ) ) . '</p>
+						<p class="heading">' . wp_kses_post( __( 'Bulk transfer', 'writetext-ai' ) ) . '</p>
+						<p>' . wp_kses_post( __( 'Transferring your text to WordPress will either save it as a draft or publish it on the website, depending on the current status of your product. For example, if the product is already published, the text you transfer from WriteText.ai will automatically be published live. If the product is still in draft, the text you transfer will also be saved as a draft, and you will need to publish the product first if you want to see the text live. ', 'writetext-ai' ) ) . '</p>						
+						<p>' . wp_kses_post( __( 'To see the current status of your product, click on Edit and look for the “Transfer to WordPress” box in the upper right corner of the page.', 'writetext-ai' ) ) . '</p>
+						<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WordPress text will be overwritten when you transfer from WriteText.ai.', 'writetext-ai' ) ) . '</p>
 						</p>
 						</div>';
 						?>

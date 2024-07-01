@@ -3,12 +3,12 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 1.20.11
+ * Version: 1.30.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
- * Text Domain: writetextai
+ * Text Domain: writetext-ai
  * Domain Path: /languages/
  *
  * @package WriteText
@@ -51,11 +51,11 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_FOLDER_NAME' ) ) {
-		define( 'WTAI_FOLDER_NAME', 'writetextai' );
+		define( 'WTAI_FOLDER_NAME', 'writetext-ai' );
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '1.20.11' );
+		define( 'WTAI_VERSION', '1.30.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -110,6 +110,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		define( 'WTAI_MAX_KEYWORD', 5 );
 	}
 
+	if ( ! defined( 'WTAI_MAX_MANUAL_KEYWORD' ) ) {
+		define( 'WTAI_MAX_MANUAL_KEYWORD', 15 );
+	}
+
 	if ( ! defined( 'WTAI_PAGE_TITLE_TEXT_LIMIT' ) ) {
 		define( 'WTAI_PAGE_TITLE_TEXT_LIMIT', 60 );
 	}
@@ -131,7 +135,27 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_INVALID_NONCE_MESSAGE' ) ) {
-		define( 'WTAI_INVALID_NONCE_MESSAGE', __( 'Security nonce verification failed. Reload this page to try again.', 'writetextai' ) );
+		define( 'WTAI_INVALID_NONCE_MESSAGE', __( 'Security nonce verification failed. Reload this page to try again.', 'writetext-ai' ) );
+	}
+
+	if ( ! defined( 'WTAI_GENERAL_ERROR_MESSAGE' ) ) {
+		define( 'WTAI_GENERAL_ERROR_MESSAGE', __( 'A system error has occurred. Please try again. If the issue persists, please contact our support team at support@writetext.ai.', 'writetext-ai' ) );
+	}
+
+	if ( ! defined( 'WTAI_KEYWORD_TIMEOUT_ERROR_MESSAGE' ) ) {
+		define( 'WTAI_KEYWORD_TIMEOUT_ERROR_MESSAGE', __( 'The server is currently handling a lot of requests. Please retry after a few minutes.', 'writetext-ai' ) );
+	}
+
+	if ( ! defined( 'WTAI_KEYWORD_GENERAL_ERROR_MESSAGE' ) ) {
+		define( 'WTAI_KEYWORD_GENERAL_ERROR_MESSAGE', __( 'A system error has occurred. Please click the "Start AI-powered analysis" button again. If the issue persists, please contact our support team at support@writetext.ai.', 'writetext-ai' ) );
+	}
+
+	if ( ! defined( 'WTAI_KEYWORDS_MAX_ITEMS_PER_PAGE' ) ) {
+		define( 'WTAI_KEYWORDS_MAX_ITEMS_PER_PAGE', 5 );
+	}
+
+	if ( ! defined( 'WTAI_KEYWORDS_MAX_ITEM_PER_LOAD' ) ) {
+		define( 'WTAI_KEYWORDS_MAX_ITEM_PER_LOAD', 10 );
 	}
 
 	/**
@@ -158,10 +182,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 			if ( WTAI_TRANSLATIONS_ENABLED ) {
 				/* translators: %s: settings admin url */
-				$message = sprintf( __( "Your default language is currently unsupported. At this stage, we only support English, Danish, German, Norwegian, Swedish, French, Spanish, Portuguese, Dutch, Catalan, and Italian. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", 'writetextai' ), admin_url( 'options-general.php' ) );
+				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English, Danish, German, Norwegian, Swedish, French, Spanish, Portuguese, Dutch, Catalan, and Italian. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
 			} else {
 				/* translators: %s: settings admin url */
-				$message = sprintf( __( "Your default language is currently unsupported. At this stage, we only support English. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", 'writetextai' ), admin_url( 'options-general.php' ) );
+				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
 			}
 
 			echo '<style>
@@ -182,7 +206,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		$minimum_wp_version        = '6.0';
 		$wp_version_compare_result = version_compare( $current_wp_version, $minimum_wp_version );
 		if ( -1 === $wp_version_compare_result ) {
-			$message = __( 'You need WordPress version 6.0 or higher to install and use Writetext.ai.', 'writetextai' );
+			$message = __( 'You need WordPress version 6.0 or higher to install and use Writetext.ai.', 'writetext-ai' );
 
 			echo '<style>
                 body{    
@@ -373,7 +397,34 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_bulk_generate_transfers', '' );
 		update_option( 'wtai_bulk_transfer_users_done', '' );
 		update_option( 'wtai_localized_countries', '' ); // Reset localized countries.
-		update_option( 'wtai_localized_countries_enabled', '' ); // Reset localized countries.
+		update_option( 'wtai_localized_countries_enabled', array() ); // Reset localized countries.
+
+		if ( is_multisite() ) {
+			$sites = get_sites();
+			foreach ( $sites as $site ) {
+				$blog_id = $site->blog_id;
+
+				if ( 1 === intval( $site->archived ) || 1 === intval( $site->deleted ) ) {
+					continue;
+				}
+
+				if ( $current_blog_id === $blog_id ) {
+					continue;
+				}
+
+				switch_to_blog( $blog_id );
+
+				update_option( 'wtai_bulk_generate_request', '' );
+				update_option( 'wtai_bulk_generate_request_done', '' );
+				update_option( 'wtai_bulk_product_ids', '' );
+				update_option( 'wtai_bulk_generate_transfers', '' );
+				update_option( 'wtai_bulk_transfer_users_done', '' );
+				update_option( 'wtai_localized_countries', '' ); // Reset localized countries.
+				update_option( 'wtai_localized_countries_enabled', array() ); // Reset localized countries.
+
+				restore_current_blog();
+			}
+		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$user_data = $wpdb->get_results(
@@ -658,10 +709,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		if ( false === wtai_is_allowed_beta_language() ) {
 			if ( WTAI_TRANSLATIONS_ENABLED ) {
 				/* translators: %s: settings admin url */
-				$message = sprintf( __( "Your default language is currently unsupported. At this stage, we only support English, Danish, German, Norwegian, Swedish, French, Spanish, Portuguese, Dutch, Catalan, and Italian. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", 'writetextai' ), admin_url( 'options-general.php' ) );
+				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English, Danish, German, Norwegian, Swedish, French, Spanish, Portuguese, Dutch, Catalan, and Italian. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
 			} else {
 				/* translators: %s: settings admin url */
-				$message = sprintf( __( "Your default language is currently unsupported. At this stage, we only support English. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", 'writetextai' ), admin_url( 'options-general.php' ) );
+				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
 			}
 
 			// phpcs:ignore WordPress.Security.NonceVerification
@@ -739,5 +790,3 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 	include_once WTAI_ABSPATH . 'includes/class-wtai-init.php';
 }
-
-

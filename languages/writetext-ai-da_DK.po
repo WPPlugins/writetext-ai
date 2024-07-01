@@ -1,0 +1,2592 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: WriteText.ai\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2024-05-01 01:11+0000\n"
+"PO-Revision-Date: 2024-06-18 02:29+0000\n"
+"Last-Translator: \n"
+"Language-Team: Danish\n"
+"Language: da_DK\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Loco https://localise.biz/\n"
+"X-Loco-Version: 2.6.7; wp-6.5.2\n"
+"X-Domain: writetext-ai"
+
+#: includes/class-wtai-product-dashboard.php:237
+#: includes/class-wtai-init.php:819 includes/class-wtai-init.php:856
+#: includes/class-wtai-init.php:880 includes/functions.php:189
+#: includes/functions.php:230 templates/admin/dashboard.php:146
+#: templates/admin/metabox/popin-keyword.php:311
+msgid " Char"
+msgstr " Tegn"
+
+#: includes/class-wtai-product-dashboard.php:238 includes/functions.php:230
+msgid " word/s"
+msgstr " Ord"
+
+#. %1$s: Processed image ids, %2$s: total alt text images passed
+#: includes/class-wtai-api-services.php:5528
+#, php-format
+msgid "%1$s out of %2$s image alt text/s were generated."
+msgstr ""
+
+#. %char%: Character count placeholder
+#: includes/class-wtai-product-dashboard.php:275
+msgid "%char% Char"
+msgstr "%char% Tegn"
+
+#. %s: Credit count
+#: includes/functions.php:4688
+#, php-format
+msgid "%s credit available"
+msgstr ""
+
+#. %s: Credit count
+#: includes/functions.php:4685 includes/functions.php:4691
+#, php-format
+msgid "%s credits available"
+msgstr ""
+
+#. %words%: Words count placeholder
+#: includes/class-wtai-product-dashboard.php:277
+msgid "%words% word/s"
+msgstr "%words% Ord"
+
+#. %s: copy right year
+#: templates/admin/footer-mobile.php:64 templates/admin/footer.php:77
+#, php-format
+msgid "&copy; %s"
+msgstr "&copy; %s"
+
+#: includes/class-wtai-product-dashboard.php:2176
+#: includes/class-wtai-init.php:611 includes/functions.php:3878
+msgid "(Analyze image to generate more relevant text)"
+msgstr "(Analyser billedet for at generere mere relevant tekst)"
+
+#: templates/admin/metabox/keywords-ranked.php:117
+#: templates/admin/metabox/keywords-suggested.php:108
+#: templates/admin/metabox/keywords-competitor.php:117
+msgid "(by relevance)"
+msgstr "(i henhold til relevans)"
+
+#: includes/class-wtai-product-list-table.php:1337
+msgid "(from browser ext.)"
+msgstr "(fra browserudvidelse)"
+
+#: templates/admin/metabox/keywords-ranked.php:32
+#: templates/admin/metabox/keywords-suggested.php:34
+#: templates/admin/metabox/popin-keyword.php:33
+#: templates/admin/metabox/keywords-competitor.php:32
+msgid "0 - 10,000"
+msgstr "0-10.000"
+
+#: templates/admin/metabox/keywords-ranked.php:31
+#: templates/admin/metabox/keywords-suggested.php:33
+#: templates/admin/metabox/popin-keyword.php:32
+#: templates/admin/metabox/keywords-competitor.php:31
+msgid "10,001 - 50,000"
+msgstr "10.001-50.000"
+
+#. Author of the plugin
+msgid "1902 Software"
+msgstr "1902 Software"
+
+#: templates/admin/metabox/keywords-ranked.php:30
+#: templates/admin/metabox/keywords-suggested.php:32
+#: templates/admin/metabox/popin-keyword.php:31
+#: templates/admin/metabox/keywords-competitor.php:30
+msgid "50,001 and over"
+msgstr "50.001 og derover"
+
+#. %1$s: wta ai site link, %2$s: 1902 WP site link
+#: templates/admin/footer-mobile.php:57 templates/admin/footer.php:70
+#, php-format
+msgid ""
+"<a href=\"%1$s\" target=\"_blank\" >WriteText.ai</a> is developed by <a "
+"href=\"%2$s\" target=\"_blank\" >1902 Software</a>"
+msgstr ""
+"<a href=\"%1$s\" target=\"_blank\" >WriteText.ai</a> er udviklet af <a "
+"href=\"%2$s\" target=\"_blank\" >1902 Software</a>"
+
+#. %s: Premium url
+#: includes/class-wtai-api-services.php:1106
+#: includes/class-wtai-api-services.php:1717
+#, php-format
+#| msgid ""
+#| "<a href=\"%s\" target=\"_blank\" >Premium</a> is required to do this "
+#| "action.</a>"
+msgid ""
+"<a href=\"%s\" target=\"_blank\" >Premium</a> is required to do this action."
+msgstr ""
+"Det er nødvendigt at have <a href=\"%s\" target=\"_blank\" >"
+"Premiumabonnement</a> for at kunne udføre denne handling."
+
+#. %s: settings url
+#: includes/class-wtai-init.php:1238
+#, php-format
+msgid "<a href=\"%s\">Settings</a>"
+msgstr "<a href=\"%s\">Indstillinger</a>"
+
+#: includes/class-wtai-product-dashboard.php:290
+msgid ""
+"<a href=\"https://writetext.ai/\" target=\"_blank\" >WriteText.ai</a> is "
+"done generating text for your selected products."
+msgstr ""
+"<a href=\"https://writetext.ai/\" target=\"_blank\" >WriteText.ai</a> er "
+"færdig med at generere tekst til de valgte produkter."
+
+#: templates/admin/dashboard.php:248
+msgid ""
+"<span class=\"credvalue\">0</span> <span class=\"credLabel\" >credits</span>"
+msgstr ""
+"<span class=\"credvalue\">0</span> <span class=\"credLabel\" >"
+"kreditter</span>"
+
+#: writetext-ai.php:150
+msgid ""
+"A system error has occurred. Please click the \"Start AI-powered analysis\" "
+"button again. If the issue persists, please contact our support team at "
+"support@writetext.ai."
+msgstr ""
+
+#: writetext-ai.php:142
+msgid ""
+"A system error has occurred. Please try again. If the issue persists, please "
+"contact our support team at support@writetext.ai."
+msgstr ""
+"Der opstod en systemfejl. Prøv igen. Hvis problemet fortsætter, skal du "
+"kontakte vores supportteam på support@writetext.ai."
+
+#: includes/class-wtai-product-dashboard.php:263
+msgid "Access denied"
+msgstr "Adgang nægtet"
+
+#: includes/class-wtai-installation.php:436
+msgid "Activate now"
+msgstr "Aktiver nu"
+
+#: includes/class-wtai-installation.php:440
+msgid "Active"
+msgstr "Aktive"
+
+#: templates/admin/metabox/premium-modal.php:83
+msgid ""
+"Add other product details on top of existing product attributes to improve "
+"the quality and relevance of the text"
+msgstr ""
+"Tilføje yderligere produktdetaljer i tillæg til eksisterende "
+"produktegenskaber for at forbedre tekstens kvalitet og relevans"
+
+#: templates/admin/metabox/premium-modal.php:51
+msgid "Add target keywords"
+msgstr "Tilføj søgeord"
+
+#: templates/admin/metabox/popin-keyword.php:297
+msgid "Add your own keyword here..."
+msgstr ""
+
+#: includes/class-wtai-product-list-table.php:1302
+#: templates/admin/metabox/keywords-ranked.php:29
+#: templates/admin/metabox/keywords-suggested.php:31
+#: templates/admin/metabox/popin-keyword.php:30
+#: templates/admin/metabox/keywords-competitor.php:29
+msgid "All"
+msgstr "Alle"
+
+#: templates/admin/install.php:283
+msgid "All done!"
+msgstr "Så er du klar!"
+
+#: templates/admin/install.php:207
+msgid ""
+"Almost done! Before you begin generating text, choose the default global "
+"settings for the plugin. You can always change these settings later in "
+"WriteText.ai > Settings."
+msgstr ""
+"Næsten færdig! Før du begynder at generere tekst, skal du vælge de generelle "
+"indstillinger for pluginet. Du kan altid ændre disse indstillinger senere i "
+"WriteText.ai > Indstillinger."
+
+#. %s: max open graph limit
+#: templates/admin/post.php:304
+#, php-format
+msgid ""
+"Analyze your product image and automatically generate an alt image text "
+"(incorporating your product name and keywords) to help improve your "
+"website's accessibility and the way that search engines understand your "
+"content. WriteText.ai aims to generate an alt text with around %s characters "
+"based on current best practices. Note: We only allow up to 10 images here, "
+"including the product featured image. If you have more than 10 images "
+"uploaded to your product, only the first 10 images in your listing will be "
+"included."
+msgstr ""
+"Analyser dit produktbillede og generer automatisk en alt-billedtekst (med "
+"dit produktnavn og søgeordord) for at forbedre din hjemmesides "
+"tilgængelighed og den måde, søgemaskinerne forstår dit indhold på. WriteText."
+"ai har til formål at generere alt-tekst med ca. %s tegn, baseret på "
+"nuværende anbefalinger. Bemærk: Vi tillader kun op til 10 billeder her, "
+"inklusive produktbilledet. Hvis du har uploadet mere end 10 billeder til dit "
+"produkt, vil kun de første 10 billeder på din liste blive inkluderet."
+
+#: templates/admin/metabox/premium-modal.php:47
+msgid "Analyze your product's featured image to generate more relevant text"
+msgstr ""
+"Analysere dit produkts fremhævede billede for at generere mere relevant tekst"
+
+#. %s: Login url
+#: includes/class-wtai-product-dashboard.php:265
+#, php-format
+msgid ""
+"API token has expired. Please <a href=\\\"%s\\\" target=\\\"_blank\\\">log "
+"in again</a>"
+msgstr ""
+"API-token er udløbet. <a href=\\\"%s\\\" target=\\\"_blank\\\">Log ind "
+"igen</a>"
+
+#: includes/class-wtai-product-dashboard.php:332
+msgid "Attention"
+msgstr "Bemærk"
+
+#: includes/class-wtai-init.php:1114 templates/admin/metabox/filter.php:68
+msgid "Audience"
+msgstr "Modtager"
+
+#: includes/class-wtai-product-dashboard.php:338
+msgid "Audience is unavailable when reference product is selected."
+msgstr "Modtager er ikke tilgængelig, når der er valgt referenceprodukt."
+
+#: includes/class-wtai-init.php:644
+msgid "Audiences"
+msgstr "Modtagere"
+
+#: includes/class-wtai-product-dashboard.php:308
+#: includes/class-wtai-product-dashboard.php:799
+msgid "Bulk actions completed"
+msgstr "Massehandlinger fuldført"
+
+#: includes/class-wtai-product-dashboard.php:307
+#: includes/class-wtai-product-dashboard.php:790
+msgid "Bulk actions ongoing"
+msgstr "Massehandlinger er i gang"
+
+#: includes/class-wtai-product-list-table.php:972
+#: includes/class-wtai-product-list-table.php:1620
+#: includes/class-wtai-product-dashboard.php:268
+msgid "Bulk generate"
+msgstr "Massegenerering"
+
+#: templates/admin/metabox/premium-modal.php:39
+msgid "Bulk generate and bulk transfer text"
+msgstr "Massegenerere og masseoverføre tekst"
+
+#: includes/class-wtai-product-list-table.php:1622
+msgid "Bulk generate pop-up settings"
+msgstr "Indstillinger for massegenerede pop-ups"
+
+#: includes/class-wtai-product-list-table.php:976
+#: includes/class-wtai-product-list-table.php:1628
+#: includes/class-wtai-product-dashboard.php:269
+msgid "Bulk transfer"
+msgstr "Masseoverførsel"
+
+#: includes/class-wtai-installation.php:170
+#: includes/class-wtai-installation.php:365
+msgid ""
+"Can't activate the plugin. Please try again or contact your site's "
+"administrator."
+msgstr ""
+"Kan ikke aktivere udvidelsen. Prøv igen eller kontakt sidens administrator."
+
+#: includes/class-wtai-installation.php:356
+msgid ""
+"Can't download the plugin. Please try again or contact your site's "
+"administrator."
+msgstr ""
+"Kan ikke downloade udvidelsen. Prøv igen eller kontakt sidens administrator."
+
+#: includes/class-wtai-api-services.php:678
+#: includes/class-wtai-api-services.php:907
+#: includes/class-wtai-product-dashboard.php:281
+#: includes/class-wtai-product-dashboard.php:295
+#: includes/class-wtai-product-dashboard.php:902
+#: includes/class-wtai-product-dashboard.php:923
+#: includes/class-wtai-product-dashboard.php:943
+#: includes/class-wtai-product-dashboard.php:963
+#: includes/class-wtai-product-dashboard.php:2555
+#: includes/class-wtai-product-dashboard.php:2633
+#: includes/class-wtai-product-dashboard.php:3917
+#: includes/class-wtai-product-dashboard.php:3947
+#: templates/admin/settings.php:73
+msgid "Cancel"
+msgstr "Annuller"
+
+#: includes/class-wtai-product-dashboard.php:826
+msgid ""
+"Cancellation is dependent on the server response; it may be disabled upon "
+"initial processing or when there are only 2 products or less left in your "
+"queue."
+msgstr ""
+"Annullering afhænger af serverens respons; den kan være deaktiveret ved den "
+"indledende behandling, eller når der kun er 2 eller færre produkter tilbage "
+"i din kø."
+
+#: includes/class-wtai-api-services.php:817
+msgid "Cancelled"
+msgstr "Annulleret"
+
+#: includes/class-wtai-api-services.php:815
+msgid "Cancelling..."
+msgstr "Annullerer..."
+
+#: includes/functions.php:3814
+msgid "char"
+msgstr "Tegn"
+
+#: templates/admin/install.php:117
+msgid "Check SEO plugin"
+msgstr "Kontroller SEO-plugin"
+
+#: templates/admin/post.php:123
+msgid ""
+"Check the product attributes that you want to be considered in generating "
+"text. You can also select your main product image here and AI will analyze "
+"it in order to generate more accurate and relevant text. Please make sure "
+"that the image accurately represents the product (i.e., it is not some kind "
+"of placeholder or a generic image for your shop)."
+msgstr ""
+"Kontroller de produktegenskaber, du vil have taget i betragtning, når du "
+"genererer tekst. Du kan også vælge dit vigtigste produktbillede her, "
+"hvorefter AI vil analysere det for at generere mere præcis og relevant tekst."
+" Sørg for, at billedet viser produktet nøjagtigt (dvs. at det ikke er en "
+"slags pladsholder eller et generisk billede til din butik)."
+
+#: templates/admin/post.php:30
+msgid ""
+"Check this box to keep track of the products where you have reviewed the "
+"text. This is especially helpful if you have an internal workflow where text "
+"needs to go through a review process first before being published on the "
+"website. This checkbox does not affect the live content, it is only a "
+"classification."
+msgstr ""
+"Marker dette felt for at holde styr på de produkter, hvor du har gennemset "
+"teksten. Dette er især nyttigt, hvis du har en intern arbejdsgang, hvor "
+"teksten først skal gennem en kontrolproces, før den publiceres på "
+"hjemmesiden. Dette afkrydsningsfelt påvirker ikke det levende indhold, det "
+"er kun en klassificering."
+
+#: templates/admin/install.php:135
+msgid "Choose a different SEO plugin"
+msgstr "Vælg et andet SEO-plugin"
+
+#: templates/admin/settings.php:95
+msgid ""
+"Choose a style to set the voice and structure of the text. What you choose "
+"here will apply to all your products unless you choose different options for "
+"a specific product page. We recommend setting a default in order to ensure a "
+"consistent voice throughout your entire website."
+msgstr ""
+"Vælg et layout for at fastlægge tekstens udtryk og struktur. Det, du vælger "
+"her, gælder for alle dine produkter, medmindre du vælger andre indstillinger "
+"for en specifik produktside. Vi anbefaler, at du fastlægger en standard for "
+"at sikre et ensartet udtryk på hele din hjemmeside."
+
+#: templates/admin/settings.php:112
+msgid ""
+"Choose the default product attributes that will be considered in generating "
+"your product text. You can also select your main product image here and AI "
+"will analyze it in order to generate more accurate and relevant text. Please "
+"make sure that the image accurately represents the product (i.e., it is not "
+"some kind of placeholder or a generic image for your shop). Note that "
+"selecting a product attribute is not a guarantee that it will appear in the "
+"text itself, but it does influence how the text will be written."
+msgstr ""
+"Vælg de standardegenskaber for produktet, der vil blive taget i betragtning, "
+"når din produkttekst genereres. Du kan også vælge dit vigtigste "
+"produktbillede her, hvorefter AI vil analysere det for at generere mere "
+"præcis og relevant tekst. Sørg for, at billedet viser produktet nøjagtigt "
+"(dvs. at det ikke er en slags pladsholder eller et generisk billede til din "
+"butik). Bemærk, at valg af en produktegenskab ikke er en garanti for, at den "
+"vises i selve teksten, men det påvirker, hvordan teksten skrives."
+
+#: includes/class-wtai-product-list-table.php:1623
+msgid ""
+"Choose your preferred tones, style, and audiences, as well as the product "
+"attributes that you want to be considered in generating text, including your "
+"product images. Note that only the featured image per product will be used "
+"in generating text. You can check what image is used as the featured image "
+"in the individual product page. Make sure that the featured image set "
+"accurately represents the product (i.e., it is not some kind of placeholder "
+"or a generic image for your shop) in order for AI to generate relevant text. "
+"You can also set the target length for your product descriptions here. Note "
+"that your credit cost will depend on the target length you set so make sure "
+"to set a reasonable target range."
+msgstr ""
+"Vælg din(e) foretrukne temaer, layout og modtagere, samt de "
+"produktegenskaber, du ønsker taget i betragtning, når du genererer tekst, "
+"herunder dine produktbilleder. Bemærk, at kun det fremhævede billede pr. "
+"produkt vil blive brugt til at generere tekst. Du kan tjekke, hvilket "
+"billede der bruges som det fremhævede billede på den enkelte produktside. "
+"Sørg for, at det fremhævede billedsæt viser produktet nøjagtigt (dvs. at det "
+"ikke er en slags pladsholder eller et generisk billede til din shop), så AI "
+"kan generere relevant tekst. Du kan også indstille mållængden for dine "
+"produktbeskrivelser her. Bemærk, at dine kreditomkostninger afhænger af den "
+"mållængde, du indstiller, så sørg for at indstille et rimeligt målområde."
+
+#: templates/admin/metabox/popin-keyword.php:95
+msgid ""
+"Click \"Start AI-powered Keyword Analysis\" to automatically enhance your "
+"keyword strategy. WriteText.ai will retrieve available keyword data for "
+"applicable sections. Check the help text for each section or watch this "
+"explainer video to learn more."
+msgstr ""
+
+#. %s: number of keywrods that can be added
+#: templates/admin/metabox/keyword.php:31
+#, php-format
+msgid ""
+"Click the \"Do keyword analysis\" button to add up to %s target keywords for "
+"your product page. This will also open the dashboard where you can get "
+"keyword ideas as well as data on search volume and difficulty from Google "
+"and other search sources. If there are no target keywords added, WriteText."
+"ai will generate text based on the product name and selected product "
+"attributes."
+msgstr ""
+"Klik på knappen \"Udfør søgeordsanalyse\" for at tilføje op til %s søgeord "
+"for din produktside. Dette åbner desuden dashboardet, hvor du kan få ideer "
+"til søgeord, samt data om søgevolumen og -vanskeligheder fra Google og andre "
+"søgemaskiner. Hvis der ikke er tilføjet nogen søgeord, genererer WriteText."
+"ai tekst baseret på produktnavnet og valgte produktegenskaber."
+
+#: templates/admin/metabox/popin-keyword.php:203
+#: templates/admin/metabox/popin-keyword.php:255
+msgid "Click the \"Start AI-powered keyword analysis\" button to get started."
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:414
+msgid "Click the “Start AI-powered keyword analysis” button to get started."
+msgstr ""
+
+#: templates/admin/metabox/filter.php:128
+msgid "Collapse"
+msgstr "Fold sammen"
+
+#: includes/functions.php:4275
+msgid "Comments"
+msgstr "Kommentarer"
+
+#. %s: competitor for keyword value
+#: templates/admin/metabox/keywords-serp.php:134
+#, php-format
+msgid "Competitor for keyword %s"
+msgstr ""
+
+#: templates/admin/metabox/keywords-serp.php:16
+msgid "Competitors"
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:220
+msgid ""
+"Competitors are pages that are ranking on either the same keywords you’re "
+"currently ranking on or the keywords you selected to be included in your "
+"text. You can check which competitors are ranking for which keyword by "
+"clicking on the keyword. The keywords shown in this section are ones that "
+"your competing pages are ranking on but this product page is not. Data on "
+"search volume, intent, and difficulty are also displayed here. Click the + "
+"sign to select a keyword to be included in your text."
+msgstr ""
+
+#: templates/admin/install.php:91 templates/admin/install.php:118
+#: templates/admin/install.php:205 templates/admin/install.php:284
+msgid "Completed"
+msgstr "Fuldført"
+
+#: templates/admin/install.php:204
+msgid "Configure global settings"
+msgstr "Konfigurer generelle indstillinger"
+
+#: templates/admin/install.php:90
+msgid "Connect to your WriteText.ai account"
+msgstr "Opret forbindelse til din WriteText.ai-konto"
+
+#: includes/class-wtai-product-dashboard.php:3489
+#: templates/admin/dashboard.php:21
+#: templates/admin/metabox/popin-keyword.php:83
+msgid "Country"
+msgstr "Land"
+
+#: includes/class-wtai-product-dashboard.php:312
+msgid "credit"
+msgstr "kredit"
+
+#: includes/class-wtai-product-dashboard.php:313
+#: templates/admin/metabox/filter.php:162
+msgid "credits"
+msgstr "kreditter"
+
+#: includes/class-wtai-init.php:814 includes/class-wtai-init.php:851
+msgid "Custom"
+msgstr "Tilpasset"
+
+#: includes/class-wtai-product-list-table.php:834 includes/functions.php:4267
+msgid "Date"
+msgstr "Dato"
+
+#: includes/class-wtai-product-list-table.php:1400
+msgid "day/s"
+msgstr "dag/e"
+
+#: includes/class-wtai-product-dashboard.php:314
+msgid "Default tone is not selected in the settings."
+msgstr "Standardtema er ikke valgt i indstillingerne."
+
+#: templates/admin/metabox/keywords-selected.php:20
+#: templates/admin/metabox/keywords-ranked.php:148
+#: templates/admin/metabox/keywords-ranked.php:159
+#: templates/admin/metabox/keywords-suggested.php:123
+#: templates/admin/metabox/keywords-suggested.php:134
+#: templates/admin/metabox/popin-keyword.php:349
+#: templates/admin/metabox/keywords-competitor.php:148
+#: templates/admin/metabox/keywords-competitor.php:159
+#: templates/admin/metabox/keywords-manual.php:30
+msgid "Difficulty"
+msgstr "Sværhedsgrad"
+
+#: includes/class-wtai-product-dashboard.php:813
+msgid "Dismiss completed processes"
+msgstr "Afvis afsluttede processer"
+
+#: templates/admin/metabox/keyword.php:53
+msgid "Do keyword analysis"
+msgstr "Udfør søgeordsanalyse"
+
+#: includes/functions.php:4292
+msgid "Done"
+msgstr "Færdig"
+
+#: includes/class-wtai-api-services.php:870
+msgid "Done transferring text for your selected products."
+msgstr "Færdig med at overføre tekst til de valgte produkter."
+
+#: includes/class-wtai-product-list-table.php:1009
+msgid "Edit"
+msgstr "Rediger"
+
+#: includes/class-wtai-product-list-table.php:1324
+#: includes/class-wtai-product-list-table.php:1427
+msgid "Edited"
+msgstr "Redigeret"
+
+#: templates/admin/dashboard.php:79
+#: templates/admin/metabox/popin-history.php:19
+msgid "End date"
+msgstr "Slutdato"
+
+#: templates/admin/dashboard.php:139
+msgid ""
+"Enter other details or instructions that you would like WriteText.ai to "
+"consider in generating text for the products you selected (e.g., add "
+"information on discounts, special sales, etc). This will not replace any "
+"details you may have added in the “Other product details” section in the "
+"individual product pages. Special instructions will be cleared at the end of "
+"a user session."
+msgstr ""
+
+#. %s: Max keyword length
+#: templates/admin/metabox/popin-keyword.php:306
+#, php-format
+msgid ""
+"Enter up to %s keywords. Press <ENTER> or use a comma to separate each "
+"keyword."
+msgstr ""
+"Indtast op til %s søgeord. Tryk på <ENTER>, eller brug komma til at adskille "
+"søgeordene."
+
+#: includes/class-wtai-product-dashboard.php:848
+#: includes/class-wtai-product-dashboard.php:978
+msgid "Error encountered while generating the following text:"
+msgstr "Fejl opstået under generering af følgende tekst:"
+
+#. %fields%: wta text fields
+#: includes/class-wtai-product-dashboard.php:326
+msgid "Error encountered while generating the following text: %fields%."
+msgstr "Fejl opstået under generering af følgende tekst: %fields%."
+
+#: includes/class-wtai-api-services.php:529
+msgid "Estimated time remaining"
+msgstr "Anslået resterende tid"
+
+#: templates/admin/metabox/filter.php:128
+msgid "Expand all"
+msgstr "Udvid alle"
+
+#: includes/class-wtai-product-dashboard.php:2176
+#: includes/class-wtai-init.php:611 includes/functions.php:3878
+#: includes/functions.php:4429
+msgid "Featured Image"
+msgstr "Udvalgt billede"
+
+#: templates/admin/metabox/keywords-serp.php:81
+msgid "Featured snippet"
+msgstr ""
+
+#: includes/class-wtai-product-list-table.php:1415
+#: templates/admin/dashboard.php:81
+#: templates/admin/metabox/popin-history.php:21
+msgid "Filter"
+msgstr "Filtrer"
+
+#: templates/admin/dashboard.php:80
+#: templates/admin/metabox/popin-history.php:20
+msgid "Filter by user"
+msgstr "Filtrer efter bruger"
+
+#: includes/class-wtai-product-list-table.php:1278
+msgid "Filter by WriteText.ai status"
+msgstr "Filtrer efter WriteText.ai-status"
+
+#: templates/admin/install.php:272
+msgid "Finalize setup"
+msgstr "Færdiggør opsætning"
+
+#: templates/admin/post.php:61
+msgid ""
+"For example, if the product is already published, the text you transfer from "
+"WriteText.ai will automatically be published live. If the product is still "
+"in draft, the text you transfer will also be saved as a draft and you will "
+"need to publish the product first if you want to see the text live. You can "
+"see the status of the product in this box."
+msgstr ""
+"Hvis produktet for eksempel allerede er publiceret, vil den tekst, du "
+"overfører fra WriteText.ai, automatisk blive offentliggjort online. Hvis "
+"produktet stadig er i udkast, gemmes den tekst, du overfører, også som et "
+"udkast, og du skal først publicere produktet, hvis du vil se teksten online. "
+"Du kan se produktets status i dette felt."
+
+#: includes/class-wtai-product-list-table.php:1357
+#: includes/class-wtai-product-dashboard.php:351 includes/functions.php:4254
+#: includes/functions.php:4258 includes/functions.php:4301
+#: includes/functions.php:4305
+msgid "For fact checking"
+msgstr "Til faktatjek"
+
+#: includes/class-wtai-product-list-table.php:1353
+#: includes/class-wtai-product-dashboard.php:350 includes/functions.php:4250
+#: includes/functions.php:4258 includes/functions.php:4301
+#: includes/functions.php:4303
+msgid "For rewrite"
+msgstr "Til omskrivning"
+
+#: includes/class-wtai-product-dashboard.php:943
+#: includes/class-wtai-product-dashboard.php:963
+#: templates/admin/dashboard.php:118 templates/admin/dashboard.php:248
+msgid "Generate"
+msgstr "Generer"
+
+#: templates/admin/metabox/premium-modal.php:43
+msgid "Generate image alt texts"
+msgstr "Generere alt-tekster til billeder"
+
+#: includes/class-wtai-product-list-table.php:1621
+msgid ""
+"Generate multiple or all product text types (meta title, meta description, "
+"product description, product short description, and Open Graph text) at once "
+"for the products you have selected."
+msgstr ""
+"Generer flere eller alle typer produkttekst (metatitel, metabeskrivelse, "
+"produktbeskrivelse, kort produktbeskrivelse og Open Graph-tekster) på en "
+"gang for de valgte produkter."
+
+#: templates/admin/metabox/filter.php:144
+#: templates/admin/metabox/filter.php:170
+msgid "Generate new text"
+msgstr "Generer ny tekst"
+
+#: includes/class-wtai-product-dashboard.php:333
+#: templates/admin/metabox/filter.php:162
+msgid "Generate selected"
+msgstr "Generer valgte"
+
+#: templates/admin/metabox/filter.php:171
+msgid ""
+"Generate text for your selected text types based on the settings on this "
+"page. "
+msgstr ""
+"Generer tekst for dine valgte teksttyper baseret på indstillingerne på denne "
+"side."
+
+#: includes/class-wtai-product-list-table.php:1320
+#: includes/class-wtai-product-list-table.php:1424
+msgid "Generated"
+msgstr "Genereret"
+
+#: includes/class-wtai-product-dashboard.php:335 includes/functions.php:3784
+msgid "generated"
+msgstr "genereret"
+
+#: includes/class-wtai-api-services.php:806
+#: includes/class-wtai-product-dashboard.php:2572
+msgid "Generating text"
+msgstr "Genererer tekst"
+
+#: includes/class-wtai-api-services.php:821
+#: includes/class-wtai-product-dashboard.php:2573
+#: includes/class-wtai-product-dashboard.php:2645
+msgid "Generating text..."
+msgstr "Genererer tekst..."
+
+#: templates/admin/metabox/filter.php:147
+#: templates/admin/metabox/filter.php:156
+msgid "Generation ongoing"
+msgstr "Generering i gang"
+
+#: templates/admin/metabox/popin-keyword.php:333
+msgid "Get data"
+msgstr "Hent data"
+
+#. %s: credit keyword count
+#: templates/admin/metabox/popin-keyword.php:330
+#, php-format
+msgid ""
+"Get data<span class=\"wta-credit-cost-wrap\" style=\"display: none;\" > "
+"(<span class=\"credvalue\">%s</span> credit)</span>"
+msgstr ""
+"Hent data<span class=\"wta-credit-cost-wrap\" style=\"display: none;\" > "
+"(<span class=\"credvalue\">%s</span> kredit)</span>"
+
+#. %s: credit keyword count
+#: templates/admin/metabox/popin-keyword.php:327
+#, php-format
+msgid ""
+"Get data<span class=\"wta-credit-cost-wrap\" style=\"display: none;\" > "
+"(<span class=\"credvalue\">%s</span> credits)</span>"
+msgstr ""
+"Hent data<span class=\"wta-credit-cost-wrap\" style=\"display: none;\" > "
+"(<span class=\"credvalue\">%s</span> kreditter)</span>"
+
+#: templates/admin/metabox/premium-modal.php:55
+msgid ""
+"Get keyword search volume and competition data as well as related keyword "
+"ideas (Keyword Analysis)"
+msgstr ""
+"Få data om søgevolumen og konkurrence for søgeord samt ideer til relaterede "
+"søgeord (Søgeordsanalyse)"
+
+#: templates/admin/metabox/premium-modal.php:59
+msgid "Get semantic keyword suggestions"
+msgstr "Få forslag til semantiske søgeord"
+
+#: templates/admin/metabox/premium-modal.php:75
+msgid "Get specific target market suggestions"
+msgstr "Få forslag til specifikke målgrupper"
+
+#: includes/class-wtai-product-dashboard.php:358
+#: includes/class-wtai-product-dashboard.php:360
+msgid "Getting results ready..."
+msgstr ""
+
+#: templates/admin/settings.php:80
+msgid "Global settings"
+msgstr "Generelle indstillinger"
+
+#: includes/class-wtai-product-dashboard.php:3644
+msgid "Global settings restored"
+msgstr ""
+
+#: templates/admin/install.php:144
+msgid ""
+"Great! You already have a compatible SEO plugin installed and activated. "
+"This is where WriteText.ai will transfer the SEO texts (meta title, meta "
+"description, Open Graph text) that it generates."
+msgstr ""
+"Super! Du har allerede en kompatibel SEO-udvidelse installeret og aktiveret. "
+"Det er her, WriteText.ai vil overføre de SEO-tekster (metatitel, "
+"metabeskrivelse, Open Graph-tekst), som den genererer."
+
+#: includes/class-wtai-product-dashboard.php:831
+msgid "Hide"
+msgstr "Skjul"
+
+#: templates/admin/footer.php:61
+msgid "Hide step guides"
+msgstr "Skjul trinvejledningerne"
+
+#: includes/class-wtai-product-dashboard.php:319
+#: templates/admin/metabox/keywords-ranked.php:21
+#: templates/admin/metabox/keywords-ranked.php:83
+#: templates/admin/metabox/keywords-suggested.php:23
+#: templates/admin/metabox/popin-keyword.php:22
+#: templates/admin/metabox/keywords-competitor.php:21
+#: templates/admin/metabox/keywords-competitor.php:84
+msgid "HIGH"
+msgstr "HØJ"
+
+#: templates/admin/metabox/keyword.php:92
+#: templates/admin/metabox/keyword.php:96
+msgid "Highlight keywords and semantic keywords"
+msgstr "Fremhæv søgeord og semantiske søgeord"
+
+#: includes/class-wtai-init.php:898 includes/class-wtai-init.php:996
+#: includes/class-wtai-init.php:1086
+msgid "Highlight potentially incorrect pronouns"
+msgstr "Fremhæv potentielt forkerte stedord"
+
+#: includes/class-wtai-product-dashboard.php:706
+#: templates/admin/dashboard.php:25 templates/admin/dashboard.php:75
+#: templates/admin/metabox/popin-history.php:15
+msgid "History log"
+msgstr "Historiklog"
+
+#: templates/admin/footer-mobile.php:47 templates/admin/footer.php:55
+msgid "How credit cost is calculated"
+msgstr "Sådan beregnes kreditomkostningerne"
+
+#. Author URI of the plugin
+msgid "https://writetext.ai/"
+msgstr "https://writetext.ai/"
+
+#. URI of the plugin
+msgid "https://writetext.ai/woocommerce"
+msgstr "https://writetext.ai/woocommerce"
+
+#: templates/admin/metabox/filter.php:173
+msgid ""
+"If any of your settings (e.g., keywords, product attributes, tone, style, "
+"and audiences) have changed but you don’t necessarily want to generate "
+"completely new text, you can use the Rewrite feature to keep the existing "
+"structure of the text but rewrite it to reflect any changes. Note that for "
+"the image alt text, only the product name and keywords are considered in the "
+"rewrite."
+msgstr ""
+"Hvis nogen af dine indstillinger (f.eks. søgeord, produktegenskaber, tema, "
+"layout og modtagere) har ændret sig, men du ikke nødvendigvis ønsker at "
+"generere helt ny tekst, kan du bruge funktionen ”Omskriv” for at bevare "
+"tekstens eksisterende struktur, men omskrive den for at afspejle eventuelle "
+"ændringer. Bemærk, at det kun er produktnavnet og søgeordene, der tages i "
+"betragtning i omskrivningen af billedets alt-tekst."
+
+#: templates/admin/metabox/popin-keyword.php:187
+msgid ""
+"If it’s the first time you’re doing an AI-powered keyword analysis on the "
+"site, WriteText.ai will retrieve ranking data for the whole domain (i.e., "
+"this page and your other product pages). If your page is ranking on any "
+"keyword/s, they will show here along with data on intent, search volume, and "
+"difficulty. Click the + sign to select a keyword to be included in your text."
+msgstr ""
+
+#: templates/admin/dashboard.php:231 templates/admin/metabox/filter.php:112
+msgid ""
+"If you have already edited a certain product’s texts to fit the specific "
+"style and structure that you want, you can set it as a “Reference product” "
+"which WriteText.ai will use as the basis for generating text. When using a "
+"reference product, the individual settings for tone, style, and audience "
+"will be ignored. Note that image alt text generation will not be affected by "
+"the reference product."
+msgstr ""
+"Hvis du allerede har redigeret et bestemt produkts tekster, så de passer til "
+"det specifikke layout og struktur, som du ønsker, kan du indstille det som "
+"et \"referenceprodukt\", som WriteText.ai vil bruge som grundlag for at "
+"generere tekst. Når du bruger et referenceprodukt, ignoreres de individuelle "
+"indstillinger for tema, layout og modtager. Bemærk, at genereringen af "
+"billedets alt-tekst ikke påvirkes af referenceproduktet."
+
+#: templates/admin/metabox/popin-keyword.php:135
+msgid ""
+"If you have selected any, WriteText.ai will retrieve the SERP data for each "
+"keyword (which you can preview upon clicking the keyword) along with intent, "
+"search volume, and difficulty."
+msgstr ""
+
+#: templates/admin/post.php:125
+msgid ""
+"If you want to add more information about the product, you can enter them in "
+"the “Other product details” section. For example, you can write: "
+msgstr ""
+"Hvis du vil tilføje flere oplysninger om produktet, kan du indtaste dem "
+"under punktet \"Andre produktoplysninger\". Du kan f.eks. skrive:"
+
+#: templates/admin/metabox/popin-keyword.php:273
+msgid ""
+"If you want to know the search volume and difficulty data for a certain "
+"keyword, type it here. You can also manually add a keyword to be included in "
+"your text by typing it here and clicking the + sign."
+msgstr ""
+
+#: templates/admin/metabox/filter.php:58
+msgid ""
+"If you're aiming to write formally, you can check the \"Highlight "
+"potentially incorrect pronouns\" box to see informal pronouns in the text."
+msgstr ""
+"Hvis du ønsker at skrive formelt, kan du markere boksen \"Fremhæv potentielt "
+"forkerte stedord\" for at se uformelle stedord i teksten."
+
+#. %s: Image ctr
+#: includes/functions.php:4426
+#, php-format
+msgid "Image %s"
+msgstr "Billede %s"
+
+#: includes/class-wtai-product-dashboard.php:2225 includes/functions.php:4652
+#: templates/admin/post.php:301
+msgid "Image alt text"
+msgstr "Alt-billedtekst"
+
+#: includes/class-wtai-product-dashboard.php:352
+msgid ""
+"Image alt text generation failed because there are no images uploaded to the "
+"products selected. Upload images first before generating."
+msgstr ""
+"Generering af alt-tekst til billeder mislykkedes, fordi der ikke er uploadet "
+"billeder til de valgte produkter. Upload billeder først, før du genererer."
+
+#: templates/admin/install.php:124
+msgid ""
+"In addition to writing product descriptions, WriteText.ai also automatically "
+"generates meta titles, meta descriptions, and Open Graph texts for you. "
+"However, WordPress does not have built-in fields for updating these SEO tags,"
+" so you first need to install a compatible SEO plugin in order for WriteText."
+"ai to have a place in WordPress to transfer these texts to."
+msgstr ""
+"Ud over at skrive produktbeskrivelser genererer WriteText.ai også automatisk "
+"metatitler, metabeskrivelser og Open Graph-tekster for dig. WordPress har "
+"dog ikke indbyggede felter til opdatering af disse SEO-tags, så du skal "
+"først installere et kompatibelt SEO-plugin, så WriteText.ai har et sted i "
+"WordPress at overføre disse tekster til."
+
+#: includes/class-wtai-installation.php:434
+msgid "Inactive"
+msgstr "Inaktiv"
+
+#: templates/admin/settings.php:129
+msgid ""
+"Indicate your target length by setting a minimum and maximum word count for "
+"your product descriptions. WriteText.ai will aim to generate text within the "
+"number you have set, but it may give you more words than expected from time "
+"to time. Note that your credit cost will depend on the target length you set "
+"so make sure to set a reasonable target range."
+msgstr ""
+"Angiv din mållængde ved at indstille et minimums- og maksimumsantal ord for "
+"dine produktbeskrivelser. WriteText.ai vil sigte mod at generere tekst inden "
+"for det antal ord, du har fastlagt, men kan fra tid til anden give dig flere "
+"eller færre ord end forventet. Bemærk, at dine kreditomkostninger afhænger "
+"af den mållængde, du indstiller, så sørg for at indstille et rimeligt "
+"målområde."
+
+#: templates/admin/settings.php:159
+msgid ""
+"Indicate your target length by setting a minimum and maximum word count for "
+"your product short descriptions. WriteText.ai will aim to generate text "
+"within the number you have set, but it may give you more words than expected "
+"from time to time. Note that your credit cost will depend on the target "
+"length you set so make sure to set a reasonable target range."
+msgstr ""
+"Angiv din mållængde ved at indstille et minimums- og maksimumsantal ord for "
+"dine korte produktbeskrivelser. WriteText.ai vil sigte mod at generere tekst "
+"inden for det antal ord, du har fastlagt, men kan fra tid til anden give dig "
+"flere eller færre ord end forventet. Bemærk, at dine kreditomkostninger "
+"afhænger af den mållængde, du indstiller, så sørg for at indstille et "
+"rimeligt målområde."
+
+#: templates/admin/post.php:178 templates/admin/post.php:182
+msgid ""
+"Indicate your target length by setting a minimum and maximum word count. "
+"WriteText.ai will aim to generate text within the number you set, but it may "
+"give you more or less words than expected from time to time. Note that your "
+"credit cost will depend on the target length you set so make sure to set a "
+"reasonable target range."
+msgstr ""
+"Angiv din mållængde ved at indstille et minimums- og maksimumsantal af ord. "
+"WriteText.ai vil sigte mod at generere tekst inden for det antal, du har "
+"indstillet, men kan fra tid til anden give dig flere eller færre ord end "
+"forventet. Bemærk, at dine kreditomkostninger afhænger af den mållængde, du "
+"indstiller, så sørg for at indstille et rimeligt målområde."
+
+#: includes/class-wtai-product-dashboard.php:294
+msgid "Insert"
+msgstr "Indsæt"
+
+#: includes/class-wtai-product-dashboard.php:293
+msgid "Insert/Edit link"
+msgstr "Indsæt/rediger link"
+
+#: includes/class-wtai-installation.php:430
+msgid "Install and activate"
+msgstr "Installer og aktiver"
+
+#: templates/admin/metabox/keywords-selected.php:18
+#: templates/admin/metabox/keywords-ranked.php:132
+#: templates/admin/metabox/keywords-competitor.php:132
+msgid "Intent"
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:74
+#: templates/admin/metabox/keyword.php:20
+msgid "Keyword analysis"
+msgstr "Søgeordsanalyse"
+
+#: includes/class-wtai-product-dashboard.php:361
+msgid "Keyword analysis is already in progress..."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:299
+msgid ""
+"Keyword data are refreshed at the start of every month. The data you're "
+"seeing might have changed since you last requested it. Click Get data to "
+"refresh your keyword data."
+msgstr ""
+"Søgeordsdata opdateres i starten af hver måned. De data, du ser, er muligvis "
+"ændret, siden du sidst anmodede om dem. Klik på ”Hent data” for at opdatere "
+"dine søgeordsdata."
+
+#: templates/admin/metabox/keyword.php:35
+msgid "Keyword density"
+msgstr "Koncentration af søgeord"
+
+#: templates/admin/metabox/keyword.php:36
+msgid ""
+"Keyword density refers to the percentage of times your target keyword or "
+"semantic keyword appears throughout the page, in comparison to the total "
+"number of words in it. In WriteText.ai, we only take into account the text "
+"visible on your page — which are the product description or the product "
+"short description. This means that the meta title, meta description, and "
+"Open Graph text are not counted. There may also be cases where you only use "
+"the product description in the page and not the product short description or "
+"vice versa. We advise you to leave the field empty for the text type you are "
+"not using so that you can get an accurate keyword density. You can see the "
+"keyword density percentage displayed next to every keyword in this section."
+msgstr ""
+"Koncentration af søgeord refererer til den procentdel af gange dit søgeord "
+"eller semantiske søgeord vises på hele siden i forhold til det samlede antal "
+"ord på den. I WriteText.ai tager vi kun hensyn til den tekst, der er synlig "
+"på din side, hvilket er produktbeskrivelsen eller den korte "
+"produktbeskrivelse. Det betyder, at metatitlen, metabeskrivelsen og Open "
+"Graph-tekster ikke tælles med. Der kan også være tilfælde, hvor du kun "
+"bruger produktbeskrivelsen på siden og ikke den korte produktbeskrivelse "
+"eller omvendt. Vi anbefaler, at du lader feltet stå tomt for den type tekst, "
+"du ikke bruger, så du kan få så præcis en koncentration af søgeord som "
+"muligt. Du kan se procentdelen for koncentrationen af søgeord ved siden af "
+"hvert søgeord i dette afsnit."
+
+#: templates/admin/metabox/keywords-ranked.php:116
+#: templates/admin/metabox/keywords-suggested.php:107
+#: templates/admin/metabox/keywords-competitor.php:116
+msgid "Keyword ideas"
+msgstr "Ideer til søgeord"
+
+#: templates/admin/metabox/popin-keyword.php:380
+msgid ""
+"Keyword ideas based on the keywords you selected to be included in the text "
+"or your own manually-added keywords. Click the + sign to select a keyword to "
+"be included in your text."
+msgstr ""
+
+#: templates/admin/metabox/keywords-selected.php:16
+msgid "Keywords"
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:130
+#: templates/admin/metabox/popin-keyword.php:170
+msgid "Keywords to be included in your text"
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:182
+msgid "Keywords you're currently ranking on"
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:215
+msgid "Keywords your competitors are ranking on"
+msgstr ""
+
+#: includes/class-wtai-product-list-table.php:831
+#: templates/admin/metabox/popin-keyword.php:78
+msgid "Language"
+msgstr "Sprog"
+
+#: includes/class-wtai-product-list-table.php:832
+msgid "Last edited in WriteText.ai"
+msgstr "Sidst redigeret i WriteText.ai"
+
+#: includes/class-wtai-product-list-table.php:833
+msgid "Last transferred to WordPress"
+msgstr "Sidst overført til WordPress"
+
+#: includes/class-wtai-product-dashboard.php:923
+#: templates/admin/settings.php:73
+msgid "Leave"
+msgstr "Afslut"
+
+#. Description of the plugin
+msgid ""
+"Let AI automatically generate product descriptions and other content from "
+"your product data."
+msgstr ""
+"Lad AI automatisk generere produktbeskrivelser og andet indhold ud fra dine "
+"produktdata."
+
+#: templates/admin/install.php:287
+msgid "Let's start"
+msgstr "Lad os komme i gang"
+
+#: includes/class-wtai-product-dashboard.php:702
+msgid "Link preview"
+msgstr "Forhåndsvisning af link"
+
+#: includes/class-wtai-product-dashboard.php:296
+msgid "Link text"
+msgstr "Linktekst"
+
+#: includes/class-wtai-product-dashboard.php:297
+msgid "Link URL"
+msgstr "Link-URL"
+
+#: includes/class-wtai-product-dashboard.php:278
+#: templates/admin/metabox/keywords-ranked.php:302
+#: templates/admin/metabox/keywords-suggested.php:264
+#: templates/admin/metabox/keywords-competitor.php:319
+msgid "Load more"
+msgstr "Indlæs flere"
+
+#: includes/class-wtai-product-dashboard.php:267
+msgid "Loading"
+msgstr "Indlæser"
+
+#: templates/admin/install.php:103
+msgid "Log in / Sign up"
+msgstr "Log ind / Registrer"
+
+#: templates/admin/install.php:93
+msgid ""
+"Log in or register on our backend in order to link this site to your "
+"WriteText.ai account. This is where you can manage billing, see reports, and "
+"check or purchase credits. If you have more than one ecommerce site, you can "
+"link it to the same WriteText.ai account."
+msgstr ""
+"Log ind eller registrer dig på vores backend for at linke denne side til din "
+"WriteText.ai-konto. Det er her, du kan administrere fakturering, se "
+"rapporter og tjekke eller købe kreditter. Hvis du har mere end én e-"
+"handelsside, kan du linke den til den samme WriteText.ai-konto."
+
+#: includes/class-wtai-product-dashboard.php:320
+#: templates/admin/metabox/keywords-ranked.php:19
+#: templates/admin/metabox/keywords-ranked.php:81
+#: templates/admin/metabox/keywords-suggested.php:21
+#: templates/admin/metabox/popin-keyword.php:20
+#: templates/admin/metabox/keywords-competitor.php:19
+#: templates/admin/metabox/keywords-competitor.php:82
+msgid "LOW"
+msgstr "LAV"
+
+#: templates/admin/install.php:192
+msgid "Manage plugins"
+msgstr "Administrer plugins"
+
+#: templates/admin/post.php:26
+msgid "Mark as reviewed"
+msgstr "Marker som gennemset"
+
+#: templates/admin/post.php:255 templates/admin/dashboard.php:170
+#: templates/admin/dashboard.php:195 templates/admin/settings.php:143
+#: templates/admin/settings.php:173 templates/admin/install.php:236
+#: templates/admin/install.php:261
+msgid "Max"
+msgstr "Maks."
+
+#: includes/class-wtai-product-dashboard.php:321
+#: templates/admin/metabox/keywords-ranked.php:20
+#: templates/admin/metabox/keywords-ranked.php:82
+#: templates/admin/metabox/keywords-suggested.php:22
+#: templates/admin/metabox/popin-keyword.php:21
+#: templates/admin/metabox/keywords-competitor.php:20
+#: templates/admin/metabox/keywords-competitor.php:83
+msgid "MEDIUM"
+msgstr "MEDIUM"
+
+#: includes/class-wtai-init.php:242 includes/functions.php:4648
+msgid "Meta description"
+msgstr "Metabeskrivelse"
+
+#: includes/class-wtai-init.php:241 includes/functions.php:4647
+msgid "Meta title"
+msgstr "Metatitel"
+
+#: templates/admin/post.php:245 templates/admin/dashboard.php:160
+#: templates/admin/dashboard.php:185 templates/admin/settings.php:133
+#: templates/admin/settings.php:163 templates/admin/install.php:226
+#: templates/admin/install.php:251
+msgid "Min"
+msgstr "Min."
+
+#: includes/class-wtai-api-services.php:671
+msgid "minute/s"
+msgstr "minut/ter"
+
+#: includes/class-wtai-product-list-table.php:800
+msgid "Name"
+msgstr "Navn"
+
+#: includes/class-wtai-installation.php:442
+msgid "Next"
+msgstr "Næste"
+
+#: includes/class-wtai-product-dashboard.php:289
+msgid "No data"
+msgstr "Ingen data"
+
+#: includes/functions.php:4499
+msgid "No image found."
+msgstr "Intet billede fundet."
+
+#: includes/class-wtai-product-dashboard.php:292
+msgid ""
+"No keyword data received from the API. Check for misspellings in your "
+"keyword, check your country selection, or use a different keyword and try "
+"again."
+msgstr ""
+"Ingen data for søgeord modtaget fra API'en. Tjek for stavefejl i dit søgeord,"
+" tjek dit valg af land, eller brug et andet søgeord, og prøv igen."
+
+#: includes/class-wtai-api-services.php:4032
+#: includes/class-wtai-api-services.php:4042
+#: includes/class-wtai-api-services.php:5833
+#: includes/class-wtai-api-services.php:5953
+#: includes/class-wtai-api-services.php:5967
+#: includes/class-wtai-api-services.php:6041
+#: includes/class-wtai-api-services.php:6051
+msgid "No keyword ideas"
+msgstr "Ingen Ideer til søgeord"
+
+#: templates/admin/metabox/keywords-ranked.php:307
+#: templates/admin/metabox/keywords-suggested.php:269
+#: templates/admin/metabox/keywords-competitor.php:323
+msgid "No more to show."
+msgstr "Ikke mere at vise."
+
+#: includes/class-wtai-api-services.php:2263
+msgid ""
+"No record found yet for the text fields. Please generate text first before "
+"saving."
+msgstr ""
+"Der er endnu ikke fundet en post for tekstfelterne. Generer venligst tekst "
+"først, før der gemmes."
+
+#: includes/class-wtai-api-services.php:2265
+msgid ""
+"No record found yet for the text fields. Please generate text first before "
+"transferring."
+msgstr ""
+"Der er endnu ikke fundet en post for tekstfelterne. Generer venligst tekst "
+"før du overfører."
+
+#: includes/class-wtai-product-dashboard.php:318
+msgid "No result found."
+msgstr "Ingen resultater fundet."
+
+#: includes/class-wtai-api-services.php:3800
+msgid "No suggestions found"
+msgstr "Ingen forslag fundet"
+
+#: includes/functions.php:165 includes/functions.php:180
+#: includes/functions.php:3810
+msgid "No text generated yet."
+msgstr "Der er endnu ikke genereret nogen tekst."
+
+#: includes/class-wtai-product-list-table.php:1306
+#: includes/class-wtai-product-list-table.php:1421
+msgid "Not generated"
+msgstr "Ikke genereret"
+
+#: includes/class-wtai-product-dashboard.php:336 includes/functions.php:3782
+msgid "not generated"
+msgstr "ikke genereret"
+
+#: includes/class-wtai-installation.php:428
+msgid "Not installed"
+msgstr "Ikke installeret"
+
+#: includes/functions.php:158 includes/functions.php:172
+#: includes/functions.php:3804
+msgid "Not transferred"
+msgstr "Ikke overført"
+
+#: includes/class-wtai-product-list-table.php:1439
+msgid ""
+"Note that WriteText.ai status is based on the last action done in the "
+"product."
+msgstr ""
+"Bemærk, at WriteText.ai-status er baseret på den sidste handling, der er "
+"udført vedrørende produktet."
+
+#: includes/class-wtai-product-list-table.php:1631 templates/admin/post.php:62
+msgid ""
+"Note: Any media or shortcode you have inserted in your current WordPress "
+"text will be overwritten when you transfer from WriteText.ai."
+msgstr ""
+"Bemærk: Eventuelle medier eller korte kode, du har indsat i din nuværende "
+"WordPress-tekst, overskrives, når du overfører fra WriteText.ai."
+
+#: templates/admin/metabox/filter.php:174
+msgid ""
+"Note: Any media or shortcode you have inserted into the existing text will "
+"not be included in the rewritten version. The language of the text you are "
+"rewriting will be the same language used in the output."
+msgstr ""
+"Bemærk: Eventuelle medier eller korte kode, du har indsat i den eksisterende "
+"tekst, medtages ikke i den omskrevne version. Sproget i den tekst, du "
+"omskriver, vil være det samme sprog, der bruges i outputtet."
+
+#: includes/class-wtai-product-dashboard.php:2197
+msgid ""
+"Note: Selecting the product image to be considered in generating text might "
+"result in a significantly longer time to complete your bulk generation, This "
+"is because we have to download and resize the image and then send it to the "
+"AI for analysis. The time it takes for this processing on a single product "
+"generation may be negligible, but it can add up when doing bulk generation "
+"for multiple products."
+msgstr ""
+"Bemærk: Hvis du vælger det produktbillede, der skal tages i betragtning ved "
+"generering af tekst, kan det tage betydeligt længere tid at færdiggøre din "
+"bulkgenerering. Det skyldes, at vi skal downloade og ændre størrelsen på "
+"billedet og derefter sende det til AI til analyse. Den tid, det tager at "
+"behandle et enkelt produkt, kan være ubetydelig, men det kan løbe op, når "
+"man genererer flere produkter."
+
+#: templates/admin/dashboard.php:232 templates/admin/metabox/filter.php:113
+msgid ""
+"Note: The texts that will be used as reference are the ones currently in "
+"WordPress. Only products with all text types saved in WordPress will be "
+"available for selection in this list."
+msgstr ""
+"Bemærk: De tekster, der vil blive brugt som reference er dem, der i "
+"øjeblikket er i WordPress. Kun produkter med alle teksttyper gemt i "
+"WordPress vil være tilgængelige som valgmulighed i denne liste."
+
+#: includes/class-wtai-product-dashboard.php:343
+msgid "Nothing to transfer / Already transferred"
+msgstr "Intet at overføre / Allerede overført"
+
+#: includes/class-wtai-product-dashboard.php:347
+#: templates/admin/translation-ongoing.php:21
+msgid ""
+"Notice: Translation of plugin help text and labels is ongoing. Please stay "
+"tuned."
+msgstr ""
+
+#: includes/class-wtai-api-services.php:681
+#: includes/class-wtai-api-services.php:690
+#: includes/class-wtai-api-services.php:908
+#: includes/class-wtai-product-dashboard.php:280
+#: includes/class-wtai-product-dashboard.php:875
+#: includes/class-wtai-product-dashboard.php:903
+#: includes/class-wtai-product-dashboard.php:1005
+#: includes/class-wtai-product-dashboard.php:2634
+#: includes/class-wtai-product-dashboard.php:3645
+#: includes/class-wtai-product-dashboard.php:3918
+#: includes/class-wtai-product-dashboard.php:3948
+msgid "OK"
+msgstr "OK"
+
+#: templates/admin/dashboard.php:266
+msgid "Ok"
+msgstr "Ok"
+
+#: includes/class-wtai-init.php:245 includes/functions.php:4651
+#: templates/admin/post.php:276
+msgid "Open Graph text"
+msgstr "Open Graph-tekst"
+
+#: includes/class-wtai-product-dashboard.php:298
+msgid "Open link in new window"
+msgstr "Åbn link i et nyt vindue"
+
+#: templates/admin/metabox/filter.php:91
+msgid "OR"
+msgstr "eller"
+
+#: templates/admin/post.php:146
+msgid "Other product details"
+msgstr "Andre produktoplysninger"
+
+#: templates/admin/post.php:176
+msgid ""
+"Please check your website to see if you are using the product description or "
+"the product short description field (or both) to ensure that you are "
+"generating the correct text. The current product description saved for the "
+"product is displayed in the box on the right for your reference only."
+msgstr ""
+"Tjek din hjemmeside for at se, om du bruger feltet med produktbeskrivelse "
+"eller med den korte produktbeskrivelse (eller begge dele) for at sikre, at "
+"du genererer den korrekte tekst. Det er kun til din henvisning, at den "
+"aktuelle produktbeskrivelse, der er gemt for produktet, vises i feltet i "
+"højre side."
+
+#: templates/admin/post.php:180
+msgid ""
+"Please check your website to see if you are using the product description or "
+"the product short description field (or both) to ensure that you are "
+"generating the correct text. The current product short description saved for "
+"the product is displayed in the box on the right for your reference only."
+msgstr ""
+"Tjek din hjemmeside for at se, om du bruger feltet med produktbeskrivelse "
+"eller med den korte produktbeskrivelse (eller begge dele) for at sikre, at "
+"du genererer den korrekte tekst. Det er kun til din henvisning, at den "
+"aktuelle korte produktbeskrivelse, der er gemt for produktet, vises i feltet "
+"i højre side."
+
+#: includes/class-wtai-product-list-table.php:1392
+msgid "Please enter a value less than or equal to 365 days."
+msgstr "Indtast venligst en værdi, der er mindre end eller lig med 365 dage."
+
+#: templates/admin/install.php:69
+msgid ""
+"Please log in again to set up your API region correctly in order to fetch "
+"data faster."
+msgstr ""
+"Log ind igen for at konfigurere din API-region korrekt, så du hurtigere kan "
+"hente data."
+
+#: includes/class-wtai-product-dashboard.php:316
+#: includes/class-wtai-product-dashboard.php:868
+#: includes/class-wtai-product-dashboard.php:998
+msgid ""
+"Please remember to check the output for any factual mistakes or inaccuracies "
+"before you publish the text to your live site."
+msgstr ""
+"Husk at tjekke outputtet for eventuelle faktuelle fejl eller unøjagtigheder, "
+"før du publicerer teksten online."
+
+#: templates/admin/dashboard.php:263
+msgid "Please select some products first."
+msgstr "Vælg først nogle produkter."
+
+#: includes/class-wtai-product-dashboard.php:3800
+msgid "Please upload a different image and try again."
+msgstr "Upload venligst et andet billede og prøv igen."
+
+#: templates/admin/install.php:80
+msgid "Plugin setup guide"
+msgstr "Plugin-konfigurationsvejledning"
+
+#: templates/admin/metabox/premium.php:24
+msgid "Premium"
+msgstr "Premium"
+
+#: includes/class-wtai-product-dashboard.php:3888
+msgid ""
+"Preparing images for generation. Please do not reload or close this page."
+msgstr ""
+"Klargøring af billeder til generering. Du må ikke genindlæse eller lukke "
+"denne side."
+
+#: templates/admin/post.php:77
+msgid "Preview changes"
+msgstr "Gennemse ændringer"
+
+#: includes/class-wtai-product-dashboard.php:3916
+#: includes/class-wtai-product-dashboard.php:3946
+msgid "Proceed"
+msgstr "Fortsæt"
+
+#: templates/admin/post.php:117 templates/admin/dashboard.php:127
+#: templates/admin/install.php:214
+msgid "Product attributes"
+msgstr "Produktegenskaber"
+
+#: includes/class-wtai-init.php:243 includes/functions.php:4649
+#: templates/admin/dashboard.php:155
+msgid "Product description"
+msgstr "Produktbeskrivelse"
+
+#: includes/class-wtai-init.php:244 includes/functions.php:4650
+#: templates/admin/dashboard.php:180
+msgid "Product short description"
+msgstr "Kort produktbeskrivelse"
+
+#: includes/class-wtai-api-services.php:835
+#: includes/class-wtai-api-services.php:879
+#: includes/class-wtai-product-dashboard.php:895
+#: includes/class-wtai-product-dashboard.php:2578
+#: includes/class-wtai-product-dashboard.php:2619
+#: includes/class-wtai-product-dashboard.php:2650
+#: includes/class-wtai-product-dashboard.php:2668
+msgid "product/s"
+msgstr "produkt/er"
+
+#: templates/admin/metabox/keywords-serp.php:34
+#: templates/admin/metabox/keywords-selected.php:17
+#: templates/admin/metabox/keywords-ranked.php:124
+#: templates/admin/metabox/keywords-competitor.php:124
+msgid "Rank"
+msgstr ""
+
+#: templates/admin/dashboard.php:226
+msgid "Reference product"
+msgstr "Referenceprodukt"
+
+#: includes/class-wtai-product-dashboard.php:339
+msgid "Reference product is unavailable when doing rewrite."
+msgstr "Referenceprodukt er ikke tilgængeligt, når der udføres en omskrivning."
+
+#: includes/class-wtai-product-dashboard.php:234
+msgid "Reference: "
+msgstr "Reference:"
+
+#: templates/admin/metabox/popin-keyword.php:143
+#: templates/admin/metabox/popin-keyword.php:228
+#: templates/admin/metabox/popin-keyword.php:388
+msgid "Refresh data"
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:359
+msgid "Refreshing data..."
+msgstr ""
+
+#: includes/class-wtai-init.php:883 includes/class-wtai-init.php:1183
+msgid "Regenerate"
+msgstr "Regenerer"
+
+#: includes/class-wtai-product-list-table.php:1404
+#: includes/class-wtai-init.php:736 includes/class-wtai-init.php:906
+#: includes/class-wtai-init.php:944 includes/class-wtai-init.php:1004
+#: includes/class-wtai-init.php:1038 includes/class-wtai-init.php:1094
+#: includes/class-wtai-init.php:1136
+msgid "Reset"
+msgstr "Nulstil"
+
+#: templates/admin/footer-mobile.php:42 templates/admin/footer.php:44
+msgid "Restore global settings"
+msgstr "Gendan generelle indstillinger"
+
+#: includes/class-wtai-product-list-table.php:1337
+msgid "Review status"
+msgstr "Kontrolstatus"
+
+#: includes/class-wtai-product-list-table.php:1328
+#: includes/class-wtai-product-list-table.php:1429
+msgid "Reviewed"
+msgstr "Kontrolleret"
+
+#: includes/functions.php:4263
+msgid "Reviewed by"
+msgstr "Gennemset af"
+
+#: templates/admin/metabox/filter.php:151
+#: templates/admin/metabox/filter.php:172
+msgid "Rewrite existing"
+msgstr "Omskriv eksisterende"
+
+#: templates/admin/metabox/premium-modal.php:67
+msgid "Rewrite existing text"
+msgstr "Omskrive eksisterende tekst"
+
+#: includes/class-wtai-product-dashboard.php:341
+msgid "Rewrite is unavailable when no WordPress text is found."
+msgstr ""
+"Omskrivning er ikke tilgængelig, når der ikke findes nogen WordPress-tekst."
+
+#: includes/class-wtai-product-dashboard.php:340
+msgid "Rewrite is unavailable when reference product is selected."
+msgstr "Omskrivning er ikke tilgængelig, når der er valgt referenceprodukt."
+
+#: includes/class-wtai-product-dashboard.php:334
+msgid "Rewrite selected"
+msgstr "Omskriv valgte"
+
+#: includes/class-wtai-product-dashboard.php:3531 templates/admin/post.php:73
+#: templates/admin/post.php:73
+msgid "Save"
+msgstr "Gem"
+
+#: templates/admin/post.php:80
+msgid "Save your changes to preview how they will look on your website."
+msgstr "Gem dine ændringer for at se, hvordan de vil se ud på din hjemmeside."
+
+#: templates/admin/dashboard.php:54
+msgid "Search products"
+msgstr "Søg produkter"
+
+#: templates/admin/dashboard.php:52
+msgid "Search products:"
+msgstr "Søg produkter:"
+
+#: templates/admin/metabox/keywords-selected.php:19
+#: templates/admin/metabox/keywords-ranked.php:140
+#: templates/admin/metabox/keywords-suggested.php:115
+#: templates/admin/metabox/keywords-competitor.php:140
+#: templates/admin/metabox/keywords-manual.php:29
+msgid "Search vol."
+msgstr ""
+
+#: templates/admin/metabox/keywords-ranked.php:177
+#: templates/admin/metabox/keywords-suggested.php:152
+#: templates/admin/metabox/popin-keyword.php:348
+#: templates/admin/metabox/keywords-competitor.php:177
+msgid "Search volume"
+msgstr "Søgevolumen"
+
+#: includes/class-wtai-api-services.php:665
+msgid "second/s"
+msgstr "sekund/er"
+
+#: writetext-ai.php:138
+msgid "Security nonce verification failed. Reload this page to try again."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:2252
+#: includes/class-wtai-init.php:592 includes/class-wtai-init.php:732
+#: includes/class-wtai-init.php:941 includes/class-wtai-init.php:1133
+#: templates/admin/dashboard.php:119 templates/admin/dashboard.php:128
+#: templates/admin/metabox/filter.php:127
+msgid "Select all"
+msgstr "Vælg alle"
+
+#: templates/admin/settings.php:104
+msgid ""
+"Select one or more audiences for your product so WriteText.ai can generate "
+"text that will appeal to them. If you don’t select an audience, the "
+"generated text will default to a “neutral” audience. What you choose here "
+"will apply to all your products unless you choose different audiences for a "
+"specific product page."
+msgstr ""
+"Vælg en eller flere modtagere af dit produkt, så WriteText.ai kan generere "
+"tekst, der appellerer til dem. Hvis du ikke vælger en modtager, vil den "
+"genererede tekst som standard være rettet mod en \"neutral\" modtager. Det, "
+"du vælger her, gælder for alle dine produkter, medmindre du vælger en anden "
+"type modtager for en specifik produktside."
+
+#: templates/admin/metabox/filter.php:55
+msgid ""
+"Select one or more tones to set the overall mood and attitude of the text, "
+"and then choose a style to set the voice and structure of the text."
+msgstr ""
+"Vælg et eller flere temaer for at fastlægge tekstens overordnede stemning og "
+"indstilling, og vælg derefter et layout for at fastlægge tekstens udtryk og "
+"struktur."
+
+#: templates/admin/settings.php:87
+msgid ""
+"Select one or more tones to set the overall mood and attitude of the text. "
+"What you choose here will apply to all your products unless you choose "
+"different options for a specific product page. We recommend setting defaults "
+"in order to ensure a consistent voice throughout your entire website."
+msgstr ""
+"Vælg et eller flere temaer for at fastlægge tekstens overordnede stemning og "
+"holdning. Det, du vælger her, gælder for alle dine produkter, medmindre du "
+"vælger andre indstillinger for en specifik produktside. Vi anbefaler, at du "
+"indstiller standardindstillinger for at sikre et ensartet udtryk på hele din "
+"hjemmeside."
+
+#: templates/admin/dashboard.php:227 templates/admin/metabox/filter.php:106
+msgid "Select or enter product name"
+msgstr "Vælg eller indtast produktnavn"
+
+#: templates/admin/metabox/keyword.php:72
+msgid "Select semantic keywords"
+msgstr "Vælg semantiske søgeord"
+
+#: templates/admin/metabox/filter.php:80
+msgid ""
+"Select the applicable audience for your product so WriteText.ai can generate "
+"text that will appeal to them.  If you don’t select an audience, the "
+"generated text will default to a “neutral” audience. WriteText.ai also "
+"suggests more specific audiences based on your target keywords. Click on the "
+"audience to select it or type in your own custom audience in the box."
+msgstr ""
+"Vælg den relevante modtager for dit produkt, så WriteText.ai kan generere "
+"tekst, der vil appellere til dem. Hvis du ikke vælger en modtager, vil den "
+"genererede tekst som standard være rettet mod en \"neutral\" modtager. "
+"WriteText.ai foreslår også mere specifikke målgrupper baseret på dine "
+"søgeord. Klik på en modtager for at vælge den, eller indtast din egen "
+"brugerdefinerede modtager i feltet."
+
+#: includes/class-wtai-product-dashboard.php:270
+msgid ""
+"Select the text types you want to transfer to WordPress.<br /><br />"
+"Transferring your text to WordPress will either save it as a draft or "
+"publish it on the website, depending on the current status of your product."
+msgstr ""
+"Vælg den type tekst du ønsker at overføre til WordPress.<br /><br />Hvis du "
+"overfører din tekst til WordPress, gemmes den enten som et udkast eller "
+"publiceres på hjemmesiden, afhængigt af dit produkts aktuelle status."
+
+#: includes/class-wtai-product-list-table.php:1438
+msgid ""
+"Select this box to see products without any activity (i.e., generating text, "
+"editing, reviewing, and transferring to WordPress) for the past number of "
+"days as defined in the field."
+msgstr ""
+"Vælg dette felt for at se produkter uden nogen aktivitet (dvs. generering af "
+"tekst, redigering, gennemsyn og overførsel til WordPress) i de seneste antal "
+"dage, som defineret i feltet."
+
+#: templates/admin/install.php:125
+msgid "Select your preferred SEO plugin:"
+msgstr "Vælg dit foretrukne SEO-plugin:"
+
+#: includes/class-wtai-product-dashboard.php:3473
+msgid "Select your target country"
+msgstr "Vælg dit målland"
+
+#: templates/admin/metabox/filter.php:48 templates/admin/metabox/filter.php:72
+msgid "Selected"
+msgstr "Valgte"
+
+#: templates/admin/metabox/keyword.php:32
+msgid "Semantic keywords"
+msgstr "Semantiske søgeord"
+
+#: templates/admin/metabox/keyword.php:33
+msgid ""
+"Semantic keywords are words or phrases that are closely related to a primary "
+"keyword or topic, which helps search engines and users understand the "
+"context and meaning of a piece of content. Using semantic keywords in your "
+"content can improve its relevance and quality. WriteText.ai automatically "
+"suggests semantic keywords related to your product name and target keywords. "
+"Click on the semantic keyword if you want it to be considered in generating "
+"your product texts."
+msgstr ""
+"Semantiske søgeord er ord eller sætninger, der er tæt forbundet med et "
+"primært søgeord eller emne, hvilket hjælper søgemaskiner og brugere med at "
+"forstå sammenhængen og betydningen af et indhold. Brug af semantiske søgeord "
+"i dit indhold kan forbedre dets relevans og kvalitet. WriteText.ai foreslår "
+"automatisk semantiske søgeord relateret til dit produktnavn og søgeord. Klik "
+"på det semantiske søgeord, hvis du vil have det taget i betragtning, når du "
+"genererer dine produkttekster."
+
+#: templates/admin/install.php:130 templates/admin/install.php:140
+msgid "SEO plugin(s) detected"
+msgstr "SEO-plugin fundet"
+
+#: templates/admin/metabox/keywords-serp.php:56
+msgid "SERP data as of "
+msgstr ""
+
+#: templates/admin/metabox/keywords-serp.php:14
+msgid "SERP Overview"
+msgstr ""
+
+#: templates/admin/metabox/premium-modal.php:63
+msgid "Set a reference product for generating text"
+msgstr "Indstille et referenceprodukt til generering af tekst"
+
+#: templates/admin/settings.php:102
+msgid "Set default audiences"
+msgstr "Fastsæt standardmodtagere"
+
+#: templates/admin/settings.php:110
+msgid "Set default product attributes"
+msgstr "Indstil standardegenskaber for produktet"
+
+#: templates/admin/settings.php:127
+msgid "Set default product description length"
+msgstr "Indstil standardlængde for produktbeskrivelse"
+
+#: templates/admin/settings.php:157
+msgid "Set default product short description length"
+msgstr "Indstil standardlængde for kort produktbeskrivelse"
+
+#: templates/admin/settings.php:93
+msgid "Set default style"
+msgstr "Fastlæg standardlayout"
+
+#: templates/admin/settings.php:85
+msgid "Set default tones"
+msgstr "Indstil standardtema"
+
+#: includes/class-wtai-global-settings.php:47
+#: includes/class-wtai-global-settings.php:48
+msgid "Settings"
+msgstr "Indstillinger"
+
+#: includes/class-wtai-product-list-table.php:1437
+msgid "Show products without activity"
+msgstr "Vis produkter uden aktivitet"
+
+#: includes/class-wtai-product-list-table.php:1382
+msgid "Show products without activity for the last"
+msgstr "Vis produkter uden aktivitet for de seneste"
+
+#: templates/admin/dashboard.php:68
+msgid "Show text preview on hover"
+msgstr "Vis forhåndsvisning af tekst, når musen holdes over"
+
+#: includes/class-wtai-product-list-table.php:801
+msgid "SKU"
+msgstr "SKU"
+
+#: includes/class-wtai-product-dashboard.php:316
+msgid ""
+"Some text has been generated but there has been an error generating other "
+"text. See error below."
+msgstr ""
+"Der er genereret noget tekst, men der opstod en fejl ved genereringen af "
+"anden tekst. Se fejl nedenfor."
+
+#: templates/admin/dashboard.php:134
+msgid "Special instructions"
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:90
+msgid "Start AI-powered keyword analysis"
+msgstr ""
+
+#: templates/admin/dashboard.php:78
+#: templates/admin/metabox/popin-history.php:18
+msgid "Start date"
+msgstr "Startdato"
+
+#: includes/class-wtai-product-dashboard.php:357
+#: templates/admin/metabox/popin-keyword.php:115
+#: templates/admin/metabox/popin-keyword.php:158
+#: templates/admin/metabox/popin-keyword.php:243
+#: templates/admin/metabox/popin-keyword.php:403
+msgid "Starting AI-powered keyword analysis..."
+msgstr ""
+
+#: includes/functions.php:4271
+msgid "Status"
+msgstr ""
+
+#: templates/admin/install.php:89 templates/admin/metabox/keyword.php:19
+msgid "Step 1"
+msgstr "Trin 1"
+
+#: templates/admin/install.php:116 templates/admin/metabox/keyword.php:70
+msgid "Step 2"
+msgstr "Trin 2"
+
+#: templates/admin/post.php:116 templates/admin/install.php:203
+msgid "Step 3"
+msgstr "Trin 3"
+
+#: templates/admin/install.php:282 templates/admin/metabox/filter.php:38
+msgid "Step 4"
+msgstr "Trin 4"
+
+#: templates/admin/metabox/filter.php:139
+msgid "Step 5"
+msgstr "Trin 5"
+
+#: templates/admin/post.php:53
+msgid "Step 6"
+msgstr "Trin 6"
+
+#: templates/admin/metabox/ads.php:25
+msgid "Stop seeing ads"
+msgstr ""
+
+#: includes/class-wtai-init.php:643
+msgid "Style"
+msgstr "Layout"
+
+#: templates/admin/metabox/popin-keyword.php:375
+msgid "Suggested keywords"
+msgstr ""
+
+#: templates/admin/metabox/keyword.php:28
+#: templates/admin/metabox/keyword.php:58
+msgid "Target keywords"
+msgstr "Søgeord"
+
+#: templates/admin/post.php:243 templates/admin/dashboard.php:158
+#: templates/admin/dashboard.php:183 templates/admin/settings.php:131
+#: templates/admin/settings.php:161
+msgid "Target length (in words)"
+msgstr "Mållængde (i ord)"
+
+#: templates/admin/install.php:224
+msgid "Target length - Product description"
+msgstr "Mållængde - Produktbeskrivelse"
+
+#: templates/admin/install.php:249
+msgid "Target length - Product short description"
+msgstr "Mållængde - Kort produktbeskrivelse"
+
+#: templates/admin/post.php:177 templates/admin/post.php:181
+msgid "Target length<br/>"
+msgstr "Mållængde<br/>"
+
+#: includes/class-wtai-init.php:882 includes/class-wtai-init.php:1182
+msgid "Target market (optional)"
+msgstr "Målgruppe (valgfrit)"
+
+#: includes/class-wtai-product-dashboard.php:843
+#: includes/class-wtai-product-dashboard.php:973
+msgid "Text generation completed"
+msgstr "Tekstgenerering fuldført."
+
+#: includes/class-wtai-product-dashboard.php:315
+msgid "Text generation completed."
+msgstr "Tekstgenerering fuldført."
+
+#: includes/class-wtai-product-dashboard.php:317
+msgid "Text rewrite completed."
+msgstr "Omskrivning af tekst gennemført."
+
+#: templates/admin/dashboard.php:233 templates/admin/metabox/filter.php:114
+msgid ""
+"The credit cost for generating text using a reference product will depend on "
+"the length of the reference text and any formatting (e.g., bold, italics, "
+"numbered or bulleted lists) applied to it. For a more detailed explanation, "
+"you may read our FAQ section on <a href=\"https://writetext.ai/frequently-"
+"asked-questions#credit-cost\" target=\"_blank\" >how your credit cost is "
+"calculated</a>."
+msgstr ""
+"Kreditomkostningerne for at generere tekst ved hjælp af et referenceprodukt "
+"afhænger af referencetekstens længde og hvilken formatering (f.eks. fed, "
+"kursiv, nummererede eller punktopstillede lister), der er anvendt på den. "
+"Hvis du vil have en mere detaljeret forklaring, kan du læse i vores FAQ-"
+"sektion om, <a href=\"https://writetext.ai/frequently-asked-questions#credit-"
+"cost\" target=\"_blank\" >hvordan dine kreditomkostninger beregnes</a>."
+
+#: templates/admin/metabox/filter.php:175
+msgid ""
+"The credit cost for rewriting text will depend on the length of the original "
+"text and any formatting (e.g., bold, italics, numbered or bulleted lists) "
+"applied to it. For a more detailed explanation, you may read our FAQ section "
+"on <a href=\"https://writetext.ai/frequently-asked-questions#credit-cost\" "
+"target=\"_blank\" >how your credit cost is calculated</a>."
+msgstr ""
+"Kreditomkostningerne for omskrivning af tekst afhænger af længden af den "
+"oprindelige tekst og hvilken formatering (f.eks. fed, kursiv, nummererede "
+"lister eller punktopstillinger), der er anvendt i den. Hvis du vil have en "
+"mere detaljeret forklaring, kan du læse i vores FAQ-sektion om, <a "
+"href=\"https://writetext.ai/frequently-asked-questions#credit-cost\" "
+"target=\"_blank\" >hvordan dine kreditomkostninger beregnes</a>."
+
+#: includes/class-wtai-product-dashboard.php:291
+msgid "The entered keyword already exists."
+msgstr "Det indtastede søgeord findes allerede."
+
+#: includes/class-wtai-product-dashboard.php:3795
+msgid "The following image/s are invalid:"
+msgstr "Følgende billede(r) er ugyldige:"
+
+#. %s: Failed image filenames
+#: includes/class-wtai-api-services.php:5540
+#, php-format
+msgid ""
+"The following image/s are invalid: \"%s\". Please upload a different image "
+"and try again."
+msgstr ""
+"Følgende billede(r) understøttes ikke: \"%s\". Upload venligst et andet "
+"billede og prøv igen."
+
+#: includes/class-wtai-product-dashboard.php:362
+msgid ""
+"The product name is considered by default in generating text. Please add a "
+"different keyword."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:271
+msgid ""
+"The selected attributes will be considered in generating product text. Note "
+"that selecting a product attribute is not a guarantee that it will appear in "
+"the text itself, but it will help guide WriteText.ai in generating more "
+"relevant text."
+msgstr ""
+"De valgte egenskaber vil blive taget i betragtning, når du genererer "
+"produkttekst. Bemærk, at valg af en produktegenskab ikke er en garanti for, "
+"at den vises i selve teksten, men det hjælper WriteText.ai med at generere "
+"mere relevant tekst."
+
+#: writetext-ai.php:146
+msgid ""
+"The server is currently handling a lot of requests. Please retry after a few "
+"minutes."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:660
+msgid ""
+"There is an error encountered while saving review status to the API. Please "
+"try again later."
+msgstr ""
+"Der opstod en fejl under lagring af kontrolstatus i API'en. Prøv igen senere."
+
+#: templates/admin/post.php:124
+msgid ""
+"There is no guarantee that a selected product attribute will always appear "
+"in the text, but it will help guide WriteText.ai in generating more relevant "
+"text."
+msgstr ""
+"Der er ingen garanti for, at en valgt produktegenskab altid vises i teksten, "
+"men det hjælper WriteText.ai med at generere mere relevant tekst."
+
+#: includes/class-wtai-product-dashboard.php:823
+msgid ""
+"These processes run in the background. You can safely navigate away from "
+"this page while these are in progress, but you cannot edit the products "
+"where bulk actions are currently being applied."
+msgstr ""
+"Disse processer kører i baggrunden. Du kan sikkert navigere væk fra denne "
+"side, mens disse er i gang, men du kan ikke redigere de produkter, hvor "
+"massehandlinger i øjeblikket anvendes."
+
+#. %s: max open graph limit
+#: templates/admin/post.php:186
+#, php-format
+msgid ""
+"This is the text that appears in the preview when you share the product page "
+"on social media sites like Facebook, Twitter, or LinkedIn. WriteText.ai aims "
+"to generate text with more or less %s characters, based on current best "
+"practices. The current Open Graph text saved for the product is displayed in "
+"the box on the right for your reference only."
+msgstr ""
+"Dette er den tekst, der vises i forhåndsvisningen, når du deler produktsiden "
+"på sociale medier som Facebook, X (Twitter) eller LinkedIn. WriteText.ai har "
+"til formål at generere tekst med ca. %s tegn, baseret på nuværende "
+"anbefalinger. Det er kun til din henvisning, at den aktuelle Open Graph-"
+"tekst, der er gemt for produktet, vises i feltet i højre side."
+
+#: includes/class-wtai-api-services.php:477
+#: includes/class-wtai-api-services.php:499
+msgid ""
+"This WriteText.ai plugin version is outdated. Please update to the latest "
+"version."
+msgstr ""
+
+#: includes/class-wtai-product-list-table.php:1630
+msgid ""
+"To see the current status of your product, click on Edit and look for the "
+"“Transfer to WordPress” box in the upper right corner of the page."
+msgstr ""
+"Hvis du vil se dit produkts aktuelle status, skal du klikke på \"Rediger\" "
+"og kigge efter feltet \"Overfør til WordPress\" i øverste højre hjørne på "
+"siden."
+
+#: includes/class-wtai-init.php:642 includes/class-wtai-init.php:926
+msgid "Tones"
+msgstr "Temaer"
+
+#: templates/admin/metabox/filter.php:44
+msgid "Tones & Style"
+msgstr "Temaer og layout"
+
+#: includes/class-wtai-product-dashboard.php:337
+msgid "Tones and styles are unavailable when reference product is selected."
+msgstr ""
+"Temaer og layout er ikke tilgængelige, når der er valgt referenceprodukt."
+
+#: includes/class-wtai-init.php:671
+msgid ""
+"Tones, styles and audiences are unavailable when reference product is "
+"selected."
+msgstr ""
+"Temaer, layout og modtagere er ikke tilgængelige, når der er valgt "
+"referenceprodukt."
+
+#: templates/admin/footer.php:53
+msgid "Top-up"
+msgstr "Opfyldning"
+
+#: includes/class-wtai-product-list-table.php:889
+#: includes/class-wtai-product-dashboard.php:342
+#: templates/admin/dashboard.php:256
+msgid "Transfer"
+msgstr "Overfør"
+
+#: includes/class-wtai-api-services.php:1928
+#: includes/class-wtai-api-services.php:1932
+msgid ""
+"Transfer failed because there are no generated texts yet for some of the "
+"products selected. Generate text first before transferring."
+msgstr ""
+"Overførslen mislykkedes, fordi der endnu ikke er genereret tekst for nogle "
+"af de valgte produkter. Generer tekst før du overfører."
+
+#: templates/admin/post.php:99
+msgid "Transfer selected to WordPress"
+msgstr "Overfør udvalgte til WordPress"
+
+#: includes/class-wtai-product-list-table.php:1016
+#: includes/class-wtai-product-dashboard.php:266 templates/admin/post.php:54
+msgid "Transfer to WordPress"
+msgstr "Overfør til WordPress"
+
+#: includes/class-wtai-product-list-table.php:1332
+#: includes/class-wtai-product-list-table.php:1435
+msgid "Transferred"
+msgstr "Overført"
+
+#: includes/class-wtai-api-services.php:872
+#: includes/class-wtai-product-dashboard.php:894
+msgid "Transferring text"
+msgstr "Overfører tekst..."
+
+#: includes/class-wtai-product-dashboard.php:2613
+#: includes/class-wtai-product-dashboard.php:2663
+msgid "Transferring text..."
+msgstr "Overfører tekst..."
+
+#: includes/class-wtai-product-list-table.php:1629
+msgid ""
+"Transferring your text to WordPress will either save it as a draft or "
+"publish it on the website, depending on the current status of your product. "
+"For example, if the product is already published, the text you transfer from "
+"WriteText.ai will automatically be published live. If the product is still "
+"in draft, the text you transfer will also be saved as a draft, and you will "
+"need to publish the product first if you want to see the text live. "
+msgstr ""
+"Hvis du overfører din tekst til WordPress, gemmes den enten som et udkast "
+"eller publiceres på hjemmesiden, afhængigt af dit produkts aktuelle status. "
+"Hvis produktet for eksempel allerede er publiceret, vil den tekst, du "
+"overfører fra WriteText.ai, automatisk blive offentliggjort online. Hvis "
+"produktet stadig er i udkast, gemmes den tekst, du overfører, også som et "
+"udkast, og du skal først publicere produktet, hvis du vil se teksten online."
+
+#: includes/class-wtai-api-services.php:812
+msgid "Try again"
+msgstr "Prøv igen"
+
+#. %s: combination label
+#: includes/functions.php:2969
+#, php-format
+msgid "Unavailable when the \"%s\" audience is selected."
+msgstr ""
+
+#. %s: combination label
+#: includes/functions.php:2963
+#, php-format
+msgid "Unavailable when the \"%s\" style is selected."
+msgstr "Ikke tilgængelig, når \"%s\" layout er valgt."
+
+#. %s: combination label
+#: includes/functions.php:2966
+#, php-format
+msgid "Unavailable when the \"%s\" tone is selected."
+msgstr "Ikke tilgængelig, når \"%s\" tone er valgt."
+
+#: templates/admin/metabox/premium-modal.php:25
+#: templates/admin/metabox/premium-modal.php:90
+msgid "Unlock Premium"
+msgstr "Lås op for Premium"
+
+#: templates/admin/metabox/premium-modal.php:28
+msgid ""
+"Unlock Premium features by purchasing credits with our pay-as-you-go "
+"solution, or by subscribing to a monthly or annual plan. With Premium, "
+"you'll be able to:"
+msgstr ""
+"Lås op for Premium-funktioner ved at købe kreditter med vores "
+"forbrugsbaserede løsning eller ved at købe et månedligt eller årligt "
+"abonnement. Med Premium vil du være i stand til at:"
+
+#: templates/admin/metabox/filter.php:99
+msgid "Use another product as reference"
+msgstr "Brug et andet produkt som reference"
+
+#: templates/admin/post.php:148 templates/admin/dashboard.php:144
+msgid "Use comma to separate details."
+msgstr "Brug komma til at adskille detaljer."
+
+#: templates/admin/dashboard.php:244
+msgid "Use keywords you're currently ranking on"
+msgstr ""
+
+#. %s: wta version
+#: templates/admin/footer-mobile.php:71 templates/admin/footer.php:84
+#, php-format
+msgid "version %s"
+msgstr "version %s"
+
+#: includes/class-wtai-product-list-table.php:1012
+#: includes/class-wtai-product-dashboard.php:806 includes/functions.php:3876
+msgid "View"
+msgstr "Vis"
+
+#: includes/functions.php:3799
+msgid "View image"
+msgstr "Se billede"
+
+#: templates/admin/install.php:35 templates/admin/install.php:51
+msgid ""
+"We have detected a change in the SEO plugin used in your site. An "
+"administrator needs to set this up before you can continue using WriteText."
+"ai. Don't worry, all your content is saved and you will be redirected back "
+"to your dashboard after your administrator has set this up."
+msgstr ""
+"Vi har registreret en ændring i det SEO-plugin, der bruges på din side. En "
+"administrator skal konfigurere dette, før du kan fortsætte med at bruge "
+"WriteText.ai. Bare rolig, alt dit indhold er gemt, og du vil blive dirigeret "
+"tilbage til dit dashboard, når din administrator har konfigureret dette."
+
+#: templates/admin/install.php:139
+msgid ""
+"We have detected multiple SEO plugins installed and activated in your "
+"WordPress site. You will need to manually deactivate any SEO plugin(s) you "
+"are not using and leave your preferred plugin activated. This will be where "
+"WriteText.ai will transfer the SEO text that it will generate for you.<br />"
+"<br /><strong>Note:</strong> This is to avoid conflict and duplicates in "
+"your SEO tags. Make sure to double-check before deactivating in order to "
+"avoid losing your data.<br><br>Once you're done, please refresh this page."
+msgstr ""
+"Vi har registreret flere SEO-plugins, der er installeret og aktiveret på din "
+"WordPress-hjemmeside. Du skal manuelt deaktivere ethvert SEO-plugin, du ikke "
+"bruger, og lade dit foretrukne plugin være aktiveret. Det er her, WriteText."
+"ai overfører den genererede SEO-tekst til.<br /><br /><strong>Bemærk:"
+"</strong> Dette er for at undgå konflikter og dubletter i dine SEO-tags. "
+"Sørg for at dobbelttjekke, før du deaktiverer, for at undgå at miste dine "
+"data.<br><br>Når du er færdig, skal du opdatere denne side."
+
+#: templates/admin/install.php:129
+msgid ""
+"We have detected that you currently have an SEO plugin installed but not "
+"activated in your WordPress site. You will need to activate this plugin "
+"first in order for Writetext.ai to have a place to transfer the SEO text "
+"that it will generate for you. If you don’t want to use this SEO plugin, you "
+"can also select other SEO plugins that WriteText.ai is compatible with in "
+"the list below and we will install and activate it for you."
+msgstr ""
+"Vi har registreret, at du i øjeblikket har et SEO-plugin installeret, men "
+"det er ikke aktiveret på din WordPress-hjemmeside. Du skal først aktivere "
+"dette plugin, for at WriteText.ai har et sted at overføre den genererede SEO-"
+"tekst til. Hvis du ikke vil bruge dette SEO-plugin, kan du også vælge andre "
+"SEO-plugins, som WriteText.ai er kompatibel med på listen nedenfor, så "
+"installerer og aktiverer vi det for dig."
+
+#: templates/admin/install.php:134
+msgid ""
+"We have detected that you currently have SEO plugins installed but not "
+"activated in your WordPress site. You will need to activate one plugin in "
+"order for WriteText.ai to have a place to transfer the SEO text that it will "
+"generate for you. <strong>Note</strong>: Activate only ONE of these plugins "
+"to avoid conflict and duplicates in your SEO tags."
+msgstr ""
+"Vi har registreret, at du i øjeblikket har SEO-plugins installeret, men ikke "
+"aktiveret på din WordPress-hjemmeside. Du skal først aktivere et plugin, for "
+"at WriteText.ai har et sted at overføre den genererede SEO-tekst til. "
+"<strong>Bemærk</strong>: Aktiver kun ET af disse plugins for at undgå "
+"konflikter og dubletter i dine SEO-tags."
+
+#: templates/admin/post.php:60
+msgid ""
+"When you're done generating and/or editing text, you have the option to save "
+"the draft inside WriteText.ai or transfer the text to WordPress. "
+"Transferring your text to WordPress will either save it as a draft or "
+"publish it on the website, depending on the current status of your product."
+msgstr ""
+"Når du er færdig med at generere og/eller redigere tekst, har du muligheden "
+"for at gemme udkast i WriteText.ai eller overføre teksten til WordPress. "
+"Hvis du overfører din tekst til WordPress, gemmes den enten som et udkast "
+"eller publiceres på hjemmesiden, afhængigt af dit produkts aktuelle status."
+
+#: includes/functions.php:3814
+msgid "word/s"
+msgstr "Ord"
+
+#. %s: column label
+#: includes/functions.php:223
+msgid "WordPress"
+msgstr "WordPress"
+
+#: includes/functions.php:3830
+msgid "WordPress image alt text"
+msgstr "WordPress-billedets alt-tekst"
+
+#: includes/class-wtai-product-list-table.php:811
+msgid "WordPress meta description"
+msgstr "WordPress metabeskrivelse"
+
+#: includes/class-wtai-product-list-table.php:808
+msgid "WordPress meta title"
+msgstr "WordPress metatitel"
+
+#: includes/class-wtai-product-list-table.php:820
+msgid "WordPress Open Graph text"
+msgstr "WordPress Open Graph tekst"
+
+#: includes/class-wtai-product-list-table.php:814
+msgid "WordPress product description"
+msgstr "WordPress produktbeskrivelse"
+
+#: includes/class-wtai-product-list-table.php:817
+msgid "WordPress product short description"
+msgstr "WordPress kort produktbeskrivelse"
+
+#: templates/admin/metabox/premium-modal.php:71
+msgid "Write your own custom tone and style"
+msgstr "Skrive dit eget tilpassede tema og layout"
+
+#: templates/admin/metabox/premium-modal.php:79
+msgid "Write your own target market"
+msgstr "Skrive din egen målgruppe"
+
+#: includes/class-wtai-init.php:855
+msgid "Write your specific style..."
+msgstr "Skriv dit specifikke layout..."
+
+#: includes/class-wtai-init.php:879 includes/class-wtai-init.php:1181
+msgid "Write your specific target market here"
+msgstr "Skriv din specifikke målgruppe her"
+
+#: includes/class-wtai-init.php:818
+msgid "Write your specific tone..."
+msgstr "Skriv dit specifikke tema..."
+
+#. %s: column label
+#. Name of the plugin
+#: includes/class-wtai-product-dashboard.php:441
+#: includes/class-wtai-product-dashboard.php:442 includes/functions.php:158
+#: includes/functions.php:172 templates/admin/install.php:21
+msgid "WriteText.ai"
+msgstr "WriteText.ai"
+
+#: includes/class-wtai-init.php:420
+msgid "WriteText.ai Administrator"
+msgstr "WriteText.ai Administrator"
+
+#. %s: max meta description limit
+#: templates/admin/post.php:173
+#, php-format
+msgid ""
+"WriteText.ai aims to generate a description with around %s characters, based "
+"on current SEO best practices. The current meta description saved for the "
+"product is displayed in the box on the right for your reference only."
+msgstr ""
+"WriteText.ai siger mod at generere en beskrivelse med omkring %s tegn, "
+"baseret på nuværende SEO-anbefalinger. Det er kun til din henvisning, at den "
+"aktuelle metabeskrivelse, der er gemt for produktet, vises i feltet i højre "
+"side."
+
+#. %s: max meta title limit
+#: templates/admin/post.php:169
+#, php-format
+msgid ""
+"WriteText.ai aims to generate a title with around %s characters, based on "
+"current SEO best practices. The current meta title saved for the product is "
+"displayed in the box on the right for your reference only."
+msgstr ""
+"WriteText.ai sigter mod at generere en titel med omkring %s tegn, baseret på "
+"nuværende SEO-anbefalinger. Det er kun til din henvisning, at den aktuelle "
+"metatitel, der er gemt for produktet, vises i feltet i højre side."
+
+#: includes/class-wtai-init.php:461
+msgid "WriteText.ai Contributor"
+msgstr "Bidragyder til WriteText.ai"
+
+#: includes/class-wtai-init.php:441
+msgid "WriteText.ai Editor"
+msgstr "WriteText.ai Redaktør"
+
+#: includes/functions.php:3804
+msgid "WriteText.ai image alt text"
+msgstr "WriteText.ai billedets alt-tekst"
+
+#: includes/class-wtai-api-services.php:809
+msgid ""
+"WriteText.ai is currently experiencing a high volume of requests and has "
+"timed out."
+msgstr ""
+"WriteText.ai oplever i øjeblikket et stort antal anmodninger, og anmodningen "
+"er udløbet."
+
+#: includes/class-wtai-api-services.php:819
+msgid "WriteText.ai is done generating text for your selected products."
+msgstr "WriteText.ai er færdig med at generere tekst til de valgte produkter."
+
+#: includes/class-wtai-product-list-table.php:812
+msgid "WriteText.ai meta description"
+msgstr "WriteText.ai metabeskrivelse"
+
+#: includes/class-wtai-product-list-table.php:809
+msgid "WriteText.ai meta title"
+msgstr "WriteText.ai metatitel"
+
+#: includes/class-wtai-product-list-table.php:821
+msgid "WriteText.ai Open Graph text"
+msgstr "WriteText.ai Open Graph tekst"
+
+#: includes/class-wtai-product-list-table.php:815
+msgid "WriteText.ai product description"
+msgstr "WriteText.ai produktbeskrivelse"
+
+#: includes/class-wtai-product-list-table.php:818
+msgid "WriteText.ai product short description"
+msgstr "WriteText.ai kort produktbeskrivelse"
+
+#: includes/class-wtai-product-list-table.php:1310
+msgid "WriteText.ai status"
+msgstr "WriteText.ai-status"
+
+#: includes/class-wtai-product-dashboard.php:3476
+msgid ""
+"WriteText.ai will attempt to localize the generated text for your selected "
+"country/countries."
+msgstr ""
+"WriteText.ai vil forsøge at lokalisere den genererede tekst for dit/dine "
+"valgte land/lande."
+
+#: templates/admin/post.php:127
+msgid ""
+"WriteText.ai will then attempt to include the text or its meaning in the "
+"generated product text, e.g.:"
+msgstr ""
+"WriteText.ai vil derefter forsøge at inkludere teksten eller dens betydning "
+"i den genererede produkttekst, f.eks.:"
+
+#: templates/admin/post.php:31
+msgid ""
+"You can filter reviewed products by selecting “Reviewed” under the “Filter "
+"by WriteText.ai status” dropdown in the product list."
+msgstr ""
+"Du kan filtrere gennemgåede produkter ved at vælge \"Kontrolleret\" under "
+"rullemenuen \"Filtrer efter WriteText.ai-status\" på produktlisten."
+
+#: templates/admin/install.php:286
+msgid "You can now start generating text with WriteText.ai."
+msgstr "Nu kan du begynde at generere tekst med WriteText.ai."
+
+#. %s: Max keyword length
+#: templates/admin/metabox/popin-keyword.php:290
+#, php-format
+msgid "You can only add up to %s. Remove a keyword to add a new one."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:3802
+msgid ""
+"You can proceed with text generation without the invalid image(s) being "
+"taken into consideration, or cancel and upload a different image to try "
+"again."
+msgstr ""
+"Du kan fortsætte med at generere tekst uden hensyntagen til de(t) ugyldige "
+"billede(r) eller annullere og uploade et andet billede for at prøve igen."
+
+#: templates/admin/install.php:123
+msgid "You currently do not have an SEO plugin installed."
+msgstr "Du har i øjeblikket ikke et SEO-plugin installeret."
+
+#: templates/admin/install.php:33
+msgid ""
+"You have been redirected here because we detected a change in the SEO plugin "
+"that you use. You will need to set an SEO plugin so WriteText.ai can have a "
+"place to transfer your SEO text to. Don't worry, all your content are saved "
+"and you will be redirected back to your dashboard after setting this up."
+msgstr ""
+"Du er blevet omdirigeret hertil, fordi vi har registreret en ændring i det "
+"SEO-plugin, du bruger. Du skal indstille et SEO-plugin, så WriteText.ai har "
+"et sted at overføre din SEO-tekst til. Bare rolig, alt dit indhold er gemt, "
+"og du vil blive dirigeret tilbage til dit dashboard, når du har konfigureret "
+"dette."
+
+#: templates/admin/metabox/keywords-ranked.php:311
+#: templates/admin/metabox/keywords-suggested.php:273
+#: templates/admin/metabox/keywords-competitor.php:327
+msgid ""
+"You have custom filters set up which might limit the keyword ideas you see "
+"in this list."
+msgstr ""
+"Du har konfigureret brugerdefinerede filtre, der kan begrænse de ideer til "
+"søgeord, du ser på denne liste."
+
+#: includes/class-wtai-product-list-table.php:1428
+msgid ""
+"You have generated and edited at least one text type for these products, but "
+"you have not yet marked any of them as \"Reviewed\"."
+msgstr ""
+"Du har genereret og redigeret mindst en teksttype for disse produkter, men "
+"du har endnu ikke markeret nogen af dem som \"Kontrolleret\"."
+
+#: includes/class-wtai-product-list-table.php:1425
+msgid ""
+"You have generated at least one text type (meta title, meta description, "
+"product description, product short description, or Open Graph text) for "
+"these products, but you have not yet done any editing to the text."
+msgstr ""
+"Du har genereret mindst en teksttype (metatitel, metabeskrivelse, "
+"produktbeskrivelse, kort produktbeskrivelse eller Open Graph-tekst) for "
+"disse produkter, men du har endnu ikke redigeret teksten."
+
+#: includes/class-wtai-product-list-table.php:1430
+msgid ""
+"You have marked these products as \"Reviewed\" using the checkbox in the "
+"individual product editing page."
+msgstr ""
+"Du har markeret disse produkter som \"Kontrolleret\" ved hjælp af "
+"afkrydsningsfeltet på den individuelle redigeringsside for produktet."
+
+#: includes/class-wtai-product-list-table.php:1422
+msgid ""
+"You have not yet generated any text for these products. Basically, these are "
+"the products that are \"untouched\" by WriteText.ai."
+msgstr ""
+"Du har endnu ikke genereret nogen tekst for disse produkter. Dybest set er "
+"det de produkter, der er \"urørt\" af WriteText.ai."
+
+#: includes/class-wtai-product-dashboard.php:353
+#: templates/admin/metabox/keyword.php:75
+msgid "You have selected the maximum number of semantic keywords."
+msgstr ""
+
+#: includes/class-wtai-product-list-table.php:1436
+msgid ""
+"You have transferred the text from WriteText.ai (whether edited by you or "
+"not) to WordPress. Transferred does not automatically mean published on your "
+"live site. If your product is still in draft, then transferring only saves "
+"text in the draft as well. If the product is already published, then "
+"transferring publishes the text changes."
+msgstr ""
+"Du har overført teksten fra WriteText.ai (uanset om den er redigeret af dig "
+"eller ej) til WordPress. Overført betyder ikke automatisk publiceret på din "
+"live-hjemmeside. Hvis dit produkt stadig er i udkast, gemmer overførsel kun "
+"tekst i udkastet. Hvis produktet allerede er publiceret, vil overførslen "
+"publicere tekstændringerne."
+
+#: includes/class-wtai-product-dashboard.php:282
+#: includes/class-wtai-product-dashboard.php:919
+#: templates/admin/settings.php:69
+msgid "You have unsaved changes. Are you sure you want to leave this page?"
+msgstr ""
+"Du har ændringer, der ikke er gemt. Er du sikker på, at du vil forlade denne "
+"side?"
+
+#: includes/class-wtai-product-dashboard.php:939
+#: includes/class-wtai-product-dashboard.php:959
+msgid ""
+"You have unsaved changes. Are you sure you want to regenerate and replace "
+"text?"
+msgstr ""
+"Du har ændringer, der ikke er gemt. Er du sikker på, at du ønsker at "
+"gendanne og erstatte tekst?"
+
+#: writetext-ai.php:209
+msgid ""
+"You need WordPress version 6.0 or higher to install and use Writetext.ai."
+msgstr ""
+"Du skal bruge WordPress version 6.0 eller nyere for at installere og bruge "
+"WriteText.ai."
+
+#: templates/admin/metabox/popin-keyword.php:347
+msgid "Your keywords"
+msgstr "Dine søgeord"
+
+#: templates/admin/metabox/popin-keyword.php:341
+msgid "Your manually entered keywords will display here."
+msgstr ""
+
+#: templates/admin/metabox/keywords-manual.php:28
+msgid "Your own keywords"
+msgstr ""
+
+#: templates/admin/metabox/popin-keyword.php:268
+msgid "Your own keywords (optional)"
+msgstr ""
+
+#: templates/admin/install.php:60
+msgid "Your token is expired. Please log in again to extend your token."
+msgstr "Din token er udløbet. Log ind igen for at forlænge din token."
+
+#: templates/admin/post.php:128
+msgid ""
+"“...Plus, its reusable bag makes it perfect for travel or to keep in storage "
+"when not in use!”"
+msgstr ""
+"\"...Og den genanvendelige taske gør den perfekt til rejser eller til "
+"opbevaring, når den ikke er i brug!\""
+
+#: templates/admin/post.php:126
+msgid ""
+"“The shirt comes in a reusable shirt bag that can be used for traveling.”"
+msgstr ""
+"\"Skjorten leveres i en genanvendelig skjortepose, der kan bruges til rejser."
+"\""

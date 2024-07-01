@@ -18,7 +18,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 
 <div class="woocommerce-layout__header">
 	<div class="woocommerce-layout__header-wrapper">
-		<h1 data-wp-c16t="true" data-wp-component="Text" class="components-truncate components-text woocommerce-layout__header-heading css-wv5nn e19lxcc00"><?php echo wp_kses_post( __( 'WriteText.ai', 'writetextai' ) ); ?></h1>
+		<h1 data-wp-c16t="true" data-wp-component="Text" class="components-truncate components-text woocommerce-layout__header-heading css-wv5nn e19lxcc00"><?php echo wp_kses_post( __( 'WriteText.ai', 'writetext-ai' ) ); ?></h1>
 	</div>
 </div>
 <div class="wrap cart-install-wrapper" >
@@ -30,9 +30,9 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 		}
 
 		if ( 1 === intval( get_option( 'wtai_installation_source_updated' ) ) ) {
-			$message_seo_updated = __( 'You have been redirected here because we detected a change in the SEO plugin that you use. You will need to set an SEO plugin so WriteText.ai can have a place to transfer your SEO text to. Don\'t worry, all your content are saved and you will be redirected back to your dashboard after setting this up.', 'writetextai' );
+			$message_seo_updated = __( 'You have been redirected here because we detected a change in the SEO plugin that you use. You will need to set an SEO plugin so WriteText.ai can have a place to transfer your SEO text to. Don\'t worry, all your content are saved and you will be redirected back to your dashboard after setting this up.', 'writetext-ai' );
 			if ( ! $is_allowed ) {
-				$message_seo_updated = __( 'We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. Don\'t worry, all your content are saved and you will be redirected back to your dashboard after your administrator has set this up.', 'writetextai' );
+				$message_seo_updated = __( "We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. Don't worry, all your content is saved and you will be redirected back to your dashboard after your administrator has set this up.", 'writetext-ai' );
 			}
 			?>
 			<div id="message" class="updated error notice" style="margin-bottom: 20px;text-align: left;" >
@@ -48,7 +48,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 		if ( ! $is_allowed ) {
 			?>
 			<div id="message" class="updated error notice is-dismissible">
-				<p><?php echo wp_kses( __( "We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. Don't worry, all your content is saved and you will be redirected back to your dashboard after your administrator has set this up.", 'writetextai' ), 'post' ); ?></p>
+				<p><?php echo wp_kses( __( "We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. Don't worry, all your content is saved and you will be redirected back to your dashboard after your administrator has set this up.", 'writetext-ai' ), 'post' ); ?></p>
 			</div>
 			<?php
 			return;
@@ -57,7 +57,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 		if ( wta_is_token_expired() ) {
 			$get_current_step = 1;
 			?>
-		<div class="token-expired-notice notice notice-error"><?php echo wp_kses_post( __( 'Your token is expired. Please log in again to extend your token.', 'writetextai' ) ); ?></div>
+		<div class="token-expired-notice notice notice-error"><?php echo wp_kses_post( __( 'Your token is expired. Please log in again to extend your token.', 'writetext-ai' ) ); ?></div>
 		<?php } ?>
 
 		<?php
@@ -66,7 +66,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 			$get_current_step = 1;
 			?>
 		<div class="token-expired-notice notice notice-error">
-			<?php echo wp_kses_post( __( 'Please log in again to set up your API region correctly in order to fetch data faster.', 'writetextai' ) ); ?>
+			<?php echo wp_kses_post( __( 'Please log in again to set up your API region correctly in order to fetch data faster.', 'writetext-ai' ) ); ?>
 		</div>
 		<?php } ?>
 
@@ -77,7 +77,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
    
 	<div class="card-title-wrapper">
 		<div class="writetext-site-title"><img src="<?php echo esc_url( WTAI_DIR_URL . 'assets/images/writetext_logo.png' ); ?>"></h1>
-		<div class="plugin-setup-guide"><?php echo wp_kses_post( __( 'Plugin setup guide', 'writetextai' ) ); ?></div>
+		<div class="plugin-setup-guide"><?php echo wp_kses_post( __( 'Plugin setup guide', 'writetext-ai' ) ); ?></div>
 	</div>
 	
 	<div class="card-container-wrapper">
@@ -86,11 +86,11 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 					<span class="step-number">1</span>
 				</div>
 				<div class="card card-details-wrapper">
-					<div class="step"><?php echo wp_kses_post( __( 'Step 1', 'writetextai' ) ); ?> </div>
-					<div class="step-title"><?php echo wp_kses_post( __( 'Connect to your WriteText.ai account', 'writetextai' ) ); ?> </div>
-					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetextai' ) ); ?></div>
+					<div class="step"><?php echo wp_kses_post( __( 'Step 1', 'writetext-ai' ) ); ?> </div>
+					<div class="step-title"><?php echo wp_kses_post( __( 'Connect to your WriteText.ai account', 'writetext-ai' ) ); ?> </div>
+					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="content">
-						<p><?php echo wp_kses_post( __( 'Log in or register on our backend in order to link this site to your WriteText.ai account. This is where you can manage billing, see reports, and check or purchase credits. If you have more than one ecommerce site, you can link it to the same WriteText.ai account.', 'writetextai' ) ); ?></p>
+						<p><?php echo wp_kses_post( __( 'Log in or register on our backend in order to link this site to your WriteText.ai account. This is where you can manage billing, see reports, and check or purchase credits. If you have more than one ecommerce site, you can link it to the same WriteText.ai account.', 'writetext-ai' ) ); ?></p>
 						<?php if ( ! $domain_validate || wta_is_token_expired() || ! wtai_has_api_base_url() ) : ?>
 							<div class="validate-url-wrapper">
 								<div class="validate-domain">
@@ -100,7 +100,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 									<?php
 									$login_callback_url = wtai_get_login_callback_url();
 									?>
-									<a class="verify-button" href="<?php echo esc_url( $login_callback_url ); ?>"><?php echo wp_kses_post( __( 'Log in / Sign up', 'writetextai' ) ); ?></a>
+									<a class="verify-button" href="<?php echo esc_url( $login_callback_url ); ?>"><?php echo wp_kses_post( __( 'Log in / Sign up', 'writetext-ai' ) ); ?></a>
 								</div>
 							</div>
 						<?php endif; ?>
@@ -113,35 +113,35 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 					<span class="step-number">2</span>
 				</div>
 				<div class="card card-details-wrapper">
-					<div class="step"><?php echo wp_kses_post( __( 'Step 2', 'writetextai' ) ); ?> </div>
-					<div class="step-title"><?php echo wp_kses_post( __( 'Check SEO plugin', 'writetextai' ) ); ?> </div>
-					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetextai' ) ); ?></div>
+					<div class="step"><?php echo wp_kses_post( __( 'Step 2', 'writetext-ai' ) ); ?> </div>
+					<div class="step-title"><?php echo wp_kses_post( __( 'Check SEO plugin', 'writetext-ai' ) ); ?> </div>
+					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="content">
 						<?php
 						if ( 'no_active_no_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'You currently do not have an SEO plugin installed.', 'writetextai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( 'In addition to writing product descriptions, WriteText.ai also automatically generates meta titles, meta descriptions, and Open Graph texts for you. However, WordPress does not have built-in fields for updating these SEO tags, so you first need to install a compatible SEO plugin in order for WriteText.ai to have a place in WordPress to transfer these texts to.', 'writetextai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( 'Select your preferred SEO plugin:', 'writetextai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( 'You currently do not have an SEO plugin installed.', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( 'In addition to writing product descriptions, WriteText.ai also automatically generates meta titles, meta descriptions, and Open Graph texts for you. However, WordPress does not have built-in fields for updating these SEO tags, so you first need to install a compatible SEO plugin in order for WriteText.ai to have a place in WordPress to transfer these texts to.', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( 'Select your preferred SEO plugin:', 'writetext-ai' ) ); ?></p>
 							<?php
 						} elseif ( 'no_active_single_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'We have detected that you currently have an SEO plugin installed but not activated in your WordPress site. You will need to activate this plugin first in order for Writetext.ai to have a place to transfer the SEO text that it will generate for you. If you don’t want to use this SEO plugin, you can also select other SEO plugins that WriteText.ai is compatible with in the list below and we will install and activate it for you.', 'writetextai' ) ); ?></p>
-							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'SEO plugin(s) detected', 'writetextai' ) ); ?>:</p>
+							<p><?php echo wp_kses_post( __( 'We have detected that you currently have an SEO plugin installed but not activated in your WordPress site. You will need to activate this plugin first in order for Writetext.ai to have a place to transfer the SEO text that it will generate for you. If you don’t want to use this SEO plugin, you can also select other SEO plugins that WriteText.ai is compatible with in the list below and we will install and activate it for you.', 'writetext-ai' ) ); ?></p>
+							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'SEO plugin(s) detected', 'writetext-ai' ) ); ?>:</p>
 							<?php
 						} elseif ( 'no_active_multi_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'We have detected that you currently have SEO plugins installed but not activated in your WordPress site. You will need to activate one plugin in order for WriteText.ai to have a place to transfer the SEO text that it will generate for you. <strong>Note</strong>: Activate only ONE of these plugins to avoid conflict and duplicates in your SEO tags.', 'writetextai' ) ); ?></p>
-							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose a different SEO plugin', 'writetextai' ) ); ?>:</p>
+							<p><?php echo wp_kses_post( __( 'We have detected that you currently have SEO plugins installed but not activated in your WordPress site. You will need to activate one plugin in order for WriteText.ai to have a place to transfer the SEO text that it will generate for you. <strong>Note</strong>: Activate only ONE of these plugins to avoid conflict and duplicates in your SEO tags.', 'writetext-ai' ) ); ?></p>
+							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose a different SEO plugin', 'writetext-ai' ) ); ?>:</p>
 							<?php
 						} elseif ( 'multi_active' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'We have detected multiple SEO plugins installed and activated in your WordPress site. You will need to manually deactivate any SEO plugin(s) you are not using and leave your preferred plugin activated. This will be where WriteText.ai will transfer the SEO text that it will generate for you.<br /><br /><strong>Note:</strong> This is to avoid conflict and duplicates in your SEO tags. Make sure to double-check before deactivating in order to avoid losing your data.<br><br>Once you\'re done, please refresh this page.', 'writetextai' ) ); ?></p>
-							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'SEO plugin(s) detected', 'writetextai' ) ); ?>:</p>
+							<p><?php echo wp_kses_post( __( 'We have detected multiple SEO plugins installed and activated in your WordPress site. You will need to manually deactivate any SEO plugin(s) you are not using and leave your preferred plugin activated. This will be where WriteText.ai will transfer the SEO text that it will generate for you.<br /><br /><strong>Note:</strong> This is to avoid conflict and duplicates in your SEO tags. Make sure to double-check before deactivating in order to avoid losing your data.<br><br>Once you\'re done, please refresh this page.', 'writetext-ai' ) ); ?></p>
+							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'SEO plugin(s) detected', 'writetext-ai' ) ); ?>:</p>
 							<?php
 						} else {
 							?>
-							<p><?php echo wp_kses_post( __( 'Great! You already have a compatible SEO plugin installed and activated. This is where WriteText.ai will transfer the SEO texts (meta title, meta description, Open Graph text) that it generates.', 'writetextai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( 'Great! You already have a compatible SEO plugin installed and activated. This is where WriteText.ai will transfer the SEO texts (meta title, meta description, Open Graph text) that it generates.', 'writetext-ai' ) ); ?></p>
 							<?php
 						}
 						?>
@@ -189,7 +189,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 								<?php
 								$plugin_url = site_url() . '/wp-admin/plugins.php';
 								?>
-								<a class="verify-button" href="<?php echo esc_url( $plugin_url ); ?>" target="_blank"><?php echo wp_kses_post( __( 'Manage plugins', 'writetextai' ) ); ?> <span class="dashicons dashicons-external"></span></a>
+								<a class="verify-button" href="<?php echo esc_url( $plugin_url ); ?>" target="_blank"><?php echo wp_kses_post( __( 'Manage plugins', 'writetext-ai' ) ); ?> <span class="dashicons dashicons-external"></span></a>
 							</div>
 						<?php endif; ?> 
 					</div>
@@ -200,26 +200,18 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 					<span class="step-number">3</span>
 				</div>
 				<div class="card card-details-wrapper">
-					<div class="step"><?php echo wp_kses_post( __( 'Step 3', 'writetextai' ) ); ?> </div>
-					<div class="step-title"><?php echo wp_kses_post( __( 'Configure global settings', 'writetextai' ) ); ?> </div>
-					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetextai' ) ); ?></div>
+					<div class="step"><?php echo wp_kses_post( __( 'Step 3', 'writetext-ai' ) ); ?> </div>
+					<div class="step-title"><?php echo wp_kses_post( __( 'Configure global settings', 'writetext-ai' ) ); ?> </div>
+					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="content">
-					<p><?php echo wp_kses_post( __( 'Almost done! Before you begin generating text, choose the default global settings for the plugin. You can always change these settings later in WriteText.ai > Settings.', 'writetextai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( 'Almost done! Before you begin generating text, choose the default global settings for the plugin. You can always change these settings later in WriteText.ai > Settings.', 'writetext-ai' ) ); ?></p>
 					
 					<div class="field-form-wrap">
 						<?php echo wp_kses( $tone_and_styles, wtai_kses_allowed_html() ); ?>
 					</div>
-
-					<div class="field-form-wrap" style="display:none;">
-						<label for="product_description"><?php echo wp_kses_post( __( 'Product description', 'writetextai' ) ); ?></label>
-						<select name="select_product_description" id="select_product_description" class="postform">
-							<option value="long" selected><?php echo wp_kses_post( __( 'Long', 'writetextai' ) ); ?></option>
-							<option value="short"><?php echo wp_kses_post( __( 'Short', 'writetextai' ) ); ?> </option>
-						</select>
-					</div>
 					
 					<div class="field-form-wrap product-attribute-wrapper">
-						<label for="select_text_tone"><?php echo wp_kses_post( __( 'Product attributes', 'writetextai' ) ); ?></label>
+						<label for="select_text_tone"><?php echo wp_kses_post( __( 'Product attributes', 'writetext-ai' ) ); ?></label>
 						<?php echo wp_kses( $product_attributes, wtai_kses_allowed_html() ); ?>
 					</div>
 					<?php
@@ -229,9 +221,9 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 					?>
 					<div class="field-form-wrap text-length product-description-text-length">
 						<div class="button-text-length">
-							<label><?php echo wp_kses_post( __( 'Target length - Product description', 'writetextai' ) ); ?></label>
+							<label><?php echo wp_kses_post( __( 'Target length - Product description', 'writetext-ai' ) ); ?></label>
 							<span>
-								<span><?php echo wp_kses_post( __( 'Min', 'writetextai' ) ); ?></span>
+								<span><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
 								<span class="input-group">
 									<input type="number" id="wtai_installation_product_description_min" name="wtai_installation_product_description_min" class="specs-input min-text" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_description_min'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_description_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>"/>
 									<span class="plus-minus-wrapper">
@@ -241,7 +233,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 								</span>
 							</span>
 							<span>
-								<span class="text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetextai' ) ); ?></span>
+								<span class="text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
 								<span class="input-group">
 									<input type="number" class="specs-input max-text" id="wtai_installation_product_description_max" name="wtai_installation_product_description_max"   value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_description_max'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_description_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>">
 									<span class="plus-minus-wrapper">
@@ -254,9 +246,9 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 					</div>
 					<div class="field-form-wrap text-length product-excerpt-text-length">
 						<div class="button-text-length">
-							<label><?php echo wp_kses_post( __( 'Target length - Product short description', 'writetextai' ) ); ?></label>
+							<label><?php echo wp_kses_post( __( 'Target length - Product short description', 'writetext-ai' ) ); ?></label>
 							<span>
-								<span><?php echo wp_kses_post( __( 'Min', 'writetextai' ) ); ?></span>
+								<span><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
 								<span class="input-group">
 									<input type="number"  id="wtai_installation_product_excerpt_min" class="specs-input min-text" name="wtai_installation_product_excerpt_min" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_excerpt_min'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>" data-original-value="<?php echo esc_attr( $field_text_fields['product_excerpt_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
 									<span class="plus-minus-wrapper">
@@ -266,7 +258,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 								</span>
 							</span>
 							<span>
-								<span class="text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetextai' ) ); ?></span>
+								<span class="text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
 								<span class="input-group">
 									<input type="number" class="specs-input max-text" id="wtai_installation_product_excerpt_max" name="wtai_installation_product_excerpt_max" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_excerpt_max'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_excerpt_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
 									<span class="plus-minus-wrapper">
@@ -277,7 +269,7 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 							</span>
 						</div>
 					</div>
-					<a href="#" class="next" data-step="3"><span><?php echo wp_kses_post( __( 'Finalize setup', 'writetextai' ) ); ?></span></a>
+					<a href="#" class="next" data-step="3"><span><?php echo wp_kses_post( __( 'Finalize setup', 'writetext-ai' ) ); ?></span></a>
 
 					</div>
 				</div>
@@ -287,12 +279,12 @@ $installation_nonce = wp_create_nonce( 'wtai-install-nonce' );
 					<span class="step-number">4</span>
 				</div>
 				<div class="card card-details-wrapper">
-				<div class="step"><?php echo wp_kses_post( __( 'Step 4', 'writetextai' ) ); ?> </div>
-					<div class="step-title"><?php echo wp_kses_post( __( 'All done!', 'writetextai' ) ); ?> </div>
-					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetextai' ) ); ?></div>
+				<div class="step"><?php echo wp_kses_post( __( 'Step 4', 'writetext-ai' ) ); ?> </div>
+					<div class="step-title"><?php echo wp_kses_post( __( 'All done!', 'writetext-ai' ) ); ?> </div>
+					<div class="step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="content">
-						<p><?php echo wp_kses_post( __( 'You can now start generating text with WriteText.ai.', 'writetextai' ) ); ?></p>
-						<a href="#" class="next finish" data-step="4"><span><?php echo wp_kses_post( __( 'Let\'s start', 'writetextai' ) ); ?></span></a>
+						<p><?php echo wp_kses_post( __( 'You can now start generating text with WriteText.ai.', 'writetext-ai' ) ); ?></p>
+						<a href="#" class="next finish" data-step="4"><span><?php echo wp_kses_post( __( 'Let\'s start', 'writetext-ai' ) ); ?></span></a>
 					</div>
 				</div>
 			</div>

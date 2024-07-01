@@ -228,7 +228,7 @@ class WTAI_Init {
 	 * Load text domain.
 	 */
 	public function load_textdomain() {
-		load_plugin_textdomain( 'writetextai', false, WTAI_FOLDER_NAME . '/languages' );
+		load_plugin_textdomain( 'writetext-ai', false, WTAI_FOLDER_NAME . '/languages' );
 	}
 
 	/**
@@ -238,11 +238,11 @@ class WTAI_Init {
 	 */
 	public function get_fields_list( $fields = array() ) {
 		$fields = array(
-			'page_title'          => __( 'Meta title', 'writetextai' ),
-			'page_description'    => __( 'Meta description', 'writetextai' ),
-			'product_description' => __( 'Product description', 'writetextai' ),
-			'product_excerpt'     => __( 'Product short description', 'writetextai' ),
-			'open_graph'          => __( 'Open Graph text', 'writetextai' ),
+			'page_title'          => __( 'Meta title', 'writetext-ai' ),
+			'page_description'    => __( 'Meta description', 'writetext-ai' ),
+			'product_description' => __( 'Product description', 'writetext-ai' ),
+			'product_excerpt'     => __( 'Product short description', 'writetext-ai' ),
+			'open_graph'          => __( 'Open Graph text', 'writetext-ai' ),
 		);
 
 		return $fields;
@@ -417,7 +417,7 @@ class WTAI_Init {
 
 			add_role(
 				'writetext_ai_administrator',
-				__( 'WriteText.ai Administrator', 'writetextai' ),
+				__( 'WriteText.ai Administrator', 'writetext-ai' ),
 				array_merge(
 					$editor_capabilities,
 					array(
@@ -438,7 +438,7 @@ class WTAI_Init {
 
 			add_role(
 				'writetext_ai_editor',
-				__( 'WriteText.ai Editor', 'writetextai' ),
+				__( 'WriteText.ai Editor', 'writetext-ai' ),
 				array_merge(
 					$editor_capabilities,
 					array(
@@ -458,7 +458,7 @@ class WTAI_Init {
 
 			add_role(
 				'writetext_ai_contributor',
-				__( 'WriteText.ai Contributor', 'writetextai' ),
+				__( 'WriteText.ai Contributor', 'writetext-ai' ),
 				array_merge(
 					$editor_capabilities,
 					array(
@@ -589,7 +589,7 @@ class WTAI_Init {
 		$product_attr = array_merge( $product_info, $product_attr['attributes'] );
 		$html         = '<div class="product-attr-container"><div class="product-attr-wrap product_all_trigger">';
 		$html        .= '<div class="label-select-all-wrap">
-					<label for="select_all_attr"><input type="checkbox" name="select_all_attr" id="select_all_attr" class="product-cb-all"/>' . __( 'Select all', 'writetextai' ) . '</label>
+					<label for="select_all_attr"><input type="checkbox" name="select_all_attr" id="select_all_attr" class="product-cb-all"/>' . __( 'Select all', 'writetext-ai' ) . '</label>
 				  </div>';
 
 		$feature_image_id = 'wta-featured-product-image';
@@ -608,7 +608,7 @@ class WTAI_Init {
 		}
 
 		$html .= '<div class="product-attr-item product-attr-item-featured-image ' . $fi_extra_class . ' ">';
-		$html .= '<label for="' . $feature_image_id . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="' . $feature_image_id . '" class="product-attr-cb" value="' . $feature_image_id . '" ' . $selected . ' />' . wc_clean( wp_unslash( __( 'Featured Image', 'writetextai' ) ) ) . ' <span class="wta-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetextai' ) . '</span></label>' . $premium_badge;
+		$html .= '<label for="' . $feature_image_id . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="' . $feature_image_id . '" class="product-attr-cb" value="' . $feature_image_id . '" ' . $selected . ' />' . wc_clean( wp_unslash( __( 'Featured Image', 'writetext-ai' ) ) ) . ' <span class="wta-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetext-ai' ) . '</span></label>' . $premium_badge;
 		$html .= '</div>';
 
 		$total = count( $product_attr );
@@ -639,9 +639,9 @@ class WTAI_Init {
 		$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 
 		$texts = array(
-			'tones'     => __( 'Tones', 'writetextai' ),
-			'styles'    => __( 'Style', 'writetextai' ),
-			'audiences' => __( 'Audiences', 'writetextai' ),
+			'tones'     => __( 'Tones', 'writetext-ai' ),
+			'styles'    => __( 'Style', 'writetext-ai' ),
+			'audiences' => __( 'Audiences', 'writetext-ai' ),
 		);
 
 		$current_user_id = get_current_user_id();
@@ -668,7 +668,7 @@ class WTAI_Init {
 		$bulk_wrap_title  = '';
 		if ( $is_bulk_popup ) {
 			$extra_wrap_class = ' product-tonestyles-container-bulk ';
-			$bulk_wrap_title  = ' title="' . __( 'Tones, styles and audiences are unavailable when reference product is selected.', 'writetextai' ) . '" ';
+			$bulk_wrap_title  = ' title="' . __( 'Tones, styles and audiences are unavailable when reference product is selected.', 'writetext-ai' ) . '" ';
 		}
 
 		$html = '<div class="product-container product-tonestyles-container ' . $extra_wrap_class . '" ' . $bulk_wrap_title . ' >';
@@ -729,11 +729,11 @@ class WTAI_Init {
 			$html .= '<span class="product-label-text">' . $label . '</span>';
 
 			if ( ! $form && 'styles' !== $type ) {
-				$html .= '<div class="label-select-all-wrap"><label for="select_all_' . $type . '"><input type="checkbox" name="select_all_' . $type . '" id="select_all_' . $type . '" class="product-cb-all"/>' . __( 'Select all', 'writetextai' ) . '</label></div>';
+				$html .= '<div class="label-select-all-wrap"><label for="select_all_' . $type . '"><input type="checkbox" name="select_all_' . $type . '" id="select_all_' . $type . '" class="product-cb-all"/>' . __( 'Select all', 'writetext-ai' ) . '</label></div>';
 			}
 
 			if ( 'form_audience' === $form ) {
-				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetextai' ) . '</a></span>';
+				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetext-ai' ) . '</a></span>';
 			}
 			foreach ( $lists as $list_key => $list_label ) {
 
@@ -810,13 +810,13 @@ class WTAI_Init {
 
 				$input_type = 'checkbox';
 				$html      .= '<div class="product-item product-tones-item">
-					<label for="customToneCb" class="wta-char-count-parent-wrap" ><input type="' . $input_type . '" name="customToneCb" 
-						class="customToneCb" data-type="custom-tone" id="customToneCb" value="wtaCustom" ' . $selected . ' ' . $disable_custom_tone . ' />' . __( 'Custom', 'writetextai' ) . $premium_badge_tone . '<br />
+					<label for="customToneCb" class="wta-char-count-parent-wrap wtai-custom-tone-wrap" ><input type="' . $input_type . '" name="customToneCb" 
+						class="customToneCb" data-type="custom-tone" id="customToneCb" value="wtaCustom" ' . $selected . ' ' . $disable_custom_tone . ' /><span class="wta-custom-headline-span-title" >' . __( 'Custom', 'writetext-ai' ) . '</span>' . $premium_badge_tone . '<br />
 						<input class="customToneText wta-max-length-field" id="customToneText" name="customToneText" value="' . $custom_tones_text . '" type="text" data-type="tone" 
 						data-maxtext="' . $global_rule_fields['maxCustomToneLength'] . '" 
 						maxlength="' . $global_rule_fields['maxCustomToneLength'] . '" 
-						placeholder="' . __( 'Write your specific tone...', 'writetextai' ) . '" ' . $readonly_custom_tone . ' />
-						<div class="wta-char-count-wrap"><span class="char-count">' . $custom_tones_text_length . '</span>/<span class="max-count">' . $global_rule_fields['maxCustomToneLength'] . '</span> ' . __( ' Char', 'writetextai' ) . '</div>
+						placeholder="' . __( 'Write your specific tone...', 'writetext-ai' ) . '" ' . $readonly_custom_tone . ' />
+						<div class="wta-char-count-wrap"><span class="char-count">' . $custom_tones_text_length . '</span>/<span class="max-count">' . $global_rule_fields['maxCustomToneLength'] . '</span> ' . __( ' Char', 'writetext-ai' ) . '</div>
 					</label>
 					</div>';
 			}
@@ -847,13 +847,13 @@ class WTAI_Init {
 				}
 
 				$html .= '<div class="product-item product-styles-item">
-							<label for="customStyleCb" class="wta-char-count-parent-wrap" ><input type="' . $input_type . '" name="customStyleCb" 
-								class="customStyleCb" data-type="custom-style" id="customStyleCb" value="wtaCustom" ' . $selected . ' ' . $disable_custom_style . ' />' . __( 'Custom', 'writetextai' ) . $premium_badge_style . '<br />
+							<label for="customStyleCb" class="wta-char-count-parent-wrap wtai-custom-style-wrap" ><input type="' . $input_type . '" name="customStyleCb" 
+								class="customStyleCb" data-type="custom-style" id="customStyleCb" value="wtaCustom" ' . $selected . ' ' . $disable_custom_style . ' /><span class="wta-custom-headline-span-title" >' . __( 'Custom', 'writetext-ai' ) . '</span>' . $premium_badge_style . '<br />
 								<input class="customStyleText wta-max-length-field" id="customStyleText" type="text" name="customStyleText" value="' . $custom_styles_text . '" data-type="style" 
 								data-maxtext="' . $global_rule_fields['maxCustomStyleLength'] . '" 
 								maxlength="' . $global_rule_fields['maxCustomStyleLength'] . '" 
-								placeholder="' . __( 'Write your specific style...', 'writetextai' ) . '" ' . $readonly_custom_style . ' />
-								<div class="wta-char-count-wrap"><span class="char-count">' . $custom_styles_text_length . '</span>/<span class="max-count">' . $global_rule_fields['maxCustomStyleLength'] . '</span> ' . __( ' Char', 'writetextai' ) . '</div>
+								placeholder="' . __( 'Write your specific style...', 'writetext-ai' ) . '" ' . $readonly_custom_style . ' />
+								<div class="wta-char-count-wrap"><span class="char-count">' . $custom_styles_text_length . '</span>/<span class="max-count">' . $global_rule_fields['maxCustomStyleLength'] . '</span> ' . __( ' Char', 'writetext-ai' ) . '</div>
 							</label>
 						</div>';
 			}
@@ -876,12 +876,12 @@ class WTAI_Init {
 						<input class="input-text-suggested-audiance wta-max-length-field" type="text" 
 						data-maxtext="' . $global_rule_fields['maxCustomAudienceLength'] . '" 
 						maxlength="' . $global_rule_fields['maxCustomAudienceLength'] . '" 
-						placeholder="' . __( 'Write your specific target market here', 'writetextai' ) . '..."  /> ' . $premium_badge_audience_text .
-						'<div class="wta-char-count-wrap"><span class="char-count">0</span>/<span class="max-count">' . $global_rule_fields['maxCustomAudienceLength'] . '</span> ' . __( ' Char', 'writetextai' ) . '</div>
+						placeholder="' . __( 'Write your specific target market here', 'writetext-ai' ) . '..."  /> ' . $premium_badge_audience_text .
+						'<div class="wta-char-count-wrap"><span class="char-count">0</span>/<span class="max-count">' . $global_rule_fields['maxCustomAudienceLength'] . '</span> ' . __( ' Char', 'writetext-ai' ) . '</div>
 						</div>';
-					$html .= '<span class="product-label-text">' . __( 'Target market (optional)', 'writetextai' ) . $premium_badge_audience . '</span>';
-					$html .= '<span class="regenerate-audience-wrapper"><a class="regenerate-audience" href="#">' . __( 'Regenerate', 'writetextai' ) . '</a></span>';
-					$html .= '<div class="wta-suggested-audience-list-wrap" ><ul class="post-data suggested_audience-list" data-loader-text="' . __( 'Generating target market...', 'writetextai' ) . '" data-postfield="suggested_audience">';
+					$html .= '<span class="product-label-text"><span class="product-label-text-display" >' . __( 'Target market (optional)', 'writetext-ai' ) . '</span>' . $premium_badge_audience . '</span>';
+					$html .= '<span class="regenerate-audience-wrapper"><a class="regenerate-audience" href="#">' . __( 'Regenerate', 'writetext-ai' ) . '</a></span>';
+					$html .= '<div class="wta-suggested-audience-list-wrap" ><ul class="post-data suggested_audience-list" data-postfield="suggested_audience">';
 					$html .= '<li><span class="typing-cursor">&nbsp;</span></li>';
 					$html .= '</ul></div>';
 				$html     .= '</div>';
@@ -895,7 +895,7 @@ class WTAI_Init {
 					<div class="wta-highlight-incorrect-pronouns-wrap" >
 						<label>
 							<input type="checkbox" id="wta-highlight-incorrect-pronouns-cb" name="wta-highlight-incorrect-pronouns-cb" class="wta-highlight-incorrect-pronouns-cb" value="1" />
-							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetextai' ), 'post' ); ?></span>
+							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetext-ai' ), 'post' ); ?></span>
 						</label>
 					</div>
 					<?php
@@ -903,7 +903,7 @@ class WTAI_Init {
 				}
 
 				$html .= '<div class="product-cta-item">';
-				$html .= '<div class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetextai' ) . '</a></div>';
+				$html .= '<div class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetext-ai' ) . '</a></div>';
 				$html .= '<div class="language-formal-field post-data" data-postfield="language_formal_field">' . $highlight_pronoun_html . '</div>';
 
 				$html .= '</div>';
@@ -923,7 +923,7 @@ class WTAI_Init {
 	 */
 	public function get_product_text_tones( $product_id = '', $form = '', $fields = array() ) {
 		$texts = array(
-			'tones' => __( 'Tones', 'writetextai' ),
+			'tones' => __( 'Tones', 'writetext-ai' ),
 		);
 		$html  = '<div class="product-container product-tonestyles-container">';
 		if ( $form ) {
@@ -938,10 +938,10 @@ class WTAI_Init {
 			$html          .= '<div class="product-wrap product_all_trigger product-' . $type . '-wrap">';
 
 			$html .= '<div class="label-select-all-wrap">
-						<label for="select_all_' . $type . '"><input type="checkbox" name="select_all_' . $type . '" id="select_all_' . $type . '" class="product-cb-all"/>' . __( 'Select all', 'writetextai' ) . '</label>
+						<label for="select_all_' . $type . '"><input type="checkbox" name="select_all_' . $type . '" id="select_all_' . $type . '" class="product-cb-all"/>' . __( 'Select all', 'writetext-ai' ) . '</label>
 					</div>';
 			if ( 'form_audience' === $form ) {
-				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetextai' ) . '</a></span>';
+				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetext-ai' ) . '</a></span>';
 			}
 			foreach ( $lists as $list_key => $list_label ) {
 				$selected = '';
@@ -993,7 +993,7 @@ class WTAI_Init {
 					<div class="wta-highlight-incorrect-pronouns-wrap" >
 						<label>
 							<input type="checkbox" id="wta-highlight-incorrect-pronouns-cb" name="wta-highlight-incorrect-pronouns-cb" class="wta-highlight-incorrect-pronouns-cb" value="1" />
-							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetextai' ), 'post' ); ?></span>
+							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetext-ai' ), 'post' ); ?></span>
 						</label>
 					</div>
 					<?php
@@ -1001,7 +1001,7 @@ class WTAI_Init {
 				}
 
 				$html .= '<div class="product-cta-item">';
-				$html .= '<div class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetextai' ) . '</a></div>';
+				$html .= '<div class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetext-ai' ) . '</a></div>';
 				$html .= '<div class="language-formal-field post-data" data-postfield="language_formal_field">' . $highlight_pronoun_html . '</div>';
 
 				$html .= '</div>';
@@ -1035,7 +1035,7 @@ class WTAI_Init {
 			$html          .= '<div class="product-wrap product-' . $type . '-wrap">';
 
 			if ( 'form_audience' === $form ) {
-				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetextai' ) . '</a></span>';
+				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetext-ai' ) . '</a></span>';
 			}
 			foreach ( $lists as $list_key => $list_label ) {
 				$selected = '';
@@ -1083,7 +1083,7 @@ class WTAI_Init {
 					<div class="wta-highlight-incorrect-pronouns-wrap" >
 						<label>
 							<input type="checkbox" id="wta-highlight-incorrect-pronouns-cb" name="wta-highlight-incorrect-pronouns-cb" class="wta-highlight-incorrect-pronouns-cb" value="1" />
-							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetextai' ), 'post' ); ?></span>
+							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetext-ai' ), 'post' ); ?></span>
 						</label>
 					</div>
 					<?php
@@ -1091,7 +1091,7 @@ class WTAI_Init {
 				}
 
 				$html .= '<div class="product-cta-item">';
-				$html .= '<div class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetextai' ) . '</a></div>';
+				$html .= '<div class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetext-ai' ) . '</a></div>';
 				$html .= '<div class="language-formal-field post-data" data-postfield="language_formal_field">' . $highlight_pronoun_html . '</div>';
 				$html .= '</div>';
 			}
@@ -1111,7 +1111,7 @@ class WTAI_Init {
 		$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 
 		$texts = array(
-			'audiences' => __( 'Audience', 'writetextai' ),
+			'audiences' => __( 'Audience', 'writetext-ai' ),
 		);
 		$html  = '<div class="product-container product-tonestyles-container">';
 		if ( $form ) {
@@ -1130,10 +1130,10 @@ class WTAI_Init {
 			$html .= '<div class="product-wrap ' . $trigger_class . ' product-' . $type . '-wrap">';
 
 			$html .= '<div class="label-select-all-wrap">
-						<label for="select_all_' . $type . '"><input type="checkbox" name="select_all_' . $type . '" id="select_all_' . $type . '" class="product-cb-all"/>' . __( 'Select all', 'writetextai' ) . '</label>
+						<label for="select_all_' . $type . '"><input type="checkbox" name="select_all_' . $type . '" id="select_all_' . $type . '" class="product-cb-all"/>' . __( 'Select all', 'writetext-ai' ) . '</label>
 					  </div>';
 			if ( 'form_audience' === $form ) {
-				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetextai' ) . '</a></span>';
+				$html .= '<span class="reset-wrapper"><a class="reset" href="#">' . __( 'Reset', 'writetext-ai' ) . '</a></span>';
 			}
 			foreach ( $lists as $list_key => $list_label ) {
 				$selected = '';
@@ -1178,10 +1178,10 @@ class WTAI_Init {
 					$html .= '<input class="input-text-suggested-audiance wta-max-length-field" type="text" 
 								data-maxtext="' . $global_rule_fields['maxCustomAudienceLength'] . '" 
 								maxlength="' . $global_rule_fields['maxCustomAudienceLength'] . '" 
-								placeholder="' . __( 'Write your specific target market here', 'writetextai' ) . '..."  />';
-					$html .= '<span class="product-label-text">' . __( 'Target market (optional)', 'writetextai' ) . '</span>';
-					$html .= '<span class="regenerate-audience-wrapper"><a class="regenerate-audience" href="#">' . __( 'Regenerate', 'writetextai' ) . '</a></span>';
-					$html .= '<div class="wta-suggested-audience-list-wrap" ><ul class="post-data suggested_audience-list" data-loader-text="' . __( 'Generating target market...', 'writetextai' ) . '" data-postfield="suggested_audience">';
+								placeholder="' . __( 'Write your specific target market here', 'writetext-ai' ) . '..."  />';
+					$html .= '<span class="product-label-text">' . __( 'Target market (optional)', 'writetext-ai' ) . '</span>';
+					$html .= '<span class="regenerate-audience-wrapper"><a class="regenerate-audience" href="#">' . __( 'Regenerate', 'writetext-ai' ) . '</a></span>';
+					$html .= '<div class="wta-suggested-audience-list-wrap" ><ul class="post-data suggested_audience-list" data-postfield="suggested_audience">';
 					$html .= '<li><span class="typing-cursor">&nbsp;</span></li>';
 					$html .= '</ul></div>';
 				$html     .= '</div>';
@@ -1202,12 +1202,12 @@ class WTAI_Init {
 	 * @param int    $domain Text domain.
 	 */
 	public function translate_user_role_names( $translation, $text, $context, $domain ) {
-		if ( ( 'writetextai' === $domain || 'default' === $domain ) && 'User role' === $context ) {
+		if ( ( 'writetext-ai' === $domain || 'default' === $domain ) && 'User role' === $context ) {
 			// phpcs:ignore WordPress.WP.I18n.LowLevelTranslationFunction
 			$translation_of_role = translate(
 				// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
 				$text,
-				'writetextai'
+				'writetext-ai'
 			);
 			if ( $translation_of_role ) {
 				$translation = $translation_of_role;
@@ -1235,7 +1235,7 @@ class WTAI_Init {
 			}
 
 			/* translators: %s: settings url */
-			$new_actions['wtai_settings'] = sprintf( __( '<a href="%s">Settings</a>', 'writetextai' ), esc_url( $settings_url ) );
+			$new_actions['wtai_settings'] = sprintf( __( '<a href="%s">Settings</a>', 'writetext-ai' ), esc_url( $settings_url ) );
 		}
 
 		return array_merge( $new_actions, $actions );

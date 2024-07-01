@@ -155,21 +155,21 @@ function wtai_get_field_template( $post_id, $column_key, $column_label = '', $fi
 		case 'open_graph':
 			if ( $column_label ) {
 				/* translators: %s: column label */
-				$html .= '<label for="' . $column_key . '"><span class="fieldname haspopup">' . __( 'WriteText.ai', 'writetextai' ) . ' ' . $column_label . '</span> <span class="wta-generated-status-label" ></span><span class="wta-transferred-status-label">' . __( 'Not transferred', 'writetextai' ) . '</span></label>';
+				$html .= '<label for="' . $column_key . '"><span class="fieldname haspopup">' . __( 'WriteText.ai', 'writetext-ai' ) . ' ' . $column_label . '</span> <span class="wta-generated-status-label" ></span><span class="wta-transferred-status-label">' . __( 'Not transferred', 'writetext-ai' ) . '</span></label>';
 			}
 			$html .= '<input type="hidden" class="wta-api-data-' . $column_key . '_id" data-postfield="' . $column_key . '_id" name="' . $column_key . '_id" id="field-input-' . $column_key . '_id" />';
 			$html .= '<div class="wta-generate-textarea-wrap" >
 						<textarea name="' . $column_key . '" id="field-input-' . $column_key . '" class="wp_editor_setup_others wta-api-data-' . $column_key . ' string-count-input wp_editor_trigger" data-postfield="' . $column_key . '"  style="resize:none;" ' . $max_length . ' disabled ></textarea>
 						<div class="wta-generate-textarea-highlight-wrap-2"><textarea name="' . $column_key . '_cloned" id="field-input-' . $column_key . '_cloned" class="wp_editor_setup_others_cloned wta_wp_editor_cloned wta-api-data-cloned' . $column_key . ' string-count-input wp_editor_trigger_cloned" data-postfield="' . $column_key . '"  style="resize:none;" ' . $max_length . ' disabled ></textarea></div>
 						<div class="wta-generate-textarea-highlight-wrap" ></div>
-						<div class="wta-generate-disable-overlay-wrap" title="' . __( 'No text generated yet.', 'writetextai' ) . '" ></div>
+						<div class="wta-generate-disable-overlay-wrap" title="' . __( 'No text generated yet.', 'writetext-ai' ) . '" ></div>
 					</div>';
 			break;
 		case 'product_description':
 		case 'product_excerpt':
 			if ( $column_label ) {
 				/* translators: %s: column label */
-				$html .= '<label for="' . $column_key . '">' . __( 'WriteText.ai', 'writetextai' ) . ' ' . $column_label . ' <span class="wta-generated-status-label" ></span> <span class="wta-transferred-status-label" >' . __( 'Not transferred', 'writetextai' ) . '</span></label>';
+				$html .= '<label for="' . $column_key . '">' . __( 'WriteText.ai', 'writetext-ai' ) . ' ' . $column_label . ' <span class="wta-generated-status-label" ></span> <span class="wta-transferred-status-label" >' . __( 'Not transferred', 'writetext-ai' ) . '</span></label>';
 			}
 			$html .= '<input type="hidden" value="' . $field_id . '" name="' . $column_key . '_id" id="field-input-' . $column_key . '_id" class="wta-api-data-' . $column_key . '_id" />';
 			$html .= '<div class="wta-generate-textarea-wrap" >
@@ -177,7 +177,7 @@ function wtai_get_field_template( $post_id, $column_key, $column_label = '', $fi
 						
 						<div class="wta-generate-textarea-highlight-wrap-2"><textarea name="' . $column_key . '_cloned" id="field-input-' . $column_key . '_cloned" style="resize:none;" ' . $max_length . ' class="wp_editor_setup_cloned wta_wp_editor_cloned wta-api-data-cloned-' . $column_key . ' wp_editor_trigger_cloned" data-postfield="' . $column_key . '"  ></textarea></div>
 						<div class="wta-generate-textarea-highlight-wrap has-tinymce-formatter" ></div>
-						<div class="wta-generate-disable-overlay-wrap has-tinymce-formatter" title="' . __( 'No text generated yet.', 'writetextai' ) . '" ></div>
+						<div class="wta-generate-disable-overlay-wrap has-tinymce-formatter" title="' . __( 'No text generated yet.', 'writetext-ai' ) . '" ></div>
 					</div>';
 			break;
 		case 'otherproductdetails':
@@ -186,7 +186,7 @@ function wtai_get_field_template( $post_id, $column_key, $column_label = '', $fi
 			}
 			$html .= '<textarea disabled name="' . $column_key . '" id="field-input-' . $column_key . '" class="post-data wta-max-length-field" 
 				data-postfield="otherproductdetails" style="resize:none;" ' . $max_length . ' ></textarea>
-				<div class="wta-char-count-wrap"><span class="char-count">0</span>/<span class="max-count">' . $max_length_count . '</span> ' . __( ' Char', 'writetextai' ) . '</div>
+				<div class="wta-char-count-wrap"><span class="char-count">0</span>/<span class="max-count">' . $max_length_count . '</span> ' . __( ' Char', 'writetext-ai' ) . '</div>
 				';
 			break;
 		default:
@@ -220,14 +220,14 @@ function wtai_get_field_template_current( $post_id, $column_key, $column_label =
 	}
 
 	/* translators: %s: column label */
-	$html = '<label>' . __( 'WordPress', 'writetextai' ) . ' ' . $column_label . ' <em class="wta-field-product-status" >' . $product_status_display . '</em></label>
+	$html = '<label>' . __( 'WordPress', 'writetext-ai' ) . ' ' . $column_label . ' <em class="wta-field-product-status" >' . $product_status_display . '</em></label>
 			<div class="current-text">
 				<div class="current-value">
 					<p class="wta-api-data-' . $column_key . '_value text-message" ></p>
 				</div>
 			</div>
 			<div class="wta-static-count-display" >
-				<span class="char-count">0</span>' . __( ' Char', 'writetextai' ) . ' | <span class="word-count" >0</span>' . __( ' word/s', 'writetextai' ) . '
+				<span class="char-count">0</span>' . __( ' Char', 'writetext-ai' ) . ' | <span class="word-count" >0</span>' . __( ' word/s', 'writetext-ai' ) . '
 			</div>
 			';
 
@@ -2960,13 +2960,13 @@ function wtai_get_disallowed_combination_tooltip_message( $option_id = '', $opti
 
 						if ( 'style' === strtolower( $combination['type'] ) ) {
 							/* translators: %s: combination label */
-							$tooltip_messages[] = sprintf( __( 'Unavailable when the "%s" style is selected.', 'writetextai' ), $combination_label );
+							$tooltip_messages[] = sprintf( __( 'Unavailable when the "%s" style is selected.', 'writetext-ai' ), $combination_label );
 						} elseif ( 'tone' === strtolower( $combination['type'] ) ) {
 							/* translators: %s: combination label */
-							$tooltip_messages[] = sprintf( __( 'Unavailable when the "%s" tone is selected.', 'writetextai' ), $combination_label );
+							$tooltip_messages[] = sprintf( __( 'Unavailable when the "%s" tone is selected.', 'writetext-ai' ), $combination_label );
 						} elseif ( 'audience' === strtolower( $combination['type'] ) ) {
 							/* translators: %s: combination label */
-							$tooltip_messages[] = sprintf( __( 'Unavailable when the "%s" audience is selected.', 'writetextai' ), $combination_label );
+							$tooltip_messages[] = sprintf( __( 'Unavailable when the "%s" audience is selected.', 'writetext-ai' ), $combination_label );
 						}
 					}
 				}
@@ -3026,13 +3026,20 @@ function wtai_get_product_field_last_activity( $product_id = 0, $field = '' ) {
 }
 
 /**
- * Get the localized countries saved in the database
+ * Get the localized countries for the current site
  */
 function wtai_get_site_localized_countries() {
-	$countries = get_option( 'wtai_localized_countries', array() );
+	$default_locale       = apply_filters( 'wtai_language_code', get_locale() );
+	$default_locale_array = explode( '_', $default_locale );
+	$lang                 = isset( $default_locale_array[0] ) ? $default_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
 
-	if ( ! $countries ) {
-		$countries = array();
+	$country_init = wtai_get_country_per_language( $lang );
+
+	$countries = array();
+	if ( $country_init ) {
+		foreach ( $country_init as $country_lang ) {
+			$countries[] = $country_lang['country'];
+		}
 	}
 
 	return $countries;
@@ -3040,17 +3047,129 @@ function wtai_get_site_localized_countries() {
 
 /**
  * Check if the localized country has been set before in the DB
+ *
+ * @param string $lang Language code.
  */
-function wtai_is_site_localized_countries_set() {
-	$is_set = get_option( 'wtai_localized_countries_enabled', '' );
+function wtai_is_site_localized_countries_set( $lang = '' ) {
+	if ( ! $lang ) {
+		$default_locale       = apply_filters( 'wtai_language_code', get_locale() );
+		$default_locale_array = explode( '_', $default_locale );
+		$lang                 = isset( $default_locale_array[0] ) ? $default_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
+	}
 
-	if ( '1' === $is_set ) {
+	$is_set = get_option( 'wtai_localized_countries_enabled', array() );
+
+	if ( $is_set && is_array( $is_set ) && in_array( $lang, $is_set, true ) ) {
 		$is_set = true;
 	} else {
 		$is_set = false;
 	}
 
 	return $is_set;
+}
+
+/**
+ * Get country mapping per language
+ *
+ * @param string $lang Language code.
+ */
+function wtai_get_country_per_language( $lang = '' ) {
+	$wtai_localized_countries = get_option( 'wtai_localized_countries', array() );
+
+	$language_country_mapping = array();
+	if ( $wtai_localized_countries ) {
+		foreach ( $wtai_localized_countries as $data ) {
+			if ( is_array( $data ) && isset( $data['lang'] ) && isset( $data['country'] ) ) {
+				if ( $lang ) {
+					if ( $data['lang'] === $lang ) {
+						$language_country_mapping[] = $data;
+					}
+				} else {
+					$language_country_mapping[] = $data;
+				}
+			}
+		}
+	}
+
+	return $language_country_mapping;
+}
+
+/**
+ * Set languages were country has been set
+ */
+function wtai_set_localized_country_enabled() {
+	$default_locale       = apply_filters( 'wtai_language_code', get_locale() );
+	$default_locale_array = explode( '_', $default_locale );
+	$lang                 = isset( $default_locale_array[0] ) ? $default_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
+
+	$set_countries_per_language = get_option( 'wtai_localized_countries_enabled', array() );
+
+	// Lets force this option to be an array.
+	if ( ! is_array( $set_countries_per_language ) ) {
+		$set_countries_per_language = array();
+	}
+
+	$set_countries_per_language[] = $lang;
+	$set_countries_per_language   = array_unique( $set_countries_per_language );
+	$set_countries_per_language   = array_values( $set_countries_per_language );
+
+	update_option( 'wtai_localized_countries_enabled', $set_countries_per_language );
+}
+
+/**
+ * Set country mapping per language
+ *
+ * @param string $lang Language code.
+ * @param string $country Country code.
+ */
+function wtai_set_country_per_language( $lang = '', $country = '' ) {
+	if ( ! $lang || ! $country ) {
+		return;
+	}
+
+	$language_country_mapping_current = wtai_get_country_per_language();
+
+	$language_country_mapping = array();
+	if ( $language_country_mapping_current ) {
+		if ( ! is_array( $language_country_mapping_current ) ) {
+			$language_country_mapping_current = array();
+		}
+
+		$data_updated = false;
+		foreach ( $language_country_mapping_current as $data ) {
+			if ( is_array( $data ) && isset( $data['lang'] ) ) {
+				if ( $lang && $data['lang'] === $lang ) {
+					$language_country_mapping[ $lang ] = array(
+						'lang'    => $lang,
+						'country' => $country,
+					);
+
+					$data_updated = true;
+				} else {
+					$language_country_mapping[ $data['lang'] ] = $data;
+				}
+			}
+		}
+
+		if ( ! $data_updated ) {
+			$language_country_mapping[ $lang ] = array(
+				'lang'    => $lang,
+				'country' => $country,
+			);
+		}
+	} else {
+		$language_country_mapping          = array();
+		$language_country_mapping[ $lang ] = array(
+			'lang'    => $lang,
+			'country' => $country,
+		);
+	}
+
+	$language_country_mapping = array_values( $language_country_mapping );
+
+	update_option( 'wtai_localized_countries', $language_country_mapping );
+
+	return $language_country_mapping;
 }
 
 /**
@@ -3444,13 +3563,19 @@ function wtai_get_product_wp_status( $post_id = 0 ) {
 /**
  * Remove and sanitize current value rewrite and reference text strings.
  *
- * @param int $html HTML String.
+ * @param int  $html HTML String.
+ * @param bool $strip_shortcodes Whether to strip shortcodes or not.
  *
  * @return string Clean and sanitized string for AI.
  */
-function wtai_clean_up_html_string( $html = '' ) {
+function wtai_clean_up_html_string( $html = '', $strip_shortcodes = false ) {
 	if ( ! $html ) {
 		return;
+	}
+
+	if ( $strip_shortcodes ) {
+		$html = strip_shortcodes( $html );
+		$html = preg_replace( '#\[[^\]]+\]#', '', $html );
 	}
 
 	$html = str_replace( '<!--more-->', '<p><a href="#"><span>(' . __( 'more...' ) . ')</span></a></p>', $html );
@@ -3654,9 +3779,9 @@ function wtai_get_image_template( $attachment_id, $product_id, $is_featured_imag
 			$checked_flag = ' checked ';
 		}
 
-		$generated_label = '(' . __( 'not generated', 'writetextai' ) . ')';
+		$generated_label = '(' . __( 'not generated', 'writetext-ai' ) . ')';
 		if ( '' !== $api_alt_text_id ) {
-			$generated_label = '(' . __( 'generated', 'writetextai' ) . ')';
+			$generated_label = '(' . __( 'generated', 'writetext-ai' ) . ')';
 		}
 
 		$hide_transfer_label_class = '';
@@ -3671,22 +3796,22 @@ function wtai_get_image_template( $attachment_id, $product_id, $is_featured_imag
 
 		$html         .= '<div class="cb_and_image d-flex align-self-end" data-product-id="' . $product_id . '" >';
 				$html .= '<input type="checkbox" value="' . $attachment_id . '" class="checkboxes-alt init-fields" ' . $checked_flag . ' />';
-				$html .= '<div class="wta-alt-image" data-popimage="' . $gallery_image_popup_url . '"><img src="' . $gallery_image_data[0] . '" alt="' . $alt_text . '" /><span>' . __( 'View image', 'writetextai' ) . '</span></div>';
+				$html .= '<div class="wta-alt-image" data-popimage="' . $gallery_image_popup_url . '"><img src="' . $gallery_image_data[0] . '" alt="' . $alt_text . '" /><span>' . __( 'View image', 'writetext-ai' ) . '</span></div>';
 			$html     .= '</div>';
 
 			$html     .= '<div class="generated_transfer_current_box d-flex">';
 			$html     .= '<div class="col-row generate-value-wrapper"><div class="d-flex wta-image-alt-text flex-dir-col">';
-				$html .= '<label for="' . $attachment_id . '"><span class="fieldname">' . __( 'WriteText.ai', 'writetextai' ) . ' ' . __( 'image alt text', 'writetextai' ) . $suffix_text . '</span> <span class="wta-generated-status-label" >' . $generated_label . '</span><span class="wta-alt-transferred-status-label wta-status-label ' . $hide_transfer_label_class . ' " >' . __( 'Not transferred', 'writetextai' ) . '</span></label>';
+				$html .= '<label for="' . $attachment_id . '"><span class="fieldname">' . __( 'WriteText.ai image alt text', 'writetext-ai' ) . $suffix_text . '</span> <span class="wta-generated-status-label" >' . $generated_label . '</span><span class="wta-alt-transferred-status-label wta-status-label ' . $hide_transfer_label_class . ' " >' . __( 'Not transferred', 'writetext-ai' ) . '</span></label>';
 				$html .= '<input type="hidden" class="wta-api-data-' . $column_key . '_id" data-postfield="' . $column_key . '_id" name="' . $column_key . '_id" id="field-input-' . $column_key . '_id" value="' . $api_alt_text_id . '" />';
 
 				$html .= '<div class="wta-generate-textarea-wrap" >
 							<textarea name="' . $column_key . '_' . $attachment_id . '" id="field-input-' . $column_key . '_' . $attachment_id . '" class="wp_editor_setup_alt wta-api-data-' . $column_key . ' string-count-input wp_editor_alt_trigger" data-postfield="' . $column_key . '"  style="resize:none;" disabled >' . $api_alt_text . '</textarea>
 							
-							<div class="wta-generate-disable-overlay-wrap ' . $no_generated_overlay_class . '" title="' . __( 'No text generated yet.', 'writetextai' ) . '" ></div>
+							<div class="wta-generate-disable-overlay-wrap ' . $no_generated_overlay_class . '" title="' . __( 'No text generated yet.', 'writetext-ai' ) . '" ></div>
 
 							<div class="wta-typing-cursor-alt-wrap" ><span class="typing-cursor">&nbsp;</span></div>
 						</div>';
-		$html         .= '<span class="text-count-details"><span class="char-counting"><span class="char-count" data-count="0">0/' . WTAI_MAX_IMAGE_ALT_TEXT_LIMIT . ' ' . __( 'char', 'writetextai' ) . '</span> | <span class="word-count" data-count="0">0 ' . __( 'word/s', 'writetextai' ) . '</span></span></span>';
+		$html         .= '<span class="text-count-details"><span class="char-counting"><span class="char-count" data-count="0">0/' . WTAI_MAX_IMAGE_ALT_TEXT_LIMIT . ' ' . __( 'char', 'writetext-ai' ) . '</span> | <span class="word-count" data-count="0">0 ' . __( 'word/s', 'writetext-ai' ) . '</span></span></span>';
 		$html         .= '</div></div>';
 	}
 	return $html;
@@ -3702,7 +3827,7 @@ function wtai_get_image_template_current( $attachment_id, $product_id ) {
 	$html      = '';
 	$alt_text  = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
 	$html     .= '<div class="d-flex wta-image-alt-text flex-dir-col" data-product-id="' . $product_id . '" >';
-		$html .= '<label for="' . $attachment_id . '">' . __( 'WordPress', 'writetextai' ) . ' ' . __( 'image alt text', 'writetextai' ) . '</label>';
+		$html .= '<label for="' . $attachment_id . '">' . __( 'WordPress image alt text', 'writetext-ai' ) . '</label>';
 		$html .= '<div class="current-text"><div class="current-value"><p class="wta-api-data-product_image_alt_text_value text-message">' . $alt_text . '</p></div></div>';
 		$html .= '<div class="wta-static-count-display">
 						<span class="char-count" char-count-credit="0">0</span> Char | <span class="word-count">0</span> word/s
@@ -3748,9 +3873,9 @@ function wtai_get_main_image( $product_id, $is_premium = false ) {
 		$html                   .= '<ul class="post-main-image">
 										<li class="' . $fi_extra_class . '" >
 											<input type="checkbox"  id="product-main-image" class="attr-checkboxes post-data" data-postfield="product-main-image_checked" data-apiname="product-main-image" value="1" ' . $checked . ' />
-											<div class="wta-alt-image" data-popimage="' . $gallery_image_popup_url . '"><img src="' . $gallery_image_data[0] . '" alt="' . $alt_text . '" /><span>' . __( 'View', 'writetextai' ) . '</span></div>
+											<div class="wta-alt-image" data-popimage="' . $gallery_image_popup_url . '"><img src="' . $gallery_image_data[0] . '" alt="' . $alt_text . '" /><span>' . __( 'View', 'writetext-ai' ) . '</span></div>
 											<div class="wta-alt-text rel">
-													' . __( 'Featured Image', 'writetextai' ) . ' <span class="wta-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetextai' ) . '</span>' . $premium_badge . '
+													' . __( 'Featured Image', 'writetext-ai' ) . ' <span class="wta-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetext-ai' ) . '</span>' . $premium_badge . '
 											</div>
 										</li>
 									</ul>';
@@ -4106,7 +4231,7 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 		$created_date_timestamp = strtotime( get_date_from_gmt( $created_date, 'Y-m-d H:i:s' ) );
 		$created_date_formatted = sprintf(
 			/* translators: %1$s: date, %2$s: time */
-			__( '%1$s at %2$s', 'writetextai' ),
+			__( '%1$s at %2$s' ),
 			date_i18n( get_option( 'date_format' ), $created_date_timestamp ),
 			date_i18n( get_option( 'time_format' ), $created_date_timestamp )
 		);
@@ -4122,32 +4247,32 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 
 				$status_label = '';
 				if ( 1 === $status ) {
-					$status_label = __( 'For rewrite', 'writetextai' );
+					$status_label = __( 'For rewrite', 'writetext-ai' );
 				}
 
 				if ( 2 === $status ) {
-					$status_label = __( 'For fact checking', 'writetextai' );
+					$status_label = __( 'For fact checking', 'writetext-ai' );
 				}
 
 				if ( 3 === $status ) {
-					$status_label = __( 'For rewrite', 'writetextai' ) . ' / ' . __( 'For fact checking', 'writetextai' );
+					$status_label = __( 'For rewrite', 'writetext-ai' ) . ' / ' . __( 'For fact checking', 'writetext-ai' );
 				}
 
 				$form_html = '<div class="status-popup-info-content">
 							<div class="d-flex flex-nowrap">
-								<label>' . __( 'Reviewed by', 'writetextai' ) . '</label>
+								<label>' . __( 'Reviewed by', 'writetext-ai' ) . '</label>
 								<span class="reviewedby">' . $created_by . '</span>
 							</div>
 							<div class="d-flex flex-nowrap">
-								<label>' . __( 'Date', 'writetextai' ) . '</label>
+								<label>' . __( 'Date', 'writetext-ai' ) . '</label>
 								<span class="date">' . $created_date_formatted . '</span>
 							</div>
 							<div class="d-flex flex-nowrap">
-								<label>' . __( 'Status', 'writetextai' ) . '</label>
+								<label>' . __( 'Status', 'writetext-ai' ) . '</label>
 								<span class="date">' . $status_label . '</span>
 							</div>
 							<div class="d-flex flex-dir-col">
-								<label>' . __( 'Comments', 'writetextai' ) . '</label>
+								<label>' . __( 'Comments', 'writetext-ai' ) . '</label>
 								<span class="comments">' . wp_kses_post( nl2br( $comment ) ) . '</span>
 
 								<input type="hidden" class="wta-ext-review-id" value="' . $id . '" />
@@ -4164,7 +4289,7 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 		$popupinfo_html  = '<div class="status-popup-info"><div class="status-popup-info-main" ><div class="status-popup-info-items-wrap" >';
 		$popupinfo_html .= $popupinfo_items_html;
 		$popupinfo_html .= '</div><div class="wta-extension-review-btn-wrap btn">
-								<button type="button" class="btn-done button button-primary wta-submit-extension-review-btn" data-type="' . $current_field_type . '" data-product-id="' . $product_id . '" >' . __( 'Done', 'writetextai' ) . '</button>
+								<button type="button" class="btn-done button button-primary wta-submit-extension-review-btn" data-type="' . $current_field_type . '" data-product-id="' . $product_id . '" >' . __( 'Done', 'writetext-ai' ) . '</button>
 							</div>';
 		$popupinfo_html .= '</div></div>';
 	}
@@ -4173,11 +4298,11 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 
 	$status_label_global = '';
 	if ( in_array( 3, $statuses_found, true ) || ( in_array( 1, $statuses_found, true ) && in_array( 2, $statuses_found, true ) ) ) {
-		$status_label_global = __( 'For rewrite', 'writetextai' ) . ' / ' . __( 'For fact checking', 'writetextai' );
+		$status_label_global = __( 'For rewrite', 'writetext-ai' ) . ' / ' . __( 'For fact checking', 'writetext-ai' );
 	} elseif ( in_array( 1, $statuses_found, true ) ) {
-		$status_label_global = __( 'For rewrite', 'writetextai' );
+		$status_label_global = __( 'For rewrite', 'writetext-ai' );
 	} elseif ( in_array( 2, $statuses_found, true ) ) {
-		$status_label_global = __( 'For fact checking', 'writetextai' );
+		$status_label_global = __( 'For fact checking', 'writetext-ai' );
 	}
 
 	$output = array(
@@ -4298,10 +4423,10 @@ function wtai_product_alt_image_html( $product_id = 0, $product_images = array()
 			$is_featured_image = false;
 
 			/* translators: %s: Image ctr */
-			$suffix_text = ' - ' . sprintf( __( 'Image %s', 'writetextai' ), $img_ctr );
+			$suffix_text = ' - ' . sprintf( __( 'Image %s', 'writetext-ai' ), $img_ctr );
 			if ( $featured_image_id === $attachment_id ) {
 				$is_featured_image = true;
-				$suffix_text       = ' - ' . __( 'Featured Image', 'writetextai' );
+				$suffix_text       = ' - ' . __( 'Featured Image', 'writetext-ai' );
 			} else {
 				++$img_ctr;
 			}
@@ -4371,7 +4496,7 @@ function wtai_product_alt_image_html( $product_id = 0, $product_images = array()
 		<?php } ?>
 
 	<?php } else { ?>
-		<div class="no-image-found"><?php echo wp_kses_post( __( 'No image found.', 'writetextai' ) ); ?></div>
+		<div class="no-image-found"><?php echo wp_kses_post( __( 'No image found.', 'writetext-ai' ) ); ?></div>
 		<?php
 	}
 
@@ -4519,12 +4644,12 @@ function wtai_get_image_alt_user_preference() {
  */
 function wtai_get_field_type_labels() {
 	$field_type_labels = array(
-		'page_title'          => __( 'Meta title', 'writetextai' ),
-		'page_description'    => __( 'Meta description', 'writetextai' ),
-		'product_description' => __( 'Product description', 'writetextai' ),
-		'product_excerpt'     => __( 'Product short description', 'writetextai' ),
-		'open_graph'          => __( 'Open Graph text', 'writetextai' ),
-		'alt_text'            => __( 'Image alt text', 'writetextai' ),
+		'page_title'          => __( 'Meta title', 'writetext-ai' ),
+		'page_description'    => __( 'Meta description', 'writetext-ai' ),
+		'product_description' => __( 'Product description', 'writetext-ai' ),
+		'product_excerpt'     => __( 'Product short description', 'writetext-ai' ),
+		'open_graph'          => __( 'Open Graph text', 'writetext-ai' ),
+		'alt_text'            => __( 'Image alt text', 'writetext-ai' ),
 	);
 
 	return $field_type_labels;
@@ -4557,13 +4682,13 @@ function wtai_get_available_credit_label( $credit_count = '--' ) {
 
 	if ( '--' === $credit_count ) {
 		/* translators: %s: Credit count */
-		$available_credits_label = sprintf( __( '%s credits available', 'writetextai' ), $credit_count );
+		$available_credits_label = sprintf( __( '%s credits available', 'writetext-ai' ), $credit_count );
 	} elseif ( $credit_count <= 1 ) {
 		/* translators: %s: Credit count */
-		$available_credits_label = sprintf( __( '%s credit available', 'writetextai' ), $credit_count );
+		$available_credits_label = sprintf( __( '%s credit available', 'writetext-ai' ), $credit_count );
 	} else {
 		/* translators: %s: Credit count */
-		$available_credits_label = sprintf( __( '%s credits available', 'writetextai' ), $credit_count );
+		$available_credits_label = sprintf( __( '%s credits available', 'writetext-ai' ), $credit_count );
 	}
 
 	return $available_credits_label;
@@ -4657,4 +4782,501 @@ function wtai_get_review_extension_language() {
 	}
 
 	return $language_code;
+}
+
+/**
+ * Check if the country CTA popup should be hidden or not.
+ */
+function wtai_is_country_selection_hidden() {
+	$default_locale = apply_filters( 'wtai_language_code', get_locale() );
+
+	$default_locale_array     = explode( '_', $default_locale );
+	$default_lang             = isset( $default_locale_array[0] ) ? $default_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
+	$default_country          = isset( $default_locale_array[1] ) ? $default_locale_array[1] : '';
+	$is_localized_country_set = wtai_is_site_localized_countries_set( $default_lang );
+
+	$is_hidden = false;
+	if ( ! $default_country ) {
+		$is_hidden = true;
+
+		if ( $is_localized_country_set ) {
+			$is_hidden = false;
+		}
+	}
+
+	return $is_hidden;
+}
+
+/**
+ * Get selected keyword html.
+ *
+ * @param int    $product_id Product ID.
+ * @param array  $keywords Keywords.
+ * @param array  $keywords_statistics Keywords statistics.
+ * @param array  $ranked_keywords Ranked keywords.
+ * @param array  $competitor_keywords Competitor keywords.
+ * @param string $rank_serp_date Rank SERP date.
+ * @param string $competitor_serp_date Competitor SERP date.
+ */
+function wtai_get_selected_keyword_html( $product_id = 0, $keywords = array(), $keywords_statistics = array(), $ranked_keywords = array(), $competitor_keywords = array(), $rank_serp_date = '', $competitor_serp_date = '' ) {
+	if ( ! $product_id ) {
+		return;
+	}
+
+	if ( ! $keywords ) {
+		$keywords = array();
+	}
+
+	if ( ! $keywords_statistics ) {
+		$keywords_statistics = array();
+	}
+
+	if ( ! $ranked_keywords ) {
+		$ranked_keywords = array();
+	}
+
+	if ( ! $competitor_keywords ) {
+		$competitor_keywords = array();
+	}
+
+	if ( ! $rank_serp_date ) {
+		$rank_serp_date = '';
+	}
+
+	if ( ! $competitor_serp_date ) {
+		$competitor_serp_date = '';
+	}
+
+	ob_start();
+	include WTAI_ABSPATH . 'templates/admin/metabox/keywords-selected.php';
+	$html = ob_get_clean();
+
+	return $html;
+}
+
+/**
+ * Get ranked keyword html.
+ *
+ * @param int    $product_id Product ID.
+ * @param array  $ranked_keywords Ranked keywords.
+ * @param array  $target_keywords Target keywords.
+ * @param string $serp_date SERP date.
+ * @param array  $sort_array Sort array.
+ * @param array  $filter_array Filter array.
+ */
+function wtai_get_ranked_keyword_html( $product_id = 0, $ranked_keywords = array(), $target_keywords = array(), $serp_date = '', $sort_array = array(), $filter_array = array() ) {
+	if ( ! $product_id || ! $ranked_keywords ) {
+		return;
+	}
+
+	if ( ! $target_keywords ) {
+		$target_keywords = array();
+	}
+
+	if ( ! $serp_date ) {
+		$serp_date = '';
+	}
+
+	if ( ! $sort_array ) {
+		$sort_array = array();
+	}
+
+	if ( ! $filter_array ) {
+		$filter_array = array();
+	}
+
+	if ( $sort_array ) {
+		$sort_type      = $sort_array['sort_type'];
+		$sort_direction = $sort_array['sort_direction'];
+
+		if ( 'relevance' !== $sort_type ) {
+			$sort_key = wtai_get_keyword_field_key( $sort_type );
+
+			$sort_field_array = array();
+			foreach ( $ranked_keywords as $index => $keyword_data ) {
+				$sort_value = $keyword_data[ $sort_key ];
+
+				$sort_field_array[ $index ] = $sort_value;
+			}
+
+			if ( 'asc' === $sort_direction ) {
+				array_multisort( $sort_field_array, SORT_ASC, $ranked_keywords );
+			} else {
+				array_multisort( $sort_field_array, SORT_DESC, $ranked_keywords );
+			}
+		}
+	}
+
+	ob_start();
+	include WTAI_ABSPATH . 'templates/admin/metabox/keywords-ranked.php';
+	$html = ob_get_clean();
+
+	return $html;
+}
+
+/**
+ * Get competitor keyword html.
+ *
+ * @param int    $product_id Product ID.
+ * @param array  $competitor_keywords Competitor keywords.
+ * @param array  $target_keywords Target keywords.
+ * @param string $serp_date SERP date.
+ */
+function wtai_get_competitor_keyword_html( $product_id = 0, $competitor_keywords = array(), $target_keywords = array(), $serp_date = '' ) {
+	if ( ! $product_id || ! $competitor_keywords ) {
+		return;
+	}
+
+	if ( ! $target_keywords ) {
+		$target_keywords = array();
+	}
+
+	if ( ! $serp_date ) {
+		$serp_date = '';
+	}
+
+	ob_start();
+	include WTAI_ABSPATH . 'templates/admin/metabox/keywords-competitor.php';
+	$html = ob_get_clean();
+
+	return $html;
+}
+
+/**
+ * Get manual keyword html.
+ *
+ * @param int   $product_id Product ID.
+ * @param array $keywords Keywords.
+ * @param array $keywords_statistics Keywords statistics.
+ * @param array $target_keywords Target keywords.
+ * @param array $ranked_keywords Ranked keywords.
+ * @param array $competitor_keywords Competitor keywords.
+ */
+function wtai_get_manual_keyword_html( $product_id = 0, $keywords = array(), $keywords_statistics = array(), $target_keywords = array(), $ranked_keywords = array(), $competitor_keywords = array() ) {
+	if ( ! $product_id ) {
+		return;
+	}
+
+	if ( ! $keywords_statistics ) {
+		$keywords_statistics = array();
+	}
+
+	if ( ! $target_keywords ) {
+		$target_keywords = array();
+	}
+
+	if ( ! $ranked_keywords ) {
+		$ranked_keywords = array();
+	}
+
+	if ( ! $competitor_keywords ) {
+		$competitor_keywords = array();
+	}
+
+	ob_start();
+	include WTAI_ABSPATH . 'templates/admin/metabox/keywords-manual.php';
+	$html = ob_get_clean();
+
+	return $html;
+}
+
+/**
+ * Get suggested keyword html.
+ *
+ * @param int   $product_id Product ID.
+ * @param array $keyword_ideas Keyword ideas.
+ * @param array $manual_keywords Manual keywords.
+ * @param array $target_keywords Target keywords.
+ * @param int   $total_pages Total pages.
+ * @param int   $items_per_page Items per page.
+ * @param int   $total_items Total items.
+ * @param int   $page_no Page number.
+ */
+function wtai_get_suggested_keyword_html( $product_id = 0, $keyword_ideas = array(), $manual_keywords = array(), $target_keywords = array(), $total_pages = 0, $items_per_page = 5, $total_items = 0, $page_no = 1 ) {
+	if ( ! $product_id ) {
+		return;
+	}
+
+	if ( ! $manual_keywords ) {
+		$manual_keywords = array();
+	}
+
+	if ( ! $target_keywords ) {
+		$target_keywords = array();
+	}
+
+	if ( ! $total_pages ) {
+		$total_pages = 0;
+	}
+
+	if ( ! $items_per_page ) {
+		$items_per_page = 0;
+	}
+
+	if ( ! $total_items ) {
+		$total_items = 0;
+	}
+
+	if ( ! $page_no ) {
+		$page_no = 1;
+	}
+
+	ob_start();
+	include WTAI_ABSPATH . 'templates/admin/metabox/keywords-suggested.php';
+	$html = ob_get_clean();
+
+	return $html;
+}
+
+/**
+ * Get serp info html.
+ *
+ * @param int    $product_id Product ID.
+ * @param string $keyword Keyword.
+ * @param string $keyword_type Keyword type.
+ * @param array  $serp_infos SERP info.
+ * @param string $serp_date SERP date.
+ * @param array  $featured_serp_info Featured SERP info.
+ */
+function wtai_get_keyword_serp_html( $product_id = 0, $keyword = '', $keyword_type = '', $serp_infos = array(), $serp_date = '', $featured_serp_info = array() ) {
+	if ( ! $product_id || ! $keyword || ! $keyword_type || ! $serp_infos ) {
+		return;
+	}
+
+	if ( ! $serp_date ) {
+		$serp_date = '';
+	}
+
+	if ( ! $featured_serp_info ) {
+		$featured_serp_info = array();
+	}
+
+	ob_start();
+	include WTAI_ABSPATH . 'templates/admin/metabox/keywords-serp.php';
+	$html = ob_get_clean();
+
+	return $html;
+}
+
+/**
+ * Get location code.
+ */
+function wtai_get_location_code() {
+	$product_countries = apply_filters( 'wtai_keywordanalysis_location', array() );
+
+	$localized_country = wtai_get_site_localized_countries();
+
+	$location_code = '';
+	foreach ( $product_countries as $product_country_id => $product_country ) {
+		$product_country['product_country_id'] = $product_country_id;
+
+		if ( $localized_country && strtolower( $product_country['code'] ) === strtolower( $localized_country[0] ) ) {
+			$location_code = $product_country['product_country_id'];
+		}
+	}
+
+	return $location_code;
+}
+
+
+/**
+ * Filter empty array content.
+ *
+ * @param array $array_to_check Array to check.
+ */
+function wtai_filter_empty_array( $array_to_check = array() ) {
+	if ( ! $array_to_check ) {
+		return $array_to_check;
+	}
+
+	$filtered_array = array();
+	foreach ( $array_to_check as $value ) {
+		if ( '' !== trim( $value ) ) {
+			$filtered_array[] = stripslashes( $value );
+		}
+	}
+
+	return $filtered_array;
+}
+
+/**
+ * Get corresponding page number of an item number.
+ *
+ * @param int $item_number Item number.
+ * @param int $first_page_item_count First page item count.
+ * @param int $per_page Per page.
+ */
+function wtai_get_item_page_number( $item_number = 0, $first_page_item_count = 5, $per_page = 10 ) {
+	// If the item is on the first page.
+	if ( $item_number <= $first_page_item_count ) {
+		return 1; // First page.
+	}
+
+	// For succeeding pages.
+	$item_number -= $first_page_item_count; // Adjust item number.
+	$page         = ceil( $item_number / $per_page ) + 1; // Calculate page number.
+
+	return $page;
+}
+
+/**
+ * Get serp featured snippet.
+ *
+ * @param array $serp_infos SERP Infos.
+ */
+function wtai_get_serp_featured_snippet( $serp_infos = array() ) {
+	if ( ! $serp_infos ) {
+		return;
+	}
+
+	$featured_serp = array();
+	foreach ( $serp_infos as $serp_info ) {
+		$type = $serp_info['type'];
+
+		if ( 'featured_snippet' === $type ) {
+			$featured_serp = $serp_info;
+
+			break;
+		}
+	}
+
+	return $featured_serp;
+}
+
+/**
+ * Get top serp info.
+ *
+ * @param array $serp_infos SERP Infos.
+ */
+function wtai_get_top_serp_data( $serp_infos = array() ) {
+	if ( ! $serp_infos ) {
+		return;
+	}
+
+	$site_url = site_url();
+	$site_url = preg_replace( '(^https?://)', '', $site_url );
+
+	// For debugging and testing purposes.
+	if ( defined( 'WTAI_TEST_SERP_SITE_URL' ) && WTAI_TEST_SERP_SITE_URL ) {
+		$site_url = WTAI_TEST_SERP_SITE_URL;
+	}
+
+	$own_serp_data  = array();
+	$top_serp_data  = array();
+	$max_serp_count = 5;
+	$has_serp_top   = false;
+
+	foreach ( $serp_infos as $serp_info ) {
+		$serp_domain = $serp_info['domain'];
+		$type        = $serp_info['type'];
+
+		if ( 'organic' !== $type ) {
+			continue;
+		}
+
+		if ( $site_url === $serp_domain ) {
+			$serp_info['is_own'] = true;
+		}
+
+		if ( count( $top_serp_data ) < $max_serp_count ) {
+			$top_serp_data[] = $serp_info;
+
+			if ( $site_url === $serp_domain ) {
+				$has_serp_top = true;
+			}
+		}
+
+		if ( $site_url === $serp_domain ) {
+			$own_serp_data[] = $serp_info;
+		}
+	}
+
+	if ( ! $has_serp_top && $own_serp_data ) {
+		// Remove the last element from $top_serp_data.
+		array_pop( $top_serp_data );
+
+		// Get the first element from $own_serp_data.
+		$first_element = array_shift( $own_serp_data );
+
+		// Add the first element of $own_serp_data to the end of $top_serp_data.
+		$top_serp_data[] = $first_element;
+	}
+
+	return $top_serp_data;
+}
+
+/**
+ * Get keyword field key.
+ *
+ * @param string $field_type Field type.
+ */
+function wtai_get_keyword_field_key( $field_type = '' ) {
+	if ( ! $field_type ) {
+		return;
+	}
+
+	$api_key = '';
+	if ( 'rank' === $field_type ) {
+		$api_key = 'rank_group';
+	} elseif ( 'volume' === $field_type ) {
+		$api_key = 'search_volume';
+	} elseif ( 'difficulty' === $field_type ) {
+		$api_key = 'competition';
+	} elseif ( 'intent' === $field_type ) {
+		$api_key = 'intent';
+	}
+
+	return $api_key;
+}
+
+/**
+ * Save keyword analysis sort and filter.
+ *
+ * @param int    $product_id Product ID.
+ * @param string $keyword_type Keyword type.
+ * @param string $sort_type Sort type.
+ * @param string $sort_direction Sort direction.
+ * @param string $volume_filter Volume filter.
+ * @param string $difficulty_filter Difficulty filter.
+ */
+function wtai_save_keyword_analysis_sort_filter( $product_id = 0, $keyword_type = '', $sort_type = 'relevance', $sort_direction = 'asc', $volume_filter = 'all', $difficulty_filter = '' ) {
+	if ( ! $product_id || ! $keyword_type ) {
+		return;
+	}
+
+	$sort_filter_data = array(
+		'sort_type'         => $sort_type,
+		'sort_direction'    => $sort_direction,
+		'volume_filter'     => $volume_filter,
+		'difficulty_filter' => $difficulty_filter,
+	);
+
+	update_post_meta( $product_id, 'wtai_keyword_analysis_sort_filter_' . $keyword_type, $sort_filter_data );
+}
+
+/**
+ * Get keyword analysis sort and filter.
+ *
+ * @param int    $product_id Product ID.
+ * @param string $keyword_type Keyword type.
+ */
+function wtai_get_keyword_analysis_sort_filter( $product_id = 0, $keyword_type = '' ) {
+	if ( ! $product_id || ! $keyword_type ) {
+		return;
+	}
+
+	$sort_filter_data = get_post_meta( $product_id, 'wtai_keyword_analysis_sort_filter_' . $keyword_type, true );
+
+	if ( ! $sort_filter_data ) {
+		$difficulty_defaults = array( 'LOW', 'MEDIUM', 'HIGH' );
+
+		$sort_filter_data = array(
+			'sort_type'         => 'relevance',
+			'sort_direction'    => 'asc',
+			'volume_filter'     => 'all',
+			'difficulty_filter' => $difficulty_defaults,
+		);
+	}
+
+	return $sort_filter_data;
 }

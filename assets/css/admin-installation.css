@@ -11,6 +11,7 @@
 	display: flex;
 	align-items: flex-end;
 	max-width: 600px;
+	gap: 10px;
 }
 .card-token-wrapper {
 	text-align: center;
@@ -67,6 +68,7 @@
 	line-height: 27px;
 	color: #1D2327;
 	margin-left: auto;
+	text-align: right;
 }
 
 .card-wrapper{
@@ -213,7 +215,7 @@
 }
 @media (max-width: 767px) {
 	.cart-install-wrapper.settings-setup {
-		padding: 0 10px 40px 0;
+		padding: 0 10px 0 0;
 		max-width: 600px;
 	}
 }
@@ -502,7 +504,7 @@
 
 @media (min-width: 640px) {
 	.card-wrapper.completed .card-details-wrapper .step-title {
-		padding-right: 150px;
+		padding-right: 180px;
 	}
 
 	.card-wrapper .card-details-wrapper .content .seo-lists li {
@@ -514,6 +516,12 @@
 	}
 	.seo-button-radio-list {
 		top: 3px;
+	}
+}
+
+@media (min-width: 800px) {
+	.card-wrapper.completed .card-details-wrapper .step-title {
+		padding-right: 150px;
 	}
 }
 
@@ -650,6 +658,10 @@
 	font-weight: 400;
 	line-height: 19px;
 	font-size: 14px;
+}
+
+.card-wrapper .card-details-wrapper .content .field-form-wrap .product-attr-item.product-attr-item-featured-image.wta-disable-premium-feature label{
+	margin-bottom: 5px
 }
 
 .card-wrapper .card-details-wrapper .content .field-form-wrap.product-attribute-wrapper > label {

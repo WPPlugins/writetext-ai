@@ -167,7 +167,7 @@ class WTAI_Installation extends WTAI_Init {
 							if ( 1 === intval( $apply_steps ) ) {
 								$step = 3;
 							} else {
-								$step   = __( "Can't activate the plugin. Please try again or contact your site's administrator.", 'writetextai' ) . ' ';
+								$step   = __( "Can't activate the plugin. Please try again or contact your site's administrator.", 'writetext-ai' ) . ' ';
 								$status = 0;
 							}
 						} else {
@@ -353,7 +353,7 @@ class WTAI_Installation extends WTAI_Init {
 			$install  = $upgrader->install( $api->download_link, array( 'clear_update_cache' => true ) );
 
 			if ( true !== $install ) {
-				echo wp_kses_post( __( "Can't download the plugin. Please try again or contact your site's administrator.", 'writetextai' ) );
+				echo wp_kses_post( __( "Can't download the plugin. Please try again or contact your site's administrator.", 'writetext-ai' ) );
 
 				$return = false;
 			}
@@ -362,7 +362,7 @@ class WTAI_Installation extends WTAI_Init {
 		if ( file_exists( $plugin_dir ) ) {
 			activate_plugin( $plugin_dir );
 		} else {
-			echo wp_kses_post( __( "Can't activate plugin.", 'writetextai' ) );
+			echo wp_kses_post( __( "Can't activate the plugin. Please try again or contact your site's administrator.", 'writetext-ai' ) );
 
 			$return = false;
 		}
@@ -425,21 +425,21 @@ class WTAI_Installation extends WTAI_Init {
 	public function get_seo_plugin_status( $status, $plugin_uri ) {
 		if ( ! file_exists( WP_PLUGIN_DIR . '/' . $plugin_uri ) ) {
 			$results = array(
-				'label'        => __( 'Not installed', 'writetextai' ),
+				'label'        => __( 'Not installed', 'writetext-ai' ),
 				'class'        => '',
-				'label_suffix' => __( 'Install and activate', 'writetextai' ),
+				'label_suffix' => __( 'Install and activate', 'writetext-ai' ),
 			);
 		} elseif ( ! is_plugin_active( $plugin_uri ) ) {
 			$results = array(
-				'label'        => __( 'Inactive', 'writetextai' ),
+				'label'        => __( 'Inactive', 'writetext-ai' ),
 				'class'        => '',
-				'label_suffix' => __( 'Activate now', 'writetextai' ),
+				'label_suffix' => __( 'Activate now', 'writetext-ai' ),
 			);
 		} else {
 			$results = array(
-				'label'        => __( 'Active', 'writetextai' ),
+				'label'        => __( 'Active', 'writetext-ai' ),
 				'class'        => 'active',
-				'label_suffix' => __( 'Next', 'writetextai' ),
+				'label_suffix' => __( 'Next', 'writetext-ai' ),
 			);
 		}
 

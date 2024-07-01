@@ -552,21 +552,33 @@ jQuery(document).ready(function( $ ){
                     }
                 }
                 else if( streamType == '1' ){
+                    console.log("bulk type ",messageEntry.encodedMsg);
                     if( enableStreamingDebug == '1' ){
                         console.log( 'start bulk generate text' );
                         console.log( messageEntry );
                     }
 
-                    console.log( 'start bulk generate text' );
+                    var requestID = messageEntry.encodedMsg.id;
+
+                    console.log( 'start bulk generate text ' + requestID );
                     console.log( messageEntry );
 
-                    if( messageEntry.encodedMsg.userName == currentUserEmail ){
-                        throttleFunction(bulkGenerateText, 200, messageEntry);
+                    if( requestID.includes( 'Ideas' ) && messageEntry.encodedMsg.status == 'Failed' ) {
+                        // Skip, this is not a bulk generation
+                        // Start keyword streaming.
+                        console.log( 'final keyword streaming: ' );
+                        console.log( messageEntry );
+                        messageEntry.encodedMsg.requestId = messageEntry.encodedMsg.id; 
+                        $(document).trigger('wtaProcessKeywordAnalysis', messageEntry);
                     }
                     else{
-                        $(document).trigger('wtaEnableWTAList', messageEntry);
+                        if( messageEntry.encodedMsg.userName == currentUserEmail ){
+                            throttleFunction(bulkGenerateText, 200, messageEntry);
+                        }
+                        else{
+                            $(document).trigger('wtaEnableWTAList', messageEntry);
+                        }
                     }
-
                     //console.log( "current user email " + currentUserEmail + " > " + messageEntry.encodedMsg.userName);
                 }
                 else if( streamType == '2' ){
@@ -587,6 +599,12 @@ jQuery(document).ready(function( $ ){
                             $(document).trigger('wtaSingleGenerateStatusUpdate', eventInfo);
                         }
                     }        
+                }
+                else if( streamType == '3' ){
+                    // Start keyword streaming.
+                    console.log( 'start keyword streaming: ' );
+                    console.log( messageEntry );
+                    $(document).trigger('wtaProcessKeywordAnalysis', messageEntry);
                 }
             };
 

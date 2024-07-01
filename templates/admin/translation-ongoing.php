@@ -18,5 +18,5 @@ if ( wtai_is_current_locale_en() ) {
 }
 
 echo '<div class="notice notice-error is-dismissible wta-lang-error-notice" style="text-align: left;" >
-    <p>' . wp_kses( __( 'Notice: Translation of plugin help text and labels is ongoing. Please stay tuned.', 'writetextai' ), 'post' ) . '</p>
+    <p>' . wp_kses( __( 'Notice: Translation of plugin help text and labels is ongoing. Please stay tuned.', 'writetext-ai' ), 'post' ) . '</p>
 </div>';

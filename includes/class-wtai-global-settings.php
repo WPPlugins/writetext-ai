@@ -44,8 +44,8 @@ class WTAI_Global_Settings extends WTAI_Init {
 		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && ! wta_is_token_expired() && wtai_has_api_base_url() ) {
 			add_submenu_page(
 				'write-text-ai',
-				__( 'Settings', 'writetextai' ),
-				__( 'Settings', 'writetextai' ),
+				__( 'Settings', 'writetext-ai' ),
+				__( 'Settings', 'writetext-ai' ),
 				'read',
 				'write-text-ai-settings',
 				array( $this, 'get_settings_dashboard_callback' )

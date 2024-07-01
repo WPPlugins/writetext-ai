@@ -21,6 +21,6 @@ if ( WTAI_PREMIUM ) {
 <span class="wta-premium-wrap <?php echo esc_attr( $custom_class ); ?>" >
 	<span class="wta-premium-wrap-ico"></span>
 	<span class="wta-premium-wrap-label">
-		<?php echo wp_kses_post( __( 'Premium', 'writetextai' ) ); ?>
+		<?php echo wp_kses_post( __( 'Premium', 'writetext-ai' ) ); ?>
 	</span>
 </span>
