@@ -16358,7 +16358,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                 keyword_analysis_filter( table_parent_competitor, 'no' );
             } else {
                 var empty_competitor_message = WTAI_OBJ.emptyCompetitorMessage;
-                if ( data.result['done_analysis'] == '1' ) {
+                if ( data.result['done_analysis'] == '1' && data.result['competitor_last_date_retrieval'] != '' ) {
                     empty_competitor_message = WTAI_OBJ.emptyCompetitorMessageWithAnalysis;
                     empty_competitor_message = empty_competitor_message.replace("%s", data.result['competitor_last_date_retrieval']);
                 }
