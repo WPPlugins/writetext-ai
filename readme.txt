@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.5.2
-Stable tag: 1.30.1
+Stable tag: 1.30.2
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -156,6 +156,11 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.30.2 2024-07-01 =
+
+* Update - Remove "Rank" column in Keyword Analysis > Keywords your competitors are ranking on.
+* Update - Update selected state for the image alt text. If at least one image is selected, when moving from the previous or to the next product, all images for that product should be selected by default. 
 
 = 1.30.1 2024-06-28 =
 
@@ -570,6 +575,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.30.1 =
+= 1.30.2 =
 
 Please upgrade, to ensure all plugin features works as expected.

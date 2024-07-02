@@ -4416,7 +4416,7 @@ function wtai_product_alt_image_html( $product_id = 0, $product_images = array()
 
 	ob_start();
 	if ( $product_images ) {
-		$alt_user_preference = wtai_get_image_alt_user_preference();
+		$alt_user_preference = wtai_is_image_alt_text_selected();
 		$img_ctr             = 1;
 
 		foreach ( $product_images as $attachment_id ) {
@@ -4442,16 +4442,8 @@ function wtai_product_alt_image_html( $product_id = 0, $product_images = array()
 
 			$product_alt_user_preference = array();
 			$checked                     = false;
-			if ( isset( $alt_user_preference[ $product_id ] ) ) {
-				$product_alt_user_preference = $alt_user_preference[ $product_id ];
-				if ( $product_alt_user_preference ) {
-					foreach ( $product_alt_user_preference as $pref_image_id ) {
-						if ( intval( $pref_image_id ) === intval( $attachment_id ) ) {
-							$checked = true;
-							break;
-						}
-					}
-				}
+			if ( $alt_user_preference ) {
+				$checked = true;
 			}
 
 			$current_alt_text      = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
@@ -4637,6 +4629,27 @@ function wtai_get_image_alt_user_preference() {
 	}
 
 	return $selected_product_alt_image_ids;
+}
+
+/**
+ * Check if image alt text should be selected per user preference.
+ */
+function wtai_is_image_alt_text_selected() {
+	$current_user_id = get_current_user_id();
+
+	if ( ! $current_user_id ) {
+		return false;
+	}
+
+	$is_checked = false;
+
+	$wtai_preselected_types = get_user_meta( $current_user_id, 'wtai_preselected_types', true );
+
+	if ( in_array( 'image_alt_text', $wtai_preselected_types, true ) ) {
+		$is_checked = true;
+	}
+
+	return $is_checked;
 }
 
 /**

@@ -11527,6 +11527,9 @@ a#wta-restore-global-settings:focus {
 .wtai-keyword-table.has-rank-intent-data .col-keyword{
 	width: 35%
 }
+.wtai-keyword-table.wtai-keyword-table-competitor-keywords.has-rank-intent-data .col-keyword{
+	width: 45%
+}
 .wtai-keyword-table.has-rank-intent-data .col-action,
 .wtai-keyword-table.has-rank-intent-data .col-difficulty,
 .wtai-keyword-table.has-rank-intent-data .col-rank{
@@ -12268,7 +12271,8 @@ body.wta-premium-badge-displayed .tone_and_styles_select .product-container .pro
 .wta-special-sintruction-tooltip.tooltip .tooltiptext{
 	top: auto;
 	bottom: calc(100% + 10px);
-	right: 0
+	right: 0;
+	font-weight: 400
 }
 
 @media screen and ( max-width: 1180px ){

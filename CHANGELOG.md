@@ -9,6 +9,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.30.2] - 2024-07-01
+
+### Changed
+
+- Remove "Rank" column in Keyword Analysis > Keywords your competitors are ranking on.
+- Update selected state for the image alt text. If at least one image is selected, when moving from the previous or to the next product, all images for that product should be selected by default. 
+
 ## [1.30.1] - 2024-06-28
 
 ### Added

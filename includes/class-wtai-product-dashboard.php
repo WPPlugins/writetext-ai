@@ -2310,8 +2310,22 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					$selected_types = array_filter( $selected_types );
 				}
 
+				$selected_image_ids = array_filter( $selected_image_ids );
+
 				if ( $selected_image_ids ) {
-					$selected_image_ids = array_filter( $selected_image_ids );
+					$selected_types[] = 'image_alt_text';
+				} else {
+					// Search for the key of the value.
+					$image_alt_text_key = array_search( 'image_alt_text', $selected_types, true );
+
+					// Check if the value exists in the array.
+					if ( false !== $image_alt_text_key ) {
+						// Remove the element.
+						unset( $selected_types[ $image_alt_text_key ] );
+					}
+
+					// Reset array keys if needed.
+					$selected_types = array_values( $selected_types );
 				}
 
 				delete_user_meta( $current_user_id, 'wtai_preselected_types' );
@@ -3759,7 +3773,12 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					foreach ( $product_ids_array as $product_id ) {
 						$current_alt_image_ids = wtai_get_product_image( $product_id );
 						foreach ( $current_alt_image_ids as $image_id ) {
-							$image_ids_to_process[] = $image_id;
+							foreach ( $alt_image_ids as $ai_inner_alt_id ) {
+								if ( intval( $ai_inner_alt_id ) === intval( $image_id ) ) {
+									$image_ids_to_process[] = $image_id;
+									break;
+								}
+							}
 						}
 					}
 				}

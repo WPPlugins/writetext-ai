@@ -10282,7 +10282,7 @@ $(document).on('click', '.cwe-action-button', function(e){
 
     function record_preselected_field_types(){
         var selectedTypes = [];
-        $('#postbox-container-2').find('.writetext-metabox .postbox-header .checkboxes, .alt-writetext-metabox .postbox-header .checkboxes').each(function(){
+        $('#postbox-container-2').find('.writetext-metabox .postbox-header .checkboxes').each(function(){
             var cb = $(this);
             var type = cb.attr('data-type');
 
@@ -10290,6 +10290,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                 selectedTypes.push( type );
             }
         });
+
+        if( $('.alt-writetext-metabox .postbox-header .checkboxes:checked').length > 0 ){
+            selectedTypes.push( 'image_alt_text' );
+        }
 
         var product_id = $('#edit_post_id').val();
 
@@ -12792,7 +12796,11 @@ $(document).on('click', '.cwe-action-button', function(e){
                 wtai_nonce: wtai_nonce,
             },
             error: function() {
-                callback();
+                try{
+                    callback();
+                }
+                catch( err ){
+                }
             },
             success: function(res) {
                 totalCount = res.total_count;

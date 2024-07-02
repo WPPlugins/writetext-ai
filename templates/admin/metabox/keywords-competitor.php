@@ -121,14 +121,6 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 						</div>
 					</div>
 				</th>
-				<th class="col-rank col-normal-mobile">
-					<div class="sort-ideas-btn sort-style2" >
-						<div class="sort-ideas-select sort-ideas-select-rank hover-sorting <?php echo ( 'rank' === $sort_type_selected ) ? 'active-sort' : ''; ?>" data-type="rank" >
-							<span class="lbl"><?php echo wp_kses_post( __( 'Rank', 'writetext-ai' ) ); ?></span>
-				
-						</div>
-					</div>
-				</th>
 				<th class="col-intent col-normal-mobile">
 					<div class="sort-ideas-btn sort-style2" >
 						<div class="sort-ideas-select sort-ideas-select-intent hover-sorting <?php echo ( 'intent' === $sort_type_selected ) ? 'active-sort' : ''; ?>" data-type="intent" >
@@ -287,7 +279,6 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 							?>
 						</div>
 					</td>
-					<td class="col-rank col-normal-mobile" data-value="<?php echo wp_kses_post( $rank ); ?>" ><?php echo wp_kses_post( $rank ); ?></td>
 					<td class="col-intent col-normal-mobile" data-value="<?php echo wp_kses_post( $intent ); ?>" ><?php echo wp_kses_post( $intent ); ?></td>
 					<td class="col-volume col-normal-mobile" data-filter-value="<?php echo wp_kses_post( $search_vol ); ?>" data-value="<?php echo wp_kses_post( $search_vol ); ?>" ><?php echo wp_kses_post( $search_vol ); ?></td>
 					<td class="col-difficulty col-normal-mobile" data-filter-value="<?php echo wp_kses_post( $difficulty ); ?>" data-value="<?php echo wp_kses_post( $difficulty ); ?>" ><?php echo wp_kses_post( $difficulty_text ); ?></td>
