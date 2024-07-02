@@ -238,31 +238,35 @@ class WTAI_Product_Keyword extends WTAI_Init {
 
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		if ( $is_ajax ) {
-			$access                     = 0;
-			$result_location            = 0;
-			$error                      = '';
-			$refresh                    = false;
-			$keyword_ideas_values       = array();
-			$keyword_statistic_values   = array();
-			$detailed_result            = array();
-			$ranked_keywords            = array();
-			$competitor_keywords        = array();
-			$manual_keywords            = array();
-			$ranked_keywords_api_result = array();
-			$message                    = '';
-			$selected_keywords_html     = '';
-			$ranked_keywords_html       = '';
-			$competitor_keywords_html   = '';
-			$manual_keywords_html       = '';
-			$suggested_keywords_html    = '';
-			$display_selected_keywords  = '0';
-			$display_manual_keywords    = '0';
-			$rank_serp_date             = '';
-			$competitor_serp_date       = '';
-			$analysis_request_id        = '';
-			$display_suggested_keywords = '0';
-			$show_competitor_refresh    = '0';
-			$show_suggested_refresh     = '0';
+			$access                         = 0;
+			$result_location                = 0;
+			$error                          = '';
+			$refresh                        = false;
+			$keyword_ideas_values           = array();
+			$keyword_statistic_values       = array();
+			$detailed_result                = array();
+			$ranked_keywords                = array();
+			$competitor_keywords            = array();
+			$manual_keywords                = array();
+			$ranked_keywords_api_result     = array();
+			$message                        = '';
+			$selected_keywords_html         = '';
+			$ranked_keywords_html           = '';
+			$competitor_keywords_html       = '';
+			$manual_keywords_html           = '';
+			$suggested_keywords_html        = '';
+			$display_selected_keywords      = '0';
+			$display_manual_keywords        = '0';
+			$rank_serp_date                 = '';
+			$competitor_serp_date           = '';
+			$analysis_request_id            = '';
+			$display_suggested_keywords     = '0';
+			$show_competitor_refresh        = '0';
+			$show_suggested_refresh         = '0';
+			$ranked_last_date_retrieval     = '';
+			$competitor_last_date_retrieval = '';
+			$suggested_last_date_retrieval  = '';
+			$done_ranked_analysis           = '0';
 
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
 				if ( wtai_current_user_can( 'writeai_keywords' ) ) {
@@ -286,6 +290,8 @@ class WTAI_Product_Keyword extends WTAI_Init {
 						$language_code = wtai_get_location_code();
 					}
 
+					$product_name = get_the_title( $product_id );
+
 					$sort_filter_data        = wtai_get_keyword_analysis_sort_filter( $product_id, 'suggested' );
 					$sort_type_selected      = isset( $sort_filter_data['sort_type'] ) ? $sort_filter_data['sort_type'] : 'relevance';
 					$sort_direction_selected = isset( $sort_filter_data['sort_direction'] ) ? $sort_filter_data['sort_direction'] : 'asc';
@@ -308,6 +314,9 @@ class WTAI_Product_Keyword extends WTAI_Init {
 					$global_rule_fields       = apply_filters( 'wtai_global_rule_fields', array() );
 					$max_manual_keyword_count = isset( $global_rule_fields['maxSuggestedKeywords'] ) ? $global_rule_fields['maxSuggestedKeywords'] : WTAI_MAX_MANUAL_KEYWORD;
 					$max_keyword_count        = isset( $global_rule_fields['maxKeywords'] ) ? $global_rule_fields['maxKeywords'] : WTAI_MAX_KEYWORD;
+					$max_keyword_char_length  = $global_rule_fields['maxKeywordLength'];
+
+					$product_name_shortened = trim( substr( $product_name, 0, $max_keyword_char_length ) );
 
 					if ( $keywords ) {
 						$fields['targetKeywords'] = $keywords;
@@ -407,7 +416,18 @@ class WTAI_Product_Keyword extends WTAI_Init {
 						$keyword_ideas_values = array();
 						if ( is_array( $api_result['result'] ) && ! empty( $api_result['result'] ) ) {
 							foreach ( $api_result['result'] as $result ) {
-								$keyword_ideas_values[] = $result;
+								$skip_idea = false;
+								if ( strtolower( $result['keyword'] ) === strtolower( $product_name ) ) {
+									$skip_idea = true;
+								}
+
+								if ( strtolower( $result['keyword'] ) === strtolower( $product_name_shortened ) ) {
+									$skip_idea = true;
+								}
+
+								if ( ! $skip_idea ) {
+									$keyword_ideas_values[] = $result;
+								}
 							}
 						}
 
@@ -468,6 +488,58 @@ class WTAI_Product_Keyword extends WTAI_Init {
 						if ( $detailed_result && isset( $detailed_result['api_result'] ) && isset( $detailed_result['api_result']['result'] ) ) {
 							$show_suggested_refresh = '1';
 						}
+
+						if ( $detailed_result && isset( $detailed_result['api_result'] ) && isset( $detailed_result['api_result']['ranked'] ) && isset( $detailed_result['api_result']['ranked']['date'] ) ) {
+							$ranked_last_date_retrieval_api       = $detailed_result['api_result']['ranked']['date'];
+							$ranked_last_date_retrieval_timestamp = strtotime( get_date_from_gmt( $ranked_last_date_retrieval_api, 'Y-m-d H:i:s' ) );
+							$ranked_last_date_retrieval           = sprintf(
+								/* translators: %1$s: date, %2$s: time */
+								__( '%1$s at %2$s' ),
+								date_i18n( get_option( 'date_format' ), $ranked_last_date_retrieval_timestamp ),
+								date_i18n( get_option( 'time_format' ), $ranked_last_date_retrieval_timestamp )
+							);
+
+							$done_ranked_analysis = '1';
+						}
+
+						if ( $detailed_result && isset( $detailed_result['api_result'] ) && isset( $detailed_result['api_result']['competitor_keywords'] ) && isset( $detailed_result['api_result']['competitor_keywords']['date'] ) ) {
+							$competitor_last_date_retrieval_api       = $detailed_result['api_result']['competitor_keywords']['date'];
+							$competitor_last_date_retrieval_timestamp = strtotime( get_date_from_gmt( $competitor_last_date_retrieval_api, 'Y-m-d H:i:s' ) );
+							$competitor_last_date_retrieval           = sprintf(
+								/* translators: %1$s: date, %2$s: time */
+								__( '%1$s at %2$s' ),
+								date_i18n( get_option( 'date_format' ), $competitor_last_date_retrieval_timestamp ),
+								date_i18n( get_option( 'time_format' ), $competitor_last_date_retrieval_timestamp )
+							);
+						}
+
+						if ( $detailed_result && isset( $detailed_result['api_result'] ) && isset( $detailed_result['api_result']['keywords_date'] ) ) {
+							$suggested_last_date_retrieval_api       = $detailed_result['api_result']['keywords_date'];
+							$suggested_last_date_retrieval_timestamp = strtotime( get_date_from_gmt( $suggested_last_date_retrieval_api, 'Y-m-d H:i:s' ) );
+							$suggested_last_date_retrieval           = sprintf(
+								/* translators: %1$s: date, %2$s: time */
+								__( '%1$s at %2$s' ),
+								date_i18n( get_option( 'date_format' ), $suggested_last_date_retrieval_timestamp ),
+								date_i18n( get_option( 'time_format' ), $suggested_last_date_retrieval_timestamp )
+							);
+						}
+					}
+
+					if ( 0 === intval( $done_ranked_analysis ) ) {
+						$ranked_keywords_api_detailed_result = $ranked_keywords_api_result['detailed_result'];
+
+						if ( $ranked_keywords_api_detailed_result && isset( $ranked_keywords_api_detailed_result['api_result'] ) && isset( $ranked_keywords_api_detailed_result['api_result']['date'] ) ) {
+							$ranked_last_date_retrieval_api       = $ranked_keywords_api_detailed_result['api_result']['date'];
+							$ranked_last_date_retrieval_timestamp = strtotime( get_date_from_gmt( $ranked_last_date_retrieval_api, 'Y-m-d H:i:s' ) );
+							$ranked_last_date_retrieval           = sprintf(
+								/* translators: %1$s: date, %2$s: time */
+								__( '%1$s at %2$s' ),
+								date_i18n( get_option( 'date_format' ), $ranked_last_date_retrieval_timestamp ),
+								date_i18n( get_option( 'time_format' ), $ranked_last_date_retrieval_timestamp )
+							);
+
+							$done_ranked_analysis = '1';
+						}
 					}
 
 					// Lets call /ranked to double check if we have ranked keywords.
@@ -522,37 +594,47 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$is_premium             = $is_premium ? '1' : '0';
 			$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
 
+			$done_analysis = '0';
+			if ( $show_competitor_refresh || $show_suggested_refresh ) {
+				$done_analysis = '1';
+			}
+
 			$output = array(
 				'message'                => $message,
 				'access'                 => $access,
 				'error'                  => $error,
 				'available_credit_label' => $available_credit_label,
 				'result'                 => array(
-					'language_code'              => $language_code,
-					'keywords'                   => $keywords,
-					'keyword_ideas'              => $keyword_ideas_values,
-					'keyword_statistic_values'   => $keyword_statistic_values,
-					'result_count'               => $result_count,
-					'total_pages'                => $total_pages,
-					'stale'                      => $stale,
-					'result_location'            => $result_location,
-					'is_premium'                 => $is_premium,
-					'detailed_result'            => $detailed_result,
-					'selected_keywords_html'     => $selected_keywords_html,
-					'ranked_keywords_html'       => $ranked_keywords_html,
-					'ranked_keywords'            => $ranked_keywords,
-					'competitor_keywords_html'   => $competitor_keywords_html,
-					'competitor_keywords'        => $competitor_keywords,
-					'manual_keywords'            => $manual_keywords,
-					'manual_keywords_html'       => $manual_keywords_html,
-					'suggested_keywords_html'    => $suggested_keywords_html,
-					'display_selected_keywords'  => $display_selected_keywords,
-					'display_manual_keywords'    => $display_manual_keywords,
-					'analysis_request_id'        => $analysis_request_id,
-					'display_suggested_keywords' => $display_suggested_keywords,
-					'ranked_keywords_api_result' => $ranked_keywords_api_result,
-					'show_competitor_refresh'    => $show_competitor_refresh,
-					'show_suggested_refresh'     => $show_suggested_refresh,
+					'language_code'                  => $language_code,
+					'keywords'                       => $keywords,
+					'keyword_ideas'                  => $keyword_ideas_values,
+					'keyword_statistic_values'       => $keyword_statistic_values,
+					'result_count'                   => $result_count,
+					'total_pages'                    => $total_pages,
+					'stale'                          => $stale,
+					'result_location'                => $result_location,
+					'is_premium'                     => $is_premium,
+					'detailed_result'                => $detailed_result,
+					'selected_keywords_html'         => $selected_keywords_html,
+					'ranked_keywords_html'           => $ranked_keywords_html,
+					'ranked_keywords'                => $ranked_keywords,
+					'competitor_keywords_html'       => $competitor_keywords_html,
+					'competitor_keywords'            => $competitor_keywords,
+					'manual_keywords'                => $manual_keywords,
+					'manual_keywords_html'           => $manual_keywords_html,
+					'suggested_keywords_html'        => $suggested_keywords_html,
+					'display_selected_keywords'      => $display_selected_keywords,
+					'display_manual_keywords'        => $display_manual_keywords,
+					'analysis_request_id'            => $analysis_request_id,
+					'display_suggested_keywords'     => $display_suggested_keywords,
+					'ranked_keywords_api_result'     => $ranked_keywords_api_result,
+					'show_competitor_refresh'        => $show_competitor_refresh,
+					'show_suggested_refresh'         => $show_suggested_refresh,
+					'done_ranked_analysis'           => $done_ranked_analysis, // Done domain analysis.
+					'done_analysis'                  => $done_analysis, // Done product start ai analysis.
+					'ranked_last_date_retrieval'     => $ranked_last_date_retrieval,
+					'competitor_last_date_retrieval' => $competitor_last_date_retrieval,
+					'suggested_last_date_retrieval'  => $suggested_last_date_retrieval,
 				),
 			);
 
@@ -1009,26 +1091,30 @@ class WTAI_Product_Keyword extends WTAI_Init {
 		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
 		$results = array();
 		if ( $is_ajax ) {
-			$access                    = 0;
-			$result_location           = 0;
-			$error                     = '';
-			$refresh                   = false;
-			$keyword_ideas_values      = array();
-			$keyword_statistic_values  = array();
-			$message                   = '';
-			$keywords_detailed_result  = array();
-			$saved_keywords            = array();
-			$ranked_keywords           = array();
-			$competitor_keywords       = array();
-			$selected_keywords_html    = '';
-			$ranked_keywords_html      = '';
-			$competitor_keywords_html  = '';
-			$manual_keywords_html      = '';
-			$status_code               = '';
-			$suggested_keywords_html   = '';
-			$display_selected_keywords = '0';
-			$display_manual_keywords   = '0';
-			$analysis_request_id       = '';
+			$access                         = 0;
+			$result_location                = 0;
+			$error                          = '';
+			$refresh                        = false;
+			$keyword_ideas_values           = array();
+			$keyword_statistic_values       = array();
+			$message                        = '';
+			$keywords_detailed_result       = array();
+			$saved_keywords                 = array();
+			$ranked_keywords                = array();
+			$competitor_keywords            = array();
+			$selected_keywords_html         = '';
+			$ranked_keywords_html           = '';
+			$competitor_keywords_html       = '';
+			$manual_keywords_html           = '';
+			$status_code                    = '';
+			$suggested_keywords_html        = '';
+			$display_selected_keywords      = '0';
+			$display_manual_keywords        = '0';
+			$analysis_request_id            = '';
+			$ranked_last_date_retrieval     = '';
+			$competitor_last_date_retrieval = '';
+			$suggested_last_date_retrieval  = '';
+			$done_ranked_analysis           = '0';
 
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
 				if ( wtai_current_user_can( 'writeai_keywords' ) ) {
@@ -1110,6 +1196,41 @@ class WTAI_Product_Keyword extends WTAI_Init {
 								$keyword_ideas_values = $results['result'];
 							}
 
+							if ( isset( $results['ranked'] ) && isset( $results['ranked']['date'] ) ) {
+								$ranked_last_date_retrieval_api       = $results['ranked']['date'];
+								$ranked_last_date_retrieval_timestamp = strtotime( get_date_from_gmt( $ranked_last_date_retrieval_api, 'Y-m-d H:i:s' ) );
+								$ranked_last_date_retrieval           = sprintf(
+									/* translators: %1$s: date, %2$s: time */
+									__( '%1$s at %2$s' ),
+									date_i18n( get_option( 'date_format' ), $ranked_last_date_retrieval_timestamp ),
+									date_i18n( get_option( 'time_format' ), $ranked_last_date_retrieval_timestamp )
+								);
+
+								$done_ranked_analysis = '1';
+							}
+
+							if ( isset( $results['competitor_keywords'] ) && isset( $results['competitor_keywords']['date'] ) ) {
+								$competitor_last_date_retrieval_api       = $results['competitor_keywords']['date'];
+								$competitor_last_date_retrieval_timestamp = strtotime( get_date_from_gmt( $competitor_last_date_retrieval_api, 'Y-m-d H:i:s' ) );
+								$competitor_last_date_retrieval           = sprintf(
+									/* translators: %1$s: date, %2$s: time */
+									__( '%1$s at %2$s' ),
+									date_i18n( get_option( 'date_format' ), $competitor_last_date_retrieval_timestamp ),
+									date_i18n( get_option( 'time_format' ), $competitor_last_date_retrieval_timestamp )
+								);
+							}
+
+							if ( isset( $results['keywords_date'] ) ) {
+								$suggested_last_date_retrieval_api       = $results['keywords_date'];
+								$suggested_last_date_retrieval_timestamp = strtotime( get_date_from_gmt( $suggested_last_date_retrieval_api, 'Y-m-d H:i:s' ) );
+								$suggested_last_date_retrieval           = sprintf(
+									/* translators: %1$s: date, %2$s: time */
+									__( '%1$s at %2$s' ),
+									date_i18n( get_option( 'date_format' ), $suggested_last_date_retrieval_timestamp ),
+									date_i18n( get_option( 'time_format' ), $suggested_last_date_retrieval_timestamp )
+								);
+							}
+
 							// Get html for keyword ideas section.
 							$selected_keywords_html = wtai_get_selected_keyword_html( $product_id, $keywords, $keywords_detailed_result, $ranked_keywords, $competitor_keywords );
 							if ( $keywords ) {
@@ -1178,28 +1299,35 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$is_premium             = $is_premium ? '1' : '0';
 			$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
 
+			$done_analysis = '1';
+
 			$output = array(
 				'message'                => $message,
 				'access'                 => $access,
 				'error'                  => $error,
 				'available_credit_label' => $available_credit_label,
 				'result'                 => array(
-					'status_code'               => $status_code,
-					'language_code'             => $language_code,
-					'keywords'                  => $keywords,
-					'keyword_ideas'             => $keyword_ideas_values,
-					'is_premium'                => $is_premium,
-					'detailed_result'           => $results,
-					'selected_keywords_html'    => $selected_keywords_html,
-					'ranked_keywords_html'      => $ranked_keywords_html,
-					'ranked_keywords'           => $ranked_keywords,
-					'competitor_keywords_html'  => $competitor_keywords_html,
-					'competitor_keywords'       => $competitor_keywords,
-					'manual_keywords'           => $manual_keywords,
-					'manual_keywords_html'      => $manual_keywords_html,
-					'suggested_keywords_html'   => $suggested_keywords_html,
-					'display_selected_keywords' => $display_selected_keywords,
-					'analysis_request_id'       => $analysis_request_id,
+					'status_code'                    => $status_code,
+					'language_code'                  => $language_code,
+					'keywords'                       => $keywords,
+					'keyword_ideas'                  => $keyword_ideas_values,
+					'is_premium'                     => $is_premium,
+					'detailed_result'                => $results,
+					'selected_keywords_html'         => $selected_keywords_html,
+					'ranked_keywords_html'           => $ranked_keywords_html,
+					'ranked_keywords'                => $ranked_keywords,
+					'competitor_keywords_html'       => $competitor_keywords_html,
+					'competitor_keywords'            => $competitor_keywords,
+					'manual_keywords'                => $manual_keywords,
+					'manual_keywords_html'           => $manual_keywords_html,
+					'suggested_keywords_html'        => $suggested_keywords_html,
+					'display_selected_keywords'      => $display_selected_keywords,
+					'analysis_request_id'            => $analysis_request_id,
+					'done_ranked_analysis'           => $done_ranked_analysis, // Done domain analysis.
+					'done_analysis'                  => $done_analysis, // Done product start ai analysis.
+					'ranked_last_date_retrieval'     => $ranked_last_date_retrieval,
+					'competitor_last_date_retrieval' => $competitor_last_date_retrieval,
+					'suggested_last_date_retrieval'  => $suggested_last_date_retrieval,
 				),
 			);
 

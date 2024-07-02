@@ -168,7 +168,9 @@ if ( $keyword_ideas_sorting ) {
 
 						<div class="wta-keyword-analysis-api-loader" ></div>
 						<div class="wta-keyword-analysis-api-data hidden" ></div>
-						<div class="wta-keyword-analysis-empty-label hidden" ><?php echo wp_kses_post( __( 'Keywords to be included in your text', 'writetext-ai' ) ); ?></div>
+						<div class="wta-keyword-analysis-empty-label hidden" >
+							<?php echo wp_kses_post( __( 'Keywords you select to be included in your text will be displayed here. To start, click the + sign for the keyword you want to add from the sections below or manually type your desired target keyword in the “Your own keywords” section.', 'writetext-ai' ) ); ?>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -253,7 +255,9 @@ if ( $keyword_ideas_sorting ) {
 
 						<div class="wta-keyword-analysis-api-loader" ></div>
 						<div class="wta-keyword-analysis-api-data hidden" ></div>
-						<div class="wta-keyword-analysis-empty-label hidden" ><?php echo wp_kses_post( __( 'Click the "Start AI-powered keyword analysis" button to get started.', 'writetext-ai' ) ); ?></div>
+						<div class="wta-keyword-analysis-empty-label hidden" >
+							<?php echo wp_kses_post( __( 'Click the “Start AI-powered keyword analysis” button to get started. If there are no keywords you are currently ranking for or selected keywords to be included in your text, WriteText.ai will search for possible competitors you may have based on your product name.', 'writetext-ai' ) ); ?>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -271,7 +275,8 @@ if ( $keyword_ideas_sorting ) {
 									<span class="icon-tooltip dashicons dashicons-editor-help"></span>
 									<div class="tooltiptext"><div class="tooltip__arrow"></div>
 										<?php
-										echo wp_kses_post( __( 'If you want to know the search volume and difficulty data for a certain keyword, type it here. You can also manually add a keyword to be included in your text by typing it here and clicking the + sign.', 'writetext-ai' ) );
+										echo '<p>' . wp_kses_post( __( 'If you want to know the search volume and difficulty data for a certain keyword, manually type it here and click “Start AI-powered keyword analysis” at the top to retrieve data.', 'writetext-ai' ) ) . '</p>';
+										echo '<p>' . wp_kses_post( __( 'You can also manually add a keyword to be included in your text by typing it here and clicking the + sign.', 'writetext-ai' ) ) . '</p>';
 										?>
 									</div>	
 								</div>
@@ -304,7 +309,7 @@ if ( $keyword_ideas_sorting ) {
 											<span class="wta-keyword-input-label-subtext" >
 												<?php
 												/* translators: %s: Max keyword length */
-												echo wp_kses_post( sprintf( __( 'Enter up to %s keywords. Press <ENTER> or use a comma to separate each keyword.', 'writetext-ai' ), $max_manual_keyword_count ) );
+												echo wp_kses_post( sprintf( __( 'Enter up to %s keywords. Press [ENTER] or use a comma to separate each keyword.', 'writetext-ai' ), $max_manual_keyword_count ) );
 												?>
 											</span>
 										</div>
@@ -367,10 +372,12 @@ if ( $keyword_ideas_sorting ) {
 							</div>
 							<div class="wta-keyword-analysis-api-loader" ></div>
 							<div class="wta-keyword-analysis-api-data hidden" ></div>
-							<div class="wta-keyword-analysis-empty-label hidden" ><?php echo wp_kses_post( __( 'Click the “Start AI-powered keyword analysis” button to get started.', 'writetext-ai' ) ); ?></div>							
+							<div class="wta-keyword-analysis-empty-label hidden" >
+								<?php echo wp_kses_post( __( 'Click the “Start AI-powered keyword analysis” button to get data for your manually typed keywords (keyword ideas, search volume, and difficulty).', 'writetext-ai' ) ); ?>
+							</div>							
 
-								<input type="hidden" id="keyword-ideas-filter-sort-triggered" value="0" />
-								<input type="hidden" id="keyword-ideas-last-sort-selected" value="<?php echo $keyword_ideas_sorting ? implode( ':', wp_kses_post( $keyword_ideas_sorting ) ) : ''; ?>" />
+							<input type="hidden" id="keyword-ideas-filter-sort-triggered" value="0" />
+							<input type="hidden" id="keyword-ideas-last-sort-selected" value="<?php echo $keyword_ideas_sorting ? implode( ':', wp_kses_post( $keyword_ideas_sorting ) ) : ''; ?>" />
 						</div>
 					</div>
 				</div>

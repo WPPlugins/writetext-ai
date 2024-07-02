@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.30.3] - 2024-07-02
+
+### Changed
+
+- Various placeholder and help text updates for the keyword analysis feature.
+- Hide the keyword that is the same as the product name in the suggested ideas section.
+
+### Fixed
+
+- Fix the issue where the error message does not display when a stale error message is shown and a keyword that is the same as the product name is added.
+
 ## [1.30.2] - 2024-07-01
 
 ### Changed

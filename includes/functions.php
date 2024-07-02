@@ -4190,6 +4190,8 @@ function wtai_kses_allowed_html() {
 			'data-platform' => array(),
 			'name'          => array(),
 		),
+		'ENTER'    => array(),
+		'enter'    => array(),
 	);
 
 	return $allowed_tags;

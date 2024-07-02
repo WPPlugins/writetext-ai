@@ -167,8 +167,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			} else {
 				$web_token = apply_filters( 'wtai_web_token', '' );
 
-				$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
-				$max_keyword_count  = isset( $global_rule_fields['maxKeywords'] ) ? $global_rule_fields['maxKeywords'] : WTAI_MAX_KEYWORD;
+				$global_rule_fields       = apply_filters( 'wtai_global_rule_fields', array() );
+				$max_keyword_count        = isset( $global_rule_fields['maxKeywords'] ) ? $global_rule_fields['maxKeywords'] : WTAI_MAX_KEYWORD;
+				$max_manual_keyword_count = isset( $global_rule_fields['maxSuggestedKeywords'] ) ? $global_rule_fields['maxSuggestedKeywords'] : WTAI_MAX_MANUAL_KEYWORD;
 
 				wp_deregister_script( 'autosave' );
 				wp_enqueue_editor();
@@ -300,7 +301,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						'tinymcelinktext4'                 => __( 'Link text', 'writetext-ai' ),
 						'tinymcelinktext5'                 => __( 'Link URL', 'writetext-ai' ),
 						'tinymcelinktext6'                 => __( 'Open link in new window', 'writetext-ai' ),
-						'keyword_ideas_stale_msg'          => __( "Keyword data are refreshed at the start of every month. The data you're seeing might have changed since you last requested it. Click Get data to refresh your keyword data.", 'writetext-ai' ),
+						'keyword_ideas_stale_msg'          => __( 'Keyword data are refreshed at the start of every month. The data you’re seeing might have changed since you last requested it. Click the “Start AI-powered keyword analysis” button to refresh data.', 'writetext-ai' ),
 						'current_user_id'                  => $current_user_id,
 						'generate_temp_html'               => $loader_html_temp_markup['generate_temp_html'],
 						'transfer_temp_html'               => $loader_html_temp_markup['transfer_temp_html'],
@@ -370,6 +371,14 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						'keywordPlusTooltip'               => __( 'Add as target keyword', 'writetext-ai' ),
 						'keywordMinusTooltip'              => __( 'Remove as target keyword', 'writetext-ai' ),
 						'keywordTrashTooltip'              => __( 'Delete keyword', 'writetext-ai' ),
+						'emptyRankMessage'                 => __( 'Click the "Start AI-powered keyword analysis" button to get started.', 'writetext-ai' ),
+						/* translators: %s: formatted date and time */
+						'emptyRankMessageWithAnalysis'     => __( 'This page is not ranking for any keywords as of %s. <br><br>You may click the "Start AI-powered keyword analysis" button to refresh ranking data for the whole domain. We recommend doing this after a month has passed since your last request — any less than that may not return any significant results.', 'writetext-ai' ),
+						'emptyCompetitorMessage'           => __( 'Click the “Start AI-powered keyword analysis” button to get started. If there are no keywords you are currently ranking for or selected keywords to be included in your text, WriteText.ai will search for possible competitors you may have based on your product name.', 'writetext-ai' ),
+						/* translators: %s: formatted date and time */
+						'emptyCompetitorMessageWithAnalysis' => __( 'No competitor keywords found as of %s. <br><br>Select or manually type other keywords and try again.', 'writetext-ai' ),
+						'emptySuggestedMessage'            => __( 'Click the “Start AI-powered keyword analysis” button to get data for your manually typed keywords (keyword ideas, search volume, and difficulty).', 'writetext-ai' ),
+						'emptySuggestedMessageWithAnalysis' => __( 'No keyword data received. Check for misspellings in your keyword(s) or use a different keyword and try again.', 'writetext-ai' ),
 					)
 				);
 

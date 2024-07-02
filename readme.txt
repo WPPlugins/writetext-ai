@@ -4,14 +4,14 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.5.2
-Stable tag: 1.30.2
+Stable tag: 1.30.3
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 WC requires at least: 7.0.0
 
 Copyright © 1902 Software
-WriteText.ai lets you generate product descriptions right inside WordPress. No more import-export for your AI-generated text.
+WriteText.ai lets you generate product descriptions right inside WordPress. No more import-export for your generated text.
 
 == Description ==
 
@@ -156,6 +156,12 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.30.3 2024-07-02 =
+
+* Update - Various placeholder and help text updates for the keyword analysis feature.
+* Update - Hide the keyword that is the same as the product name in the suggested ideas section.
+* Fix - Fix the issue where the error message does not display when a stale error message is shown and a keyword that is the same as the product name is added.
 
 = 1.30.2 2024-07-01 =
 
@@ -575,6 +581,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.30.2 =
+= 1.30.3 =
 
 Please upgrade, to ensure all plugin features works as expected.

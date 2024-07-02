@@ -8808,6 +8808,8 @@ $(document).on('click', '.cwe-action-button', function(e){
                     if( !$('.wta-keyword .error-msg').length ) {
                         $(divAlert).appendTo('.wta-keyword');
                     } else {
+                        $('.wta-keyword .error-msg').remove();
+                        $(divAlert).appendTo('.wta-keyword');
                         $('.wta-keyword .error-msg').fadeIn();
                     }
 
@@ -8826,6 +8828,8 @@ $(document).on('click', '.cwe-action-button', function(e){
                 if( !$('.wta-keyword .error-msg').length ) {
                     $(divAlert).appendTo('.wta-keyword');
                 } else {
+                    $('.wta-keyword .error-msg').remove();
+                    $(divAlert).appendTo('.wta-keyword');
                     $('.wta-keyword .error-msg').fadeIn();
                 }
 
@@ -16318,6 +16322,14 @@ $(document).on('click', '.cwe-action-button', function(e){
                 keyword_analysis_filter( table_parent_rank, 'no' );
 
             } else {
+                var empty_rank_message = WTAI_OBJ.emptyRankMessage;
+                if ( data.result['done_ranked_analysis'] == '1' ) {
+                    empty_rank_message = WTAI_OBJ.emptyRankMessageWithAnalysis;
+                    empty_rank_message = empty_rank_message.replace("%s", data.result['ranked_last_date_retrieval']);
+                }
+
+                $('.wta-keyword-analysis-content-wrap.current-rank-keywords .wta-keyword-analysis-empty-label').html( empty_rank_message );
+
                 $('.wta-keyword-analysis-content-wrap.current-rank-keywords .wta-keyword-analysis-empty-label').removeClass('hidden');
                 $('.wta-keyword-analysis-content-wrap.current-rank-keywords .wta-keyword-analysis-api-data').html('');
                 $('.wta-keyword-analysis-content-wrap.current-rank-keywords .wta-keyword-analysis-api-data').addClass('hidden');
@@ -16345,10 +16357,24 @@ $(document).on('click', '.cwe-action-button', function(e){
                 var table_parent_competitor = $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-api-data .wtai-keyword-table');
                 keyword_analysis_filter( table_parent_competitor, 'no' );
             } else {
+                var empty_competitor_message = WTAI_OBJ.emptyCompetitorMessage;
+                if ( data.result['done_analysis'] == '1' ) {
+                    empty_competitor_message = WTAI_OBJ.emptyCompetitorMessageWithAnalysis;
+                    empty_competitor_message = empty_competitor_message.replace("%s", data.result['competitor_last_date_retrieval']);
+                }
+
+                $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-empty-label').html( empty_competitor_message );
+
                 $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-empty-label').removeClass('hidden');
                 $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-api-data').html('');
                 $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-api-data').addClass('hidden');
-                $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
+
+                if( data.result['show_competitor_refresh'] == '1' ) {
+                    $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+                }
+                else{
+                    $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
+                }
             }
         }
 
@@ -16369,7 +16395,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                         $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
                     }
                 }
-                else{
+                else{                    
                     $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-empty-label').removeClass('hidden');
                     $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-api-data').addClass('hidden');
                     $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
@@ -16404,12 +16430,34 @@ $(document).on('click', '.cwe-action-button', function(e){
                     show_or_hide_suggested_ideas();
                 }
                 else{
+                    var empty_suggested_message = WTAI_OBJ.emptySuggestedMessage;
+                    if ( data.result['done_analysis'] == '1' ) {
+                        empty_suggested_message = WTAI_OBJ.emptySuggestedMessageWithAnalysis;
+                        empty_suggested_message = empty_suggested_message.replace("%s", data.result['suggested_last_date_retrieval']);
+                    }
+
+                    $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').html( empty_suggested_message );
+
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').removeClass('hidden');
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').show();
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-api-data').addClass('hidden');
-                    $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
+
+                    if( data.result['show_suggested_refresh'] == '1' ) {
+                        $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+                    }
+                    else{
+                        $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
+                    }
                 }
             } else {
+                var empty_suggested_message = WTAI_OBJ.emptySuggestedMessage;
+                if ( data.result['done_analysis'] == '1' ) {
+                    empty_suggested_message = WTAI_OBJ.emptySuggestedMessageWithAnalysis;
+                    empty_suggested_message = empty_suggested_message.replace("%s", data.result['suggested_last_date_retrieval']);
+                }
+
+                $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').html( empty_suggested_message );
+                
                 $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').removeClass('hidden');
                 $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').show();
                 $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-api-data').html('');
