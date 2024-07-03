@@ -133,7 +133,8 @@ if ( $keyword_ideas_sorting ) {
 								<span class="icon-tooltip dashicons dashicons-editor-help"></span>
 								<div class="tooltiptext"><div class="tooltip__arrow"></div>
 									<?php
-									echo wp_kses_post( __( 'If you have selected any, WriteText.ai will retrieve the SERP data for each keyword (which you can preview upon clicking the keyword) along with intent, search volume, and difficulty.', 'writetext-ai' ) );
+									echo '<p>' . wp_kses_post( __( 'If you have selected any, WriteText.ai will retrieve the SERP data for each keyword (which you can preview upon clicking the keyword) along with intent, search volume, and difficulty.', 'writetext-ai' ) ) . '</p>';
+									do_action( 'wtai_render_intent_tooltip' );
 									?>
 								</div>	
 							</div>
@@ -169,7 +170,7 @@ if ( $keyword_ideas_sorting ) {
 						<div class="wta-keyword-analysis-api-loader" ></div>
 						<div class="wta-keyword-analysis-api-data hidden" ></div>
 						<div class="wta-keyword-analysis-empty-label hidden" >
-							<?php echo wp_kses_post( __( 'Keywords you select to be included in your text will be displayed here. To start, click the + sign for the keyword you want to add from the sections below or manually type your desired target keyword in the “Your own keywords” section.', 'writetext-ai' ) ); ?>
+							<?php echo wp_kses_post( __( 'Keywords you select to be included in your text will be displayed here.', 'writetext-ai' ) ); ?>
 						</div>
 					</div>
 				</div>
@@ -182,12 +183,13 @@ if ( $keyword_ideas_sorting ) {
 					<div class="wta-keyword-analysis-content-header" >
 						<div class="wta-keyword-analysis-content-title has-toggle" >
 							<span class="wta-keyword-title-icon star" ></span>
-							<span class="wta-keyword-title-label" ><?php echo wp_kses_post( __( "Keywords you're currently ranking on", 'writetext-ai' ) ); ?></span>
+							<span class="wta-keyword-title-label" ><?php echo wp_kses_post( __( "Keywords you're currently ranking for", 'writetext-ai' ) ); ?></span>
 							<div class="wta-keyword-tooltip tooltip">
 								<span class="icon-tooltip dashicons dashicons-editor-help"></span>
 								<div class="tooltiptext"><div class="tooltip__arrow"></div>
 									<?php
-									echo wp_kses_post( __( 'If it’s the first time you’re doing an AI-powered keyword analysis on the site, WriteText.ai will retrieve ranking data for the whole domain (i.e., this page and your other product pages). If your page is ranking on any keyword/s, they will show here along with data on intent, search volume, and difficulty. Click the + sign to select a keyword to be included in your text.', 'writetext-ai' ) );
+									echo '<p>' . wp_kses_post( __( ' If it’s the first time you’re doing an AI-powered keyword analysis on the site, WriteText.ai will retrieve ranking data for the whole domain (i.e., this page and your other product pages). If your page is ranking for any keyword/s, they will show here along with data on intent, search volume, and difficulty.', 'writetext-ai' ) ) . '</p>';
+									do_action( 'wtai_render_intent_tooltip' );
 									?>
 								</div>	
 							</div>
@@ -215,12 +217,13 @@ if ( $keyword_ideas_sorting ) {
 					<div class="wta-keyword-analysis-content-header" >
 						<div class="wta-keyword-analysis-content-title has-toggle" >
 							<span class="wta-keyword-title-icon rank" ></span>
-							<span class="wta-keyword-title-label" ><?php echo wp_kses_post( __( 'Keywords your competitors are ranking on', 'writetext-ai' ) ); ?></span>
+							<span class="wta-keyword-title-label" ><?php echo wp_kses_post( __( 'Keywords your competitors are ranking for', 'writetext-ai' ) ); ?></span>
 							<div class="wta-keyword-tooltip tooltip">
 								<span class="icon-tooltip dashicons dashicons-editor-help"></span>
 								<div class="tooltiptext"><div class="tooltip__arrow"></div>
 									<?php
-									echo wp_kses_post( __( 'Competitors are pages that are ranking on either the same keywords you’re currently ranking on or the keywords you selected to be included in your text. You can check which competitors are ranking for which keyword by clicking on the keyword. The keywords shown in this section are ones that your competing pages are ranking on but this product page is not. Data on search volume, intent, and difficulty are also displayed here. Click the + sign to select a keyword to be included in your text.', 'writetext-ai' ) );
+									echo '<p>' . wp_kses_post( __( 'Competitors are pages that are ranking for either the same keywords you’re currently ranking for or the keywords you selected to be included in your text. You can check which competitors are ranking for which keyword by clicking on the keyword. The keywords shown in this section are ones that your competing pages are ranking for but this product page is not. Data on search volume, intent, and difficulty are also displayed here.', 'writetext-ai' ) ) . '</p>';
+									do_action( 'wtai_render_intent_tooltip' );
 									?>
 								</div>	
 							</div>
@@ -338,7 +341,7 @@ if ( $keyword_ideas_sorting ) {
 									<span class="icon-tooltip dashicons dashicons-editor-help"></span>
 									<div class="tooltiptext"><div class="tooltip__arrow"></div>
 										<?php
-										echo wp_kses_post( __( 'Keyword ideas based on the keywords you selected to be included in the text or your own manually-added keywords. Click the + sign to select a keyword to be included in your text.', 'writetext-ai' ) );
+										echo wp_kses_post( __( 'Keyword ideas based on the keywords you selected to be included in the text or your own manually-added keywords.', 'writetext-ai' ) );
 										?>
 									</div>	
 								</div>

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $serp_header_title = '';
 if ( 'ranked' === $keyword_type ) {
-	$serp_header_title = __( 'SERP Overview', 'writetext-ai' );
+	$serp_header_title = __( 'Search Engine Results Page (SERP) Overview', 'writetext-ai' );
 } elseif ( 'competitor' === $keyword_type ) {
 	$serp_header_title = __( 'Competitors', 'writetext-ai' );
 }
@@ -41,19 +41,23 @@ foreach ( $serp_infos as $serp_info ) {
 				<?php
 				if ( $serp_header_title ) {
 					?>
-					<div class="wtai-keyword-serp-header-title"><?php echo wp_kses_post( $serp_header_title ); ?></div>
-					<?php
-				}
-				if ( $serp_date ) {
-					$serp_date_timestamp = strtotime( get_date_from_gmt( $serp_date, 'Y-m-d H:i:s' ) );
-					$serp_date_formatted = sprintf(
-						/* translators: %1$s: date, %2$s: time */
-						__( '%1$s at %2$s' ),
-						date_i18n( get_option( 'date_format' ), $serp_date_timestamp ),
-						date_i18n( get_option( 'time_format' ), $serp_date_timestamp )
-					);
-					?>
-					<div class="wtai-keyword-serp-date"><?php echo wp_kses_post( __( 'SERP data as of ', 'writetext-ai' ) . $serp_date_formatted ); ?></div>
+					<div class="wtai-keyword-serp-header-title">
+						<?php echo wp_kses_post( $serp_header_title ); ?>
+						<?php
+						if ( $serp_date ) {
+							$serp_date_timestamp = strtotime( get_date_from_gmt( $serp_date, 'Y-m-d H:i:s' ) );
+							$serp_date_formatted = sprintf(
+								/* translators: %1$s: date, %2$s: time */
+								__( '%1$s at %2$s' ),
+								date_i18n( get_option( 'date_format' ), $serp_date_timestamp ),
+								date_i18n( get_option( 'time_format' ), $serp_date_timestamp )
+							);
+							?>
+							<div class="wtai-keyword-serp-date"><?php echo wp_kses_post( __( 'SERP data as of ', 'writetext-ai' ) . $serp_date_formatted ); ?></div>
+							<?php
+						}
+						?>
+					</div>
 					<?php
 				}
 				?>

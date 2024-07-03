@@ -241,7 +241,7 @@ $max_other_details_length = isset( $global_rule_fields['maxOtherDetailsLength'] 
 		<label class="dont_show_bulk_generate_popup_label" for="wtai-use-ranking-keywords">
 			<input type="checkbox" name="wtai-use-ranking-keywords" id="wtai-use-ranking-keywords" value="1"  />
 			<?php
-				echo wp_kses_post( __( "Use keywords you're currently ranking on", 'writetext-ai' ) );
+				echo wp_kses_post( __( "Use keywords you're currently ranking for", 'writetext-ai' ) );
 			?>
 		</label>
 

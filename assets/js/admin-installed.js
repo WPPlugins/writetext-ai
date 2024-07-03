@@ -17543,7 +17543,21 @@ $(document).on('click', '.cwe-action-button', function(e){
                 parent.find('.wta-keyword-analysis-toggle').trigger('click');
             }
 
+            if( isNaN( progress ) ){
+                progress = 0;
+            }
+
+            if( isNaN( max_progress ) ){
+                if( refresh_type == 'selected-keywords' || refresh_type == 'competitor-keywords' ){
+                    max_progress = 7;
+                }
+                else{
+                    max_progress = 4;
+                }
+            }
+
             var per = ( parseInt( progress ) / parseInt( max_progress ) ) * 100;
+
             if( per > 100 || force_done ){
                 per = 100;
             }

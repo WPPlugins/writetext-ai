@@ -11640,7 +11640,8 @@ a#wta-restore-global-settings:focus {
 	font-size: 11px;
 	font-weight: 400;
 	line-height: 1.2;
-	text-align: right;
+	text-align: left;
+	margin-top: 5px;
 }
 
 .wtai-keyword-serp-wrap.tooltiptext .wtai-keyword-serp-content-wrap{
@@ -11798,11 +11799,12 @@ a#wta-restore-global-settings:focus {
 }
 
 .wtai-keyword-serp-wrap.tooltiptext .wtai-keyword-serp-header-wrap .wtai-keyword-serp-header-title{
-	margin-bottom: 0
+	margin-bottom: 0;
+	width: calc(100% - 60px);
 }
 
 .wtai-keyword-serp-header-ranked-wrap .wtai-keyword-serp-date{
-	width: 40%;
+	width: 100%;
 	flex: 1;
 }
 
@@ -12259,6 +12261,23 @@ body.wta-premium-badge-displayed .tone_and_styles_select .product-container .pro
 		width: 100% !important;
 		text-align: left;
 		margin-bottom: 10px;
+	}
+
+	.wta-keyword-tooltip.tooltip .tooltiptext{
+		right: 0!important;
+		z-index: 99999999;
+	}
+
+	.wta-keyword-analysis-content-wrap.selected-keywords .wta-keyword-tooltip.tooltip .tooltiptext{
+		right: -60px!important
+	}
+
+	.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-tooltip.tooltip .tooltiptext{
+		right: -60px!important
+	}
+
+	.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-tooltip.tooltip .tooltiptext{
+		right: -130px!important
 	}
 }
 

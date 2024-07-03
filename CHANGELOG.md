@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.30.5] - 2024-07-03
+
+### Changed
+
+- Various help text updates for the keyword analysis and remove translation files.
+
 ## [1.30.4] - 2024-07-02
 
 ### Fixed

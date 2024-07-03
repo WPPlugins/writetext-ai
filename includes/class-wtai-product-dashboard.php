@@ -120,6 +120,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 		add_action( 'wp_head', array( $this, 'add_product_custom_body_class' ) );
 		add_action( 'wtai_admin_mobile_footer', array( $this, 'render_wtai_admin_mobile_footer' ), 10, 1 );
+		add_action( 'wtai_render_intent_tooltip', array( $this, 'render_intent_tooltip' ), 10, 1 );
 	}
 
 	/**
@@ -4079,6 +4080,13 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		) {
 			include WTAI_ABSPATH . 'templates/admin/footer-mobile.php';
 		}
+	}
+
+	/**
+	 * Render intent tooltip.
+	 */
+	public function render_intent_tooltip() {
+		include WTAI_ABSPATH . 'templates/admin/intent-tooltip.php';
 	}
 }
 global $wtai_product_dashboard;
