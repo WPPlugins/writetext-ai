@@ -197,6 +197,9 @@ class WTAI_Product_Keyword extends WTAI_Init {
 							}
 						}
 
+						// Set refresh state for suggested idea.
+						update_post_meta( $product_id, 'wtai_refresh_suggested_idea', '1' );
+
 						if ( count( $keywords ) <= 0 ) {
 							$clearalltext = 1;
 						}
@@ -267,6 +270,8 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$competitor_last_date_retrieval = '';
 			$suggested_last_date_retrieval  = '';
 			$done_ranked_analysis           = '0';
+			$display_ideas_refresh          = '0';
+			$display_suggested_refresh      = '0';
 
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
 				if ( wtai_current_user_can( 'writeai_keywords' ) ) {
@@ -571,12 +576,60 @@ class WTAI_Product_Keyword extends WTAI_Init {
 					$manual_keywords_html = wtai_get_manual_keyword_html( $product_id, $manual_keywords, $keywords_detailed_result, $keywords, $ranked_keywords, $competitor_keywords );
 					if ( $manual_keywords ) {
 						$display_manual_keywords = '1';
+
+						// Check if refresh is needed.
+						foreach ( $manual_keywords as $manual_keyword ) {
+							$kd_found = false;
+							foreach ( $keywords_detailed_result as $kd_data ) {
+								if ( $kd_data['keyword'] === $manual_keyword ) {
+									$kd_found = true;
+									break;
+								}
+							}
+
+							if ( ! $kd_found ) {
+								$display_ideas_refresh     = '1';
+								$display_suggested_refresh = '1';
+								break;
+							}
+						}
+					}
+
+					if ( $keywords ) {
+						// Check if refresh is needed.
+						foreach ( $keywords as $t_keyword ) {
+							$kd_found = false;
+							foreach ( $keywords_detailed_result as $kd_data ) {
+								if ( $kd_data['keyword'] === $t_keyword ) {
+									$kd_found = true;
+									break;
+								}
+							}
+
+							if ( ! $kd_found ) {
+								$display_suggested_refresh = '1';
+								break;
+							}
+						}
+					}
+
+					$use_internal_flag           = false;
+					$wtai_refresh_suggested_idea = get_post_meta( $product_id, 'wtai_refresh_suggested_idea', true );
+					if ( $use_internal_flag && 1 === intval( $wtai_refresh_suggested_idea ) ) {
+						$display_suggested_refresh = '1';
+					}
+
+					if ( $stale ) {
+						$display_ideas_refresh     = '1';
+						$display_suggested_refresh = '1';
 					}
 
 					// Get html for suggested keywords section.
 					$suggested_keywords_html = wtai_get_suggested_keyword_html( $product_id, $keyword_ideas_values, $manual_keywords, $keywords, $total_pages, $posts_per_page, $result_count, 1 );
 					if ( ( ( $manual_keywords && $has_custom_filters ) || $keyword_ideas_values ) && ( $keyword_ideas_values || $has_custom_filters ) ) {
 						$display_suggested_keywords = '1';
+					} else {
+						$show_suggested_refresh = '0';
 					}
 
 					$access = 1;
@@ -635,6 +688,8 @@ class WTAI_Product_Keyword extends WTAI_Init {
 					'ranked_last_date_retrieval'     => $ranked_last_date_retrieval,
 					'competitor_last_date_retrieval' => $competitor_last_date_retrieval,
 					'suggested_last_date_retrieval'  => $suggested_last_date_retrieval,
+					'display_ideas_refresh'          => $display_ideas_refresh,
+					'display_suggested_refresh'      => $display_suggested_refresh,
 				),
 			);
 
@@ -684,7 +739,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 					$i        = 0;
 					$keywords = array();
 					foreach ( $keyword_semantics_texts as $semantic ) {
-						$semantic_text   = stripslashes( $semantic['text'] );
+						$semantic_text   = strtolower( stripslashes( $semantic['text'] ) );
 						$semantic_values = $semantic['values'];
 
 						if ( in_array( $semantic_text, $disallowed_keywords, true ) ) {
@@ -1275,6 +1330,9 @@ class WTAI_Product_Keyword extends WTAI_Init {
 							foreach ( $keyword_types as $keyword_type ) {
 								wtai_save_keyword_analysis_sort_filter( $product_id, $keyword_type, 'relevance', 'asc', 'all', array() );
 							}
+
+							// Set refresh state for suggested idea.
+							update_post_meta( $product_id, 'wtai_refresh_suggested_idea', '0' );
 						}
 					} elseif ( isset( $api_result['error'] ) ) {
 						$error = $api_result['error'];
@@ -1391,6 +1449,8 @@ class WTAI_Product_Keyword extends WTAI_Init {
 						if ( $detailed_result && isset( $detailed_result['api_result'] ) && isset( $detailed_result['api_result']['result'] ) ) {
 							$show_suggested_refresh = '1';
 						}
+
+						update_post_meta( $product_id, 'wtai_refresh_suggested_idea', '1' );
 					}
 
 					$access = 1;

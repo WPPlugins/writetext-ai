@@ -5178,7 +5178,7 @@ function wtai_get_top_serp_data( $serp_infos = array() ) {
 
 	$own_serp_data  = array();
 	$top_serp_data  = array();
-	$max_serp_count = 5;
+	$max_serp_count = 100; // Maximum number of SERP data to display.
 	$has_serp_top   = false;
 
 	foreach ( $serp_infos as $serp_info ) {

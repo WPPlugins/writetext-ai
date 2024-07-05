@@ -14,6 +14,8 @@ $difficulty_filters = array(
 	'MEDIUM' => __( 'MEDIUM', 'writetext-ai' ),
 	'HIGH'   => __( 'HIGH', 'writetext-ai' ),
 );
+
+$check_ranked = false;
 ?>
 <div class="wtai-keyword-table-parent-wrap" >
 	<table class="wtai-keyword-table wtai-keyword-table-selected-keywords has-rank-intent-data">
@@ -51,9 +53,9 @@ $difficulty_filters = array(
 							$serp_infos = $stats['serp_infos'];
 							$serp_type  = 'ranked';
 
-							$keyword_data_found = true;
-
 							if ( $serp_infos ) {
+								$keyword_data_found = true;
+
 								$featured_serp_info = wtai_get_serp_featured_snippet( $serp_infos );
 							}
 							break;
@@ -61,59 +63,61 @@ $difficulty_filters = array(
 					}
 				}
 
-				if ( ! $keyword_data_found ) {
-					// Get data from .keywords.
-					if ( $ranked_keywords ) {
-						foreach ( $ranked_keywords as $stats ) {
-							if ( strtolower( $stats['keyword'] ) === strtolower( $keyword ) ) {
-								$rank       = $stats['rank_group'];
-								$intent     = $stats['intent'];
-								$search_vol = $stats['search_volume'];
-								$difficulty = $stats['competition'];
-								$serp_infos = $stats['serp_infos'];
-								$serp_type  = 'ranked';
-
-								$keyword_data_found = true;
-
-								if ( $serp_infos ) {
-									$featured_serp_info = wtai_get_serp_featured_snippet( $serp_infos );
-								}
-								break;
+				// Get data from .keywords.
+				if ( $check_ranked && $ranked_keywords ) {
+					foreach ( $ranked_keywords as $stats ) {
+						if ( strtolower( $stats['keyword'] ) === strtolower( $keyword ) ) {
+							if ( '' === trim( $rank ) ) {
+								$rank = $stats['rank_group'];
 							}
-						}
-					}
-				}
 
-				if ( ! $keyword_data_found ) {
-					// Get data from .keywords.
-					if ( $competitor_keywords ) {
-						foreach ( $competitor_keywords as $stats ) {
-							if ( strtolower( $stats['keyword'] ) === strtolower( $keyword ) ) {
-								$search_vol = $stats['search_volume'];
-								$difficulty = $stats['competition'];
-								$serp_infos = array();
-
-								$keyword_data_found = true;
-								break;
+							if ( '' === trim( $intent ) ) {
+								$intent = $stats['intent'];
 							}
+
+							if ( '' === trim( $search_vol ) ) {
+								$search_vol = $stats['search_volume'];
+							}
+
+							if ( '' === trim( $difficulty ) ) {
+								$difficulty = $stats['competition'];
+							}
+
+							break;
 						}
 					}
 				}
 
 				if ( '' === trim( $rank ) ) {
-					$rank = '-';
+					if ( $keyword_data_found ) {
+						$rank = __( 'No data', 'writetext-ai' );
+					} else {
+						$rank = '-';
+					}
 				}
 
 				if ( '' === trim( $intent ) ) {
-					$intent = '-';
+					if ( $keyword_data_found ) {
+						$intent = __( 'No data', 'writetext-ai' );
+					} else {
+						$intent = '-';
+					}
 				}
 
 				if ( '' === trim( $search_vol ) ) {
-					$search_vol = '-';
+					if ( $keyword_data_found ) {
+						$search_vol = __( 'No data', 'writetext-ai' );
+					} else {
+						$search_vol = '-';
+					}
 				}
 
 				if ( '' === trim( $difficulty ) ) {
-					$difficulty = '-';
+					if ( $keyword_data_found ) {
+						$difficulty = __( 'No data', 'writetext-ai' );
+					} else {
+						$difficulty = '-';
+					}
 				}
 
 				$difficulty_text = isset( $difficulty_filters[ $difficulty ] ) ? $difficulty_filters[ $difficulty ] : $difficulty;

@@ -269,7 +269,7 @@ if ( $keyword_ideas_sorting ) {
 			<!-- Retain this wrapper for backward compatibility of previous CSS version class -->
 			<div class="wta-keyword-content wta-keyword-content-bw-wrap">
 				<!-- START keywords your currently ranking on section -->
-				<div class="wta-keyword-analysis-content-wrap your-keywords">
+				<div class="wta-keyword-analysis-content-wrap your-keywords keyword-ideas-group">
 					<div class="wta-keyword-analysis-content" >
 						<div class="wta-keyword-analysis-content-header" >
 							<div class="wta-keyword-analysis-content-title has-toggle" >
@@ -286,6 +286,9 @@ if ( $keyword_ideas_sorting ) {
 							</div>
 
 							<div class="wta-keyword-analysis-content-right" >
+								<div class="wta-keyword-analysis-refresh-cta-wrap hidden" >
+									<a href="#" class="wta-keyword-analysis-refresh-cta" data-type="your-keywords" ><span class="wta-refresh-ico" ></span><?php echo wp_kses_post( __( 'Refresh data', 'writetext-ai' ) ); ?></a>
+								</div>
 								<div class="wta-keyword-analysis-toggle-wrap" >
 									<span class="wta-keyword-analysis-toggle" data-state='shown' ></span>
 								</div>
@@ -323,6 +326,22 @@ if ( $keyword_ideas_sorting ) {
 								</div>
 							</div>
 
+							<div class="wta-keyword-analysis-progress-loader-mini" data-progress="0" data-max-progress="2" >
+								<div class="wta-keyword-analysis-progress-loader-content-wrap" >
+									<div class="bulkgeneratecheckicowrap">
+										<span class="bulkgeneratecheckico"></span>
+									</div>
+									<div class="wta-keyword-analysis-progress-loader-content">
+										<div class="wta-keyword-analysis-progress-loader-text" ><?php echo wp_kses_post( __( 'Starting AI-powered keyword analysis...', 'writetext-ai' ) ); ?></div>
+										<div class="loading-loader-msg-wrapper">	
+											<div class="loading-loader-wrapper">
+												<div class="main-loading" style=""></div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
 							<div class="wta-keyword-analysis-api-loader" ></div>
 							<div class="wta-keyword-analysis-api-data hidden" ></div>
 							<div class="wta-keyword-analysis-empty-label hidden" ><?php echo wp_kses_post( __( 'Your manually entered keywords will display here.', 'writetext-ai' ) ); ?></div>							
@@ -332,7 +351,7 @@ if ( $keyword_ideas_sorting ) {
 				<!-- END your keywords section -->
 
 				<!-- START keywords your currently ranking on section -->
-				<div class="wta-keyword-analysis-content-wrap suggested-keywords">
+				<div class="wta-keyword-analysis-content-wrap suggested-keywords keyword-ideas-group">
 					<div class="wta-keyword-analysis-content" >
 						<div class="wta-keyword-analysis-content-header" >
 							<div class="wta-keyword-analysis-content-title has-toggle" >
@@ -385,7 +404,9 @@ if ( $keyword_ideas_sorting ) {
 					</div>
 				</div>
 			</div>	
-		</div>
+
+			<div class="wta-keyword-footer-spacer" >&nbsp;</div>
+		</div> <!-- bottom section wrapper -->
 	</div>	<!-- inner wrapper -->
 </div>
 

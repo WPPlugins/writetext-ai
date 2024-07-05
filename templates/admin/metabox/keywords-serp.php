@@ -67,7 +67,14 @@ foreach ( $serp_infos as $serp_info ) {
 		?>
 	</div>
 
-	<div class="wtai-keyword-serp-content-wrap" >
+	<?php
+	$has_featured_class_name = '';
+	if ( $featured_serp_info && 'ranked' === $keyword_type ) {
+		$has_featured_class_name = 'has-featured-snippet';
+	}
+	?>
+
+	<div class="wtai-keyword-serp-content-wrap <?php echo esc_attr( $has_featured_class_name ); ?>" >
 		<!-- Featured SERP -->
 		<?php
 		if ( $featured_serp_info && 'ranked' === $keyword_type ) {

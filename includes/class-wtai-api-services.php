@@ -3987,7 +3987,7 @@ class WTAI_API_Services extends WTAI_Init {
 		if ( isset( $fields['manualKeywords'] ) ) {
 			foreach ( $fields['manualKeywords'] as $kw ) {
 				if ( '' !== trim( $kw ) ) {
-					$keywords[] = stripslashes( $kw );
+					$keywords[] = strtolower( stripslashes( $kw ) );
 				}
 			}
 		}
@@ -4000,7 +4000,7 @@ class WTAI_API_Services extends WTAI_Init {
 		if ( isset( $fields['targetKeywords'] ) ) {
 			foreach ( $fields['targetKeywords'] as $kw ) {
 				if ( '' !== trim( $kw ) ) {
-					$target_keywords[] = stripslashes( $kw );
+					$target_keywords[] = strtolower( stripslashes( $kw ) );
 				}
 			}
 		}
@@ -5948,7 +5948,7 @@ class WTAI_API_Services extends WTAI_Init {
 		if ( isset( $fields['manualKeywords'] ) ) {
 			foreach ( $fields['manualKeywords'] as $kw ) {
 				if ( '' !== trim( $kw ) ) {
-					$keywords[] = stripslashes( $kw );
+					$keywords[] = strtolower( stripslashes( $kw ) );
 				}
 			}
 		}
@@ -5957,7 +5957,7 @@ class WTAI_API_Services extends WTAI_Init {
 		if ( isset( $fields['targetKeywords'] ) ) {
 			foreach ( $fields['targetKeywords'] as $kw ) {
 				if ( '' !== trim( $kw ) ) {
-					$target_keywords[] = stripslashes( $kw );
+					$target_keywords[] = strtolower( stripslashes( $kw ) );
 				}
 			}
 		}
@@ -5969,7 +5969,7 @@ class WTAI_API_Services extends WTAI_Init {
 		}
 
 		// Refresh: 2 credit cost.
-		if ( 'suggested-keywords' === $fields['refresh_type'] ) {
+		if ( 'suggested-keywords' === $fields['refresh_type'] || 'your-keywords' === $fields['refresh_type'] ) {
 			$curl_params['refresh']                    = true;
 			$curl_params['performCompetitiveAnalysis'] = false;
 		}
@@ -6069,7 +6069,7 @@ class WTAI_API_Services extends WTAI_Init {
 		}
 
 		if ( isset( $fields['saveAsKeyword'] ) ) {
-			$curl_params['saveAsKeyword'] = $fields['saveAsKeyword'];
+			$curl_params['saveAsKeyword'] = strtolower( $fields['saveAsKeyword'] );
 		}
 
 		if ( isset( $fields['removeAsKeyword'] ) ) {

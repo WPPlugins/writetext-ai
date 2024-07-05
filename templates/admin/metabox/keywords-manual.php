@@ -50,6 +50,8 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 		<tbody class="post-data" data-postfield="keyword_manual_table">
 			<?php
 			foreach ( $keywords as $keyword ) {
+				$keyword = strtolower( $keyword );
+
 				$search_vol = '-';
 				$difficulty = '-';
 
@@ -91,11 +93,19 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 				}
 
 				if ( '' === trim( $search_vol ) ) {
-					$search_vol = '-';
+					if ( $keyword_data_found ) {
+						$search_vol = __( 'No data', 'writetext-ai' );
+					} else {
+						$search_vol = '-';
+					}
 				}
 
 				if ( '' === trim( $difficulty ) ) {
-					$difficulty = '-';
+					if ( $keyword_data_found ) {
+						$difficulty = __( 'No data', 'writetext-ai' );
+					} else {
+						$difficulty = '-';
+					}
 				}
 
 				$tr_class             = '';

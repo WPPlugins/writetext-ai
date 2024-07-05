@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.5.2
-Stable tag: 1.30.5
+Stable tag: 1.30.6
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -156,6 +156,15 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.30.6 2024-07-06 =
+
+* Add - Added Refresh data in Your own keywords section. The functionality will be the same as the Refresh data in Suggested keywords. Clicking either button will refresh data for both sections.
+* Update - Updated UI for Start AI-powered keyword analysis CTA to be sticky.
+* Update - Refresh data should only appear when there is data to refresh for "Your own keywords" and "Suggested keywords" only. Refresh data will re-appear either when a new keyword is added or selected OR when data is stale. Refresh data for selected keywords and competitor keywords will always be available because SERP data can change daily.
+* Update - Updated SERP overview to display 100 records instead of 5.
+* Update - Updated the keywords to always be passed in lowercase even if the user has typed it another way.
+* Update - Display no data for results without data fetched from the API for rank, intent, search volume and difficulty columns in Keywords to be included in your text and Your Own Keywords sections.
 
 = 1.30.5 2024-07-03 =
 
@@ -589,6 +598,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.30.5 =
+= 1.30.6 =
 
 Please upgrade, to ensure all plugin features works as expected.

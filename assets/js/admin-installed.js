@@ -1157,7 +1157,22 @@ jQuery(document).ready(function( $ ){
         e.preventDefault();
     });
 
+    $(document).on('blur', '.wta-keyword .wta-keyword-input', function(e){
+        this.value = this.value.toLowerCase();
+    });
+
+    $(document).on('change', '.wta-keyword .wta-keyword-input', function(e){
+        this.value = this.value.toLowerCase();
+    });
+
     $(document).on('keypress', '.wta-keyword .wta-keyword-input', function(e){
+        this.value = this.value.toLowerCase();
+
+        var char = String.fromCharCode(e.which);
+        if (/[><"/]/.test(char)) {
+            e.preventDefault();
+        }
+
         if ( e.keyCode === 44 || e.keyCode === 13 ) {
             var value = $(this).val().trim();
 
@@ -4481,7 +4496,7 @@ $(document).on('click', '.cwe-action-button', function(e){
 
             $('.writetext-slide-right-text-wrapper').find('.keyword-analysis').addClass('pending');
             if ( ! $('.writetext-slide-right-text-wrapper').hasClass('keyword-open') ){
-                $('.writetext-slide-right-text-wrapper .wta-keyword.single .d-inner-wrapper').animate({ scrollTop: 0 }, 'fast');
+                $('.wta-keyword-analysis-content-bottom-section').animate({ scrollTop: 0 }, 'fast');
 
                 $('.writetext-slide-right-text-wrapper').addClass('keyword-open');
                 $('body').addClass('keyword-open');   
@@ -8746,8 +8761,12 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                                 $(this).removeClass('wta-tr-selected');
                             }
-                        });
+                        });                        
                     }
+
+                    if( $('#wta-analysis-data-available-flag').val() == '1' ){
+                        $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+                    }  
 
                     //reload suggested audience
                     reloadSuggestedAudience( 0 );
@@ -8759,6 +8778,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                     }
                     $('<div id="message" class="error notice is-dismissible"><p>'+WTAI_OBJ.access_denied+' </p></div>').insertAfter( $('.writetext-edit-product-line' ).find('.wp-header-end') );
                 }
+                
 
                //for the update keywords only
                $('.target-keywords-list-wrapper').removeClass('disabled');
@@ -8797,6 +8817,8 @@ $(document).on('click', '.cwe-action-button', function(e){
         if ( parseInt( keywordNum ) < parseInt( maxKeyword ) ) {
             $('.wta-keyword').find('.wta-keyword-input').prop('disabled', false);
             show_keyword_input_tooltip('hide');
+
+            value = value.toLowerCase(); // keywords should always be lowercase.
 
             var isDuplicate = false;
             var divAlert = '';
@@ -9997,6 +10019,10 @@ $(document).on('click', '.cwe-action-button', function(e){
 
     /*Tooltiptext*/
     $(document).on('click', '.tooltip', function(){
+        if( $(this).hasClass('wta-column-keyword-name-tooltip') ){
+            $('.wtai-keyword-serp-wrap.tooltiptext .wtai-keyword-serp-content-wrap').animate({ scrollTop: 0 }, '0');
+        }
+
         $('.tooltip').not(this).removeClass('hover');
         $(this).toggleClass('hover');
 
@@ -16130,6 +16156,12 @@ $(document).on('click', '.cwe-action-button', function(e){
                 keywordStartAnalysisAJAX.abort();
             }
 
+            if( $('.wta-keyword .error-msg').length ) {
+                $('.wta-keyword .error-msg').remove();
+            }
+
+            $('.wta-keyword-analysis-content-bottom-section').animate({ scrollTop: 0 }, 'fast');
+
             show_hide_global_loader('show');
 
             var btn = $(this);
@@ -16371,6 +16403,7 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                 if( data.result['show_competitor_refresh'] == '1' ) {
                     $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+                    $('#wta-analysis-data-available-flag').val('1');
                 }
                 else{
                     $('.wta-keyword-analysis-content-wrap.competitor-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
@@ -16378,7 +16411,7 @@ $(document).on('click', '.cwe-action-button', function(e){
             }
         }
 
-        if( refresh_type == 'all' || refresh_type == 'suggested-keywords' ){
+        if( refresh_type == 'all' || refresh_type == 'suggested-keywords' || refresh_type == 'your-keywords' ){
             // Display data in manual keyword popin
             $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-api-loader').addClass('hidden');
             if( data.result['manual_keywords_html'] != '' ) {
@@ -16388,7 +16421,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                     $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-empty-label').addClass('hidden');
                     $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-api-data').removeClass('hidden');
 
-                    if( data.result['show_suggested_refresh'] == '1' ) {
+                    if( data.result['show_suggested_refresh'] == '1' && data.result['display_ideas_refresh'] == '1' ) {
                         $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
                     }
                     else{
@@ -16416,7 +16449,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').addClass('hidden');
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-api-data').removeClass('hidden');
 
-                    if( data.result['show_suggested_refresh'] == '1' ) {
+                    if( data.result['show_suggested_refresh'] == '1' && data.result['display_suggested_refresh'] == '1' ) {
                         $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
                         $('#wta-analysis-data-available-flag').val('1');
                     }
@@ -16442,8 +16475,9 @@ $(document).on('click', '.cwe-action-button', function(e){
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-empty-label').show();
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-api-data').addClass('hidden');
 
-                    if( data.result['show_suggested_refresh'] == '1' ) {
+                    if( data.result['show_suggested_refresh'] == '1' && data.result['display_suggested_refresh'] == '1' ) {
                         $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+                        $('#wta-analysis-data-available-flag').val('1');
                     }
                     else{
                         $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
@@ -16474,6 +16508,10 @@ $(document).on('click', '.cwe-action-button', function(e){
     function process_manual_keyword( value = '', type = 'add' ){
         if( value == ''){
             return;
+        }
+
+        if( $('.wta-keyword .error-msg').length ) {
+            $('.wta-keyword .error-msg').remove();
         }
 
         $('.wta-keyword-analysis-content-wrap.your-keywords .wtai-keyword-table-parent-wrap').addClass('loading');
@@ -16513,10 +16551,24 @@ $(document).on('click', '.cwe-action-button', function(e){
 
                 if( data.show_suggested_refresh == '1'){
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+                    
+                    if( type == 'add' ){
+                        $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+                    }
+                    
                     $('#wta-analysis-data-available-flag').val('1');
                 }
                 else{
                     $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
+                    $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
+                }       
+                
+                if( $('.wtai-keyword-table.wtai-keyword-table-your-keywords tbody tr.wtai-keyword-tr').length <= 0 ){
+                    $('.wta-keyword-analysis-content-wrap.your-keywords .wta-keyword-analysis-refresh-cta-wrap').addClass('hidden');
+                }
+
+                if( $('#wta-analysis-data-available-flag') == '1' ){
+                    $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
                 }
             }
         });
@@ -16667,6 +16719,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                 }                
             }
 
+            if( $('#wta-analysis-data-available-flag').val() == '1' && ( keyword_type == 'ranked' || keyword_type == 'suggested' || keyword_type == 'competitor' ) ){
+                $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
+            }
+
             // Lets highlight the current tr row
             parent_tr.addClass('wta-tr-selected');
 
@@ -16781,6 +16837,10 @@ $(document).on('click', '.cwe-action-button', function(e){
                 btn.addClass('dashicons-plus-alt2');
                 btn.addClass('keyword-action-button-add');
                 btn.attr('data-type', 'add_to_selected');
+            }
+
+            if( $('#wta-analysis-data-available-flag').val() == '1' ) {
+                $('.wta-keyword-analysis-content-wrap.suggested-keywords .wta-keyword-analysis-refresh-cta-wrap').removeClass('hidden');
             }
 
             updateKeywordSinglePageLeftCol();
@@ -17410,9 +17470,15 @@ $(document).on('click', '.cwe-action-button', function(e){
                         }
                     }
                     else{
-                        main_wrap.find('.wta-keyword-analysis-empty-label').addClass('hidden');
-                        main_wrap.find('.wta-keyword-analysis-api-data').html('');
-                        main_wrap.find('.wta-keyword-analysis-api-data').addClass('hidden');
+                        if( refresh_type == 'suggested-keywords' ){
+                            main_wrap.find('.wta-keyword-analysis-api-data').html('');
+                        }
+
+                        if( $('.wtai-keyword-table.wtai-keyword-table-your-keywords tbody tr.wtai-keyword-tr').length > 0 ){
+                            $('.wta-keyword-analysis-content-wrap.keyword-ideas-group').find('.wta-keyword-analysis-empty-label').addClass('hidden');
+                        }
+                        
+                        $('.wta-keyword-analysis-content-wrap.keyword-ideas-group').find('.wta-keyword-analysis-api-data').addClass('hidden');
                     }
                 },
                 success: function( data ){ 
@@ -17531,7 +17597,12 @@ $(document).on('click', '.cwe-action-button', function(e){
             }
         }
         else{
-            parent = $('.wta-keyword-analysis-content-wrap.suggested-keywords');
+            if( $('.wtai-keyword-table.wtai-keyword-table-your-keywords tbody tr.wtai-keyword-tr').length > 0 ){
+                parent = $('.wta-keyword-analysis-content-wrap.keyword-ideas-group');
+            }
+            else{
+                parent = $('.wta-keyword-analysis-content-wrap.suggested-keywords');
+            }
         }
 
         console.log('mini refresh parent ' + parent.length);
@@ -17539,8 +17610,20 @@ $(document).on('click', '.cwe-action-button', function(e){
         var max_progress = parent.find('.wta-keyword-analysis-progress-loader').attr('data-max-progress');
 
         if( state == 'show' ){
-            if( parent.find('.wta-keyword-analysis-toggle').hasClass('wta-state-hidden') ){
-                parent.find('.wta-keyword-analysis-toggle').trigger('click');
+            if( refresh_type == 'your-keywords' || refresh_type == 'suggested-keywords' ){
+                if( $('.wtai-keyword-table.wtai-keyword-table-your-keywords tbody tr.wtai-keyword-tr').length > 0 && $('.wta-keyword-analysis-content-wrap.your-keywords').find('.wta-keyword-analysis-toggle').hasClass('wta-state-hidden') ){
+                    $('.wta-keyword-analysis-content-wrap.your-keywords').find('.wta-keyword-analysis-toggle').trigger('click');
+                }
+
+                if( $('.wta-keyword-analysis-content-wrap.suggested-keywords').find('.wta-keyword-analysis-toggle').hasClass('wta-state-hidden') ){
+                    $('.wta-keyword-analysis-content-wrap.suggested-keywords').find('.wta-keyword-analysis-toggle').trigger('click');
+                }
+                console.log('trigger me');
+            }
+            else{
+                if( parent.find('.wta-keyword-analysis-toggle').hasClass('wta-state-hidden') ){
+                    parent.find('.wta-keyword-analysis-toggle').trigger('click');
+                }
             }
 
             if( isNaN( progress ) ){
@@ -17552,7 +17635,7 @@ $(document).on('click', '.cwe-action-button', function(e){
                     max_progress = 7;
                 }
                 else{
-                    max_progress = 4;
+                    max_progress = 3;
                 }
             }
 

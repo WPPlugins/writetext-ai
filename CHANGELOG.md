@@ -9,6 +9,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.30.6] - 2024-07-06
+
+### Added
+
+- Added Refresh data in Your own keywords section. The functionality will be the same as the Refresh data in Suggested keywords. Clicking either button will refresh data for both sections.
+
+### Changed
+
+- Updated UI for Start AI-powered keyword analysis CTA to be sticky.
+- Refresh data should only appear when there is data to refresh for "Your own keywords" and "Suggested keywords" only. Refresh data will re-appear either when a new keyword is added or selected OR when data is stale. Refresh data for selected keywords and competitor keywords will always be available because SERP data can change daily.
+- Updated SERP overview to display 100 records instead of 5.
+- Updated the keywords to always be passed in lowercase even if the user has typed it another way.
+- Display no data for results without data fetched from the API for rank, intent, search volume and difficulty columns in Keywords to be included in your text and Your Own Keywords sections.
+
 ## [1.30.5] - 2024-07-03
 
 ### Changed
