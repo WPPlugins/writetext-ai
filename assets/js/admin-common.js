@@ -1,95 +1,97 @@
 /* jshint -W065 */
 /* jshint -W117 */
 
+console.log('WriteText.ai - Version: [1.30.7] - 2024-09-25 - 1');
+
 jQuery( document ).ready( function( $ ){
   
     /*Prevent 0 and Negative values. Min should not equal or more thanks Max, Max should not less than or equal to min*/
 
-    $( document ).on( 'keydown', '.specs-input.min-text, .specs-input.max-text', function( e ) {
+    $( document ).on( 'keydown', '.wtai-specs-input.wtai-min-text, .wtai-specs-input.wtai-max-text', function( e ) {
         // Check if the pressed key is not a number (0-9)
         if (e.which === 190 || e.which === 110) {
             e.preventDefault(); // Prevent non-numeric characters from being entered
         }
     });
 
-    $(document).on('blur','.specs-input', function() {
+    $(document).on('blur','.wtai-specs-input', function() {
         var value = parseInt( $(this).val() );
 
-        var minvalue = parseInt( $(this).closest('.input-group').find('input').attr('data-mintext') );
-        var maxvalue = parseInt( $(this).closest('.input-group').find('input').attr('data-maxtext') );
+        var minvalue = parseInt( $(this).closest('.wtai-input-group').find('input').attr('data-mintext') );
+        var maxvalue = parseInt( $(this).closest('.wtai-input-group').find('input').attr('data-maxtext') );
 
-        var max_input = parseInt( $(this).closest('.button-text-length').find('.max-text').val() );
-        var min_input = parseInt( $(this).closest('.button-text-length').find('.min-text').val() );
+        var maxInput = parseInt( $(this).closest('.wtai-button-text-length').find('.wtai-max-text').val() );
+        var minInput = parseInt( $(this).closest('.wtai-button-text-length').find('.wtai-min-text').val() );
         
-        if( isNaN( max_input ) ){
-            max_input = 0;
+        if( isNaN( maxInput ) ){
+            maxInput = 0;
         }
 
-        if( isNaN( min_input ) ){
-            min_input = 0;
+        if( isNaN( minInput ) ){
+            minInput = 0;
         }
 
         if( isNaN( value ) ){
             value = 0;
         }
 
-        var adjusted_value = 0;
+        var adjustedValue = 0;
 
         if ( $(this).val().indexOf('-') !== -1 ) {
-            if ($(this).hasClass('min-text')) {
+            if ($(this).hasClass('wtai-min-text')) {
                 if ( value >= minvalue ) {
-                    if( value > max_input || value === max_input) {
-                        adjusted_value = max_input - 1;
-                        $(this).val(adjusted_value);
+                    if( value > maxInput || value === maxInput) {
+                        adjustedValue = maxInput - 1;
+                        $(this).val(adjustedValue);
                     }
                 } else {
                     $(this).val(minvalue);
                 }
-            } else if ($(this).hasClass('max-text')) {
+            } else if ($(this).hasClass('wtai-max-text')) {
                 if( value > maxvalue ) {
                     $(this).val(maxvalue);
                 } else {
-                    if( value <= min_input ){
-                        adjusted_value = min_input + 1;
-                        $(this).val(adjusted_value);
+                    if( value <= minInput ){
+                        adjustedValue = minInput + 1;
+                        $(this).val(adjustedValue);
                     }
                 }
             }
         }
        
-        if ($(this).hasClass('min-text')) {
+        if ($(this).hasClass('wtai-min-text')) {
             if ( value >= minvalue ) {
-                if( value > max_input || value === max_input) {
-                    adjusted_value = max_input - 1;
-                    $(this).val(adjusted_value);
+                if( value > maxInput || value === maxInput) {
+                    adjustedValue = maxInput - 1;
+                    $(this).val(adjustedValue);
                 }
             } else {
                 $(this).val(minvalue);
             }
-        } else if ($(this).hasClass('max-text')) {
+        } else if ($(this).hasClass('wtai-max-text')) {
             if( value > maxvalue ) {
                 $(this).val(maxvalue);
             } else {
-                if( value <= min_input ){
-                    adjusted_value = min_input + 1;
-                    $(this).val(adjusted_value);
+                if( value <= minInput ){
+                    adjustedValue = minInput + 1;
+                    $(this).val(adjustedValue);
                 }
             }
         }
 
         //trgigger change event
-        if( $('.single-product-max-length').length ){
-            $('.single-product-max-length').trigger('change');
+        if( $('.wtai-single-product-max-length').length ){
+            $('.wtai-single-product-max-length').trigger('change');
         }
 
-        if( $('.bulk-product-max-length').length ){
-            $('.bulk-product-max-length').trigger('change');
+        if( $('.wtai-bulk-product-max-length').length ){
+            $('.wtai-bulk-product-max-length').trigger('change');
         }
     });
     
-    $(document).on('click','.settings-setup #submit', function() {
+    $(document).on('click','.wtai-settings-setup #submit', function() {
         var hasMaxExcess = true;
-        $('.button-text-length input').each(function() {
+        $('.wtai-button-text-length input').each(function() {
             var value = $(this).val();
             if ( value > 9999 ) {
                 hasMaxExcess = false;
@@ -101,37 +103,36 @@ jQuery( document ).ready( function( $ ){
     });
 
     // Plus button click event
-    $(document).on('click', '.txt-plus', function(){
-        var maxvalue = $(this).closest('.input-group').find('input').attr('data-maxtext');
-        var input = $(this).closest('.input-group').find('input');
+    $(document).on('click', '.wtai-txt-plus', function(){
+        var maxvalue = $(this).closest('.wtai-input-group').find('input').attr('data-maxtext');
+        var input = $(this).closest('.wtai-input-group').find('input');
         var value = parseInt(input.val());
-        var $max_input = $(this).closest('.button-text-length').find('.max-text');
+        var maxInput = $(this).closest('.wtai-button-text-length').find('.wtai-max-text');
 
         if( $(this).hasClass('noactivity') ) {
             input.val(value + 1);
         } else {    
             // Increment the value
-            if ( input.hasClass('min-text') && parseInt( $max_input.val() ) > value ) {
-                console.log( 'plus of min: ' + value + ' : ' + $max_input.val() );
-                if( ( value + 1 ) !== parseInt( $max_input.val() ) ){
+            if ( input.hasClass('wtai-min-text') && parseInt( maxInput.val() ) > value ) {
+                if( ( value + 1 ) !== parseInt( maxInput.val() ) ){
                     input.val(value + 1);
                 }
                 
-            } else if ( input.hasClass('max-text') &&  value < maxvalue ) {
-                console.log( 'plus of max: ' + value + ' : ' + $max_input.val() );
+            } else if ( input.hasClass('wtai-max-text') &&  value < maxvalue ) {
                 input.val(value + 1);
             }
         }
-        set_data_newvalues();
+
+        setDataNewValues();
 
         input.trigger('change');
     });
   
     // Minus button click event
-    $(document).on('click', '.txt-minus', function(){
-        var $min_input = $(this).closest('.button-text-length').find('.min-text');
-        var minvalue = $(this).closest('.input-group').find('input').attr('data-mintext');
-        var input = $(this).closest('.input-group').find('input');
+    $(document).on('click', '.wtai-txt-minus', function(){
+        var minInput = $(this).closest('.wtai-button-text-length').find('.wtai-min-text');
+        var minValue = $(this).closest('.wtai-input-group').find('input').attr('data-mintext');
+        var input = $(this).closest('.wtai-input-group').find('input');
         var value = parseInt(input.val());
         if( $(this).hasClass('noactivity') ) {
             if ( value > 1 ) {
@@ -140,97 +141,99 @@ jQuery( document ).ready( function( $ ){
             
         } else {
             // Decrement the value, but ensure it stays non-negative
-            if ( input.hasClass('max-text') && value > parseInt( $min_input.val() ) ) {
-                console.log( 'minus of max: ' + value + ' : ' + parseInt($min_input.val() ) );
-                if( ( value - 1 ) !== parseInt( $min_input.val() ) ){
+            if ( input.hasClass('wtai-max-text') && value > parseInt( minInput.val() ) ) {
+                if( ( value - 1 ) !== parseInt( minInput.val() ) ){
                     input.val(value - 1);
                 }
-            } else if ( input.hasClass('min-text') && value > minvalue) {
-                console.log( 'minus of min: ' + value + ' : ' + parseInt($min_input.val() ) );
+            } else if ( input.hasClass('wtai-min-text') && value > minValue) {
                 input.val(value - 1);
             }
         }
-        set_data_newvalues();
+
+        setDataNewValues();
 
         input.trigger('change');
     });
 
-    function new_setting_values(){
-        var types_prod_item = [];
-        $('.card-container-wrapper').find('.product-item').each(function() {
-        var cb = $(this).find('.product-cb');
-        if ( true === cb.is(':checked') ) {
-            var value = cb.val();
-            types_prod_item.push(value);
-        }
-        });
-        var types_prod_attr_item = [];
-        $('.card-container-wrapper').find('.product-attr-item').each(function() {
-            var cb = $(this).find('.product-attr-cb');
+    function newSettingValues(){
+        var typesProdItem = [];
+        $('.wtai-card-container-wrapper').find('.wtai-product-item').each(function() {
+            var cb = $(this).find('.wtai-product-cb');
             if ( true === cb.is(':checked') ) {
                 var value = cb.val();
-                types_prod_attr_item.push(value);
+                typesProdItem.push(value);
             }
         });
 
-        var prod_desc_min = $('#wtai_installation_product_description_min').val();
-        var prod_desc_max = $('#wtai_installation_product_description_max').val();
-        
-        var prod_excerpt_min = $('#wtai_installation_product_excerpt_min').val();
-        var prod_excerpt_max = $('#wtai_installation_product_excerpt_max').val();
+        var typesProdAttrItem = [];
+        $('.wtai-card-container-wrapper').find('.wtai-product-attr-item').each(function() {
+            var cb = $(this).find('.wtai-product-attr-cb');
+            if ( true === cb.is(':checked') ) {
+                var value = cb.val();
+                typesProdAttrItem.push(value);
+            }
+        });
 
-        var prod_item = '';
-        var prod_attr_item = '';
-        if( types_prod_item.length > 0 ) {
-            prod_item = types_prod_item.join(',') + ',' ;
+        var prodDescMin = $('#wtai-installation-product-description-min').val();
+        var prodDescMax = $('#wtai-installation-product-description-max').val();
+        
+        var prodExcerptMin = $('#wtai-installation-product-excerpt-min').val();
+        var prodExcerptMax = $('#wtai-installation-product-excerpt-max').val();
+
+        var prodItem = '';
+        var prodAttrItem = '';
+        if( typesProdItem.length > 0 ) {
+            prodItem = typesProdItem.join(',') + ',' ;
         } 
-        if ( types_prod_attr_item.length > 0 ) {
-            prod_attr_item = types_prod_attr_item.join(',') + ',';
+
+        if ( typesProdAttrItem.length > 0 ) {
+            prodAttrItem = typesProdAttrItem.join(',') + ',';
         }
 
-        selected_options = prod_item + prod_attr_item + prod_desc_min + ',' + prod_desc_max + ',' + prod_excerpt_min + ',' + prod_excerpt_max;
-        var genpopup = '';
-        var types_new_values = '';
+        var selectedOptions = prodItem + prodAttrItem + prodDescMin + ',' + prodDescMax + ',' + prodExcerptMin + ',' + prodExcerptMax;
+
+        var genPopup = '';
+        var typesNewValues = '';
         if( $('#dont_show_bulk_generate_popup').is(':checked' ) ) {
-            genpopup = 1;
-            types_new_values = selected_options + ',' + genpopup;
+            genPopup = 1;
+            typesNewValues = selectedOptions + ',' + genPopup;
         } else {
-            types_new_values = selected_options;
+            typesNewValues = selectedOptions;
         }
         
-        return types_new_values;
+        return typesNewValues;
     }
     
-    function set_data_newvalues(){
-        var types_new_value = new_setting_values();
-        $('#types_orig_values').attr('data-newvalues', types_new_value);
+    function setDataNewValues(){
+        var typesNewValues = newSettingValues();
+        $('#wtai-types-orig-values').attr('data-newvalues', typesNewValues);
     }
 
-    $(document).on('click', '#frmWTAsetting input:not([type="submit"])', function() {
-        set_data_newvalues();
+    $(document).on('click', '#wtai-form-settings input:not([type="submit"])', function() {
+        setDataNewValues();
     });
 
-
-   $(document).on('click', function(event) {
-        var form = $('#frmWTAsetting'); // Replace 'yourFormId' with the actual ID of your form
+    $(document).on('click', function(event) {
+        var form = $('#wtai-form-settings'); // Replace 'yourFormId' with the actual ID of your form
         var clickedElement = event.target;
+
         // Check if the clicked element is not within the form
         if (!form.is(clickedElement) && !form.has(clickedElement).length) {
-            var types_orig_values = $('#types_orig_values').val();
-            var types_new_values = $('#types_orig_values').attr('data-newvalues');
-            if( 'undefined' !== typeof types_new_values  && types_orig_values !== types_new_values ) {
+            var typesOrigValues = $('#wtai-types-orig-values').val();
+            var typesNewValues = $('#wtai-types-orig-values').attr('data-newvalues');
+            if( 'undefined' !== typeof typesNewValues  && typesOrigValues !== typesNewValues ) {
                 var link = $(clickedElement).closest('li').find('a').attr('href');
 
-                $('.exit-edit-leave').attr('data-href', link);
+                $('.wtai-exit-edit-leave').attr('data-href', link);
                 $('#wpbody-content').addClass('overlayDiv');
-                $('#frmWTAsetting .loader-generate#product-edit-cancel').show();
+                $('#wtai-form-settings .wtai-loader-generate#wtai-product-edit-cancel').show();
                 return false;
             } 
         } 
     });
 
-    var form = $('#frmWTAsetting'); 
-    var typesOrigValues = $('#types_orig_values').val();
+    var form = $('#wtai-form-settings'); 
+    var typesOrigValues = $('#wtai-types-orig-values').val();
     localStorage.setItem('typesOrigValues', typesOrigValues);
 
     // Variable to track if the submit button was clicked
@@ -242,7 +245,7 @@ jQuery( document ).ready( function( $ ){
 
     $(window).on('beforeunload', function(event) {
         var storedOrigValues = localStorage.getItem('typesOrigValues');
-        var typesNewValues = $('#types_orig_values').attr('data-newvalues');
+        var typesNewValues = $('#wtai-types-orig-values').attr('data-newvalues');
 
         // Check if the condition is met or if the back or refresh button is clicked
         if ((typeof typesNewValues !== 'undefined' && storedOrigValues !== typesNewValues) || event.originalEvent === undefined) {
@@ -252,7 +255,6 @@ jQuery( document ).ready( function( $ ){
             } else {
                 
                 // Back or refresh button clicked, prevent default behavior
-                //$('#frmWTAsetting .loader-generate').show();
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 return false;
@@ -263,40 +265,43 @@ jQuery( document ).ready( function( $ ){
         localStorage.removeItem('typesOrigValues');
     });
 
-
-
-    $(document).on('click', '#frmWTAsetting #product-edit-cancel .exit-edit-cancel', function() {
+    $(document).on('click', '#wtai-form-settings #wtai-product-edit-cancel .exit-edit-cancel', function() {
         $('#wpbody-content').removeClass('overlayDiv');
-        $('#frmWTAsetting .loader-generate').hide();
+        $('#wtai-form-settings .wtai-loader-generate').hide();
     });
     
-    $(document).on('click', '#frmWTAsetting #product-edit-cancel .exit-edit-leave', function() {
+    $(document).on('click', '#wtai-form-settings #wtai-product-edit-cancel .wtai-exit-edit-leave', function() {
         $('#wpbody-content').removeClass('overlayDiv');
         $(window).off('beforeunload');
         $(this).addClass('disabled');
         var link = $(this).attr('data-href');
+
+        if( link === 'undefined' || undefined === link ){
+            location.reload();
+            return;
+        }
+        
         if( link ) {
-            $('#frmWTAsetting .loader-generate').hide(); 
+            $('#wtai-form-settings .wtai-loader-generate').hide(); 
             window.location.href = link;
         } else {
-            $('#frmWTAsetting .loader-generate').hide(); 
+            $('#wtai-form-settings .wtai-loader-generate').hide(); 
         }
     });
 
-    $(document).on('click', '.product-cb-all', function() {
-        var cb_id = $(this).attr('id');
+    $(document).on('click', '.wtai-product-cb-all', function() {
+        var cbId = $(this).attr('id');
         var cb = $(this);
         var checked = cb.is(':checked');
         
         if( cb.hasClass('disabled') ){
             return false;
         } 
-        console.log('cb all click ' + cb_id);
 
-        $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').removeClass('warning');
+        $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').removeClass('warning');
 
         if( checked ){
-            $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').each(function(){
+            $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').each(function(){
                 if( $(this).is(':disabled') ){
                     
                 }
@@ -305,96 +310,95 @@ jQuery( document ).ready( function( $ ){
                 }
             });
 
-            
-            $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').removeAttr('style');
-            $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').removeClass('warning');
+            $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').removeAttr('style');
+            $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').removeClass('warning');
         } 
         else {
-            if( 'select_all_audiences' !== cb_id && 'select_all_attr' !== cb_id ){
-                $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').addClass('warning');
+            if( 'wtai-select-all-audiences' !== cbId && 'wtai-select-all-attr' !== cbId ){
+                $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').addClass('warning');
             }
             
-            $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').prop('checked', false);
+            $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').prop('checked', false);
         }
 
         var parentWrapper = '';
-        if( $('.writetext-table-list-wrapper').length ){
-            parentWrapper = '#TB_window.modal_generate';
+        if( $('.wtai-table-list-wrapper').length ){
+            parentWrapper = '#TB_window.wtai-tb-window-modal-generate';
         }
-        else if( $('.wrap.cart-install-wrapper').length ){
-            parentWrapper = '.wrap.cart-install-wrapper';
+        else if( $('.wrap.wtai-cart-install-wrapper').length ){
+            parentWrapper = '.wrap.wtai-cart-install-wrapper';
         }
 
         if( '' !== parentWrapper ){
-            set_disallowed_combinations( parentWrapper );
+            setDisallowedCombinations( parentWrapper );
         }       
 
         if ( !$('#TB_ajaxContent').length ) {
-            set_data_newvalues();
+            setDataNewValues();
         }
     });
 
     //check if all siblings are checked
-    $(document).on('click', '.product_all_trigger input:not(.product-cb-all)', function(){
+    $(document).on('click', '.wtai-product-all-trigger input:not(.wtai-product-cb-all)', function(){
         var cb = $(this);
         var checked = cb.is(':checked');
-        var count = cb.closest('.product_all_trigger').find('input:not(.product-cb-all):checked').length;
+        var count = cb.closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all):checked').length;
         
         if( cb.hasClass('disabled') ){
             return false;
         } 
        
-        // console.log(count);
         if( $('.thickbox-loading').length > 0 && count > 0 ) {
-            $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').removeClass('warning');
+            $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').removeClass('warning');
         } else {
-            if( $(this).hasClass('product-audiences-cb') || $(this).hasClass('product-attr-cb') ){
+            if( $(this).hasClass('wtai-product-audiences-cb') || $(this).hasClass('wtai-product-attr-cb') ){
                 //skip audience and attribute
             }
             else{
                 if( count <= 0 ){
-                    $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').addClass('warning');
+                    $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').addClass('warning');
                 }
                 else{
-                    $(this).closest('.product_all_trigger').find('input:not(.product-cb-all)').removeClass('warning');
+                    $(this).closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').removeClass('warning');
                 }
             }
         }
 
         if( checked ) {
-            var all_checked = true;
-            cb.closest('.product_all_trigger').find('input:not(.product-cb-all)').each(function() {
+            var allChecked = true;
+            cb.closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').each(function() {
                 if( false === $(this).is(':checked') ) {
-                    all_checked = false;
+                    allChecked = false;
                 }
             });
-            if( all_checked ) {
-                cb.closest('.product_all_trigger').find('.product-cb-all').prop('checked', true);
+            if( allChecked ) {
+                cb.closest('.wtai-product-all-trigger').find('.wtai-product-cb-all').prop('checked', true);
             } 
         } else {
-            cb.closest('.product_all_trigger').find('.product-cb-all').prop('checked', false);
+            cb.closest('.wtai-product-all-trigger').find('.wtai-product-cb-all').prop('checked', false);
         }   
+
         if ( !$('#TB_ajaxContent').length ) {
-            set_data_newvalues();
+            setDataNewValues();
         }
     });
     
     //on load check if all siblings are checked
-    $('.product_all_trigger input:not(.product-cb-all)').each(function() {
+    $('.wtai-product-all-trigger input:not(.wtai-product-cb-all)').each(function() {
         var cb = $(this);
         var checked = cb.is(':checked');
         if( checked ) {
-            var all_checked = true;
-            cb.closest('.product_all_trigger').find('input:not(.product-cb-all)').each(function() {
+            var allChecked = true;
+            cb.closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').each(function() {
                 if( false === $(this).is(':checked') ) {
-                    all_checked = false;
+                    allChecked = false;
                 }
             });
-            if( all_checked ) {
-                cb.closest('.product_all_trigger').find('.product-cb-all').prop('checked', true);
+            if( allChecked ) {
+                cb.closest('.wtai-product-all-trigger').find('.wtai-product-cb-all').prop('checked', true);
             }   
         } else {
-            cb.closest('.product_all_trigger').find('.product-cb-all').prop('checked', false);
+            cb.closest('.wtai-product-all-trigger').find('.wtai-product-cb-all').prop('checked', false);
         }   
     });    
 
@@ -405,9 +409,9 @@ jQuery( document ).ready( function( $ ){
         $('html').addClass('windows');
     }
 
-    // Check for macOS
+    // Check for wtai-macos
     if (userAgent.indexOf('mac') > -1) {
-        $('html').addClass('macos');
+        $('html').addClass('wtai-macos');
     }
 
     // Check for specific browsers
@@ -425,40 +429,40 @@ jQuery( document ).ready( function( $ ){
         $('html').addClass('unknown-browser');
     }
 
-    function set_disallowed_combinations( parentElement ){
+    function setDisallowedCombinations( parentElement ){
         var parent = $( parentElement );
 
         if( ! parent.length ){
             return;
         }
 
-        var disallowed_combinations = WTAI_COMMON_OBJ.disallowedCombinations;
+        var disallowedCombinations = WTAI_COMMON_OBJ.disallowedCombinations;
 
-        var checked_ids = [];
+        var checkedIds = [];
 
         //applies to tones and audiences
-        if( parent.find('.product-tonestyles-container input[type="checkbox"]').length ){
-            parent.find('.product-tonestyles-container input[type="checkbox"]').each(function(){
+        if( parent.find('.wtai-product-tonestyles-container input[type="checkbox"]').length ){
+            parent.find('.wtai-product-tonestyles-container input[type="checkbox"]').each(function(){
                 if( 'wtaCustom' != $(this).val() && $(this).is(':checked') ){
-                    checked_ids.push( $(this).val() );
+                    checkedIds.push( $(this).val() );
                 }
             });
         }
 
         //applies to style
-        if( parent.find('.product-tonestyles-container input[type="radio"]').length ){
-            parent.find('.product-tonestyles-container input[type="radio"]').each(function(){
+        if( parent.find('.wtai-product-tonestyles-container input[type="radio"]').length ){
+            parent.find('.wtai-product-tonestyles-container input[type="radio"]').each(function(){
                 if( 'wtaCustom' != $(this).val() && $(this).is(':checked') ){
-                    checked_ids.push( $(this).val() );
+                    checkedIds.push( $(this).val() );
                 }
             });
         }
 
-        parent.find('.product-tonestyles-container input[type="checkbox"]').closest('label').removeClass('disabled-label');
-        parent.find('.product-tonestyles-container input[type="checkbox"]').prop('disabled', false);
+        parent.find('.wtai-product-tonestyles-container input[type="checkbox"]').closest('label').removeClass('disabled-label');
+        parent.find('.wtai-product-tonestyles-container input[type="checkbox"]').prop('disabled', false);
 
-        parent.find('.product-tonestyles-container input[type="radio"]').closest('label').removeClass('disabled-label');
-        parent.find('.product-tonestyles-container input[type="radio"]').prop('disabled', false);
+        parent.find('.wtai-product-tonestyles-container input[type="radio"]').closest('label').removeClass('disabled-label');
+        parent.find('.wtai-product-tonestyles-container input[type="radio"]').prop('disabled', false);
 
         //disable the tooltip first
         if( parent.find('.tooltip-generate-filter').hasClass('tooltipstered') ) {
@@ -467,15 +471,14 @@ jQuery( document ).ready( function( $ ){
             });
         }
 
-        $.each(disallowed_combinations, function( index, combinationData ){
+        $.each(disallowedCombinations, function( index, combinationData ){
             var selectedCombinations = [];
             var disabledCombinations = [];
             var combinations = combinationData.combination;
             $.each(combinations, function( index2, combination ){
                 var combID = combination.id;
 
-
-                if (checked_ids.indexOf(combID) !== -1) {
+                if (checkedIds.indexOf(combID) !== -1) {
                     selectedCombinations.push( combination );
                 }
                 else{
@@ -489,12 +492,10 @@ jQuery( document ).ready( function( $ ){
                 $.each(disabledCombinations, function( index3, combinationDisable ){
                     var combID = combinationDisable.id;
                     var combType = combinationDisable.type.toLowerCase();
-
-                    console.log(combType);
     
                     if( 'tone' === combType ){
-                        if( parent.find('.product-tonestyles-container .product-tones-wrap input[type="checkbox"]').length ){
-                            parent.find('.product-tonestyles-container .product-tones-wrap input[type="checkbox"]').each(function(){
+                        if( parent.find('.wtai-product-tonestyles-container .wtai-product-tones-wrap input[type="checkbox"]').length ){
+                            parent.find('.wtai-product-tonestyles-container .wtai-product-tones-wrap input[type="checkbox"]').each(function(){
                                 if( combID === $(this).val() ){
                                     $(this).prop('checked', false);
                                     $(this).prop('disabled', true);
@@ -509,8 +510,8 @@ jQuery( document ).ready( function( $ ){
                         }
                     }
                     else if( 'style' === combType ){
-                        if( parent.find('.product-tonestyles-container input[type="radio"]').length ){
-                            parent.find('.product-tonestyles-container input[type="radio"]').each(function(){
+                        if( parent.find('.wtai-product-tonestyles-container input[type="radio"]').length ){
+                            parent.find('.wtai-product-tonestyles-container input[type="radio"]').each(function(){
                                 if( combID === $(this).val() ){
                                     $(this).prop('checked', false);
                                     $(this).prop('disabled', true);
@@ -525,8 +526,8 @@ jQuery( document ).ready( function( $ ){
                         }
                     }
                     else if( 'audience' === combType ){
-                        if( parent.find('.product-tonestyles-container .product-tones-wrap .product-audiences-wrap input[type="checkbox"]').length ){
-                            parent.find('.product-tonestyles-container .product-tones-wrap .product-audiences-wrap input[type="checkbox"]').each(function(){
+                        if( parent.find('.wtai-product-tonestyles-container .wtai-product-tones-wrap .wtai-product-audiences-wrap input[type="checkbox"]').length ){
+                            parent.find('.wtai-product-tonestyles-container .wtai-product-tones-wrap .wtai-product-audiences-wrap input[type="checkbox"]').each(function(){
                                 if( combID === $(this).val() ){
                                     $(this).prop('checked', false);
                                     $(this).prop('disabled', true);
@@ -545,184 +546,186 @@ jQuery( document ).ready( function( $ ){
         });
     }
 
-    function get_countries(){
+    function getCountries(){
         var countries = window.WTAI_COUNTRY_OPTIONS;
-        var countries_filtered = countries;
+        var countriesFiltered = countries;
 
-        $('.selected-items .item').each(function(){
+        $('.wtai-selected-items .item').each(function(){
             var dataValue = $(this).attr('data-value');
 
-            countries_filtered = countries_filtered.filter(function(item) {
+            countriesFiltered = countriesFiltered.filter(function(item) {
                 return item.value !== dataValue;
             });
         });
 
-        return countries_filtered;
+        return countriesFiltered;
     }
 
     // Function to move selected items to the target div
     function moveSelectedItems() {
-        var $items = selectize.$control.find('.item');
-        var $targetDiv = $('.wta-country-selection-dropdown-inner-wrap-selected .selected-items');
+        var items = selectize.$control.find('.item');
+        var targetDiv = $('.wtai-country-selection-dropdown-inner-wrap-selected .wtai-selected-items');
 
-        $items.each(function(index, item) {
-            $targetDiv.append(item);
+        items.each(function(index, item) {
+            targetDiv.append(item);
         });
     }
 
-    var country_select = null;
-    if( $('.wta-localized-country-dropdown').length ){
+    var countrySelect = null;
+    if( $('.wtai-localized-country-dropdown').length ){
         // Initialize Selectize
-        var $select = $('.wta-localized-country-dropdown').selectize({
+        var selectElem = $('.wtai-localized-country-dropdown').selectize({
             onChange: function(value) {
                 // Move selected items to the target div
-                var $targetDiv = $('.wta-country-selection-dropdown-inner-wrap-selected .selected-items');
+                var targetDiv = $('.wtai-country-selection-dropdown-inner-wrap-selected .wtai-selected-items');
                 var selectize = this;
                 value.forEach(function(itemValue) {
-                    var $item = selectize.getItem(itemValue);
-                    $targetDiv.append($item);
+                    var item = selectize.getItem(itemValue);
+                    targetDiv.append(item);
                 });
                 
                 var newSelect = '';
-                $targetDiv.find('div').each(function() {
+                targetDiv.find('div').each(function() {
                     var dataValue = $(this).data('value');
                     var dataName = $(this).text();
                     newSelect += '<option value="' + dataValue + '" selected="selected">' + dataName + '</option>';
                 });
-                $('#wta-localized-country-dropdown').html(newSelect);
-                if ($('.selected-items').find('div').length ) {
-                    $('.selected-items').parent().removeClass('empty');
+                $('#wtai-localized-country-dropdown').html(newSelect);
+                if ($('.wtai-selected-items').find('div').length ) {
+                    $('.wtai-selected-items').parent().removeClass('wtai-empty');
                 }   
             },
             onItemAdd : function() {
-                $('.wta-country-selection-dropdown-wrap .selectize-input').removeClass('error-required');
+                $('.wtai-country-selection-dropdown-wrap .selectize-input').removeClass('error-required');
                 
                 var selectize = this;
                 selectize.close();
             }
         });
 
-        var selectize = $select[0].selectize;
+        var selectize = selectElem[0].selectize;
 
         // Call the function to move selected items after the page has loaded
         moveSelectedItems();        
         
-        // Assuming a click event on the selected-items container
-        $('.selected-items').on('click', 'div', function() {
+        // Assuming a click event on the wtai-selected-items container
+        $('.wtai-selected-items').on('click', 'div', function() {
             // Remove the clicked div.
             $(this).remove();
            
-            var $select = $('#wta-localized-country-dropdown');
-            var selectize = $select[0].selectize;
+            var selectElem = $('#wtai-localized-country-dropdown');
+            var selectize = selectElem[0].selectize;
             selectize.clear();
             selectize.clearOptions();
             selectize.refreshOptions(); // Refresh the dropdown.
             selectize.refreshItems(); // Refresh the selected items.
             
             /* Add options and item and then refresh state*/                    
-            selectize.addOption(get_countries());
+            selectize.addOption(getCountries());
            
             selectize.refreshState();      
 
-            // Check if .selected-items is empty and add a class if it is.
-            if ($('.selected-items').find('div').length === 0) {
-                $('.selected-items').parent().addClass('empty');
+            // Check if .wtai-selected-items is empty and add a class if it is.
+            if ($('.wtai-selected-items').find('div').length === 0) {
+                $('.wtai-selected-items').parent().addClass('wtai-empty');
             } else {
-                $('.selected-items').parent().removeClass('empty');
+                $('.wtai-selected-items').parent().removeClass('wtai-empty');
             }
         });
 
-        var inputField = $select[0].selectize.$control_input;
+        var inputField = selectElem[0].selectize.$control_input;
 
         inputField.on('input', function() {
             // Check if the input is not empty.
             if (inputField.val().trim() !== '') {
                 // Hide the placeholder
-                $('.select-placeholder').hide();
+                $('.wtai-select-placeholder').hide();
             } else {
                 // Show the placeholder.
-                $('.select-placeholder').show();
+                $('.wtai-select-placeholder').show();
             }
         });
+
         inputField.on('blur', function() {
             // Check if the input is empty on blur.
             if (inputField.val().trim() === '') {
               // Show the placeholder.
-              $('.select-placeholder').show();
+              $('.wtai-select-placeholder').show();
             }
         });
-        $('.select-placeholder').on('click', function() { 
+
+        $('.wtai-select-placeholder').on('click', function() { 
             // Focus the input field.
             inputField.focus();
         });
     }
 
-    $('.wta-country-selection-cta').on('click', function(){
-        var country = $('#wta-country-single-dropdown').val();
+    $('.wtai-country-selection-cta').on('click', function(){
+        var country = $('#wtai-country-single-dropdown').val();
 
-        var wtai_nonce = $('#wtai-country-nonce').val();
+        var wtaiNonce = $('#wtai-country-nonce').val();
 
         $.ajax({
             type: 'POST',
             dataType: 'JSON',
-            url: WTAI_OBJ.ajax_url,
+            url: WTAI_COMMON_OBJ.ajaxUrl,
             data: {
                 action: 'wtai_save_localized_countries',
                 country: country,
-                wtai_nonce: wtai_nonce,
+                wtai_nonce: wtaiNonce,
             },
             success: function() {
-                show_hide_country_localized_popup( 'hide' );
+                showHideCountryLocalizedPopup( 'hide' );
 
                 location.reload();
             }
         });
     });
 
-    function show_hide_country_localized_popup( status_display ){
+    function showHideCountryLocalizedPopup( status_display ){
         if( 'hide' === status_display ){
-            $('.wta-country-selection-popup-overlay').removeClass('shown');
-            $('.wta-country-selection-popup-wrap').removeClass('shown');
+            $('.wtai-country-selection-popup-overlay').removeClass('wtai-shown');
+            $('.wtai-country-selection-popup-wrap').removeClass('wtai-shown');
 
-            if( $('.selected-items').length ){            
+            if( $('.wtai-selected-items').length ){            
                 // Reload list.
-                $('.selected-items').html('');
+                $('.wtai-selected-items').html('');
                 var countries = window.WTAI_COUNTRY_SELECTED;
                 $.each(countries, function( index, item ){
-                    $('.selected-items').append( '<div class="item" data-value="' + item.value + '">' + item.text + '</div>' );
+                    $('.wtai-selected-items').append( '<div class="wtai-item" data-value="' + item.value + '">' + item.text + '</div>' );
                 });
 
-                var $select = $('#wta-localized-country-dropdown');
-                var selectize = $select[0].selectize;
+                var selectElem = $('#wtai-localized-country-dropdown');
+                var selectize = selectElem[0].selectize;
                 selectize.clear();
                 selectize.clearOptions();
                 selectize.refreshOptions(); // Refresh the dropdown.
                 selectize.refreshItems(); // Refresh the selected items.
                 
                 /* Add options and item and then refresh state*/                    
-                selectize.addOption(get_countries());
+                selectize.addOption(getCountries());
             
                 selectize.refreshState();
             }
         }
         else{
-            $('.wta-country-selection-popup-overlay').addClass('shown');
-            $('.wta-country-selection-popup-wrap').addClass('shown');
+            $('.wtai-country-selection-popup-overlay').addClass('wtai-shown');
+            $('.wtai-country-selection-popup-wrap').addClass('wtai-shown');
         }
     } 
 
 
-    $('.wta-country-global').on('click', function(){
-        show_hide_country_localized_popup( 'show' );
+    $('.wtai-country-global').on('click', function(){
+        showHideCountryLocalizedPopup( 'show' );
     });
 
-    $('.wta-country-selection-popup-overlay.close-on-click, .wta-country-selection-close').on('click', function(){
-        show_hide_country_localized_popup( 'hide' );
+    $('.wtai-country-selection-popup-overlay.wtai-close-on-click, .wtai-country-selection-close').on('click', function(){
+        showHideCountryLocalizedPopup( 'hide' );
     });
 
-    $('.wta-country-count-placeholder').on('click', function(){
-        if( country_select != null ){
-            country_select[0].selectize.$control.show();
+    $('.wtai-country-count-placeholder').on('click', function(){
+        if( countrySelect != null ){
+            countrySelect[0].selectize.$control.show();
         }
     });
 
@@ -730,49 +733,118 @@ jQuery( document ).ready( function( $ ){
         // 1. Get the value.
         var selectedValue = $(this).attr('data-value');
         // 2. Remove the option.
-        country_select[0].selectize.removeItem(selectedValue);
-        country_select[0].selectize.refreshItems();
-        country_select[0].selectize.refreshOptions();
+        countrySelect[0].selectize.removeItem(selectedValue);
+        countrySelect[0].selectize.refreshItems();
+        countrySelect[0].selectize.refreshOptions();
     });
 
-    
-    $(document).on('click', '.wta-premium-wrap, .wta-ad-cta', function( e ){
+    $(document).on('click', '.wtai-premium-wrap, .wtai-ad-cta', function( e ){
         e.preventDefault(); 
 
-        $('.wta-premium-modal-overlay-wrap').removeClass('shown');
-        $('.wta-premium-modal-wrap').removeClass('shown');
+        $('.wtai-premium-modal-overlay-wrap').removeClass('wtai-shown');
+        $('.wtai-premium-modal-wrap').removeClass('wtai-shown');
 
-        $('.wta-premium-modal-overlay-wrap').addClass('shown');
-        $('.wta-premium-modal-wrap').addClass('shown');
+        $('.wtai-premium-modal-overlay-wrap').addClass('wtai-shown');
+        $('.wtai-premium-modal-wrap').addClass('wtai-shown');
     });
 
-    $(document).on('click', '.wta-premium-modal-overlay-wrap, .wta-pm-close-ico', function( e ){
+    $(document).on('click', '.wtai-premium-modal-overlay-wrap, .wtai-pm-close-ico', function( e ){
         e.preventDefault(); 
 
-        $('.wta-premium-modal-overlay-wrap').removeClass('shown');
-        $('.wta-premium-modal-wrap').removeClass('shown');
+        $('.wtai-premium-modal-overlay-wrap').removeClass('wtai-shown');
+        $('.wtai-premium-modal-wrap').removeClass('wtai-shown');
     });
 
     //initial load of premium blocks
-    handle_body_premium_class( WTAI_OBJ.is_premium );
+    handleBodyPremiumClass( WTAI_COMMON_OBJ.isPremium );
 
-    function handle_body_premium_class( is_premium ){
-        console.log("handle is premium body " + is_premium );
-
-        if( is_premium == '1' ){
+    function handleBodyPremiumClass( isPremium ){
+        if( isPremium == '1' ){
             //body global flex class
-            $('body').removeClass('wta-premium-badge-displayed');
+            $('body').removeClass('wtai-premium-badge-displayed');
         }
         else{
             //body global flex class
-            $('body').addClass('wta-premium-badge-displayed');
+            $('body').addClass('wtai-premium-badge-displayed');
         }
     }
 
-    if( WTAI_OBJ.is_premium == '0' ){
-        $("#wta-featured-product-image").prop("disabled", true);
+    if( WTAI_COMMON_OBJ.freePremiumPopupHtml != '' ){
+        var showPremium = true;
+        if( $('.wtai-installation-main-wrap').length > 0 ){
+            showPremium = false;
+        }
+
+        if( showPremium ){
+            $('body').append( WTAI_COMMON_OBJ.freePremiumPopupHtml );
+
+            showFreemiumPopup();
+        }
     }
-    else{
-        $("#wta-featured-product-image").prop("disabled", false);
+   
+    function showFreemiumPopup(){
+        $('.wtai-freemium-popup-wrap').fadeIn();
     }
+
+    // Event to render freemium popup
+    $(document).on('wtai_show_freemium_popup', function(e, args){
+        e.stopImmediatePropagation();
+
+        var freePremiumPopupHtml = args.freePremiumPopupHtml;
+
+        if( $('.wtai-freemium-popup-wrap').length ){
+            $('.wtai-freemium-popup-wrap').remove();
+        }
+        
+        $('body').append( freePremiumPopupHtml );
+
+        showFreemiumPopup();
+    });
+
+    $(document).on('click', '.wtai-freemium-popup-close', function(){
+        var wtaiNonce = $('.wtai-freemium-popup-wrap').attr('data-nonce');
+
+        $('.wtai-freemium-popup-wrap').fadeOut();
+
+        $.ajax({
+            type: 'POST',
+            dataType: 'JSON',
+            url: WTAI_COMMON_OBJ.ajaxUrl,
+            data: {
+                action: 'wtai_freemium_popup_closed',
+                wtai_nonce: wtaiNonce,
+            },
+            success: function() {
+                
+            }
+        });        
+    });
+
+    $(document).on('click', '.wtai-popup-blocker-notice .notice-dismiss', function( e ){
+        e.preventDefault();
+
+        $('.wtai-popup-blocker-notice').fadeOut();
+        var wtaiNonce = $('#wtai-popupblocker-nonce').val();
+
+        var dismissType = 'list';
+        if( $('.wrap.wtai-cart-install-wrapper.wtai-install-setup').length ){
+            dismissType = 'install';
+        } else if( $('.wrap.wtai-cart-install-wrapper.wtai-settings-setup').length ){
+            dismissType = 'settings';
+        }
+
+        $.ajax({
+            type: 'POST',
+            dataType: 'JSON',
+            url: WTAI_COMMON_OBJ.ajaxUrl,
+            data: {
+                action: 'wtai_dismiss_popup_blocker_notice',
+                dismiss_type: dismissType,
+                wtai_nonce: wtaiNonce,
+            },
+            success: function() {
+                
+            }
+        });
+    });
 });

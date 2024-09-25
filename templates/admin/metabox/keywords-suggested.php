@@ -68,7 +68,7 @@ if ( $keyword_ideas_sorting ) {
 	}
 }
 
-$sort_filter_data           = wtai_get_keyword_analysis_sort_filter( $product_id, 'suggested' );
+$sort_filter_data           = wtai_get_keyword_analysis_sort_filter( $record_id, 'suggested', $record_type );
 $sort_type_selected         = isset( $sort_filter_data['sort_type'] ) ? $sort_filter_data['sort_type'] : 'relevance';
 $sort_direction_selected    = isset( $sort_filter_data['sort_direction'] ) ? $sort_filter_data['sort_direction'] : 'asc';
 $volume_filter_selected     = isset( $sort_filter_data['volume_filter'] ) ? $sort_filter_data['volume_filter'] : 'all';
@@ -89,60 +89,60 @@ if ( 'all' !== $volume_filter_selected || count( $difficulty_filter_selected ) <
 
 $disabled_add_class = '';
 if ( count( $target_keywords ) >= $max_keyword_count ) {
-	$disabled_add_class = ' disabled not-allowed ';
+	$disabled_add_class = ' disabled wtai-not-allowed ';
 }
 
 /* translators: %s: Max keyword length */
-$add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keyword to add a new one to the keywords to be included in your text.', 'writetext-ai' ), $max_keyword_count );
+$add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keyword to add a new one to the "Keywords to be included in your text".', 'writetext-ai' ), $max_keyword_count );
 
 ?>
 <div class="wtai-keyword-main-list-data-wrap" >
-	<div class="wtai-keyword-table-parent-wrap has-filter-wrap" >
-		<table class="wtai-keyword-table wtai-keyword-table-suggested-keywords has-filter" 
+	<div class="wtai-keyword-table-parent-wrap wtai-has-filter-wrap" >
+		<table class="wtai-keyword-table wtai-keyword-table-suggested-keywords wtai-has-filter" 
 			data-keyword-type="suggested" data-sort-field="<?php echo esc_attr( $sort_type_selected ); ?>" 
 			data-sort="<?php echo esc_attr( $sort_direction_selected ); ?>" >
 			<thead>
-				<tr class="border-bottom">
-					<th class="col-keyword col-sticky-mobile">
-						<div class="sort-ideas-btn" >
-							<div class="sort-ideas-select sort-ideas-select-keyword" 
+				<tr class="wtai-border-bottom">
+					<th class="wtai-col-keyword wtai-col-sticky-mobile">
+						<div class="wtai-sort-ideas-btn" >
+							<div class="wtai-sort-ideas-select wtai-sort-ideas-select-keyword" 
 								data-type="relevance" >
 								<span><?php echo wp_kses_post( __( 'Keyword ideas', 'writetext-ai' ) ); ?></span>
-								<span class="wta-keyword-by-relevance-label" style="<?php echo ( 'relevance' === $sort_type_selected ) ? '' : 'display: none;'; ?>" ><?php echo wp_kses_post( __( '(by relevance)', 'writetext-ai' ) ); ?></span>
+								<span class="wtai-keyword-by-relevance-label" style="<?php echo ( 'relevance' === $sort_type_selected ) ? '' : 'display: none;'; ?>" ><?php echo wp_kses_post( __( '(by relevance)', 'writetext-ai' ) ); ?></span>
 							</div>
 						</div>
 					</th>
-					<th class="col-volume col-normal-mobile">
-						<div class="sort-ideas-btn sort-style2" >
-							<div class="sort-ideas-select sort-ideas-select-volume hover-sorting <?php echo ( 'volume' === $sort_type_selected ) ? 'active-sort' : ''; ?>" data-type="volume" >
-								<span class="lbl"><?php echo wp_kses_post( __( 'Search vol.', 'writetext-ai' ) ); ?></span>
+					<th class="wtai-col-volume wtai-col-normal-mobile">
+						<div class="wtai-sort-ideas-btn wtai-sort-style2" >
+							<div class="wtai-sort-ideas-select wtai-sort-ideas-select-volume wtai-hover-sorting <?php echo ( 'volume' === $sort_type_selected ) ? 'wtai-active-sort' : ''; ?>" data-type="volume" >
+								<span class="wtai-lbl"><?php echo wp_kses_post( __( 'Search vol.', 'writetext-ai' ) ); ?></span>
 					
 							</div>
 						</div>
 					</th>
-					<th class="col-difficulty col-normal-mobile">
-						<div class="sort-ideas-btn sort-style2" >
-							<div class="sort-ideas-select sort-ideas-select-difficulty hover-sorting <?php echo ( 'difficulty' === $sort_type_selected ) ? 'active-sort' : ''; ?>" data-type="difficulty" >
-								<span class="lbl"><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></span>
+					<th class="wtai-col-difficulty wtai-col-normal-mobile">
+						<div class="wtai-sort-ideas-btn wtai-sort-style2" >
+							<div class="wtai-sort-ideas-select wtai-sort-ideas-select-difficulty wtai-hover-sorting <?php echo ( 'difficulty' === $sort_type_selected ) ? 'wtai-active-sort' : ''; ?>" data-type="difficulty" >
+								<span class="wtai-lbl"><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></span>
 				
 							</div>
 						</div>
 					</th>
-					<th class="col-action col-normal-mobile">
-						<div class="sort-volume_difficulty-select sort-ideas-select-volume_difficulty" data-type="volume_difficulty" >
-							<span class="volume_difficulty-ico ico-style3 <?php echo $has_custom_filter ? 'active' : ''; ?>" ></span>
-							<div class="volume-difficulty_dropdown">
-								<div class="sort-idea-filter-wrap sort-idea-filter-difficulty-wrap" data-type="difficulty" >
-									<div class="difficulty-filter-wrap" >
-										<label class="sort-idea-option-label" ><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></label>
-										<div class="difficulty-filter-options sort-idea-options" >
+					<th class="wtai-col-action wtai-col-normal-mobile">
+						<div class="wtai-sort-volume-difficulty-select wtai-sort-ideas-select-volume_difficulty" data-type="volume_difficulty" >
+							<span class="wtai-volume-difficulty-ico wtai-ico-style3 <?php echo $has_custom_filter ? 'wtai-active' : ''; ?>" ></span>
+							<div class="wtai-volume-difficulty-dropdown">
+								<div class="wtai-sort-idea-filter-wrap wtai-sort-idea-filter-difficulty-wrap" data-type="difficulty" >
+									<div class="wtai-difficulty-filter-wrap" >
+										<label class="wtai-sort-idea-option-label" ><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></label>
+										<div class="wtai-difficulty-filter-options wtai-sort-idea-options" >
 											
 											<?php
 											foreach ( $difficulty_filters as $filter_id => $filter_label ) {
 												$cb_checked = ( in_array( $filter_id, $difficulty_filter_selected, true ) ) ? 'checked' : '';
 												echo '<div>
 														<label>
-															<input type="checkbox" ' . esc_attr( $cb_checked ) . ' id="difficulty-filter-' . esc_attr( $filter_id ) . '" name="difficulty_filter[]" class="sort-idea-filter-input difficulty-filter difficulty-filter-' . esc_attr( $filter_id ) . '" value="' . esc_attr( wp_unslash( $filter_id ) ) . '" /> ' . wp_kses_post( $filter_label ) . '
+															<input type="checkbox" ' . esc_attr( $cb_checked ) . ' id="wtai-difficulty-filter-' . esc_attr( $filter_id ) . '" name="wtai_difficulty_filter_suggested[]" class="wtai-sort-idea-filter-input wtai-difficulty-filter wtai-difficulty-filter-' . esc_attr( $filter_id ) . '" value="' . esc_attr( wp_unslash( $filter_id ) ) . '" /> ' . wp_kses_post( $filter_label ) . '
 														</label>
 														</div>';
 											}
@@ -150,16 +150,16 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 										</div>
 									</div>
 								</div>
-								<div class="sort-idea-filter-wrap sort-idea-filter-volume-wrap" data-type="volume" >
-									<div class="volume-filter-wrap" >
-										<label class="sort-idea-option-label" ><?php echo wp_kses_post( __( 'Search volume', 'writetext-ai' ) ); ?></label>
-										<div class="volume-filter-options sort-idea-options" >
+								<div class="wtai-sort-idea-filter-wrap wtai-sort-idea-filter-volume-wrap" data-type="volume" >
+									<div class="wtai-volume-filter-wrap" >
+										<label class="wtai-sort-idea-option-label" ><?php echo wp_kses_post( __( 'Search volume', 'writetext-ai' ) ); ?></label>
+										<div class="wtai-volume-filter-options wtai-sort-idea-options" >
 											<?php
 											foreach ( $volume_filters as $filter_id => $filter_label ) {
 												$cb_checked = ( $filter_id === $volume_filter_selected ) ? 'checked' : '';
 												echo '<div>
 															<label>
-																<input type="radio" ' . esc_attr( $cb_checked ) . ' id="volume-filter-' . esc_attr( $filter_id ) . '" name="volume_filter" class="sort-idea-filter-input volume-filter volume-filter-' . esc_attr( $filter_id ) . '" value="' . esc_attr( wp_unslash( $filter_id ) ) . '" /> ' . wp_kses_post( $filter_label ) . '
+																<input type="radio" ' . esc_attr( $cb_checked ) . ' id="wtai-volume-filter-' . esc_attr( $filter_id ) . '" name="volume_filter_suggested" class="wtai-sort-idea-filter-input wtai-volume-filter wtai-volume-filter-' . esc_attr( $filter_id ) . '" value="' . esc_attr( wp_unslash( $filter_id ) ) . '" /> ' . wp_kses_post( $filter_label ) . '
 															</label>
 														</div>';
 											}
@@ -171,11 +171,11 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 									<?php
 									foreach ( $volume_sorting as $sort_id => $sort_label ) {
 										$cb_checked = ( $sort_id === $volume_sort_selected ) ? 'checked' : '';
-										echo '<input type="radio" ' . esc_attr( $cb_checked ) . ' id="volume-sort-' . esc_attr( $sort_id ) . '" name="volume_sort" class="sort-idea-filter-input volume-sort volume-sort-' . esc_attr( $sort_id ) . '" value="' . esc_attr( wp_unslash( $sort_id ) ) . '" style="display:none;"/>';
+										echo '<input type="radio" ' . esc_attr( $cb_checked ) . ' id="volume-sort-' . esc_attr( $sort_id ) . '" name="volume_sort" class="wtai-sort-idea-filter-input volume-sort volume-sort-' . esc_attr( $sort_id ) . '" value="' . esc_attr( wp_unslash( $sort_id ) ) . '" style="display:none;"/>';
 									}
 									foreach ( $difficulty_sorting as $sort_id => $sort_label ) {
 										$cb_checked = ( $sort_id === $difficulty_sort_selected ) ? 'checked' : '';
-										echo '<input type="radio" ' . esc_attr( $cb_checked ) . ' id="difficulty-sort-' . esc_attr( $sort_id ) . '" name="difficulty_sort"  class="sort-idea-filter-input difficulty-sort difficulty-sort-' . esc_attr( $sort_id ) . '" value="' . esc_attr( wp_unslash( $sort_id ) ) . '" style="display:none;"/>';
+										echo '<input type="radio" ' . esc_attr( $cb_checked ) . ' id="difficulty-sort-' . esc_attr( $sort_id ) . '" name="difficulty_sort"  class="wtai-sort-idea-filter-input difficulty-sort difficulty-sort-' . esc_attr( $sort_id ) . '" value="' . esc_attr( wp_unslash( $sort_id ) ) . '" style="display:none;"/>';
 									}
 									?>
 								</div>
@@ -185,7 +185,7 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 				</tr>
 				
 			</thead>
-			<tbody class="post-data" data-postfield="keyword_suggested_table" >
+			<tbody class="wtai-post-data" data-postfield="keyword_suggested_table" >
 				<?php
 				$item_ctr = 1;
 				foreach ( $keyword_ideas as $keyword_data ) {
@@ -210,21 +210,21 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 
 					$keyword_added = false;
 					if ( in_array( $keyword, $target_keywords, true ) ) {
-						$tr_class .= ' wta-tr-selected ';
+						$tr_class .= ' wtai-tr-selected ';
 
 						$keyword_added = true;
 					}
 
 					?>
-					<tr class="wta-has-data wtai-keyword-tr wtai-keyword-tr-<?php echo wp_kses_post( $item_ctr ); ?> <?php echo wp_kses_post( $tr_class ); ?>">
-						<td class="col-keyword col-sticky-mobile"><span class="wta-column-keyword-name-text" ><?php echo wp_kses_post( $keyword ); ?></span></td>
-						<td class="col-volume col-normal-mobile"><?php echo wp_kses_post( $search_vol ); ?></td>
-						<td class="col-difficulty col-normal-mobile"><?php echo wp_kses_post( $difficulty_text ); ?></td>
-						<td class="col-action col-normal-mobile">
+					<tr class="wtai-has-data wtai-keyword-tr wtai-keyword-tr-<?php echo wp_kses_post( $item_ctr ); ?> <?php echo wp_kses_post( $tr_class ); ?>">
+						<td class="wtai-col-keyword wtai-col-sticky-mobile"><span class="wtai-column-keyword-name-text" ><?php echo wp_kses_post( $keyword ); ?></span></td>
+						<td class="wtai-col-volume wtai-col-normal-mobile"><?php echo wp_kses_post( $search_vol ); ?></td>
+						<td class="wtai-col-difficulty wtai-col-normal-mobile"><?php echo wp_kses_post( $difficulty_text ); ?></td>
+						<td class="wtai-col-action wtai-col-normal-mobile">
 							<?php
 							if ( $keyword_added ) {
 								?>
-								<span class="dashicons dashicons-minus keyword-action-button-v2" 
+								<span class="dashicons dashicons-minus wtai-keyword-action-button-v2" 
 									data-keyword-type="suggested" 
 									data-type="remove" 
 									data-keyword="<?php echo wp_kses_post( $keyword ); ?>" 
@@ -233,7 +233,7 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 								<?php
 							} else {
 								?>
-								<span class="dashicons dashicons-plus-alt2 keyword-action-button-add keyword-action-button-v2 <?php echo esc_attr( $disabled_add_class ); ?>" 
+								<span class="dashicons dashicons-plus-alt2 wtai-keyword-action-button-add wtai-keyword-action-button-v2 <?php echo esc_attr( $disabled_add_class ); ?>" 
 									data-keyword-type="suggested" 
 									data-type="add_to_selected" 
 									data-keyword="<?php echo wp_kses_post( $keyword ); ?>" 
@@ -287,11 +287,11 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 			<?php } ?>
 		</div>
 
-		<div class="keyword-ideas-no-more-data-wrap" style="<?php echo esc_attr( $display_no_more_message_style ); ?>" >
+		<div class="wtai-keyword-ideas-no-more-data-wrap" style="<?php echo esc_attr( $display_no_more_message_style ); ?>" >
 			<?php echo wp_kses_post( __( 'No more to show.', 'writetext-ai' ) ); ?>
 		</div>
 
-		<div class="keyword-ideas-no-more-data-custom-filter-wrap" style="<?php echo esc_attr( $display_filtered_message_style ); ?>" >
+		<div class="wtai-keyword-ideas-no-more-data-custom-filter-wrap" style="<?php echo esc_attr( $display_filtered_message_style ); ?>" >
 			<?php echo wp_kses_post( __( 'You have custom filters set up which might limit the keyword ideas you see in this list.', 'writetext-ai' ) ); ?>
 		</div>
 	</div>

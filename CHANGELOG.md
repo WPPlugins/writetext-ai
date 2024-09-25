@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.30.7] - 2024-08-29
+
+### Added
+
+- Added a dismissable notice to disable popup blocker in the setup, product list and settings page.
+
+### Fixed
+
+- Bug fixes.
+- Fix issue with multisite - subdomain install token conflict.
+
 ## [1.30.6] - 2024-07-06
 
 ### Added

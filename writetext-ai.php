@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 1.30.6
+ * Version: 1.30.7
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -55,7 +55,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '1.30.6' );
+		define( 'WTAI_VERSION', '1.30.7' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -132,6 +132,18 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 	if ( ! defined( 'WTAI_MAX_IMAGE_ALT_TEXT_LIMIT' ) ) {
 		define( 'WTAI_MAX_IMAGE_ALT_TEXT_LIMIT', 125 );
+	}
+
+	if ( ! defined( 'WTAI_MAX_REPRESENTATIVE_PRODUCT' ) ) {
+		define( 'WTAI_MAX_REPRESENTATIVE_PRODUCT', 5 );
+	}
+
+	if ( ! defined( 'WTAI_REPRESENTATIVE_PRODUCT_LIMIT_PER_PAGE' ) ) {
+		define( 'WTAI_REPRESENTATIVE_PRODUCT_LIMIT_PER_PAGE', 10 );
+	}
+
+	if ( ! defined( 'WTAI_FREEMIUM_CREDITS' ) ) {
+		define( 'WTAI_FREEMIUM_CREDITS', 110 );
 	}
 
 	if ( ! defined( 'WTAI_INVALID_NONCE_MESSAGE' ) ) {
@@ -247,6 +259,8 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	 * Reset all settings, user defined preferences and product preferences.
 	 */
 	function wtai_reset_all_settings() {
+		$old_token = get_option( 'wtai_api_token' );
+
 		update_option( 'wtai_userrole', '' );
 		update_option( 'wtai_userrole_multisite', '' );
 		update_option( 'wtai_installation_product_attr', array() );
@@ -266,15 +280,19 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_installation_source_updated', '' );
 		update_option( 'wtai_installation_step_1_loaded', '' );
 
-		wtai_reset_user_tokens();
-
-		wtai_reset_user_preferences();
-
 		update_option( 'wtai_installation_product_description_min', '' );
 		update_option( 'wtai_installation_product_description_max', '' );
 		update_option( 'wtai_installation_product_excerpt_min', '' );
 		update_option( 'wtai_installation_product_excerpt_max', '' );
+		update_option( 'wtai_installation_category_description_min', '' );
+		update_option( 'wtai_installation_category_description_max', '' );
 		update_option( 'wtai_keywordanalysis_location', array() );
+
+		update_option( 'wtai_api_token_old', $old_token );
+
+		wtai_reset_user_tokens();
+
+		wtai_reset_user_preferences( 'deactivate' );
 
 		wtai_reset_bulk_options_values();
 
@@ -285,6 +303,14 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		wtai_reset_product_location();
 
 		wtai_reset_product_meta();
+
+		wtai_reset_category_meta();
+
+		// Delete transients.
+		delete_transient( 'wtai_generate_filters_etag_check' );
+		delete_transient( 'wtai_api_token_expired_checked' );
+		delete_transient( 'wtai_api_token_expired' );
+		delete_transient( 'wtai_account_credit_details' );
 	}
 
 	/**
@@ -297,7 +323,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		$result_users = $wpdb->get_results(
 			$wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder
-				'SELECT user_id FROM %1s 
+				'SELECT user_id, meta_key FROM %1s 
             	WHERE meta_key LIKE %s OR meta_key LIKE %s GROUP BY user_id',
 				$wpdb->usermeta,
 				'wtai_api_web_token%',
@@ -306,15 +332,20 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared.
 
 		foreach ( $result_users as $user ) {
-			update_user_meta( $user->user_id, 'wtai_api_web_token', '' );
-			update_user_meta( $user->user_id, 'wtai_api_web_token_time', '' );
+			$meta_key = $user->meta_key;
+
+			if ( false !== strpos( $meta_key, 'wtai_api_web_token' ) ) {
+				update_user_meta( $user->user_id, $meta_key, '' );
+			}
 		}
 	}
 
 	/**
 	 * Reset saved user preferences in the DB.
+	 *
+	 * @param string $reset_type Reset type.
 	 */
-	function wtai_reset_user_preferences() {
+	function wtai_reset_user_preferences( $reset_type = 'deactivate' ) {
 		global $wpdb;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -323,6 +354,17 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 				// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder
 				'SELECT user_id FROM %1s 
             	WHERE meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
@@ -359,7 +401,18 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 				'wtai_highlight_pronouns%',
 				'wtai_bulk_generate_text_field_user_preference%',
 				'wtai_bulk_transfer_text_field_user_preference%',
-				'wtai_selected_product_alt_image_ids%'
+				'wtai_selected_product_alt_image_ids%',
+				'wtai_hide_category_guidelines%',
+				'wtai_comparison_category_cb%',
+				'wtai_highlight_default_category_flag%',
+				'wtai_highlight_category%',
+				'wtai_preselected_types_default_category_flag%',
+				'wtai_preselected_category_types%',
+				'wtai_highlight_pronouns_category%',
+				'wtai_popup_blocker_notice_dismissed%',
+				'wtai_category_image_checked_status_set%',
+				'wtai_category_image_checked_status%',
+				'wtai_product_image_checked_status_set%'
 			)
 		); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared.
 
@@ -382,6 +435,24 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 			update_user_meta( $user->user_id, 'wtai_bulk_generate_text_field_user_preference', '' );
 			update_user_meta( $user->user_id, 'wtai_bulk_transfer_text_field_user_preference', '' );
 			update_user_meta( $user->user_id, 'wtai_selected_product_alt_image_ids', '' );
+			update_user_meta( $user->user_id, 'wtai_hide_category_guidelines', '' );
+			update_user_meta( $user->user_id, 'wtai_comparison_category_cb', '' );
+			update_user_meta( $user->user_id, 'wtai_highlight_default_category_flag', '' );
+			update_user_meta( $user->user_id, 'wtai_highlight_category', '' );
+			update_user_meta( $user->user_id, 'wtai_preselected_types_default_category_flag', '' );
+			update_user_meta( $user->user_id, 'wtai_preselected_category_types', '' );
+			update_user_meta( $user->user_id, 'wtai_highlight_pronouns_category', '' );
+			update_user_meta( $user->user_id, 'wtai_category_image_checked_status_set', '' );
+			update_user_meta( $user->user_id, 'wtai_category_image_checked_status', '' );
+			update_user_meta( $user->user_id, 'wtai_product_image_checked_status_set', '' );
+
+			// Reset popup blocker dismiss option.
+			if ( 'deactivate' === $reset_type ) {
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_list', '' );
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_install', '' );
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_settings', '' );
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_list_category', '' );
+			}
 		}
 	}
 
@@ -513,6 +584,9 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 			'wtai_keyword_ideas_volume_filter',
 			'wtai_keyword_ideas_difficulty_filter',
 			'wtai_keyword_ideas_sorting',
+			'wtai_keyword_analysis_sort_filter_suggested',
+			'wtai_keyword_analysis_sort_filter_competitor',
+			'wtai_keyword_analysis_sort_filter_ranked',
 			'wtai_bulk_queue_id_product_description',
 			'wtai_bulk_queue_id_product_excerpt',
 			'wtai_bulk_queue_id_page_title',
@@ -525,23 +599,122 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		$post_ids = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT post_id FROM $wpdb->postmeta WHERE meta_key IN (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) AND meta_value != '' ",
+				"SELECT post_id FROM $wpdb->postmeta WHERE meta_key IN (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) AND meta_value != '' ",
 				'wtai_product_reference_id',
 				'wtai_keyword_ideas_volume_filter',
 				'wtai_keyword_ideas_difficulty_filter',
 				'wtai_keyword_ideas_sorting',
+				'wtai_keyword_analysis_sort_filter_suggested',
+				'wtai_keyword_analysis_sort_filter_competitor',
+				'wtai_keyword_analysis_sort_filter_ranked',
 				'wtai_bulk_queue_id_product_description',
 				'wtai_bulk_queue_id_product_excerpt',
 				'wtai_bulk_queue_id_page_title',
 				'wtai_bulk_queue_id_page_description',
 				'wtai_bulk_queue_id_open_graph',
-				'wtai_product_attribute_preference'
+				'wtai_product_attribute_preference',
+				'wtai_refresh_suggested_idea',
 			)
 		);
 
 		foreach ( $post_ids as $product_id ) {
 			foreach ( $meta_keys as $key ) {
-				update_post_meta( $product_id, $key, '' );
+				delete_post_meta( $product_id, $key, '' );
+			}
+		}
+	}
+
+	/**
+	 * Reset category wta meta db flags.
+	 */
+	function wtai_reset_category_meta() {
+		global $wpdb;
+
+		$meta_keys = array(
+			'wtai_keyword_analysis_sort_filter_suggested',
+			'wtai_keyword_analysis_sort_filter_competitor',
+			'wtai_keyword_analysis_sort_filter_ranked',
+			'wtai_refresh_suggested_idea',
+			'wtai_review',
+		);
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$term_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT term_id FROM $wpdb->termmeta WHERE meta_key IN (%s,%s,%s,%s,%s) AND meta_value != '' ",
+				'wtai_keyword_analysis_sort_filter_suggested',
+				'wtai_keyword_analysis_sort_filter_competitor',
+				'wtai_keyword_analysis_sort_filter_ranked',
+				'wtai_refresh_suggested_idea',
+				'wtai_review',
+			)
+		);
+
+		foreach ( $term_ids as $category_id ) {
+			foreach ( $meta_keys as $key ) {
+				delete_term_meta( $category_id, $key, '' );
+			}
+		}
+	}
+
+	/**
+	 * Reset product wta meta db flags.
+	 */
+	function wtai_reset_product_activity_meta() {
+		global $wpdb;
+
+		$meta_keys = array(
+			'wtai_last_activity_date',
+			'wtai_generate_date',
+			'wtai_transfer_date',
+			'wtai_last_activity',
+		);
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$post_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT post_id FROM $wpdb->postmeta WHERE meta_key IN (%s,%s,%s,%s) AND meta_value != '' ",
+				'wtai_last_activity_date',
+				'wtai_generate_date',
+				'wtai_transfer_date',
+				'wtai_last_activity',
+			)
+		);
+
+		foreach ( $post_ids as $product_id ) {
+			foreach ( $meta_keys as $key ) {
+				delete_post_meta( $product_id, $key, '' );
+			}
+		}
+	}
+
+	/**
+	 * Reset category wta meta db flags.
+	 */
+	function wtai_reset_category_activity_meta() {
+		global $wpdb;
+
+		$meta_keys = array(
+			'wtai_last_activity_date',
+			'wtai_generate_date',
+			'wtai_transfer_date',
+			'wtai_last_activity',
+		);
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$term_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT term_id FROM $wpdb->termmeta WHERE meta_key IN (%s,%s,%s,%s) AND meta_value != '' ",
+				'wtai_last_activity_date',
+				'wtai_generate_date',
+				'wtai_transfer_date',
+				'wtai_last_activity',
+			)
+		);
+
+		foreach ( $term_ids as $category_id ) {
+			foreach ( $meta_keys as $key ) {
+				delete_term_meta( $category_id, $key, '' );
 			}
 		}
 	}
@@ -581,7 +754,39 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	 * Deactivation hook.
 	 */
 	function wtai_plugin_deactivate() {
-		wtai_reset_all_settings();
+		// Check if we're in a multisite environment.
+		if ( is_multisite() ) {
+			// Get the plugin basename (e.g., 'my-plugin/my-plugin.php').
+			$plugin = plugin_basename( __FILE__ );
+
+			// Check if the plugin is active for the entire network.
+			if ( is_plugin_active_for_network( $plugin ) ) {
+				// This is a network-wide deactivation.
+
+				// Retrieve all subsites in the network.
+				$sites = get_sites();
+
+				// Loop through each site and run the reset function.
+				foreach ( $sites as $site ) {
+					$site_id = $site->blog_id;
+
+					// Switch to each subsite.
+					switch_to_blog( $site_id );
+
+					// Call the reset function for each subsite.
+					wtai_reset_all_settings();
+
+					// Restore the main site after each switch.
+					restore_current_blog();
+				}
+			} else {
+				// This is a single-site deactivation.
+				wtai_reset_all_settings();
+			}
+		} else {
+			// This is a regular (non-multisite) deactivation.
+			wtai_reset_all_settings();
+		}
 
 		// Record deactivation statistics.
 		do_action( 'wtai_record_installation_statistics', 'Deactivate', 0 );
@@ -722,13 +927,13 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
                     .notice{
                         display: none;
                     }
-                    .wta-lang-error-notice{
+                    .wtai-lang-error-notice{
                         display: block;
                     }
                 </style>';
 			}
 
-			echo '<div class="notice notice-error is-dismissible wta-lang-error-notice">
+			echo '<div class="notice notice-error is-dismissible wtai-lang-error-notice">
                 <p>' . wp_kses( $message, 'post' ) . '</p>
             </div>';
 		}
@@ -742,7 +947,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
 			$latest_version_message = get_option( 'wtai_latest_version_message' );
 			?>
-			<div class="wta-update-notice notice notice-error is-dismissible">
+			<div class="wtai-update-notice notice notice-error is-dismissible">
 				<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
 			</div>
 			<?php

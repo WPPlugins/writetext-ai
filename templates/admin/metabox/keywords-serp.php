@@ -24,7 +24,7 @@ foreach ( $serp_infos as $serp_info ) {
 	}
 }
 ?>
-<div class="wtai-keyword-serp-wrap tooltiptext wtai-keyword-serp-wrap-<?php echo esc_attr( $keyword_type ); ?>" >
+<div class="wtai-keyword-serp-wrap wtai-tooltiptext wtai-keyword-serp-wrap-<?php echo esc_attr( $keyword_type ); ?>" >
 	<div class="wtai-keyword-serp-header-wrap" >
 		<?php
 		if ( 'competitor' === $keyword_type ) {
@@ -37,7 +37,7 @@ foreach ( $serp_infos as $serp_info ) {
 		} else {
 			?>
 			<div class="wtai-keyword-serp-header-ranked-wrap" >
-				<div class="wtai-keyword-serp-header-icon" ><span class="wta-ranked-serp-ico" ></span></div>
+				<div class="wtai-keyword-serp-header-icon" ><span class="wtai-ranked-serp-ico" ></span></div>
 				<?php
 				if ( $serp_header_title ) {
 					?>
@@ -165,6 +165,6 @@ foreach ( $serp_infos as $serp_info ) {
 				<?php
 			}
 			?>
-		</div>
-	</table>
+		</table>
+	</div>
 </div>

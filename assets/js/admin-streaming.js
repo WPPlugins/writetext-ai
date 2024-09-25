@@ -47,7 +47,6 @@ jQuery(document).ready(function( $ ){
 
         var maybeReconnect = function(){
             if( true === disconnected && null !== connection && 'Connected' !== connection.connectionState && 'Connecting' !== connection.connectionState ){
-                console.log('reconnect when idle?');
                 //connectTostream();
                 connection.start();
             }            
@@ -142,14 +141,35 @@ jQuery(document).ready(function( $ ){
             return entry;
         }
 
-        function getFieldType( field ){
+        function getFieldType( field, generation_type ){
+            if( generation_type == 'Category' ){
+                if( field == 'page_title' ){
+                    field = 'category_page_title';
+                }
+                if( field == 'page_description' ){
+                    field = 'category_page_description';
+                }
+                if( field == 'open_graph' ){
+                    field = 'category_open_graph';
+                }
+            }
+
             var textType = '';
             switch( field ){
                 case 'page_title':
                     textType = 'page title';
                 break;
+                case 'category_page_title':
+                    textType = 'category page title';
+                break;
                 case 'page_description':
                     textType = 'page description';
+                break;
+                case 'category_page_description':
+                    textType = 'category page description';
+                break;
+                case 'category_description':
+                    textType = 'category description';
                 break;
                 case 'product_description':
                     textType = 'product description';
@@ -159,6 +179,9 @@ jQuery(document).ready(function( $ ){
                 break;
                 case 'open_graph':
                     textType = 'open graph text';
+                break;
+                case 'category_open_graph':
+                    textType = 'category open graph text';
                 break;
                 case 'image':
                     textType = 'image';
@@ -177,8 +200,17 @@ jQuery(document).ready(function( $ ){
                 case 'page title':
                     textType = 'page_title';
                 break;
+                case 'category page title':
+                    textType = 'page_title';
+                break;
                 case 'page description':
                     textType = 'page_description';
+                break;
+                case 'category page description':
+                    textType = 'page_description';
+                break;
+                case 'category description':
+                    textType = 'category_description';
                 break;
                 case 'product description':
                 case 'description':
@@ -188,6 +220,9 @@ jQuery(document).ready(function( $ ){
                     textType = 'product_excerpt';
                 break;
                 case 'open graph text':
+                    textType = 'open_graph';
+                break;
+                case 'category open graph text':
                     textType = 'open_graph';
                 break;
                 case 'image':
@@ -220,6 +255,8 @@ jQuery(document).ready(function( $ ){
                 var streamRecordId = messageEntry.encodedMsg.recordId;
                 var streamStoreId = messageEntry.encodedMsg.storeId;
                 var streamIndex = messageEntry.encodedMsg.index;
+                var streamGenerationType = messageEntry.encodedMsg.generationType;
+
                 var streamFieldTypeID = getFieldTypeID( streamFieldType );
 
                 messageEntry.encodedMsg.streamFieldTypeID = streamFieldTypeID;
@@ -228,18 +265,27 @@ jQuery(document).ready(function( $ ){
 
                 if( streamType == '0' ){         
                     if( enableStreamingDebug == '1' ){                    
-                        console.log( 'single generate text > ' + streamFieldTypeID );
-                        console.log( messageEntry );
+                        //console.log( 'single generate text > ' + streamFieldTypeID );
+                        //console.log( messageEntry );
+                    }
+
+                    var match_stream_field = false;
+                    if( streamData[streamFieldTypeID] ){
+                        match_stream_field = true;
                     }
                                                     
-                    if( streamData && streamFieldTypeID && streamData[streamFieldTypeID] ){
+                    if( streamData && streamFieldTypeID && match_stream_field ){
                         var eventInfo = streamData[streamFieldTypeID];
                         
                         var eventData = eventInfo.data;
                         var elemId = eventInfo.elemId;
                         var productId = eventData.product_id;
                         var field = eventInfo.type;
-                        var fieldType = getFieldType( field );
+                        var fieldType = getFieldType( field, streamGenerationType );
+
+                        if( 'Category' == streamGenerationType ){
+                            productId = eventData.category_id;
+                        }
             
                         if( streamType == 0 && streamFieldType == fieldType && productId == streamRecordId && WTAI_STREAMING_OBJ.storeID == streamStoreId ){
 
@@ -250,11 +296,6 @@ jQuery(document).ready(function( $ ){
 
                                 if( streamPartialText == ' ' ){
                                     streamPartialText = '&nbsp;';
-                                }
-
-                                if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' ){  
-                                    //streamPartialText = streamPartialText.replace(/>/g, "> &nbsp;");
-                                    //streamPartialText = streamPartialText.replace(/</g, "&nbsp;<");
                                 }
 
                                 //record partialtext so that if the index was interchanged, we can fetch the proper text
@@ -275,14 +316,14 @@ jQuery(document).ready(function( $ ){
                                         streamPartialText = recordedCountArray[streamFieldTypeID][textIndex];
 
                                         if( streamFieldTypeID == streamDebugField && enableStreamingDebug == '1' ){
-                                            console.log( 'ADVANCED OR LATE? ' + streamFieldTypeID + ' >> ' + streamIndex + ' >> ' + textIndex + ' >> ' + streamPartialText );
+                                            //console.log( 'ADVANCED OR LATE? ' + streamFieldTypeID + ' >> ' + streamIndex + ' >> ' + textIndex + ' >> ' + streamPartialText );
                                         }
                                     }
                                     else{
                                         doType = false;
 
                                         if( streamFieldTypeID == streamDebugField && enableStreamingDebug == '1' ){
-                                            console.log( 'NOT MATCH? ' + streamFieldTypeID + ' >> ' + streamIndex + ' >> ' + textIndex + ' >> ' + streamPartialText );
+                                            //console.log( 'NOT MATCH? ' + streamFieldTypeID + ' >> ' + streamIndex + ' >> ' + textIndex + ' >> ' + streamPartialText );
                                         }
                                     }
                                 }
@@ -291,11 +332,11 @@ jQuery(document).ready(function( $ ){
 
                                 if( doType ){    
                                     if( streamFieldTypeID == streamDebugField && enableStreamingDebug == '1' ){
-                                        console.log( streamFieldTypeID + ' >> ' + streamIndex + ' >> ' + textIndex + ' >> ' + streamPartialText );
+                                        //console.log( streamFieldTypeID + ' >> ' + streamIndex + ' >> ' + textIndex + ' >> ' + streamPartialText );
                                     }
 
                                     if( streamIndex == 0 ){
-                                        console.log('START ========================== ' + streamFieldTypeID );
+                                        //console.log('START ========================== ' + streamFieldTypeID );
 
                                         $(document).trigger('wtaGenerateTextStart', eventInfo, messageEntry);
                                     }
@@ -303,7 +344,7 @@ jQuery(document).ready(function( $ ){
                                     if( streamPartialText !== null && streamIndex !== null && streamStop == false ){
                                         //write text
                                         if( streamPartialText == '&nbsp;' && streamFieldTypeID == streamDebugField && enableStreamingDebug == '1' ){
-                                            console.log('type space ' + streamPartialText);
+                                            //console.log('type space ' + streamPartialText);
                                         }
 
                                         var streamPartialTextParsed = maybeEncodePartialText( streamPartialText ); 
@@ -316,7 +357,7 @@ jQuery(document).ready(function( $ ){
                                         
                                         var openFound = false;
                                         var closeFound = false;
-                                        if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' ){      
+                                        if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' || streamFieldTypeID == 'category_description' ){      
                                             if( />|&gt;|> &nbsp;/.test(prevPartialText) == true && /<|&lt;|&nbsp;</.test(prevPartialText) == false ){
                                                 closeFound = true;
                                             }
@@ -385,13 +426,13 @@ jQuery(document).ready(function( $ ){
 
                                         //console.log("current partial text : " + origstreamPartialText + " | prev text : " + prevPartialText +  " | do write : " + doWrite);
 
-                                        if( $('.global-loader').hasClass('is-active') == false ){
-                                            $('.global-loader').addClass('is-active');
+                                        if( $('.wtai-global-loader').hasClass('wtai-is-active') == false ){
+                                            $('.wtai-global-loader').addClass('wtai-is-active');
                                         }
 
                                         if( doWrite ){
                                             //console.log("WRITE: current partial text : " + streamPartialText + " | "  + streamPartialTextParsed + " | prev text : " + prevPartialText +  " | do write : " + doWrite);
-                                            if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' ){ 
+                                            if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' || streamFieldTypeID == 'category_description' ){ 
                                                 streamPartialText = streamPartialText.replace(/>/g, '');
                                             }
 
@@ -430,7 +471,7 @@ jQuery(document).ready(function( $ ){
 
                                             var openFound = false;
                                             var closeFound = false;
-                                            if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' ){      
+                                            if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' || streamFieldTypeID == 'category_description' ){      
                                                 if( />|&gt;|> &nbsp;/.test(bPrevPartialText) == true && /<|&lt;|&nbsp;</.test(bPrevPartialText) == false ){
                                                     closeFound = true;
                                                 }
@@ -498,13 +539,13 @@ jQuery(document).ready(function( $ ){
 
                                             //console.log("SPILLED COFFEE :D | current partial text : " + bOrigstreamPartialText + " | prev text : " + bPrevPartialText +  " | do write : " + doWrite);
 
-                                            if( $('.global-loader').hasClass('is-active') == false ){
-                                                $('.global-loader').addClass('is-active');
+                                            if( $('.wtai-global-loader').hasClass('wtai-is-active') == false ){
+                                                $('.wtai-global-loader').addClass('wtai-is-active');
                                             }
 
                                             if( doWrite ){
                                                 //console.log("WRITE SPILLED COFFEE :D | current partial text : " + bStreamPartialText + " | " + bOrigstreamPartialText + " | prev text : " + bPrevPartialText +  " | do write : " + doWrite);
-                                                if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' ){    
+                                                if( streamFieldTypeID == 'product_description' || streamFieldTypeID == 'product_excerpt' || streamFieldTypeID == 'category_description' ){    
                                                     bStreamPartialText = bStreamPartialText.replace(/>/g, '');
                                                 }
 
@@ -514,17 +555,17 @@ jQuery(document).ready(function( $ ){
                                             }
 
                                             if( streamFieldTypeID == 'page_title' && enableStreamingDebug == '1' ){
-                                                console.log('write this: ' + b + ' >> ' + bStreamPartialText);
+                                                //console.log('write this: ' + b + ' >> ' + bStreamPartialText);
                                             }
                                         }
                                     }
                                 }
 
                                 if( streamFieldTypeID == streamDebugField && enableStreamingDebug == '1' ){
-                                    console.log('stream array: ' + streamFieldTypeID);
-                                    console.log('lastTypeIndex: ' + lastTypeIndex + ' || ' + maxTypeIndex);
-                                    console.log(recordedCountArray[streamFieldTypeID]);
-                                    console.log(countArray[streamFieldTypeID]);
+                                    //console.log('stream array: ' + streamFieldTypeID);
+                                    //console.log('lastTypeIndex: ' + lastTypeIndex + ' || ' + maxTypeIndex);
+                                    //console.log(recordedCountArray[streamFieldTypeID]);
+                                    //console.log(countArray[streamFieldTypeID]);
                                 }
 
                                 //lets reset the stream once done
@@ -552,22 +593,21 @@ jQuery(document).ready(function( $ ){
                     }
                 }
                 else if( streamType == '1' ){
-                    console.log("bulk type ",messageEntry.encodedMsg);
                     if( enableStreamingDebug == '1' ){
-                        console.log( 'start bulk generate text' );
-                        console.log( messageEntry );
+                        //console.log( 'start bulk generate text' );
+                        //console.log( messageEntry );
                     }
 
                     var requestID = messageEntry.encodedMsg.id;
 
-                    console.log( 'start bulk generate text ' + requestID );
-                    console.log( messageEntry );
+                    //console.log( 'start bulk generate text ' + requestID );
+                    //console.log( messageEntry );
 
                     if( requestID.includes( 'Ideas' ) && messageEntry.encodedMsg.status == 'Failed' ) {
                         // Skip, this is not a bulk generation
                         // Start keyword streaming.
-                        console.log( 'final keyword streaming: ' );
-                        console.log( messageEntry );
+                        //console.log( 'final keyword streaming: ' );
+                        //console.log( messageEntry );
                         messageEntry.encodedMsg.requestId = messageEntry.encodedMsg.id; 
                         $(document).trigger('wtaProcessKeywordAnalysis', messageEntry);
                     }
@@ -582,19 +622,26 @@ jQuery(document).ready(function( $ ){
                     //console.log( "current user email " + currentUserEmail + " > " + messageEntry.encodedMsg.userName);
                 }
                 else if( streamType == '2' ){
-                    console.log( 'single generate result status: ' + streamFieldTypeID );
-                    console.log( messageEntry );
-                    console.log( streamData );
+                    //console.log( 'single generate result status: ' + streamFieldTypeID );
+                    //console.log( messageEntry );
+                    //console.log( streamData );
 
                     if( streamFieldTypeID == 'alt_text' ){
-                        console.log('process alt text complete ');
+                        //console.log('process alt text complete ');
                         $(document).trigger('wtaSingleGenerateImageAltText', messageEntry);
                     }
                     else{
-                        if( streamData && streamFieldTypeID && streamData[streamFieldTypeID] ){
+                        var match_stream_field = false;
+                        if( streamData[streamFieldTypeID] ){
+                            match_stream_field = true;
+                        }
+                        
+                        if( streamData && streamFieldTypeID && match_stream_field ){
                             var eventInfo = streamData[streamFieldTypeID];
-    
+
                             eventInfo.messageEntry = messageEntry;
+
+                            //console.log('status update called', eventInfo);
     
                             $(document).trigger('wtaSingleGenerateStatusUpdate', eventInfo);
                         }
@@ -602,8 +649,8 @@ jQuery(document).ready(function( $ ){
                 }
                 else if( streamType == '3' ){
                     // Start keyword streaming.
-                    console.log( 'start keyword streaming: ' );
-                    console.log( messageEntry );
+                    //console.log( 'start keyword streaming: ' );
+                    //console.log( messageEntry );
                     $(document).trigger('wtaProcessKeywordAnalysis', messageEntry);
                 }
             };
@@ -613,8 +660,8 @@ jQuery(document).ready(function( $ ){
         }
 
         function bulkGenerateText( messageEntry ){
-            console.log( 'start bulk generate text' );
-            console.log( messageEntry );
+            //console.log( 'start bulk generate text' );
+            //console.log( messageEntry );
 
             $(document).trigger('wtaBulkGenerateStatusUpdate', messageEntry);
         }
@@ -639,30 +686,35 @@ jQuery(document).ready(function( $ ){
             countArray['page_title'] = 0;
             countArray['page_description'] = 0;
             countArray['product_description'] = 0;
+            countArray['category_description'] = 0;
             countArray['product_excerpt'] = 0;
             countArray['open_graph'] = 0;
 
             recordedCountArray['page_title'] = [];
             recordedCountArray['page_description'] = [];
             recordedCountArray['product_description'] = [];
+            recordedCountArray['category_description'] = [];
             recordedCountArray['product_excerpt'] = [];
             recordedCountArray['open_graph'] = [];
 
             recordedPartialTextArray['page_title'] = [];
             recordedPartialTextArray['page_description'] = [];
             recordedPartialTextArray['product_description'] = [];
+            recordedPartialTextArray['category_description'] = [];
             recordedPartialTextArray['product_excerpt'] = [];
             recordedPartialTextArray['open_graph'] = [];
 
             recordedDataArray['page_title'] = [];
             recordedDataArray['page_description'] = [];
             recordedDataArray['product_description'] = [];
+            recordedDataArray['category_description'] = [];
             recordedDataArray['product_excerpt'] = [];
             recordedDataArray['open_graph'] = [];
 
             stopTagFlagArray['page_title'] = false;
             stopTagFlagArray['page_description'] = false;
             stopTagFlagArray['product_description'] = false;
+            stopTagFlagArray['category_description'] = false;
             stopTagFlagArray['product_excerpt'] = false;
             stopTagFlagArray['open_graph'] = false;
         }
@@ -685,7 +737,7 @@ jQuery(document).ready(function( $ ){
             var content = tinymce.get(elemId).getContent( { format: 'raw' } );
 
             if( '1' === enableStreamingDebug && streamFieldTypeID === streamDebugField ){
-                console.log(streamFieldTypeID + ' >> ' + content);
+                //console.log(streamFieldTypeID + ' >> ' + content);
             }
 
             if( $(content).find('.typing-cursor').length ){

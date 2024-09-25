@@ -14,13 +14,13 @@ if ( ! wtai_current_user_can( 'writeai_generate_text' ) ) {
 }
 
 if ( WTAI_PREMIUM ) {
-	$custom_class .= ' wta-hide-premium-feature ';
+	$custom_class .= ' wtai-hide-premium-feature ';
 }
 ?>
 
-<span class="wta-premium-wrap <?php echo esc_attr( $custom_class ); ?>" >
-	<span class="wta-premium-wrap-ico"></span>
-	<span class="wta-premium-wrap-label">
+<span class="wtai-premium-wrap <?php echo esc_attr( $custom_class ); ?>" >
+	<span class="wtai-premium-wrap-ico"></span>
+	<span class="wtai-premium-wrap-label">
 		<?php echo wp_kses_post( __( 'Premium', 'writetext-ai' ) ); ?>
 	</span>
 </span>

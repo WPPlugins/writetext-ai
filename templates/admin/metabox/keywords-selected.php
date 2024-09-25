@@ -18,20 +18,20 @@ $difficulty_filters = array(
 $check_ranked = false;
 ?>
 <div class="wtai-keyword-table-parent-wrap" >
-	<table class="wtai-keyword-table wtai-keyword-table-selected-keywords has-rank-intent-data">
+	<table class="wtai-keyword-table wtai-keyword-table-selected-keywords wtai-has-rank-intent-data">
 		<thead>
-			<tr class="border-bottom">
-				<th class="col-keyword col-sticky-mobile"><?php echo wp_kses_post( __( 'Keywords', 'writetext-ai' ) ); ?></th>
-				<th class="col-rank col-normal-mobile"><?php echo wp_kses_post( __( 'Rank', 'writetext-ai' ) ); ?></th>
-				<th class="col-intent col-normal-mobile"><?php echo wp_kses_post( __( 'Intent', 'writetext-ai' ) ); ?></th>
-				<th class="col-volume col-normal-mobile"><?php echo wp_kses_post( __( 'Search vol.', 'writetext-ai' ) ); ?></th>
-				<th class="col-difficulty col-normal-mobile"><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></th>
-				<th class="col-action col-normal-mobile">
+			<tr class="wtai-border-bottom">
+				<th class="wtai-col-keyword wtai-col-sticky-mobile"><?php echo wp_kses_post( __( 'Keywords', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-rank wtai-col-normal-mobile"><?php echo wp_kses_post( __( 'Rank', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-intent wtai-col-normal-mobile"><?php echo wp_kses_post( __( 'Intent', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-volume wtai-col-normal-mobile"><?php echo wp_kses_post( __( 'Search vol.', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-difficulty wtai-col-normal-mobile"><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-action wtai-col-normal-mobile">
 					&nbsp;
 				</th>
 			</tr>
 		</thead>
-		<tbody class="post-data wtai-keyword-tbody" data-postfield="keyword_selected_table" >
+		<tbody class="wtai-post-data wtai-keyword-tbody" data-postfield="keyword_selected_table" >
 			<?php
 			foreach ( $keywords as $keyword ) {
 				$rank       = '-';
@@ -42,6 +42,7 @@ $check_ranked = false;
 				$keyword_data_found = false;
 				$serp_type          = '';
 				$featured_serp_info = array();
+				$spell              = '';
 				// Get data from .keywords.
 				if ( $keywords_statistics ) {
 					foreach ( $keywords_statistics as $stats ) {
@@ -51,6 +52,7 @@ $check_ranked = false;
 							$search_vol = $stats['search_volume'];
 							$difficulty = $stats['competition'];
 							$serp_infos = $stats['serp_infos'];
+							$spell      = $stats['spell'];
 							$serp_type  = 'ranked';
 
 							if ( $serp_infos ) {
@@ -133,31 +135,45 @@ $check_ranked = false;
 						$serp_date = $competitor_serp_date;
 					}
 
-					$serp_info_html = wtai_get_keyword_serp_html( $product_id, $keyword, $serp_type, $top_serp_infos, $serp_date, $featured_serp_info );
+					$serp_info_html = wtai_get_keyword_serp_html( $record_id, $keyword, $serp_type, $top_serp_infos, $serp_date, $featured_serp_info );
 
 					if ( $serp_info_html ) {
-						$serp_tooltip_class = ' wta-column-keyword-name-tooltip tooltip ';
+						$serp_tooltip_class = ' wtai-column-keyword-name-tooltip wtai-tooltip ';
 					}
 				}
 
 				?>
-				<tr class="wta-has-data wtai-keyword-tr">
-					<td class="col-keyword col-sticky-mobile">
-						<div class="wta-column-keyword-name <?php echo esc_attr( $serp_tooltip_class ); ?>">
-							<span class="wta-column-keyword-name-text" ><?php echo wp_kses_post( $keyword ); ?></span>
+				<tr class="wtai-has-data wtai-keyword-tr">
+					<td class="wtai-col-keyword wtai-col-sticky-mobile">
+						<div class="wtai-column-keyword-name <?php echo esc_attr( $serp_tooltip_class ); ?>">
+							<span class="wtai-column-keyword-name-text" ><?php echo wp_kses_post( $keyword ); ?></span>
 							<?php
 							if ( $serp_info_html ) {
 								echo wp_kses_post( $serp_info_html );
 							}
 							?>
 						</div>
+						<?php
+						if ( $spell && $spell !== $keyword ) {
+							?>
+							<div class="wtai-keyword-spellcheck-wrap" >
+								<span class="wtai-keyword-spellcheck" >
+									<?php
+									/* translators: %s: suggested correct spelling */
+									echo wp_kses_post( sprintf( __( 'Did you mean %s?', 'writetext-ai' ), '<span class="wtai-keyword-spellcheck-link" >' . $spell . '</span>' ) );
+									?>
+								</span>
+							</div>
+							<?php
+						}
+						?>
 					</td>
-					<td class="col-rank col-normal-mobile"><?php echo wp_kses_post( $rank ); ?></td>
-					<td class="col-intent col-normal-mobile"><?php echo wp_kses_post( $intent ); ?></td>
-					<td class="col-volume col-normal-mobile"><?php echo wp_kses_post( $search_vol ); ?></td>
-					<td class="col-difficulty col-normal-mobile"><?php echo wp_kses_post( $difficulty_text ); ?></td>
-					<td class="col-action col-normal-mobile">
-						<span class="dashicons dashicons-minus keyword-action-button-v2" 
+					<td class="wtai-col-rank wtai-col-normal-mobile"><?php echo wp_kses_post( $rank ); ?></td>
+					<td class="wtai-col-intent wtai-col-normal-mobile"><?php echo wp_kses_post( $intent ); ?></td>
+					<td class="wtai-col-volume wtai-col-normal-mobile"><?php echo wp_kses_post( $search_vol ); ?></td>
+					<td class="wtai-col-difficulty wtai-col-normal-mobile"><?php echo wp_kses_post( $difficulty_text ); ?></td>
+					<td class="wtai-col-action wtai-col-normal-mobile">
+						<span class="dashicons dashicons-minus wtai-keyword-action-button-v2" 
 							data-keyword-type="selected" data-type="remove" data-keyword="<?php echo wp_kses_post( $keyword ); ?>"
 							data-tooltip="<?php echo wp_kses_post( __( 'Remove as target keyword', 'writetext-ai' ) ); ?>" 
 							></span>

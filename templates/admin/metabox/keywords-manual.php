@@ -15,7 +15,7 @@ $max_keyword_count        = isset( $global_rule_fields['maxKeywords'] ) ? $globa
 
 $disabled_add_class = '';
 if ( count( $target_keywords ) >= $max_keyword_count ) {
-	$disabled_add_class = ' disabled not-allowed ';
+	$disabled_add_class = ' disabled wtai-not-allowed ';
 }
 
 $difficulty_filters = array(
@@ -24,30 +24,30 @@ $difficulty_filters = array(
 	'HIGH'   => __( 'HIGH', 'writetext-ai' ),
 );
 
-$trash_disabled_tooltip = __( 'Remove this keyword from the keywords to be included in your text before deleting it.', 'writetext-ai' );
+$trash_disabled_tooltip = __( 'Remove this keyword from the "Keywords to be included in your text" before deleting it.', 'writetext-ai' );
 
 /* translators: %s: Max keyword length */
-$add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keyword to add a new one to the keywords to be included in your text.', 'writetext-ai' ), $max_keyword_count );
+$add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keyword to add a new one to the "Keywords to be included in your text".', 'writetext-ai' ), $max_keyword_count );
 ?>
 <div class="wtai-keyword-table-parent-wrap" >
 	<table class="wtai-keyword-table wtai-keyword-table-your-keywords">
 		<thead>
-			<tr class="border-bottom">
-				<th class="col-trash">
+			<tr class="wtai-border-bottom">
+				<th class="wtai-col-trash">
 					&nbsp;
 				</th>
-				<th class="col-keyword col-sticky-mobile"><?php echo wp_kses_post( __( 'Your own keywords', 'writetext-ai' ) ); ?></th>
-				<th class="col-volume col-normal-mobile"><?php echo wp_kses_post( __( 'Search vol.', 'writetext-ai' ) ); ?></th>
-				<th class="col-difficulty col-normal-mobile"><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></th>
-				<th class="col-trash-mobile col-normal-mobile">
+				<th class="wtai-col-keyword wtai-col-sticky-mobile"><?php echo wp_kses_post( __( 'Your own keywords', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-volume wtai-col-normal-mobile"><?php echo wp_kses_post( __( 'Search vol.', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-difficulty wtai-col-normal-mobile"><?php echo wp_kses_post( __( 'Difficulty', 'writetext-ai' ) ); ?></th>
+				<th class="wtai-col-trash-mobile wtai-col-normal-mobile">
 					&nbsp;
 				</th>
-				<th class="col-action col-normal-mobile">
-					<span class="keyword-manual-max-count-wrap keyword-manual-max-count-wrap-popin">(<span class="keyword-count"><?php echo wp_kses_post( count( $keywords ) ); ?></span>/<span class="keyword-max-count"><?php echo wp_kses_post( $max_manual_keyword_count ); ?></span>)</span>
+				<th class="wtai-col-action wtai-col-normal-mobile">
+					<span class="keyword-manual-max-count-wrap keyword-manual-max-count-wrap-popin">(<span class="wtai-keyword-count"><?php echo wp_kses_post( count( $keywords ) ); ?></span>/<span class="wtai-keyword-max-count"><?php echo wp_kses_post( $max_manual_keyword_count ); ?></span>)</span>
 				</th>
 			</tr>
 		</thead>
-		<tbody class="post-data" data-postfield="keyword_manual_table">
+		<tbody class="wtai-post-data" data-postfield="keyword_manual_table">
 			<?php
 			foreach ( $keywords as $keyword ) {
 				$keyword = strtolower( $keyword );
@@ -112,34 +112,34 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 				$keyword_added        = false;
 				$disabled_trash_class = '';
 				if ( in_array( $keyword, $target_keywords, true ) ) {
-					$tr_class            .= ' wta-tr-selected ';
-					$disabled_trash_class = ' disabled not-allowed ';
+					$tr_class            .= ' wtai-tr-selected ';
+					$disabled_trash_class = ' disabled wtai-not-allowed ';
 					$keyword_added        = true;
 				}
 
 				$difficulty_text = isset( $difficulty_filters[ $difficulty ] ) ? $difficulty_filters[ $difficulty ] : $difficulty;
 
 				?>
-				<tr class="wta-has-data wtai-keyword-tr <?php echo esc_attr( $tr_class ); ?>">
-					<td class="col-trash">
-						<a href="#" class="keyword-action-trash <?php echo wp_kses_post( $disabled_trash_class ); ?>" 
+				<tr class="wtai-has-data wtai-keyword-tr <?php echo esc_attr( $tr_class ); ?>">
+					<td class="wtai-col-trash">
+						<a href="#" class="wtai-keyword-action-trash <?php echo wp_kses_post( $disabled_trash_class ); ?>" 
 						data-tooltip-disabled="<?php echo wp_kses_post( $trash_disabled_tooltip ); ?>" 
 						data-tooltip="<?php echo wp_kses_post( __( 'Delete keyword', 'writetext-ai' ) ); ?>" 
 						>&nbsp;</a>
 					</td>
-					<td class="col-keyword col-sticky-mobile">
-						<span class="wta-column-keyword-name-text" ><?php echo wp_kses_post( $keyword ); ?></span>
+					<td class="wtai-col-keyword wtai-col-sticky-mobile">
+						<span class="wtai-column-keyword-name-text" ><?php echo wp_kses_post( $keyword ); ?></span>
 					</td>
-					<td class="col-volume col-normal-mobile"><?php echo wp_kses_post( $search_vol ); ?></td>
-					<td class="col-difficulty col-normal-mobile"><?php echo wp_kses_post( $difficulty_text ); ?></td>
-					<td class="col-trash-mobile col-normal-mobile">
-						<a href="#" class="keyword-action-trash <?php echo wp_kses_post( $disabled_trash_class ); ?>" >&nbsp;</a>
+					<td class="wtai-col-volume wtai-col-normal-mobile"><?php echo wp_kses_post( $search_vol ); ?></td>
+					<td class="wtai-col-difficulty wtai-col-normal-mobile"><?php echo wp_kses_post( $difficulty_text ); ?></td>
+					<td class="wtai-col-trash-mobile wtai-col-normal-mobile">
+						<a href="#" class="wtai-keyword-action-trash <?php echo wp_kses_post( $disabled_trash_class ); ?>" >&nbsp;</a>
 					</td>
-					<td class="col-action col-normal-mobile">
+					<td class="wtai-col-action wtai-col-normal-mobile">
 						<?php
 						if ( $keyword_added ) {
 							?>
-							<span class="dashicons dashicons-minus keyword-action-button-v2" 
+							<span class="dashicons dashicons-minus wtai-keyword-action-button-v2" 
 								data-keyword-type="manual" data-type="remove" 
 								data-keyword="<?php echo wp_kses_post( $keyword ); ?>" 
 								data-tooltip="<?php echo wp_kses_post( __( 'Remove as target keyword', 'writetext-ai' ) ); ?>" 
@@ -147,7 +147,7 @@ $add_disabled_tooltip = sprintf( __( 'You can only add up to %s. Remove a keywor
 							<?php
 						} else {
 							?>
-							<span class="dashicons dashicons-plus-alt2 keyword-action-button-add keyword-action-button-v2 <?php echo esc_attr( $disabled_add_class ); ?>" 
+							<span class="dashicons dashicons-plus-alt2 wtai-keyword-action-button-add wtai-keyword-action-button-v2 <?php echo esc_attr( $disabled_add_class ); ?>" 
 								data-keyword-type="manual" data-type="add_to_selected" 
 								data-keyword="<?php echo wp_kses_post( $keyword ); ?>" 
 								data-tooltip-disabled="<?php echo wp_kses_post( $add_disabled_tooltip ); ?>" 

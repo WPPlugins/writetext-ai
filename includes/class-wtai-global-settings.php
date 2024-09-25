@@ -41,14 +41,15 @@ class WTAI_Global_Settings extends WTAI_Init {
 	 * Get settings sub menu.
 	 */
 	public function get_submenu_page() {
-		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && ! wta_is_token_expired() && wtai_has_api_base_url() ) {
+		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && ! wtai_is_token_expired() && wtai_has_api_base_url() ) {
 			add_submenu_page(
 				'write-text-ai',
 				__( 'Settings', 'writetext-ai' ),
 				__( 'Settings', 'writetext-ai' ),
 				'read',
 				'write-text-ai-settings',
-				array( $this, 'get_settings_dashboard_callback' )
+				array( $this, 'get_settings_dashboard_callback' ),
+				54
 			);
 		}
 	}
@@ -64,7 +65,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 		if ( '1' === get_option( 'wtai_latest_version_outdated' ) ) {
 			$latest_version_message = get_option( 'wtai_latest_version_message' );
 			?>
-			<div class="wta-update-notice notice notice-error is-dismissible" style="margin-left: -5px" >
+			<div class="wtai-update-notice notice notice-error is-dismissible" style="margin-left: -5px" >
 				<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
 			</div>
 			<?php
@@ -74,11 +75,26 @@ class WTAI_Global_Settings extends WTAI_Init {
 			}
 		}
 
+		$current_user_id = get_current_user_id();
+
+		$popupblocker_nonce             = wp_create_nonce( 'wtai-popupblocker-nonce' );
+		$popup_blocker_notice_dismissed = get_user_meta( $current_user_id, 'wtai_popup_blocker_notice_dismissed_settings', true );
+
+		if ( '1' !== $popup_blocker_notice_dismissed ) {
+			?>
+			<input type="hidden" id="wtai-popupblocker-nonce" value="<?php echo esc_attr( $popupblocker_nonce ); ?>" />
+			<div id="wtai-popup-blocker-notice" class="updated error notice wtai-popup-blocker-notice is-dismissible" style="margin-bottom: 20px;margin-top: 20px;text-align: left;" >
+				<p><?php echo wp_kses_post( __( '<strong>Warning:</strong> Disable all pop-up blockers then refresh this page. WriteText.ai does not work when you have pop-up blockers enabled.', 'writetext-ai' ) ); ?></p>
+			</div>
+			<?php
+		}
+
 		require WTAI_ABSPATH . 'templates/admin/translation-ongoing.php';
 
 		do_action( 'wtai_premium_modal' );
 
 		$this->save_settings();
+
 		$attributes = $this->get_product_settings_attribute();
 		$tones      = $this->get_product_text_tones();
 		$styles     = $this->get_product_text_styles();
@@ -92,8 +108,8 @@ class WTAI_Global_Settings extends WTAI_Init {
 	 */
 	public function save_settings() {
 		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_POST['wta_settings_wpnonce'] ) &&
-			wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wta_settings_wpnonce'] ) ), 'wta_settings' ) ) {
+		if ( isset( $_POST['wtai_settings_wpnonce'] ) &&
+			wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wtai_settings_wpnonce'] ) ), 'wtai_settings' ) ) {
 
 			$fields = array(
 				'wtai_installation_tones',
@@ -104,6 +120,8 @@ class WTAI_Global_Settings extends WTAI_Init {
 				'wtai_installation_product_description_max',
 				'wtai_installation_product_excerpt_min',
 				'wtai_installation_product_excerpt_max',
+				'wtai_installation_category_description_min',
+				'wtai_installation_category_description_max',
 			);
 
 			$account_credit_details = wtai_get_account_credit_details( true );
@@ -117,21 +135,6 @@ class WTAI_Global_Settings extends WTAI_Init {
 						} else {
 							$value = isset( $_POST[ $field ] ) && ! empty( $_POST[ $field ] ) ? wp_kses_post( wp_unslash( $_POST[ $field ] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 						}
-
-						if ( $value ) {
-							if ( ! $is_premium ) {
-								// Find the key of the value.
-								$featured_image_key = array_search( 'wta-featured-product-image', $value ); // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
-
-								// Check if the value exists in the array.
-								if ( false !== $featured_image_key ) {
-									unset( $value[ $featured_image_key ] );
-
-									// Optional: Re-index the array if you want consecutive numerical keys.
-									$value = array_values( $value );
-								}
-							}
-						}
 					}
 				} elseif ( is_array( $_POST[ $field ] ) ) {
 						$value = map_deep( wp_unslash( $_POST[ $field ] ), 'wp_kses_post' ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -144,8 +147,8 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 			$current_user_id = get_current_user_id();
 			// phpcs:ignore WordPress.Security.NonceVerification
-			if ( isset( $_POST['wta_bulk_generate_ppopup'] ) ) {
-				update_user_meta( $current_user_id, 'wtai_bulk_generate_popup', wp_kses( wp_unslash( $_POST['wta_bulk_generate_ppopup'] ), 'post' ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			if ( isset( $_POST['wtai-bulk-generate-ppopup'] ) ) {
+				update_user_meta( $current_user_id, 'wtai_bulk_generate_popup', wp_kses( wp_unslash( $_POST['wtai-bulk-generate-ppopup'] ), 'post' ) ); // phpcs:ignore WordPress.Security.NonceVerification
 			} else {
 				delete_user_meta( $current_user_id, 'wtai_bulk_generate_popup' );
 			}
@@ -165,14 +168,16 @@ class WTAI_Global_Settings extends WTAI_Init {
 		}
 
 		$fields = array(
-			'wtai_installation_tones'                   => array(),
-			'wtai_installation_styles'                  => '',
-			'wtai_installation_audiences'               => array(),
-			'wtai_installation_product_attr'            => array(),
-			'wtai_installation_product_description_min' => 0,
-			'wtai_installation_product_description_max' => 0,
-			'wtai_installation_product_excerpt_min'     => 0,
-			'wtai_installation_product_excerpt_max'     => 0,
+			'wtai_installation_tones'                    => array(),
+			'wtai_installation_styles'                   => '',
+			'wtai_installation_audiences'                => array(),
+			'wtai_installation_product_attr'             => array(),
+			'wtai_installation_product_description_min'  => 0,
+			'wtai_installation_product_description_max'  => 0,
+			'wtai_installation_product_excerpt_min'      => 0,
+			'wtai_installation_product_excerpt_max'      => 0,
+			'wtai_installation_category_description_min' => 0,
+			'wtai_installation_category_description_max' => 0,
 		);
 
 		if ( ! isset( $fields[ $key_settings ] ) ) {
@@ -195,6 +200,12 @@ class WTAI_Global_Settings extends WTAI_Init {
 					break;
 				case 'wtai_installation_product_excerpt_max':
 					$value = 50;
+					break;
+				case 'wtai_installation_category_description_min':
+					$value = 75;
+					break;
+				case 'wtai_installation_category_description_max':
+					$value = 150;
 					break;
 			}
 		}

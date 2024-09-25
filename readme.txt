@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.5.2
-Stable tag: 1.30.6
+Stable tag: 1.30.7
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -14,6 +14,8 @@ Copyright © 1902 Software
 WriteText.ai lets you generate product descriptions right inside WordPress. No more import-export for your generated text.
 
 == Description ==
+
+**Warning: When you use WriteText.ai, disable all pop-up blockers first. WriteText.ai does not work when you have pop-up blockers enabled.**
 
 With WriteText.ai, you'll experience AI-powered copywriting with the convenience of working directly inside WooCommerce.
 
@@ -156,6 +158,12 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.30.7 2024-08-29 =
+
+* Add - Added a dismissable notice to disable popup blocker in the setup, product list and settings page.
+* Fix - Bug fixes.
+* Fix - Fix issue with multisite - subdomain install token conflict.
 
 = 1.30.6 2024-07-06 =
 
@@ -598,6 +606,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.30.6 =
+= 1.30.7 =
 
 Please upgrade, to ensure all plugin features works as expected.
