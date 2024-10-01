@@ -274,7 +274,7 @@ class WTAI_Product_Category extends WTAI_Init {
 				$rep_product_disabled_tooltip = sprintf( __( 'You can only add up to %s products. Please remove an existing product to add a new one.', 'writetext-ai' ), $max_representative_product );
 
 				$popupblocker_nonce                  = wp_create_nonce( 'wtai-popupblocker-nonce' );
-				$popup_blocker_notice_dismissed_list = get_user_meta( $current_user_id, 'wtai_popup_blocker_notice_dismissed_list_category', true );
+				$popup_blocker_notice_dismissed_list = wtai_get_popup_blocker_dismiss_state() ? '1' : '';
 
 				wp_localize_script(
 					'wtai-admin-category',

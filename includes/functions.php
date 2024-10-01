@@ -6321,3 +6321,34 @@ function wtai_get_category_image_checked_status() {
 
 	return $category_is_checked;
 }
+
+/**
+ * Get the popup blocker dismiss state.
+ */
+function wtai_get_popup_blocker_dismiss_state() {
+	$user_id = get_current_user_id();
+	if ( ! $user_id ) {
+		return false;
+	}
+
+	$is_dismissed = false;
+
+	$keys = array(
+		'wtai_popup_blocker_notice_dismissed',
+		'wtai_popup_blocker_notice_dismissed_list',
+		'wtai_popup_blocker_notice_dismissed_install',
+		'wtai_popup_blocker_notice_dismissed_settings',
+		'wtai_popup_blocker_notice_dismissed_list_category',
+	);
+
+	// Check if any of the keys are dismissed.
+	foreach ( $keys as $key ) {
+		$dismissed = get_user_meta( $user_id, $key, true );
+		if ( 1 === intval( $dismissed ) ) {
+			$is_dismissed = true;
+			break;
+		}
+	}
+
+	return $is_dismissed;
+}

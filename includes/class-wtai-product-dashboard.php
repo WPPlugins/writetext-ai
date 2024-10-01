@@ -333,7 +333,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				);
 
 				$popupblocker_nonce                  = wp_create_nonce( 'wtai-popupblocker-nonce' );
-				$popup_blocker_notice_dismissed_list = get_user_meta( $current_user_id, 'wtai_popup_blocker_notice_dismissed_list', true );
+				$popup_blocker_notice_dismissed_list = wtai_get_popup_blocker_dismiss_state() ? '1' : '';
 
 				wp_enqueue_script( 'wtai-admin-installed', WTAI_DIR_URL . 'assets/js/admin-installed.js', array( 'jquery', 'wtai-toolstipster', 'jquery-ui-datepicker', 'wtai-selectize', 'wp-tinymce', 'select2', 'wtai-admin-common-functions', 'wtai-admin-filter', 'wtai-admin-keywords' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
 
@@ -4391,11 +4391,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 		if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-popupblocker-nonce' ) ) {
 			if ( $is_ajax ) {
-				$dismiss_type = isset( $_POST['dismiss_type'] ) ? sanitize_text_field( wp_unslash( $_POST['dismiss_type'] ) ) : 'list'; // phpcs:ignore WordPress.Security.NonceVerification
-
 				$current_user_id = get_current_user_id();
 
-				update_user_meta( $current_user_id, 'wtai_popup_blocker_notice_dismissed_' . $dismiss_type, 1 );
+				update_user_meta( $current_user_id, 'wtai_popup_blocker_notice_dismissed', 1 );
 			}
 		} else {
 			$message = WTAI_INVALID_NONCE_MESSAGE;

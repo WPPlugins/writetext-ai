@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 1.30.7
+ * Version: 1.40.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -55,7 +55,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '1.30.7' );
+		define( 'WTAI_VERSION', '1.40.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -448,10 +448,11 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 			// Reset popup blocker dismiss option.
 			if ( 'deactivate' === $reset_type ) {
-				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_list', '' );
-				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_install', '' );
-				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_settings', '' );
-				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_list_category', '' );
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed', '' );
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_list', '' ); // Backward compat for previous versions.
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_install', '' ); // Backward compat for previous versions.
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_settings', '' ); // Backward compat for previous versions.
+				update_user_meta( $user->user_id, 'wtai_popup_blocker_notice_dismissed_list_category', '' ); // Backward compat for previous versions.
 			}
 		}
 	}

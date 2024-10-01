@@ -1,7 +1,7 @@
 /* jshint -W065 */
 /* jshint -W117 */
 
-console.log('WriteText.ai - Version: [1.30.7] - 2024-09-25 - 1');
+console.log('WriteText.ai - Version: [1.40.1] - 2024-10-01 - 1');
 
 jQuery( document ).ready( function( $ ){
   
@@ -826,20 +826,12 @@ jQuery( document ).ready( function( $ ){
         $('.wtai-popup-blocker-notice').fadeOut();
         var wtaiNonce = $('#wtai-popupblocker-nonce').val();
 
-        var dismissType = 'list';
-        if( $('.wrap.wtai-cart-install-wrapper.wtai-install-setup').length ){
-            dismissType = 'install';
-        } else if( $('.wrap.wtai-cart-install-wrapper.wtai-settings-setup').length ){
-            dismissType = 'settings';
-        }
-
         $.ajax({
             type: 'POST',
             dataType: 'JSON',
             url: WTAI_COMMON_OBJ.ajaxUrl,
             data: {
                 action: 'wtai_dismiss_popup_blocker_notice',
-                dismiss_type: dismissType,
                 wtai_nonce: wtaiNonce,
             },
             success: function() {

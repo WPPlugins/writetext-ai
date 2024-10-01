@@ -78,13 +78,13 @@ class WTAI_Global_Settings extends WTAI_Init {
 		$current_user_id = get_current_user_id();
 
 		$popupblocker_nonce             = wp_create_nonce( 'wtai-popupblocker-nonce' );
-		$popup_blocker_notice_dismissed = get_user_meta( $current_user_id, 'wtai_popup_blocker_notice_dismissed_settings', true );
+		$popup_blocker_notice_dismissed = wtai_get_popup_blocker_dismiss_state();
 
-		if ( '1' !== $popup_blocker_notice_dismissed ) {
+		if ( ! $popup_blocker_notice_dismissed ) {
 			?>
 			<input type="hidden" id="wtai-popupblocker-nonce" value="<?php echo esc_attr( $popupblocker_nonce ); ?>" />
 			<div id="wtai-popup-blocker-notice" class="updated error notice wtai-popup-blocker-notice is-dismissible" style="margin-bottom: 20px;margin-top: 20px;text-align: left;" >
-				<p><?php echo wp_kses_post( __( '<strong>Warning:</strong> Disable all pop-up blockers then refresh this page. WriteText.ai does not work when you have pop-up blockers enabled.', 'writetext-ai' ) ); ?></p>
+				<p><?php echo wp_kses_post( __( '<strong>Warning:</strong> xxDisable all pop-up blockers then refresh this page. WriteText.ai does not work when you have pop-up blockers enabled.', 'writetext-ai' ) ); ?></p>
 			</div>
 			<?php
 		}

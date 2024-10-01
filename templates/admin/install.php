@@ -17,7 +17,12 @@ $current_user_id = get_current_user_id();
 
 $installation_nonce             = wp_create_nonce( 'wtai-install-nonce' );
 $popupblocker_nonce             = wp_create_nonce( 'wtai-popupblocker-nonce' );
-$popup_blocker_notice_dismissed = get_user_meta( $current_user_id, 'wtai_popup_blocker_notice_dismissed_install', true );
+$popup_blocker_notice_dismissed = wtai_get_popup_blocker_dismiss_state();
+
+if ( $get_current_step > 4 && ! $is_token_expired ) {
+	wp_safe_redirect( admin_url( 'admin.php?page=write-text-ai' ) );
+	exit;
+}
 ?>
 
 <input type="hidden" id="wtai-install-nonce" value="<?php echo esc_attr( $installation_nonce ); ?>">
@@ -29,7 +34,7 @@ $popup_blocker_notice_dismissed = get_user_meta( $current_user_id, 'wtai_popup_b
 </div>
 <div class="wrap wtai-installation-main-wrap wtai-cart-install-wrapper wtai-install-setup" >
 	<div class="wtai-card-token-wrapper">
-		<?php if ( '1' !== $popup_blocker_notice_dismissed ) { ?>
+		<?php if ( ! $popup_blocker_notice_dismissed ) { ?>
 			<input type="hidden" id="wtai-popupblocker-nonce" value="<?php echo esc_attr( $popupblocker_nonce ); ?>" />
 			<div id="wtai-popup-blocker-notice" class="updated error notice wtai-popup-blocker-notice is-dismissible" style="margin-bottom: 20px;text-align: left;" >
 				<p><?php echo wp_kses_post( __( '<strong>Warning:</strong> Disable all pop-up blockers then refresh this page. WriteText.ai does not work when you have pop-up blockers enabled.', 'writetext-ai' ) ); ?></p>

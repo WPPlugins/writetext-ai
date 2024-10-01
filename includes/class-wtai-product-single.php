@@ -95,7 +95,7 @@ class WTAI_Product_Single extends WTAI_Init {
 			$style_and_tones_count += count( $tones );
 		}
 
-		if ( '' !== $tones_user_pref[0] ) {
+		if ( isset( $tones_user_pref ) && '' !== $tones_user_pref[0] ) {
 			$style_and_tones_count = count( $tones_user_pref );
 		} elseif ( isset( $custom_tones_cb ) && '' !== $custom_tones_cb && '' !== $custom_tones_text ) {
 			$style_and_tones_count = 1;

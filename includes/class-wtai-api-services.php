@@ -338,7 +338,6 @@ class WTAI_API_Services extends WTAI_Init {
 		} elseif ( isset( $_GET['page'] ) && 'write-text-ai' === $_GET['page'] && isset( $_GET['force_reset_etag'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			wp_safe_redirect( admin_url( 'admin.php?page=write-text-ai' ) );
 			exit;
-		} elseif ( isset( $_GET['page'] ) && 'write-text-ai' === $_GET['page'] ) { // phpcs:ignore WordPress.Security.NonceVerification
 		}
 	}
 

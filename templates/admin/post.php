@@ -289,7 +289,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 												$column_label_formatted = __( 'Open Graph text', 'writetext-ai' );
 											}
 
-											echo wp_kses( wtai_get_field_template( $post_id, $column_key, $column_label_formatted ), wtai_kses_allowed_html() );
+											echo wp_kses( wtai_get_field_template( 0, $column_key, $column_label_formatted ), wtai_kses_allowed_html() );
 											?>
 										</div>
 
@@ -302,7 +302,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 										</div>
 
 										<div class="wtai-columns-1 wtai-col-row wtai-current-value-wrapper" >
-											<?php echo wp_kses( wtai_get_field_template_current( $post_id, $column_key, $column_label_formatted ), wtai_kses_allowed_html() ); ?>
+											<?php echo wp_kses( wtai_get_field_template_current( 0, $column_key, $column_label_formatted ), wtai_kses_allowed_html() ); ?>
 										</div>
 									</div>									
 								</div>

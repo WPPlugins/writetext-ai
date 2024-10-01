@@ -9,6 +9,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.40.1] - 2024-10-01
+
+### Added
+
+- Spellcheck suggestion for selected keywords.
+- Product category text generation, transfer, saving and mark as reviewed.
+- Representative products for product categories.
+- Category grid, filter and history log.
+- Added the setting for the minimum and maximum length for the category description in the Global Settings page.
+- Added the setting for the minimum and maximum length for the category description in the Setup page.
+- Added a Send feedback link in the footer.
+- Free premium badge in the setup page and popup in other WTA pages for eligible accounts.
+- Text translations for Catalan, Danish, German, Spanish, French, Italian, Dutch, Norwegian, Portuguese and Swedish.
+- Added a retry for the bulk transfer when the transfer fails because of a server related issue. Displays an error message when the maximum number of retry fails.
+
+### Changed
+
+- Updated the menu to include a separate link for the product text generation page.
+- Updated the menu to include a link to the category text generation page.
+- Updated the grid to include a headline to differentiate between Products and Categories pages.
+- Updated the error message when tickinig Mark as reviewed for a product without any generated text yet.
+- Updated some user preference for the product category: Highlight keywords, show text on preview, pre selected text types, highlight incorrect.pronouns.
+- Display country popup in category page if not yet selected.
+- Updated UI for the footer.
+- Various text and label updates.
+- Mark as reviewed states for product and category.
+- Added a custom prefix to IDs and classes specifically used by WriteText.ai to avoid conflict with other browser extensions.
+- Make product featured image and alt text image as a part of the free feature.
+- Update product featured image to be checked by default in the setup page.
+- Update featured image to be saved per user preference instead of a product preference.
+- Update popup blocker dismiss behavior.
+
+### Fixed
+
+- Fix issue when searching in reference product for bulk popup and product edit page.
+- Fix issue with incorrect checked state in Mark as reviewed for the product edit page.
+- Fix issue related to token for multisite users.
+
 ## [1.30.7] - 2024-08-29
 
 ### Added

@@ -3,8 +3,8 @@ Contributors: writetextai
 Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
-Tested up to: 6.5.2
-Stable tag: 1.30.7
+Tested up to: 6.6.2
+Stable tag: 1.40.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -21,6 +21,8 @@ With WriteText.ai, you'll experience AI-powered copywriting with the convenience
 
 WriteText.ai takes your existing product attributes including your product images and uses them as a basis for generating meta titles, meta descriptions, product descriptions, and Open Graph text, so you don’t even have to worry about coming up with the right prompts. 
 
+With WriteText.ai version 1.40, you can now also generate text for category pages.
+
 ## WriteText.ai Single
 
 This mode enables users to define the tone, style, and target market for a specific product, do detailed keyword analysis, and select semantic keywords along with specific product attributes for consideration in the generated text. WriteText.ai generates text within approximately 50 seconds, after which users can review and adjust the text before publishing. This mode focuses on creating tailored content for specific audience needs, with an emphasis on SEO.
@@ -31,9 +33,9 @@ For generating text for multiple products simultaneously, WriteText.ai Bulk allo
 
 ## Languages Supported 
 
-To cater to a global audience, Version 1.20.5 includes support for multiple languages, including Danish, Swedish, Norwegian, German, French, Portuguese, Spanish, Catalan, Dutch, and Italian. This feature allows businesses to automatically generate content in the language of their WooCommerce webshop, broadening their market reach and enhancing customer engagement across different regions.
+WriteText.ai supports multiple languages, including Danish, Swedish, Norwegian, German, French, Portuguese, Spanish, Catalan, Dutch, and Italian. This feature allows businesses to automatically generate content in the language of their WooCommerce store, broadening their market reach and enhancing customer engagement across different regions.
 
-WriteText.ai auto-adjusts its output to your webshop's language. Should the language be unavailable, English is set as the default. The interface is being translated and will launch in the third week of March. Until then, it remains in English.
+WriteText.ai auto-adjusts its output to your webshop's language. Should the language be unavailable, English is set as the default. The interface is currently being translated.
 
 ## Features Include
 
@@ -73,15 +75,15 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 == Installation ==
 = Minimum Requirements =
 
-- WordPress 6.0 or later. Tested up to 6.5.2.
+- WordPress 6.0 or later. Tested up to 6.6.2.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 8.7.0.
+- WooCommerce 7.0.0 or later. Tested up to 9.3.1.
 
 Any one of these SEO plugins
 
-- Yoast SEO 20.7 or later. Tested up to 22.3.
-- All in One SEO 4.3.9 or later.
-- Rank Math SEO 1.0.114 or later.
+- Yoast SEO 20.7 or later. Tested up to 23.4.
+- All in One SEO 4.3.9 or later. Tested up to 4.7.1.1.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.227.1.
 
 Any one of these language plugins 
 
@@ -158,6 +160,36 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 8. Generate SEO-optimized image alt text
 
 == Changelog ==
+
+= 1.40.1 2024-10-01 =
+
+* Add - Spellcheck suggestion for selected keywords.
+* Add - Product category text generation, transfer, saving and mark as reviewed.
+* Add - Representative products for product categories.
+* Add - Category grid, filter and history log.
+* Add - Added the setting for the minimum and maximum length for the category description in the Global Settings page.
+* Add - Added the setting for the minimum and maximum length for the category description in the Setup page.
+* Add - Added a Send feedback link in the footer.
+* Add - Free premium badge in the setup page and popup in other WTA pages for eligible accounts.
+* Add - Text translations for Catalan, Danish, German, Spanish, French, Italian, Dutch, Norwegian, Portuguese and Swedish.
+* Add - Added a retry for the bulk transfer when the transfer fails because of a server related issue. Displays an error message when the maximum number of retry fails.
+* Update - Updated the menu to include a separate link for the product text generation page.
+* Update - Updated the menu to include a link to the category text generation page.
+* Update - Updated the grid to include a headline to differentiate between Products and Categories pages.
+* Update - Updated the error message when tickinig Mark as reviewed for a product without any generated text yet.
+* Update - Updated some user preference for the product category: Highlight keywords, show text on preview, pre selected text types, highlight incorrect.pronouns.
+* Update - Display country popup in category page if not yet selected.
+* Update - Updated UI for the footer.
+* Update - Various text and label updates.
+* Update - Mark as reviewed states for product and category.
+* Update - Added a custom prefix to IDs and classes specifically used by WriteText.ai to avoid conflict with other browser extensions.
+* Update - Make product featured image and alt text image as a part of the free feature.
+* Update - Update product featured image to be checked by default in the setup page.
+* Update - Update featured image to be saved per user preference instead of a product preference.
+* Update - Update popup blocker dismiss behavior.
+* Update - Fix issue related to token for multisite users.
+* Fix - Fix issue when searching in reference product for bulk popup and product edit page.
+* Fix - Fix issue with incorrect checked state in Mark as reviewed for the product edit page.
 
 = 1.30.7 2024-08-29 =
 
@@ -606,6 +638,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.30.7 =
+= 1.40.1 =
 
 Please upgrade, to ensure all plugin features works as expected.
