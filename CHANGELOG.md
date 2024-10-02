@@ -9,7 +9,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.40.3] - 2024-10-02
+
+### Changed
+
+- Minor readme.txt updates.
+
+### Fixed
+
+- Remove other settings in footer when force plugin update is effective.
+
 ## [1.40.2] - 2024-10-01
+
+### Changed
+
+* Update - Minor readme.txt updates.
+* Update - Popup blocker label update for the settings page.
+
+## [1.40.1] - 2024-10-01
 
 ### Added
 
@@ -28,7 +45,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Updated the menu to include a separate link for the product text generation page.
 - Updated the menu to include a link to the category text generation page.
 - Updated the grid to include a headline to differentiate between Products and Categories pages.
-- Updated the error message when tickinig Mark as reviewed for a product without any generated text yet.
+- Updated the error message when ticking Mark as reviewed for a product without any generated text yet.
 - Updated some user preference for the product category: Highlight keywords, show text on preview, pre selected text types, highlight incorrect.pronouns.
 - Display country popup in category page if not yet selected.
 - Updated UI for the footer.

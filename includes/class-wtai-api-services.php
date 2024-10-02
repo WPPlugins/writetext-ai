@@ -497,6 +497,11 @@ class WTAI_API_Services extends WTAI_Init {
 		$token = $this->get_web_token();
 
 		if ( ! $token ) {
+			update_option( 'wtai_force_version_update', '' );
+			update_option( 'wtai_latest_version_outdated', '' );
+			update_option( 'wtai_latest_version_available', '' );
+			update_option( 'wtai_latest_version_message', '' );
+
 			return;
 		}
 

@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.6.2
-Stable tag: 1.40.2
+Stable tag: 1.40.3
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -15,7 +15,7 @@ WriteText.ai lets you generate product descriptions right inside WordPress. No m
 
 == Description ==
 
-**Warning: When you use WriteText.ai, disable all pop-up blockers first. WriteText.ai does not work when you have pop-up blockers enabled.**
+[youtube https://youtu.be/EiCs0_iPxIo] 
 
 With WriteText.ai, you'll experience AI-powered copywriting with the convenience of working directly inside WooCommerce.
 
@@ -163,7 +163,17 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Changelog ==
 
+= 1.40.3 2024-10-02 =
+
+* Update - Minor readme.txt updates.
+* Fix - Remove other settings in footer when force plugin update is effective.
+
 = 1.40.2 2024-10-01 =
+
+* Update - Minor readme.txt updates.
+* Update - Popup blocker label update for the settings page.
+
+= 1.40.1 2024-10-01 =
 
 * Add - Spellcheck suggestion for selected keywords.
 * Add - Product category text generation, transfer, saving and mark as reviewed.
@@ -356,289 +366,10 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 * Fix - Remove unused "toggle panel" screen reader text in single edit page.
 * Fix - Fix character count display in Custom tone and style and when selecting other tone and style.
 
-= 1.12.7 2024-02-13 =
-
-* Update - WP Coding Standard Update: Remove inline scripts and use WP default function "wp_add_inline_script". (country list dropdown and hide guideline state)
-* Update - WP Coding Standard Update: Fix loader_cursor.gif asset call. (text generation loader cursor in textarea fields)
-* Update - WP Coding Standard Update: Host signalr.js script locally inside the plugin asset files. (streaming in bulk and single generation)
-* Fix - Fix issue with bulk Cancel button.
-* Fix - Allow empty text saving in single edit page.
-
-= 1.12.6 2024-01-30 =
-
-* Fix - Various issues from QA related to coding standards.
-
-= 1.12.5 2024-01-29 =
-
-* Fix - Various issues from QA related to coding standards.
-
-= 1.12.4 2024-01-22 =
-
-* Update - Additional WP and PHP coding standard updates.
-* Update - Update "Save" button disable state in product edit page should not consider if the field type is checked or not.
-* Update - Updated preview param from "wta-preview" to "wtai-preview" to follow coding standards.
-* Update - Updated some texts for EN labels.
-* Update - Updated header from "Activity history log" to "History log" only.
-* Fix - Fix issue with bulk actions no options available when the user switch from Free to Premium.
-* Fix - Fix Select All not triggering disabled combination state for tone and style.
-* Fix - Remove current product ID in the reference product list.
-* Fix - Force premium handling of other product details.
-
-= 1.12.3 2024-01-15 =
-
-* Update - Update backend logo icon for menu on both link inactive and active states.
-* Update - Label updates: Page Title = Meta title, Page Description = Meta description, Product excerpt = Product short description.
-* Fix - Fix various new and reopened issues reported by QA related to Coding Standard update and Premium/Free features update.
-* Fix - Fix language value passed for global history.
-
-= 1.12.2 2024-01-11 =
-
-* Update - Ad display for non premium user now comes from the API endpoint /web/ad/SquareWordPress.
-* Update - Highlight keywords should be enabled in the product edit page for users who accesses the site for the first time.
-* Update - All field types should be enabled in the product edit page for users who accesses the site for the first time.
-* Fix - Fix various issues reported by QA related to Coding Standard update and Premium/Free features update.
-
-= 1.12.1 2024-01-05 =
-
-* Add - Premium and free feature updates in grid and single product edit page.
-* Add - Ad display for non premium user (Note: Current ad and url is hardcoded while waiting for the API).
-* Update - WP and PHP coding standard updates.
-* Update - Sanitize email for token api connection.
-* Update - Only check if there is an updated version of the plugin on writetext pages and plugins page.
-
-= 1.11.2 2023-12-18 =
-
-* Fix - Fix issue with bulk generation credit calculation display when clicking "Select All" in bulk popup options.
-* Fix - Fix display link of notice update error message.
-
-= 1.11.1 2023-12-15 =
-
-* Add - Added Restore global settings link in the footer. When clicked, user preferences like tones, styles, audiences will reset to global default value for that user.
-* Update - Updated some texts in the Installation setup page.
-* Update - Reset all user preferences when plugin is deactivated.
-* Fix - Fix issue when a site has been deleted in the backend, it should redirect to setup page so that user can login and request for a new access token.
-
-= 1.10.6 2023-12-14 =
-
-* Update - Strip html tags for product attributes and other product detail values sent to the API.
-* Update - FAQ link in tooltip for reference and rewrite should redirect to new tab/window.
-* Update - Remove disable state for target input length for product description and excert when reference product is selected for both bulk and single product edit.
-* Fix - Do not allow decimal entry in target length fields in bulk, single product edit, settings and installation.
-
-= 1.10.5 2023-12-13 =
-
-* Update - Additional text in tooltip for reference product and rewrite product.
-* Update - Update input character length variable in credit computation to include the html tags in the length.
-* Update - Sanitize passed text to the API to only allow certain html tags and remove not allowed attributes.
-* Fix - Fix various issues from QA related to 1.10.4 updates.
-
-= 1.10.4 2023-12-11 =
-
-* Update - "Mark as Reviewed" checkbox should be unchecked if at least one field is generated and NOT reviewed or if there are no generated texts yet.
-* Fix - Fix various issues from QA related to 1.10.3 updates.
-
-= 1.10.3 2023-12-10 =
-
-* Update - Labels update in product edit page: "Transfer to live" to "Transfer", "Not transferred to live" to "Not transferred"
-* Update - Disable generate and rewrite radio selections when generation is ongoing. Also added tooltip.
-* Update - Include semantic keyword in bulk generation if it is available for that product.
-* Update - Limit allowed language to "EN" only.
-* Fix - Fix various issues from QA related to 1.10.2 updates
-
-= 1.10.2 2023-12-08 =
-
-* Update - Save the pre selected country if the user close the dropdown without choosing any options
-* Update - Change tooptip label for transfer ( Nothing to Transfer/ Already Transferred)
-* Update - Sentence case for "Steps" and small case for "or" in product edit filter
-* Update - Disable writetext.ai field if not generated yet and add tooltip
-* Update - Do not call reviewed if last status of the field is transferred
-* Update - Label update: "rewrite existing/live text" to "rewrite existing text"
-* Update - Disable transfer if already transferred
-* Update - Various label changes in the product edit page fields
-* Update - Default country for some languages
-* Update - New and updated translations for supported language
-* Update - If there reference product is selected, disable style/tone/audience, if rewrite is selected, do not disabled style/tone/audience, only disable reference product.
-* Update - Disable min/max field for reference product both on bulk and single product page
-* Fix - Fix various issues from QA related to product edit page new layout, tooltip, credit computation and other UI/UX fixes
-
-= 1.10.1 2023-11-28 =
-
-* Add - Product attributes in single product edit should save selected attribute per product preference.
-* Add - After bulk generation, the tones, style, audience, product attributes, description min length, description max length, excerpt min length and excerpt max length should go back to default global settings.
-* Add - Additional help text in bulk generation modal: "Cancellation is dependent on the server response; it may be disabled upon initial processing or when there are only 2 products or less left in your queue".
-* Add - Tooltip for disabled tone and style in product edit, bulk popup, settings and installation setup .
-* Add - Tooltip for disabled reference product when rewrite is selected and vice versa.
-* Add - Added minimum number of days of 365 to the No Activity days filter and display a tooltip when the minimum is reached.
-* Add - Added Steps and Hide Steps functionality for product edit page.
-* Add - Added back the single transfer button in product edit page.
-* Add - Added various message texts for product field status: "generated|not generated", "Not transferred to live".
-* Add - Country selection popup on first time visit of writetext product list and settings.
-* Add - Added back the error message when activating the plugin and Wordpress version is below 6.0.
-* Add - Added back the notification in the setup page for both administrator and non administrator users when the SEO plugin suddenly changes.
-* Add - Added new user capability "writeai_select_localized_country" on initial country setup upon installation.
-* Update - Audience should be saved per user preference in product edit page, otherwise use the global settings.
-* Update - Clicking reset tones, style and audience filter should set the options back to the global settings value.
-* Update - Ensure that bulk generate tones, style and audience should always come from global settings.
-* Update - Locale used for text translations (PO/MO files) within the WrieText.ai wp-admin area should follow the predefined user locale or the site language if no user locale was set. 
-* Update - All calls to the API (ex: text generation) should follow the site language.
-* Update - Removed links in the footer for Terms and Condition, Privacy Policy and Cookie Policy.
-* Update - Revamp UI for product edit page affecting the keywords, generate/rewrite actions and WriteText and WP generated text fields.
-* Update - Interchange fields for WriteText.ai and WordPress text fields in product list.
-* Update - Update notification message for unsupported site language for WriteText.ai which also include a link to the settings page so the user can easily update the site language if applicable.
-* Update - Plural and singular label for bulk generate progress bar for "munute" and "second" labels.
-* Update - Keyword analysis section should be expanded by default.
-* Update - Include the keyword analysis section in the "Collapse/Expand All" toggle.
-* Update - Removed "Do not show these settings when bulk-generating text" in bulk generation popup and settings.
-* Update - Update credit computation formula to: new credit cost = base / generation + (generationTier * tier level).
-* Update - For bulk transfer, when no data is transferred, should display error message.
-* Update - For bulk transfer, only data with changes should be sent to the API to not ruin the statistics for the backend.
-* Update - For bulk transfer, disable Cancel button when 2 products or less is left.
-* Update - Update error message in product edit generation when all fields failed to generate, display the message from API, if at least one item fails and some succeeds, a different error message will be displayed: "Some text has been generated but there has been an error generating other text. See error below.".
-* Update - In product edit, transfer and save should only be sent to the API if a change is made.
-* Update - Display search volume for keyword ideas as it is returned from the API without formatting.
-* Update - Various translation updates for supported languages.
-* Update - Remove "Account/Login" in login url in setup.
-* Fix - Other Product Details in product edit page should only be sent to the API if its checkbox is enabled.
-* Fix - Fix Reset link in WriteText.ai Status wherein the full row is clickable instead of just the button link
-* Fix - Fix various translated text issues.
-* Fix - Fix various UI issues for other languages for the list check all checkbox and history title display.
-* Fix - Fix User Roles translation display in the User List and User Manage pages.
-* Fix - Fix issue with Collapse/Expand All button in product edit page.
-* Fix - Fix sort arrow alignment issue for Date Transferred field in list.
-* Fix - Auto reconnect to signalr when user is idle and returns back to WriteText interface.
-
-= 1.9.1 2023-11-06 =
-
-* Add - Additional help text under tones tooltip in product edit page regarding the "highlight potentially incorrect pronouns" option
-* Add - Added translation for new help text for the "highlight potentially incorrect pronouns" option for all supported language
-* Fix - Locale should be based on site language instead of user defined language 
-* Fix - Fix issue with WriteText Status filter in product list not displaying result because the incorrect locale is used when using Polylang
-
-= 1.8.1 2023-10-27 =
-
-* Add - Added translation for NO, SV, FR, ES, PT, NL, CA and IT
-* Add - Added default min and max length for product description (75-150) and product excerpt (25-50) during initial setup and settings
-* Update - Updated translation for DE and DA
-* Fix - Fix Catalan (CA) language incorrect country displayed in Keyword Analysis. Spain should be selected for Catalan language.
-
-= 1.7.6 2023-10-20 =
-
-* Update - Updated translation for DE and DA
-* Update - Updated supported language to include Italian (IT) and Catalan (CA)
-
-= 1.7.5 2023-10-17 =
-
-* Fix - Fix issues related to translation and overlapping elements because of long translation texts
-
-= 1.7.4 2023-10-17 =
-
-* Update - Updated translation texts for DA and DE for various texts in single product, product listing and settings page
-
-= 1.7.3 2023-10-12 =
-
-* Update - Updated error message displayed for force plugin update to come from the API instead
-* Update - Update color hex for semantic keyword to make it more visible for other screen monitors
-
-= 1.7.2 2023-10-11 =
-
-* Update - Reposition "Highlight potentially incorrect pronouns" checkbox inside tones and style dropdown
-* Update - Update plugin notice should not block WriteText.ai list generation and settings
-* Fix - Fix various issues related to update plugin notification
-* Fix - Fix various UI issues related to formal/informal condition state
-* Fix - Keywords should be priority when highlighting texts instead of the semantic keyword 
-
-= 1.7.1 2023-10-09 =
-
-* Add - Added stable plugin version and display an update error if the currently installed plugin is outdated.
-* Fix - Fix various issues related to formal/informal tones and styles
-* Fix - Fix various UI issues, prev and next behavior and country selected in keyword if locale has "informal"
-
-= 1.6.1 2023-10-03 =
-
-* Add - Added condition for Formal/Informal tone, style and audience both for single product and bulk generation
-* Add - Added "Highlight potentially incorrect pronouns"
-* Add - Added support for other DE language codes: de_CH, de_CH_informal, de_AT
-* Add - Added translations for some DE texts
-* Fix - Added handling when clicking Edit and Next Prev when there is an ongoing product generation. Generate button should be disabled and loading progress should be displayed on the product page.
-
-= 1.5.1 2023-09-28 =
-
-* Add - Added handling for error display in case a field fails to generate in the complete generation popup
-* Add - Added handling for single product generation complete and failed status via signalr
-* Add - In single product generation, page title, page description and open graph generation should be queued in the background
-* Add - Internal: added "writetextai-requestid" in internal logging
-* Update - Send only one request for all fields to generate in product single edit page
-* Update - Translation updates for DE and added support for de_DE_formal
-* Update - Removed call for /text/Credit/isAvailable/. This should now be handle in /generate/v2 instead
-* Update - Tones, Styles and Audience should show in locale language instead of EN
-* Fix - Fixed various issues from QA related to credits
-
-= 1.4.2 2023-09-25 =
-
-* Add - Added checking if credit for generation is still sufficient for the user's available credit limit
-* Update - Updated various help text related for min and max length 
-* Fix - Fix various issues from QA related to credit count display and computation
-
-= 1.4.1 2023-09-15 =
-
-* Add - Added max limit for selected semantic keyword
-* Add - Added input textbox limit for keyword, custom tone, custom style, custom audience and other product details based on /rules fetched from the API
-* Add - Added char count limit display for keyword, custom tone, custom style, custom audience and other product details 
-* Add - Display char and word count for WordPress field values
-* Add - Display char and word count in product description and excerpt fields if reference product is selected in product edit page
-* Update - Updated credit display count for single product edit page generation, rewrite and generation with reference product  
-* Update - Updated credit display count for bulk generation with and without reference product
-* Update - Do not display generation complete popup if error encountered during generation
-* Update - Display error message if terms and condition is not agreed when doing text generation, bulk generation and keyword get data
-
-= 1.3.3 2023-09-08 =
-
-* Fix - Fix issue with checking of api token expiration called multiple times per second on some installations
-* Fix - Fix issue with wta-preview making calls to the api connection eventhough preview is not called which may cause flooding calls when called by bot crawlers
-
-= 1.3.2 2023-09-06 =
-
-- Update - Update PO translation file for da_DK
-- Update - Reposition Show Comparison Hover in Grid list
-- Fix - Ensure correct price format for product attributes when site has DK language 
-- Fix - Fix UI when there are long translation text for Grid > Status Filter
-
-= 1.3.1 2023-08-29 =
-
-* Add - Select All checkbox for Bulk Transfer Grid
-* Add - Min and Max value for min and max length fields should be fetched from the API instead
-* Add - readme.txt
-* Update - Text updates for Audience help text, warning notice when site language does not belong to supported languages and Rewrite Help text
-* Update - Remove user preference saving of reference product
-* Fix - Fix various issues from QA related to Reference Product
-
-= 1.2.1 2023-08-23 =
-
-* Add - Pass keyword analysis viewed count to generate text endpoint
-* Add - Pass reference product record id when generating text with reference product
-* Add - Added reference product in bulk generation popup
-* Add - Added support for languages: da, de, no, sv, fr, es, pt, is, nl
-* Add - Added WriteTextAI-PHPVersion in api call headers
-* Update - Optimize fetching of reference products dropdown
-* Update - Change UX behavior for WriteText.ai status instead of disabled at first, it should be enabled and the radio button WriteText.ai status should be checked after    
-* Fix - Various fixes of issues from QA related to WriteText.ai filter status, product attributes and Save button state
-
-= 1.1.1 2023-08-17 =
-  
-* Add - Terms of Service, Privay Policy and Cookie Policy link on the plugin
-* Add - Adding plugin version and WordPress version on all API calls for future support
-* Update - Disable Mark as Reviewed after transfer
-* Fix - Inconsistent icon in dashboard menu for WriteText.ai grid and settings
-* Fix - Various fixes for SKU display in the edit page and searching in grid list
-* Fix - Various fixes for WriteText.ai grid list filter
-* Fix - Fix product attribute with special character not included during product generation
-
-= 1.0.1 2023-08-14 =
-  
-* First major release of WriteText.ai for beta testers
+See version history here: [https://writetext.ai/version-history](https://writetext.ai/version-history)
 
 == Upgrade Notice ==
 
-= 1.40.2 =
+= 1.40.3 =
 
 Please upgrade, to ensure all plugin features works as expected.

@@ -1,7 +1,7 @@
 /* jshint -W065 */
 /* jshint -W117 */
 
-console.log('WriteText.ai - Version: [1.40.2] - 2024-10-01 - 1');
+console.log('WriteText.ai - Version: [1.40.3 - 2024-10-02 - 1');
 
 jQuery( document ).ready( function( $ ){
   

@@ -39,6 +39,11 @@ if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) && WTAI_CREDIT_ACCOUNT_DETAILS ) {
 	$available_credit_count = $credit_account_details['available_credits'];
 	$credit_count_label     = wtai_get_available_credit_label( $available_credit_count );
 }
+
+if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
+	$hide_other_settings  = ' display: none; ';
+	$hide_credit_settings = ' display: none; ';
+}
 ?>
 <!-- Start: Sticky footer -->
 <div class="wtai-footer-wrap" >
