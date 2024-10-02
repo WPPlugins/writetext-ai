@@ -9,7 +9,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
-## [1.40.1] - 2024-10-01
+## [1.40.2] - 2024-10-01
 
 ### Added
 
@@ -21,7 +21,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Added the setting for the minimum and maximum length for the category description in the Setup page.
 - Added a Send feedback link in the footer.
 - Free premium badge in the setup page and popup in other WTA pages for eligible accounts.
-- Text translations for Catalan, Danish, German, Spanish, French, Italian, Dutch, Norwegian, Portuguese and Swedish.
 - Added a retry for the bulk transfer when the transfer fails because of a server related issue. Displays an error message when the maximum number of retry fails.
 
 ### Changed

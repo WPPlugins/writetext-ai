@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.6.2
-Stable tag: 1.40.1
+Stable tag: 1.40.2
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -150,18 +150,20 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Screenshots ==
 
-1. Get an overview of your products and their corresponding texts
-2. Set the tone, style, audience, and length for bulk generation
-3. Add target keywords and get suggested semantic keywords based on them
-4. Built-in keyword analysis tool with up-to-date search volume and difficulty data
-5. Select the product attributes you want to consider in generating text
-6. Choose from predefined tones and styles or write your own
-7. Select your audience or get AI-suggested target markets
-8. Generate SEO-optimized image alt text
+1. Get an overview of your products and their corresponding texts.
+2. Set the tone, style, audience, and length for bulk generation.
+3. Bulk transfer text for seamless publishing to WordPress.
+4. Edit individual products for better customization.
+5. Built-in keyword analysis tool with up-to-date search volume and difficulty data.
+6. Choose from predefined tones and styles or write your own.
+7. Select your audience or get AI-suggested target markets.
+8. Generate SEO-optimized image alt text.
+9. Get an overview of your categories.
+10. Select representative products to generate contextually relevant category text.
 
 == Changelog ==
 
-= 1.40.1 2024-10-01 =
+= 1.40.2 2024-10-01 =
 
 * Add - Spellcheck suggestion for selected keywords.
 * Add - Product category text generation, transfer, saving and mark as reviewed.
@@ -171,12 +173,11 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 * Add - Added the setting for the minimum and maximum length for the category description in the Setup page.
 * Add - Added a Send feedback link in the footer.
 * Add - Free premium badge in the setup page and popup in other WTA pages for eligible accounts.
-* Add - Text translations for Catalan, Danish, German, Spanish, French, Italian, Dutch, Norwegian, Portuguese and Swedish.
 * Add - Added a retry for the bulk transfer when the transfer fails because of a server related issue. Displays an error message when the maximum number of retry fails.
 * Update - Updated the menu to include a separate link for the product text generation page.
 * Update - Updated the menu to include a link to the category text generation page.
 * Update - Updated the grid to include a headline to differentiate between Products and Categories pages.
-* Update - Updated the error message when tickinig Mark as reviewed for a product without any generated text yet.
+* Update - Updated the error message when ticking Mark as reviewed for a product without any generated text yet.
 * Update - Updated some user preference for the product category: Highlight keywords, show text on preview, pre selected text types, highlight incorrect.pronouns.
 * Update - Display country popup in category page if not yet selected.
 * Update - Updated UI for the footer.
@@ -187,7 +188,7 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 * Update - Update product featured image to be checked by default in the setup page.
 * Update - Update featured image to be saved per user preference instead of a product preference.
 * Update - Update popup blocker dismiss behavior.
-* Update - Fix issue related to token for multisite users.
+* Fix - Fix issue related to token for multisite users.
 * Fix - Fix issue when searching in reference product for bulk popup and product edit page.
 * Fix - Fix issue with incorrect checked state in Mark as reviewed for the product edit page.
 
@@ -638,6 +639,6 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 
 == Upgrade Notice ==
 
-= 1.40.1 =
+= 1.40.2 =
 
 Please upgrade, to ensure all plugin features works as expected.
