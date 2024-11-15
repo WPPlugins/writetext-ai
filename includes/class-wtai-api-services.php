@@ -1031,8 +1031,9 @@ class WTAI_API_Services extends WTAI_Init {
 
 		if ( $is_ajax ) {
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
-				$show_hidden = isset( $_GET['show_hidden'] ) && ( 'yes' === $_GET['show_hidden'] ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification
-				$jobs        = wtai_get_bulk_generate_jobs( true );
+				$show_hidden     = isset( $_GET['show_hidden'] ) && ( 'yes' === $_GET['show_hidden'] ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification
+				$refresh_credits = isset( $_GET['refresh_credits'] ) && ( 1 === intval( $_GET['refresh_credits'] ) ) ? true : false; // phpcs:ignore WordPress.Security.NonceVerification
+				$jobs            = wtai_get_bulk_generate_jobs( true );
 
 				$output = $this->get_generate_bulk_data( array(), $jobs, true, $show_hidden );
 
@@ -1070,7 +1071,7 @@ class WTAI_API_Services extends WTAI_Init {
 					$default_product_attributes = implode( ',', $product_attributes_array );
 				}
 
-				$account_credit_details = wtai_get_account_credit_details();
+				$account_credit_details = wtai_get_account_credit_details( $refresh_credits );
 				$is_premium             = $account_credit_details['is_premium'];
 				$available_credit_count = $credit_account_details['available_credits'];
 

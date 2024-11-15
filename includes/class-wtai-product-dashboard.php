@@ -4219,13 +4219,15 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	public function wtai_get_alt_text() {
 		define( 'WTAI_DOING_AJAX', true );
 
-		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
-		$results = array();
-		$message = '';
+		$is_ajax         = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
+		$results         = array();
+		$message         = '';
+		$refresh_credits = 0;
 
 		if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
 			if ( $is_ajax ) {
-				$product_id = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+				$product_id      = isset( $_POST['product_id'] ) ? sanitize_text_field( wp_unslash( $_POST['product_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+				$refresh_credits = isset( $_POST['refresh_credits'] ) ? sanitize_text_field( wp_unslash( $_POST['refresh_credits'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 
 				$alt_image_ids = array();
 
@@ -4242,7 +4244,12 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			$message = WTAI_INVALID_NONCE_MESSAGE;
 		}
 
-		$account_credit_details = wtai_get_account_credit_details();
+		$refresh_credits_bool = false;
+		if ( 1 === intval( $refresh_credits ) ) {
+			$refresh_credits_bool = true;
+		}
+
+		$account_credit_details = wtai_get_account_credit_details( $refresh_credits_bool );
 		$is_premium             = $account_credit_details['is_premium'];
 		$available_credit_count = $credit_account_details['available_credits'];
 
@@ -4254,7 +4261,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				'success'                => 1,
 				'results'                => $results,
 				'available_credit_label' => $available_credit_label,
-				'message'                => $available_credit_label,
+				'message'                => $message,
 			)
 		);
 

@@ -9,6 +9,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [1.40.4] - 2024-10-10
+
+### Fixed
+
+- Fix issue with credit count not updating after generating alt image text only in the product edit page.
+- Fix incorrect label displayed in Transfer / Save metabox in product single page.
+
 ## [1.40.3] - 2024-10-02
 
 ### Changed

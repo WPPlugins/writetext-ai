@@ -3,8 +3,8 @@ Contributors: writetextai
 Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
-Tested up to: 6.6.2
-Stable tag: 1.40.3
+Tested up to: 6.7
+Stable tag: 1.40.4
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -75,9 +75,9 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 == Installation ==
 = Minimum Requirements =
 
-- WordPress 6.0 or later. Tested up to 6.6.2.
+- WordPress 6.0 or later. Tested up to 6.7.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 9.3.1.
+- WooCommerce 7.0.0 or later. Tested up to 9.4.1.
 
 Any one of these SEO plugins
 
@@ -162,6 +162,11 @@ WriteText.ai has a Keyword Analysis tool* where you can set target keywords and 
 10. Select representative products to generate contextually relevant category text.
 
 == Changelog ==
+
+= 1.40.4 2024-10-10 =
+
+* Fix - Fix the issue with the credit count not updating after generating alt image text only on the product edit page.
+* Fix - Fix the incorrect label displayed in the Transfer/Save metabox on the product single page.
 
 = 1.40.3 2024-10-02 =
 
@@ -370,6 +375,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 1.40.3 =
+= 1.40.4 =
 
 Please upgrade, to ensure all plugin features works as expected.

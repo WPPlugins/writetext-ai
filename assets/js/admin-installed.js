@@ -7203,7 +7203,7 @@ $(document).on('click', '.wtai-cwe-action-button', function(e){
         $('#wtai-next-page-number').val( $('#current-page-selector').val() );     
     }
 
-    function process_bulk_generate( bulkRequestID = '', from_stream = 0 ){
+    function process_bulk_generate( bulkRequestID = '', from_stream = 0, refresh_credits = 0 ){
         var show_hidden = 'yes';
         if( $('.wtai-loading-estimate-time-container-others.hidden').length > 0 ){
             show_hidden = 'no';
@@ -7233,6 +7233,7 @@ $(document).on('click', '.wtai-cwe-action-button', function(e){
                 bulkRequestID: bulkRequestID,
                 show_hidden: show_hidden,
                 wtai_nonce: wtai_nonce,
+                refresh_credits: refresh_credits,
             },
             success: function(data) {
                 if ( data.message ) {
@@ -7516,7 +7517,7 @@ $(document).on('click', '.wtai-cwe-action-button', function(e){
 
         var streamId = messageEntry.encodedMsg.id;
 
-        process_bulk_generate( streamId, 1 );
+        process_bulk_generate( streamId, 1, 1 );
     });
 
     $(document).on('wtaSingleGenerateImageAltText', function(e, messageEntry){
@@ -7555,7 +7556,7 @@ $(document).on('click', '.wtai-cwe-action-button', function(e){
                 });
             }
 
-            fetchFreshImageAltTextFromAPI( recordId, '1' );
+            fetchFreshImageAltTextFromAPI( recordId, '1', '0', '1', '1' );
         }
     });
 
@@ -8250,7 +8251,7 @@ $(document).on('click', '.wtai-cwe-action-button', function(e){
         if( completedIds.length && completed == '1' ){
             $.each(completedIds, function( index, productID ){
                 if( $( '#the-list #wtai-table-list-' + productID ).length ){
-                    fetchFreshTextFromAPI( productID, '', false, 0, 1, 1 );
+                    fetchFreshTextFromAPI( productID, '', false, 0, 1, 1, 1 );
                 }
             });
         }
@@ -13322,7 +13323,7 @@ $(document).on('click', '.wtai-cwe-action-button', function(e){
         });
     }
 
-    function fetchFreshImageAltTextFromAPI( recordId, from_generate, is_error = '0' ){
+    function fetchFreshImageAltTextFromAPI( recordId, from_generate, is_error = '0', refresh_credits = '0' ){
         var wtai_nonce = get_product_edit_nonce();
 
         // Process alt text concurrent with the text generation.
@@ -13339,6 +13340,7 @@ $(document).on('click', '.wtai-cwe-action-button', function(e){
                 altimages: recordId,
                 product_id: product_id,
                 wtai_nonce: wtai_nonce,
+                refresh_credits: refresh_credits,
             },
             success: function(data) {
                 if( data.available_credit_label != '' ){

@@ -57,7 +57,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 					<div id="side-sortables" class="meta-box-sortables wtai-ui-sortable">
 						<div id="wtai-submitdiv" class="postbox wtai-metabox">
 							<div class="postbox-header">
-								<h2 class="hndle ui-sortable-handle wtai-post-data-json" data-postfield="post_status_ucfirst">
+								<h2 class="hndle ui-sortable-handle" >
 									<span class="wtai-mb-headline" >
 										<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 6', 'writetext-ai' ) ); ?></span>
 										<?php echo wp_kses_post( __( 'Transfer to WordPress', 'writetext-ai' ) ); ?>
