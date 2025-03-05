@@ -57,6 +57,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<input type="button" id="wtai-search-product-submit" class="button" value="<?php echo wp_kses_post( __( 'Search products', 'writetext-ai' ) ); ?>">
 		</p>
 	</div>
+
 	<div class="wtai-show-comparison wtai-show-comparison">
 		<?php
 		$wtai_comparison_status = wtai_get_user_comparison_cb();
@@ -101,9 +102,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 </div>
 <?php
+$bulk_user_preference = wtai_get_product_bulk_generate_user_preference();
+
 global $wtai_product_dashboard;
+
 add_thickbox();
-$product_attribute   = $wtai_product_dashboard->get_product_attribute();
+
+$product_attribute   = $wtai_product_dashboard->get_product_attribute( true );
 $product_fields      = $wtai_product_dashboard->get_product_fields( true, 'transfer' );
 $style_and_tones     = $wtai_product_dashboard->get_product_text_style_tone_audiences( '', '', array(), true );
 $product_text_fields = $wtai_product_dashboard->get_product_fields( true, 'generate' );
@@ -113,167 +118,38 @@ $product_description_length = array(
 	'max' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_description_max' ),
 );
 
+if ( isset( $bulk_user_preference['description_min'] ) ) {
+	$product_description_length['min'] = $bulk_user_preference['description_min'];
+}
+
+if ( isset( $bulk_user_preference['description_max'] ) ) {
+	$product_description_length['max'] = $bulk_user_preference['description_max'];
+}
+
 $product_excerpt_length = array(
 	'min' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_excerpt_min' ),
 	'max' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_excerpt_max' ),
 );
+
+if ( isset( $bulk_user_preference['excerpt_min'] ) ) {
+	$product_excerpt_length['min'] = $bulk_user_preference['excerpt_min'];
+}
+
+if ( isset( $bulk_user_preference['excerpt_max'] ) ) {
+	$product_excerpt_length['max'] = $bulk_user_preference['excerpt_max'];
+}
 
 $global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 
 $max_other_details_length = isset( $global_rule_fields['maxOtherDetailsLength'] ) ? $global_rule_fields['maxOtherDetailsLength'] : 0;
 ?>
 
-<div id="wtai-bulk-generate-modal"  style="display:none;">
-	<div class="wtai-header-modal"></div>
-	<div class="wtai-product-fields-wrapper">
-		<div class="wtai-product-container wtai-product-textfields-container">
-			<div class="wtai-product-wrap wtai-product-all-trigger wtai-product-textfield-wrap">
-				<span class="wtai-product-label-text"><?php echo wp_kses_post( __( 'Generate', 'writetext-ai' ) ); ?></span>
-				<div class="wtai-label-select-all-wrap">
-					<label for="wtai-select-all-generate">
-						<input type="checkbox" name="wtai_select_all_generate" id="wtai-select-all-generate" class="wtai-product-cb-all" />
-						<?php echo wp_kses_post( __( 'Select all', 'writetext-ai' ) ); ?>
-					</label>
-				</div>
-				<?php echo wp_kses( $product_text_fields, wtai_kses_allowed_html() ); ?>
-			</div>
-		</div>
-
-		<?php echo wp_kses( $style_and_tones, wtai_kses_allowed_html() ); ?>
-	
-		<div class="wtai-product-container wtai-product-attributes-container wtai-product-all-trigger wtai-bulk-prod-attribute-wrapper">
-			<span class="wtai-product-attr-title"><?php echo wp_kses_post( __( 'Product attributes', 'writetext-ai' ) ); ?></span>
-			<div class="wtai-label-select-all-wrap">
-				<label for="wtai-select-all-attr">
-					<input type="checkbox" name="wtai_select_all_attr" id="wtai-select-all-attr" class="wtai-product-cb-all" />
-					<?php echo wp_kses_post( __( 'Select all', 'writetext-ai' ) ); ?>
-				</label>
-			</div>
-		   
-			<?php echo wp_kses( $product_attribute, wtai_kses_allowed_html() ); ?>
-
-			<div class="wtai-bulk-other-details-wrap wtai-char-count-bulk-parent-wrap" >
-				<label for="wtai-bulk-other-details" >
-					<span><?php echo wp_kses_post( __( 'Special instructions', 'writetext-ai' ) ); ?></span>
-					<div class="wtai-special-sintruction-tooltip wtai-tooltip">
-						<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-						<div class="wtai-tooltiptext">
-							<div class="wtai-tooltip-arrow"></div>
-							<?php
-							echo wp_kses_post( __( 'Enter other details or instructions that you would like WriteText.ai to consider in generating text for the products you selected (e.g., add information on discounts, special sales, etc). This will not replace any details you may have added in the “Other product details” section in the individual product pages. Special instructions will be cleared at the end of a user session.', 'writetext-ai' ) );
-							?>
-						</div>	
-					</div>
-				</label>
-				<p class="wtai-sub-desc" ><?php echo wp_kses_post( __( 'Use a comma to separate details.', 'writetext-ai' ) ); ?></p>
-				<textarea id="wtai-bulk-other-details" class="wtai-max-length-field wtai-bulk-other-details" maxlength="<?php echo esc_attr( $max_other_details_length ); ?>" ></textarea>
-				<div class="wtai-char-count-wrap">
-					<span class="wtai-char-count-bulk">0</span>/<span class="wtai-max-count"><?php echo esc_attr( $max_other_details_length ); ?></span> <?php echo wp_kses_post( __( ' Char', 'writetext-ai' ) ); ?>
-				</div>
-			</div>
-		</div>
-		<?php
-
-		$min_output_words = $global_rule_fields['minOutputWords'];
-		$max_output_words = $global_rule_fields['maxOutputWords'];
-		?>
-		<div class="wtai-product-container wtai-product-textlength-container">
-			<span class="wtai-product-textlength-title"><?php echo wp_kses_post( __( 'Product description', 'writetext-ai' ) ); ?></span>
-			
-			<div class="wtai-product-textlength-field-container wtai-product-textlength-field-container-desc wtai-button-text-length wtai-tooltip-bulk-length-set" >
-				<label class="wtai-bulk-length-label"><?php echo wp_kses_post( __( 'Target length (in words)', 'writetext-ai' ) ); ?></label>
-				<span class="wtai-product-textlength-field-wrapper wtai-min">
-					<span class="wtai-text-label"><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
-					<span class="wtai-input-group">
-						<input type="number" id="wtai-product-description-length-min" class="wtai-specs-input wtai-min-text" value="<?php echo esc_attr( wp_unslash( $product_description_length['min'] ) ); ?>" data-original-value="<?php echo esc_attr( $product_description_length['min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>"/>
-						<span class="wtai-plus-minus-wrapper">
-							<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-							<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-						</span>
-					</span>
-				</span>
-				<span class="wtai-product-textlength-field-wrapper">
-					<span class="wtai-text-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
-					<span class="wtai-input-group">
-						<input type="number" id="wtai-product-description-length-max" class="wtai-bulk-product-max-length wtai-specs-input wtai-max-text" value="<?php echo esc_attr( wp_unslash( $product_description_length['max'] ) ); ?>" data-original-value="<?php echo esc_attr( $product_description_length['max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>"/>
-						<span class="wtai-plus-minus-wrapper">
-							<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-							<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-						</span>
-					</span>
-				</span>
-			</div>
-			<span class="wtai-product-textlength-title"><?php echo wp_kses_post( __( 'Product short description', 'writetext-ai' ) ); ?></span>
-			
-			<div class="wtai-product-textlength-field-container wtai-button-text-length wtai-tooltip-bulk-length-set" >
-				<label class="wtai-bulk-length-label" ><?php echo wp_kses_post( __( 'Target length (in words)', 'writetext-ai' ) ); ?></label>
-				<span class="wtai-product-textlength-field-wrapper wtai-min">
-					<span class="wtai-text-label"><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
-					<span class="wtai-input-group">
-						<input type="number" id="wtai-product-excerpt-length-min" class="wtai-specs-input wtai-min-text" value="<?php echo esc_attr( wp_unslash( $product_excerpt_length['min'] ) ); ?>" data-original-value="<?php echo esc_attr( $product_excerpt_length['min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
-						<span class="wtai-plus-minus-wrapper">
-							<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-							<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-						</span>
-					</span>
-				</span>
-				<span class="wtai-product-textlength-field-wrapper">
-					<span class="wtai-text-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
-					<span class="wtai-input-group">
-						<input type="number" id="wtai-product-excerpt-length-max" class="wtai-bulk-product-max-length wtai-specs-input wtai-max-text" value="<?php echo esc_attr( wp_unslash( $product_excerpt_length['max'] ) ); ?>" data-original-value="<?php echo esc_attr( $product_excerpt_length['max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
-						<span class="wtai-plus-minus-wrapper">
-							<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-							<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-						</span>
-					</span>
-				</span>
-			</div>
-			
-		</div>
-
-	</div>
-	<?php
-	$wtai_bulk_generate_ppopup = get_user_meta( get_current_user_id(), 'wtai_bulk_generate_popup', true );
-	if ( $wtai_bulk_generate_ppopup ) {
-		$check = 'checked="true"';
-	} else {
-		$check = '';
-	}
-
-	$wtai_refproduct_byuser    = get_user_meta( get_current_user_id(), 'wtai_refproduct_byuser', true );
-	$wtai_refproduct_byuser_cb = get_user_meta( get_current_user_id(), 'wtai_refproduct_byuser_cb', true );
-
-	$check    = '';
-	$classref = 'disabled';
-	?>
-	<?php
-			$html      = '<div class="wtai-reference-product-wrapper">
-						<label for="wtai-bulk-custom-style-ref-prod">
-                        <input type="checkbox" name="wtai_bulk_custom_style_ref_prod" class="wtai-bulk-custom-style-ref-prod" data-type="custom-style-refprod" id="wtai-bulk-custom-style-ref-prod" value="1" ' . $check . '/><span class="wtai-ref-product-span-wrap" ><span>' . __( 'Reference product', 'writetext-ai' ) . '</span></span></label>
-						<select data-prodid="' . $wtai_refproduct_byuser . '" class="wtai-bulk-custom-style-ref-product-select ' . $classref . '" name="wtai_custom_style_ref_prod_sel" data-type="style" placeholder="' . __( 'Select or enter product name', 'writetext-ai' ) . '">';
-				$html .= '</select>
-							<div class="wtai-tooltip"><span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-								<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow"></div>'
-								. '<p>' . __( 'If you have already edited a certain product’s texts to fit the specific style and structure that you want, you can set it as a “Reference product” which WriteText.ai will use as the basis for generating text. When using a reference product, the individual settings for tone, style, and audience will be ignored. Note that image alt text generation will not be affected by the reference product.', 'writetext-ai' ) . '</p>
-								<p>' . __( 'Note: The texts that will be used as reference are the ones currently in WordPress. Only products with all text types saved in WordPress will be available for selection in this list.', 'writetext-ai' ) . '</p>
-								<p>' . __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how your credit cost is calculated</a>.', 'writetext-ai' ) . '</p>
-								</div>
-							</div>
-					</div>';
-					echo wp_kses( $html, wtai_kses_allowed_html() );
-	?>
-	<div class="wtai-footer-modal wtai-d-flex" >
-	
-		<label class="wtai-dont-show-bulk-generate-popup-label" for="wtai-use-ranking-keywords">
-			<input type="checkbox" name="wtai-use-ranking-keywords" id="wtai-use-ranking-keywords" value="1"  />
-			<?php
-				echo wp_kses_post( __( "Use keywords you're currently ranking for", 'writetext-ai' ) );
-			?>
-		</label>
-
-		<a class="button button-primary" id="wtai-generate-bulk-btn" onClick="wtaiBulkGenerate(this, event)" > <?php echo wp_kses_post( __( 'Generate', 'writetext-ai' ) ) . ' '; ?><span class="wtai-credit-cost-wrap" style="display: none;" > (<?php echo wp_kses_post( __( '<span class="wtai-credvalue">0</span> <span class="wtai-cred-label" >credits</span>', 'writetext-ai' ) ); ?>)</span></a>
-	</div>
-</div>
+<!-- Start: Keyword optimization -->
+<?php
+require WTAI_ABSPATH . 'templates/admin/bulk-generate-modal.php';
+require WTAI_ABSPATH . 'templates/admin/bulk-keyword-analysis-modal.php';
+?>
+<!-- End: Keyword optimization -->
 
 <div id="wtai-bulk-transfer-modal" style="display:none;">
 	<div class="wtai-header-modal"></div>
@@ -306,4 +182,9 @@ $max_other_details_length = isset( $global_rule_fields['maxOtherDetailsLength'] 
 <?php do_action( 'wtai_preprocess_image_loader' ); ?>
 <?php do_action( 'wtai_image_confirmation_proceed_loader' ); ?>
 <?php do_action( 'wtai_image_confirmation_proceed_bulk_loader' ); ?>
+<?php do_action( 'wtai_keyword_pipeline_template' ); ?>
+<?php do_action( 'wtai_keyword_delete_confirmation_template' ); ?>
+<?php do_action( 'wtai_restart_ko_confirmation_modal' ); ?>
+<?php do_action( 'wtai_single_edit_progress_bar' ); ?>
 <?php do_action( 'wtai_admin_mobile_footer' ); ?>
+<?php do_action( 'wtai_v2_popup_placeholder' ); ?>

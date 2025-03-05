@@ -9,6 +9,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [2.0.1] - 2025-03-05
+
+### Added
+
+- Introduced a structured Keyword Optimization Pipeline that prioritizes low-difficulty, easy-to-rank keywords and gradually targets more competitive ones for strategic and effective SEO growth.
+- Introduced a new filter to sort products by keyword optimization status in the product grid.
+- Added traffic potential insights, providing visibility into the potential impact of optimized keywords.
+- Added an option to select relevant search intent during the keyword optimization process.
+- Introduced a keyword optimization tab within the bulk generate pop-up for managing bulk keyword analysis.
+- Introduced a quick feedback button to allow users to easily provide input on generated content.
+- Improved pagination to simplify navigation and management of extensive product inventories.
+
+### Changed
+
+- Updated the bulk generate pop-up with a tabbed settings interface for better usability.
+- Updated the conditions for using reference products, expanding selection options to include all products in the catalog.
+- Updates for the "Highlight potentially incorrect pronouns" feature.
+- Various updates for the global settings layout and additional settings for keyword optimization.
+- Updates for the Setup Wizard to include keyword optimization related setup.
+- Optimize rendering of writetext-ai field datas to the grid.
+- Various text, labels and tooltips update.
+
 ## [1.40.4] - 2024-10-10
 
 ### Fixed

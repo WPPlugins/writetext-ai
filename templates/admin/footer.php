@@ -103,6 +103,10 @@ if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option(
 						$version .= '-dev';
 					}
 
+					if ( defined( 'WTAI_ENV' ) && WTAI_ENV === 'staging' ) {
+						$version .= '-staging';
+					}
+
 					/* translators: %s: wta version */
 					echo wp_kses_post( sprintf( __( 'version %s', 'writetext-ai' ), $version ) );
 					?>

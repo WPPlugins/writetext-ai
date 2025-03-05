@@ -112,4 +112,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php do_action( 'wtai_preprocess_image_loader' ); ?>
 <?php do_action( 'wtai_image_confirmation_proceed_loader' ); ?>
 <?php do_action( 'wtai_image_confirmation_proceed_bulk_loader' ); ?>
+<?php do_action( 'wtai_keyword_pipeline_template' ); ?>
+<?php do_action( 'wtai_keyword_delete_confirmation_template' ); ?>
+<?php do_action( 'wtai_restart_ko_confirmation_modal' ); ?>
+<?php do_action( 'wtai_single_edit_progress_bar' ); ?>
 <?php do_action( 'wtai_admin_mobile_footer' ); ?>
+<?php do_action( 'wtai_v2_popup_placeholder' ); ?>

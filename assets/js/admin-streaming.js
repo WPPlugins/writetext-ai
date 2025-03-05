@@ -70,8 +70,6 @@ jQuery(document).ready(function( $ ){
             if( '1' === enableStreamingDebug ){
                 console.log('connection started');
             }
-
-            disconnected = false;
             
             connection.send('broadcastMessage', '_SYSTEM_', 'Connected');
     
@@ -85,7 +83,11 @@ jQuery(document).ready(function( $ ){
                 $('.api-connection-dot').attr('title', WTAI_STREAMING_OBJ.connectedText);
             }
 
-            $(document).trigger('wtaStreamingConnected');
+            if( disconnected ){
+                $(document).trigger('wtaStreamingConnected');
+            }
+
+            disconnected = false;
         }
 
         function onConnectionError(error) {
@@ -249,6 +251,7 @@ jQuery(document).ready(function( $ ){
                 var messageEntry = createMessageEntry(encodedName, encodedMsg);
 
                 var streamType = messageEntry.encodedMsg.type;
+                var streamSubType = messageEntry.encodedMsg.subType;
                 var streamFieldType = messageEntry.encodedMsg.field;
                 var streamStop = messageEntry.encodedMsg.stop;
                 var streamPartialText = messageEntry.encodedMsg.partialText;
@@ -256,6 +259,19 @@ jQuery(document).ready(function( $ ){
                 var streamStoreId = messageEntry.encodedMsg.storeId;
                 var streamIndex = messageEntry.encodedMsg.index;
                 var streamGenerationType = messageEntry.encodedMsg.generationType;
+                var streamRecordTypeAPI = messageEntry.encodedMsg.recordType;
+                var streamRecordType = 'product';
+                
+                if( streamRecordTypeAPI == 'Category' ){
+                    streamRecordType = 'category';
+                }
+
+                var streamGenerationTypeParsed = 'product';
+                if( streamGenerationType == 'Category' ){
+                    streamGenerationTypeParsed = 'category';
+                }
+
+                var current_record_type = $('#wtai-record-type').val();
 
                 var streamFieldTypeID = getFieldTypeID( streamFieldType );
 
@@ -263,10 +279,12 @@ jQuery(document).ready(function( $ ){
 
                 var streamData = window.wtaStreamData;     
 
+                var enableStreamingDebug = '1';
+
                 if( streamType == '0' ){         
                     if( enableStreamingDebug == '1' ){                    
-                        //console.log( 'single generate text > ' + streamFieldTypeID );
-                        //console.log( messageEntry );
+                        console.log( 'single generate text > ' + streamFieldTypeID );
+                        console.log( messageEntry );
                     }
 
                     var match_stream_field = false;
@@ -274,7 +292,7 @@ jQuery(document).ready(function( $ ){
                         match_stream_field = true;
                     }
                                                     
-                    if( streamData && streamFieldTypeID && match_stream_field ){
+                    if( streamData && streamFieldTypeID && match_stream_field && current_record_type == streamGenerationTypeParsed ){
                         var eventInfo = streamData[streamFieldTypeID];
                         
                         var eventData = eventInfo.data;
@@ -581,8 +599,9 @@ jQuery(document).ready(function( $ ){
                         }
                     }
                     else{
+                        //console.log( 'stream type 0 else > ' + current_record_type + ' >> ' + streamGenerationTypeParsed + ' >> ' + streamRecordId + ' >> ' + WTAI_STREAMING_OBJ.storeID + ' >> ' + streamStoreId );
                         //listen if someone else is generating this product, we must disable the generate button
-                        if( streamRecordId && WTAI_STREAMING_OBJ.storeID == streamStoreId ){
+                        if( current_record_type == streamGenerationTypeParsed && streamRecordId && WTAI_STREAMING_OBJ.storeID == streamStoreId ){
                             $(document).trigger('wtaGenerateTextOthers', messageEntry);
 
                             //console.log("other product is streaming " + streamRecordId + " " + streamFieldTypeID );
@@ -598,60 +617,73 @@ jQuery(document).ready(function( $ ){
                         //console.log( messageEntry );
                     }
 
-                    var requestID = messageEntry.encodedMsg.id;
+                    var requestID = messageEntry.encodedMsg.id;                    
 
-                    //console.log( 'start bulk generate text ' + requestID );
-                    //console.log( messageEntry );
+                    console.log( 'start bulk generate text ' + requestID + ' > streamSubType: ' + streamSubType + ' > current_record_type: ' + current_record_type + ' > streamGenerationType: ' + streamRecordType );
+                    console.log( messageEntry );
 
-                    if( requestID.includes( 'Ideas' ) && messageEntry.encodedMsg.status == 'Failed' ) {
-                        // Skip, this is not a bulk generation
-                        // Start keyword streaming.
-                        //console.log( 'final keyword streaming: ' );
-                        //console.log( messageEntry );
-                        messageEntry.encodedMsg.requestId = messageEntry.encodedMsg.id; 
-                        $(document).trigger('wtaProcessKeywordAnalysis', messageEntry);
-                    }
-                    else{
+                    if( current_record_type == streamRecordType && ( streamSubType == '0' || streamSubType == '1' || streamSubType == '2' ) ){
                         if( messageEntry.encodedMsg.userName == currentUserEmail ){
-                            throttleFunction(bulkGenerateText, 200, messageEntry);
+                            setBulkGenerateCountsForCurrentUser( messageEntry, streamSubType );
                         }
                         else{
-                            $(document).trigger('wtaEnableWTAList', messageEntry);
+                            setBulkGenerateCountsForOtherUser( messageEntry, streamSubType );
                         }
                     }
-                    //console.log( "current user email " + currentUserEmail + " > " + messageEntry.encodedMsg.userName);
                 }
                 else if( streamType == '2' ){
-                    //console.log( 'single generate result status: ' + streamFieldTypeID );
-                    //console.log( messageEntry );
-                    //console.log( streamData );
-
-                    if( streamFieldTypeID == 'alt_text' ){
-                        //console.log('process alt text complete ');
-                        $(document).trigger('wtaSingleGenerateImageAltText', messageEntry);
-                    }
-                    else{
-                        var match_stream_field = false;
-                        if( streamData[streamFieldTypeID] ){
-                            match_stream_field = true;
+                    if( current_record_type == streamGenerationTypeParsed ){                    
+                        console.log( 'single generate result status: TYPE 2 ' + streamFieldTypeID + ' >> ' + current_record_type + ' >> ' + streamGenerationTypeParsed );
+                        console.log( messageEntry );
+                        console.log( streamData );
+                        if( streamFieldTypeID == 'alt_text' ){
+                            //console.log('process alt text complete ', messageEntry);
+                            $(document).trigger('wtaSingleGenerateImageAltText', messageEntry);
                         }
-                        
-                        if( streamData && streamFieldTypeID && match_stream_field ){
-                            var eventInfo = streamData[streamFieldTypeID];
+                        else{
+                            var match_stream_field = false;
+                            if( streamData[streamFieldTypeID] ){
+                                match_stream_field = true;
+                            }
+                            
+                            if( streamData && streamFieldTypeID && match_stream_field ){
+                                var eventInfo = streamData[streamFieldTypeID];
 
-                            eventInfo.messageEntry = messageEntry;
-
-                            //console.log('status update called', eventInfo);
-    
-                            $(document).trigger('wtaSingleGenerateStatusUpdate', eventInfo);
-                        }
-                    }        
+                                eventInfo.messageEntry = messageEntry;
+        
+                                $(document).trigger('wtaSingleGenerateStatusUpdate', eventInfo);
+                            }
+                        }    
+                    }   
                 }
                 else if( streamType == '3' ){
+                    // Keyword analysis version 1. Already retired :D.
                     // Start keyword streaming.
                     //console.log( 'start keyword streaming: ' );
                     //console.log( messageEntry );
-                    $(document).trigger('wtaProcessKeywordAnalysis', messageEntry);
+                    $(document).trigger('wtaiProcessKeywordAnalysis', messageEntry);
+                } else if( streamType == '4' ){
+                    if( current_record_type == streamRecordType ){
+                        // Start keyword streaming version 2. The much better version!
+                        console.log( 'start keyword streaming version 2: ' );
+                        console.log( messageEntry );
+
+                        $(document).trigger('wtaiProcessKeywordOptimization', messageEntry);
+                    }
+                } else if( streamType == '5' ){
+                    if( current_record_type == streamRecordType ){
+                        // Start keyword streaming version 2. The much better version!
+                        console.log( 'display keyword refresh now' );
+                        console.log( messageEntry );
+                        $(document).trigger('wtaiProcessKeywordRefreshNow', messageEntry);
+                    }
+                } else if( streamType == '6' ){
+                    if( current_record_type == streamRecordType ){
+                        // Start keyword streaming version 2. The much better version!
+                        console.log( 'display keyword drawer' );
+                        console.log( messageEntry );
+                        $(document).trigger('wtaiDisplayKeywordDrawerAfterGenerate', messageEntry);
+                    }
                 }
             };
 
@@ -660,8 +692,8 @@ jQuery(document).ready(function( $ ){
         }
 
         function bulkGenerateText( messageEntry ){
-            //console.log( 'start bulk generate text' );
-            //console.log( messageEntry );
+            console.log( 'start bulk generate text >> ' );
+            console.log( messageEntry );
 
             $(document).trigger('wtaBulkGenerateStatusUpdate', messageEntry);
         }
@@ -758,6 +790,129 @@ jQuery(document).ready(function( $ ){
             var match = reservedTags.includes(wordToCheck);
 
             return match;
+        }
+
+        function setBulkGenerateCountsForCurrentUser( messageEntry, streamSubType ){
+            if( $('.wtai-loading-header-number-start').length ){
+                var bulk_completed = messageEntry.encodedMsg.completed;
+                var bulk_failed = messageEntry.encodedMsg.failed;
+                var bulk_total = messageEntry.encodedMsg.total;
+                var bulk_percentage = parseInt( bulk_completed ) / parseInt( bulk_total ) * 100;
+
+                var remaining_items = bulk_total - bulk_completed;
+
+                var is_done = false;
+                if( bulk_completed >= bulk_total ){
+                    bulk_percentage = 100;
+                    is_done = true;
+                }
+
+                var parentContainer = $('.wtai-loading-estimate-time-container-user-' + WTAI_STREAMING_OBJ.userID);
+
+                if( parentContainer.length == 0 ){
+                    $(document).trigger('wtaEnableWTADisplayLoader', messageEntry);
+                    return;
+                }
+                
+                parentContainer.find('.wtai-loading-header-number-start').text(bulk_completed);
+                parentContainer.find('.wtai-main-loading').css('width', bulk_percentage + '%');
+
+                if( remaining_items <= 2 ){
+                    parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                }
+
+                if( parseInt( bulk_failed ) > 0 ){                
+                    var failedText = WTAI_STREAMING_OBJ.failedText;
+                    // Replace %s with the number of failed items.
+                    failedText = failedText.replace( '%s', bulk_failed );
+
+                    var bulk_failed_html = ', <span class="wtai-bulk-ko-failed-count">' + failedText + '</span>';
+
+                    parentContainer.find('.wtai-loading-header-number-failed').html(bulk_failed_html);
+                }
+
+                var type = 'generate';
+                if( streamSubType == '2' ){
+                    type = 'ko';
+                }
+
+                // Set generating or KO label.
+                setBulkGenerateLabel( type );
+
+                $(document).trigger('wtaEnableWTAUserList', messageEntry);
+            } else {
+                $(document).trigger('wtaEnableWTADisplayLoader', messageEntry);
+            }            
+        }
+
+        function setBulkGenerateCountsForOtherUser( messageEntry, streamSubType ){
+            var bulk_completed = parseInt( messageEntry.encodedMsg.completed );
+            var bulk_failed = parseInt( messageEntry.encodedMsg.failed );
+            var bulk_total = parseInt( messageEntry.encodedMsg.total );
+            var bulk_percentage = parseInt( bulk_completed ) / parseInt( bulk_total ) * 100;
+            var remaining_items = bulk_total - bulk_completed;
+
+            var userName = messageEntry.encodedMsg.userName;
+            var parentContainer = null;
+            if( $('.wtai-loading-estimate-time-container-generate').length > 0 ){
+                $('.wtai-loading-estimate-time-container-generate').each(function(){
+                    var userEmail = $(this).attr('data-user-email');
+                    if( userEmail == userName ){
+                        parentContainer = $(this);
+                    }
+                });
+            }
+
+            if( parentContainer == null && bulk_total > 1 ){
+                // Enable the loader once.
+                $(document).trigger('wtaEnableBulkLoaderOthers', messageEntry);
+            }            
+
+            var is_done = false;
+            if( bulk_completed >= bulk_total ){
+                bulk_percentage = 100;
+                is_done = true;
+            }            
+
+            if( parentContainer != null && parentContainer.length > 0 && bulk_total > 1 ){      
+                
+                if( remaining_items <= 2 ){
+                    parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                }
+
+                parentContainer.find('.wtai-loading-header-number-start').text(bulk_completed);
+                parentContainer.find('.wtai-main-loading').css('width', bulk_percentage + '%');
+
+                if( parseInt( bulk_failed ) > 0 ){                
+                    var failedText = WTAI_STREAMING_OBJ.failedText;
+                    // Replace %s with the number of failed items.
+                    failedText = failedText.replace( '%s', bulk_failed );
+
+                    var bulk_failed_html = ', <span class="wtai-bulk-ko-failed-count">' + failedText + '</span>';
+
+                    parentContainer.find('.wtai-loading-header-number-failed').html(bulk_failed_html);
+                }
+
+                var type = 'generate';
+                if( streamSubType == '2' ){
+                    type = 'ko';
+                }
+
+                // Set generating or KO label.
+                setBulkGenerateLabel( type );
+            }            
+
+            $(document).trigger('wtaEnableWTAList', messageEntry);     
+        }
+
+        function setBulkGenerateLabel( type = 'generate' ){
+            var parentContainer = $('.wtai-loading-estimate-time-container-user-' + WTAI_STREAMING_OBJ.userID);
+            
+            if( type == 'generate' ){
+                parentContainer.find('.wtai-generate-headline-progress-txt').html( WTAI_STREAMING_OBJ.generatingTextLabel );
+            } else if( type == 'ko' ){
+                parentContainer.find('.wtai-generate-headline-progress-txt').html( WTAI_STREAMING_OBJ.keywordAnalysisInProgressLabel );
+            }
         }
 
         return {

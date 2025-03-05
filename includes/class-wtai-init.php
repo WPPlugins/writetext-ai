@@ -658,10 +658,18 @@ class WTAI_Init {
 		$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 
 		$texts = array(
-			'tones'     => __( 'Tones', 'writetext-ai' ),
-			'styles'    => __( 'Style', 'writetext-ai' ),
-			'audiences' => __( 'Audiences', 'writetext-ai' ),
+			'tones'     => __( 'Select tones', 'writetext-ai' ),
+			'styles'    => __( 'Select style', 'writetext-ai' ),
+			'audiences' => __( 'Select audiences', 'writetext-ai' ),
 		);
+
+		if ( defined( 'WTAI_DOING_INSTALLATION' ) && WTAI_DOING_INSTALLATION ) {
+			$texts = array(
+				'tones'     => __( 'Set default tones', 'writetext-ai' ),
+				'styles'    => __( 'Set default style', 'writetext-ai' ),
+				'audiences' => __( 'Set default audiences', 'writetext-ai' ),
+			);
+		}
 
 		$current_user_id = get_current_user_id();
 
@@ -673,21 +681,21 @@ class WTAI_Init {
 			$custom_styles_cb   = '';
 			$custom_styles_text = '';
 		} else {
-			$tones_user_pref    = get_user_meta( $current_user_id, 'wtai_tones_options_user_preference', true );
-			$style_user_pref    = get_user_meta( $current_user_id, 'wtai_styles_options_user_preference', true );
-			$audience_user_pref = get_user_meta( $current_user_id, 'wtai_audiences_options_user_preference', true );
+			$tones_user_pref    = wtai_get_user_meta( $current_user_id, 'wtai_tones_options_user_preference', true );
+			$style_user_pref    = wtai_get_user_meta( $current_user_id, 'wtai_styles_options_user_preference', true );
+			$audience_user_pref = wtai_get_user_meta( $current_user_id, 'wtai_audiences_options_user_preference', true );
 
-			$custom_tones_cb    = get_user_meta( $current_user_id, 'wtai_tones_custom_user_preference', true );
-			$custom_tones_text  = get_user_meta( $current_user_id, 'wtai_tones_custom_text_user_preference', true );
-			$custom_styles_cb   = get_user_meta( $current_user_id, 'wtai_styles_custom_user_preference', true );
-			$custom_styles_text = get_user_meta( $current_user_id, 'wtai_styles_custom_text_user_preference', true );
+			$custom_tones_cb    = wtai_get_user_meta( $current_user_id, 'wtai_tones_custom_user_preference', true );
+			$custom_tones_text  = wtai_get_user_meta( $current_user_id, 'wtai_tones_custom_text_user_preference', true );
+			$custom_styles_cb   = wtai_get_user_meta( $current_user_id, 'wtai_styles_custom_user_preference', true );
+			$custom_styles_text = wtai_get_user_meta( $current_user_id, 'wtai_styles_custom_text_user_preference', true );
 		}
 
 		$extra_wrap_class = '';
 		$bulk_wrap_title  = '';
 		if ( $is_bulk_popup ) {
 			$extra_wrap_class = ' wtai-product-tonestyles-container-bulk ';
-			$bulk_wrap_title  = ' title="' . __( 'Tones, styles and audiences are unavailable when reference product is selected.', 'writetext-ai' ) . '" ';
+			$bulk_wrap_title  = ' title="' . __( 'Tones, style and audiences are unavailable when reference product is selected.', 'writetext-ai' ) . '" ';
 		}
 
 		$html = '<div class="wtai-product-container wtai-product-tonestyles-container ' . $extra_wrap_class . '" ' . $bulk_wrap_title . ' >';
@@ -700,6 +708,11 @@ class WTAI_Init {
 		if ( defined( 'WTAI_DOING_INSTALLATION' ) && WTAI_DOING_INSTALLATION ) {
 			$force_check_type      = true;
 			$is_doing_installation = true;
+		}
+
+		$bulk_user_preference = array();
+		if ( $is_bulk_popup ) {
+			$bulk_user_preference = wtai_get_product_bulk_generate_user_preference();
 		}
 
 		$trigger_class = 'wtai-product-all-trigger';
@@ -717,6 +730,10 @@ class WTAI_Init {
 					$product_values = $tones_user_pref;
 				}
 				$trigger_class = 'product_not_all_trigger';
+			}
+
+			if ( $is_bulk_popup ) {
+				$product_values = $bulk_user_preference[ $type ];
 			}
 
 			$api_default_values = array();
@@ -917,7 +934,7 @@ class WTAI_Init {
 					ob_start();
 					?>
 					<div class="wtai-highlight-incorrect-pronouns-wrap" >
-						<label>
+						<label class="wtai-highlight-incorrect-pronouns-label" >
 							<input type="checkbox" id="wtai-highlight-incorrect-pronouns-cb" name="wtai-highlight-incorrect-pronouns-cb" class="wtai-highlight-incorrect-pronouns-cb" value="1" />
 							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetext-ai' ), 'post' ); ?></span>
 						</label>
@@ -1015,7 +1032,7 @@ class WTAI_Init {
 					ob_start();
 					?>
 					<div class="wtai-highlight-incorrect-pronouns-wrap" >
-						<label>
+						<label class="wtai-highlight-incorrect-pronouns-label" >
 							<input type="checkbox" id="wtai-highlight-incorrect-pronouns-cb" name="wtai-highlight-incorrect-pronouns-cb" class="wtai-highlight-incorrect-pronouns-cb" value="1" />
 							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetext-ai' ), 'post' ); ?></span>
 						</label>
@@ -1105,7 +1122,7 @@ class WTAI_Init {
 					ob_start();
 					?>
 					<div class="wtai-highlight-incorrect-pronouns-wrap" >
-						<label>
+						<label class="wtai-highlight-incorrect-pronouns-label" >
 							<input type="checkbox" id="wtai-highlight-incorrect-pronouns-cb" name="wtai-highlight-incorrect-pronouns-cb" class="wtai-highlight-incorrect-pronouns-cb" value="1" />
 							<span><?php echo wp_kses( __( 'Highlight potentially incorrect pronouns', 'writetext-ai' ), 'post' ); ?></span>
 						</label>
@@ -1299,5 +1316,6 @@ require_once WTAI_ABSPATH . 'includes/class-wtai-product-single.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-product-dashboard.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-product-category.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-global-settings.php';
+require_once WTAI_ABSPATH . 'includes/class-wtai-cron.php';
 
 

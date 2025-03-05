@@ -73,20 +73,45 @@ jQuery(document).ready(function($){
                         audiences.push($(this).val());
                     }   
                 }); 
+
+                var ko_product_fields = [];
+                $('.wtai-product-text-field-option-cb').each( function(){
+                    if ( $(this).is( ':checked' ) ) {
+                        ko_product_fields.push($(this).val());
+                    }   
+                }); 
+
+                var ko_category_fields = [];
+                $('.wtai-category-text-field-option-cb').each( function(){
+                    if ( $(this).is( ':checked' ) ) {
+                        ko_category_fields.push($(this).val());
+                    }   
+                }); 
+
+                if( ko_category_fields.length <= 0 || ko_product_fields.length <= 0 ){
+                    hasError = true;
+                }
                 
                 varStepData  =  {
                     action: 'wtai_get_process_seo_step', 
                     step: step, 
-                    select_text_tones          : tones.join(','),
-                    select_text_audiences      : audiences.join(','),
-                    select_product_attr        : productAttr.join(','),
-                    select_text_styles         : $('.wtai-product-tonestyles-container').find('.wtai-product-styles-cb:checked').val(),
-                    product_description_min    : $('#wtai-installation-product-description-min').val(),
-                    product_description_max    : $('#wtai-installation-product-description-max').val(),
-                    product_excerpt_min        : $('#wtai-installation-product-excerpt-min').val(),
-                    product_excerpt_max        : $('#wtai-installation-product-excerpt-max').val(),
-                    category_description_min   : $('#wtai-installation-category-description-min').val(),
-                    category_description_max   : $('#wtai-installation-category-description-max').val()
+                    select_text_tones               : tones.join(','),
+                    select_text_audiences           : audiences.join(','),
+                    select_product_attr             : productAttr.join(','),
+                    select_text_styles              : $('.wtai-product-tonestyles-container').find('.wtai-product-styles-cb:checked').val(),
+                    product_description_min         : $('#wtai-installation-product-description-min').val(),
+                    product_description_max         : $('#wtai-installation-product-description-max').val(),
+                    product_excerpt_min             : $('#wtai-installation-product-excerpt-min').val(),
+                    product_excerpt_max             : $('#wtai-installation-product-excerpt-max').val(),
+                    category_description_min        : $('#wtai-installation-category-description-min').val(),
+                    category_description_max        : $('#wtai-installation-category-description-max').val(),
+                    no_of_cluster_based_pipeline    : $('#wtai-no-cluster-based-pipeline-input').val(),
+                    trigger_action                  : $('.wtai-trigger-action-option-cb:checked').val(),
+                    trigger_action_days             : $('#wtai-trigger-action-days-input').val(),
+                    trigger_action_ranking_position : $('#wtai-trigger-action-rank-position-input').val(),
+                    automatic_text_optimization     : $('.wtai-automatic-text-optimization-option-cb:checked').val(),
+                    ko_product_fields               : ko_product_fields.join(','),
+                    ko_category_fields              : ko_category_fields.join(','),
                 };
             } else {
                 varStepData  = {
@@ -134,6 +159,28 @@ jQuery(document).ready(function($){
                                 $('.wtai-card-container-wrapper').find('.wtai-step-'+ctrStep+'-wrapper').removeClass('wtai-active');
                                 $('.wtai-card-container-wrapper').find('.wtai-step-'+ctrStep+'-wrapper').addClass('wtai-completed');   
                             }
+                            
+                            if( data.source == 'all-in-one-seo-pack' ){
+                                $('.wtai-category-text-field-option-cb').each(function(){
+                                    if( $(this).val() != 'category_description' ){
+                                        $(this).prop('checked', false);
+                                        $(this).prop('disabled', true);
+
+                                        $(this).closest('.wtai-keyword-option-item-wrap').addClass('wtai-disabled-seo-field');
+                                        $(this).closest('.wtai-keyword-option-item-wrap').find('label').attr('title', WTAI_OBJ.disabledSEOFieldLabel);
+                                    } else {
+                                        $(this).prop('disabled', false);
+
+                                        $(this).closest('.wtai-keyword-option-item-wrap').removeClass('wtai-disabled-seo-field');
+                                        $(this).closest('.wtai-keyword-option-item-wrap').find('label').attr('title', '');
+                                    }
+                                });
+
+                                $(document).trigger('wtai_toggle_keyword_category_disabled_tooltip');                                
+                            }
+
+                            $(document).trigger('wtai_toggle_ko_non_premium_tooltip');
+
                             $('.wtai-card-container-wrapper').find('.wtai-step-'+resStep+'-wrapper').addClass('wtai-active');    
                         }
                     } else {
@@ -302,5 +349,38 @@ jQuery(document).ready(function($){
                 });
             }
         });
+    } 
+    
+    showFreemiumBadge();
+    function showFreemiumBadge(){
+        var currentStep = $('.wtai-installation-main-wrap .wtai-card-wrapper.wtai-active').attr('data-step');
+
+        if( isNaN( currentStep ) ){
+            currentStep = 1;
+        }
+
+        currentStep = parseInt( currentStep );
+
+        if( currentStep != 1 ){
+            // Check if the user is eligible for free premium credits
+            var wtai_nonce = $('#wtai-install-nonce').val();
+
+            var ajaxdata  = {
+                action: 'wtai_display_freemium_badge', 
+                wtai_nonce: wtai_nonce
+            };
+
+            $.ajax({
+                type: 'POST',
+                url: WTAI_OBJ.ajaxUrl,
+                dataType: 'JSON',
+                data: ajaxdata,
+                success: function(data) {
+                    if( data.fremmium_badge_html != '' ){
+                        $(data.fremmium_badge_html).insertAfter('.wtai-freemium-badge-placeholder-wrapper');
+                    }
+                }
+            });
+        }
     }
 });

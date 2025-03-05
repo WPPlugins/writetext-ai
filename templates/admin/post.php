@@ -59,7 +59,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle" >
 									<span class="wtai-mb-headline" >
-										<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 6', 'writetext-ai' ) ); ?></span>
+										<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
 										<?php echo wp_kses_post( __( 'Transfer to WordPress', 'writetext-ai' ) ); ?>
 									</span>
 								</h2>
@@ -124,7 +124,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle">
 									<span class="wtai-mb-headline" >
-										<span class="wtai-step-guideline wtai-step-guideline-3" ><?php echo wp_kses_post( __( 'Step 3', 'writetext-ai' ) ); ?></span>
+										<span class="wtai-step-guideline wtai-step-guideline-3" ><?php echo wp_kses_post( __( 'Step 2', 'writetext-ai' ) ); ?></span>
 										<?php echo wp_kses_post( __( 'Product attributes', 'writetext-ai' ) ); ?>
 									</span>
 								</h2>
@@ -195,7 +195,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 
 							// TODO: Update PO files.
 							/* translators: %s: max open graph limit */
-							$open_graph_tooltip = '<p>' . sprintf( __( 'This is the text that appears in the preview when you share the product page on social media sites like Facebook, Twitter, or LinkedIn. WriteText.ai aims to generate text with more or less %s characters, based on current best practices. The current Open Graph text saved for the product is displayed in the box on the right for your reference only.', 'writetext-ai' ), WTAI_MAX_OPEN_GRAPH_LIMIT ) . '</p>';
+							$open_graph_tooltip = '<p>' . sprintf( __( 'This is the text that appears in the preview when you share the product page on social media sites like Facebook, X (Twitter), or LinkedIn. WriteText.ai aims to generate text with more or less %s characters, based on current best practices. The current Open Graph text saved for the product is displayed in the box on the right for your reference only.', 'writetext-ai' ), WTAI_MAX_OPEN_GRAPH_LIMIT ) . '</p>';
 
 							$tooltiptext_array = array(
 								'page_title'          => $page_title_tooltip,
@@ -274,6 +274,17 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 																</span>
 															</span>
 														</span>
+														<?php
+														echo wp_kses(
+															render_generate_feedback(
+																$column_key,
+																array(
+																	'field_type' => $column_key,
+																)
+															),
+															wtai_kses_allowed_html()
+														);
+														?>
 													</div>
 												<?php endif; ?>
 											</div>
@@ -353,5 +364,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 
 	<input type="hidden" class="wtai-keyword-analysis-view" id="wtai-keyword-analysis-view" value="0" />
 	<input type="hidden" class="wtai-record-type" id="wtai-record-type" value="product" />
+
+	<input type="hidden" class="wtai-feedback-nonce" value="<?php echo esc_attr( wp_create_nonce( 'wtai_feedback_nonce' ) ); ?>" />
 </form>
 

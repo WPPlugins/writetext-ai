@@ -16,13 +16,6 @@ if ( 'ranked' === $keyword_type ) {
 	$serp_header_title = __( 'Competitors', 'writetext-ai' );
 }
 
-$serp_date = '';
-foreach ( $serp_infos as $serp_info ) {
-	$serp_date = $serp_info['date'];
-	if ( $serp_date ) {
-		break;
-	}
-}
 ?>
 <div class="wtai-keyword-serp-wrap wtai-tooltiptext wtai-keyword-serp-wrap-<?php echo esc_attr( $keyword_type ); ?>" >
 	<div class="wtai-keyword-serp-header-wrap" >
@@ -30,14 +23,13 @@ foreach ( $serp_infos as $serp_info ) {
 		if ( 'competitor' === $keyword_type ) {
 			?>
 			<div class="wtai-keyword-serp-header-competitor-wrap" >
-				<div class="wtai-keyword-serp-header-title"><?php echo wp_kses_post( $serp_header_title ); ?></div>
+				<div class="wtai-keyword-serp-header-title"><?php echo wp_kses_post( esc_attr( $serp_header_title ) ); ?></div>
 				<div class="wtai-keyword-serp-header-rank-title"><?php echo wp_kses_post( __( 'Rank', 'writetext-ai' ) ); ?></div>
 			</div>
 			<?php
 		} else {
 			?>
 			<div class="wtai-keyword-serp-header-ranked-wrap" >
-				<div class="wtai-keyword-serp-header-icon" ><span class="wtai-ranked-serp-ico" ></span></div>
 				<?php
 				if ( $serp_header_title ) {
 					?>
@@ -65,6 +57,9 @@ foreach ( $serp_infos as $serp_info ) {
 			<?php
 		}
 		?>
+		<div class="wtai-keyword-serp-header-close"  >
+			<span class="wtai-keyword-serp-ico" ></span>
+		</div>
 	</div>
 
 	<?php
@@ -112,13 +107,18 @@ foreach ( $serp_infos as $serp_info ) {
 		<table class="wtai-keyword-serp-list-wrap" >
 			<?php
 			foreach ( $serp_infos as $serp_info ) {
-				$serp_domain = $serp_info['domain'];
-				$serp_rank   = $serp_info['rank_group'];
-				$serp_title  = $serp_info['title'];
-				$serp_url    = $serp_info['url'];
-				$serp_type   = $serp_info['type'];
-				$is_own      = $serp_info['is_own'];
-				$serp_date   = $serp_info['date'];
+				$serp_domain   = $serp_info['domain'];
+				$serp_rank     = $serp_info['rank_group'];
+				$serp_title    = $serp_info['title'];
+				$serp_url      = $serp_info['url'];
+				$serp_type     = $serp_info['type'];
+				$is_own        = $serp_info['is_own'];
+				$serp_date     = $serp_info['date'];
+				$serp_position = $serp_info['position'];
+
+				if ( ! $serp_rank && isset( $serp_position ) ) {
+					$serp_rank = $serp_position;
+				}
 
 				$item_class = '';
 				if ( $is_own ) {
@@ -132,7 +132,7 @@ foreach ( $serp_infos as $serp_info ) {
 						?>
 						<td class="wtai-keyword-serp-details" >
 							<div class="wtai-keyword-serp-title" >
-								<a href="<?php echo esc_url( $serp_url ); ?>" target="_blank" ><?php echo wp_kses_post( $serp_title ); ?></a>
+								<a href="<?php echo esc_url( $serp_url ); ?>" target="_blank" ><?php echo wp_kses_post( esc_html( $serp_title ) ); ?></a>
 							</div>
 							<div class="wtai-keyword-serp-url-wrap" >
 								<a class="wtai-keyword-serp-url" href="<?php echo esc_url( $serp_url ); ?>" target="_blank" ><?php echo wp_kses_post( $serp_domain ); ?><span class="wtai-url-new-tab-ico" ></span></a>
@@ -154,7 +154,7 @@ foreach ( $serp_infos as $serp_info ) {
 					<td class="wtai-keyword-serp-rank" ><?php echo wp_kses_post( $serp_rank ); ?></td>
 					<td class="wtai-keyword-serp-details" >
 						<div class="wtai-keyword-serp-title" >
-							<a href="<?php echo esc_url( $serp_url ); ?>" target="_blank" ><?php echo wp_kses_post( $serp_title ); ?></a>
+							<a href="<?php echo esc_url( $serp_url ); ?>" target="_blank" ><?php echo wp_kses_post( esc_html( $serp_title ) ); ?></a>
 						</div>
 						<div class="wtai-keyword-serp-url-wrap" >
 							<a class="wtai-keyword-serp-url" href="<?php echo esc_url( $serp_url ); ?>" target="_blank" ><?php echo wp_kses_post( $serp_domain ); ?><span class="wtai-url-new-tab-ico" ></span></a>

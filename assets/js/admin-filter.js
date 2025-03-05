@@ -339,34 +339,60 @@ jQuery(document).ready(function( $ ){
             $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap').remove();
         }
 
+        var referenceProductData = $('select.wtai-custom-style-ref-prod-sel').val();
+        var refProductArr = [];
+        var referenceProductID = 0;
+
+        if( referenceProductData != '' && referenceProductData !== undefined ){
+            try{
+                refProductArr = referenceProductData.split('-');
+                referenceProductID = refProductArr[0];
+            } catch( errRef ){
+            }
+        }        
+
+        //console.log('referenceProductID: ', referenceProductID);
+
         if ( $(this).is(':checked') ){
             $('.wtai-cta-type-label').text( WTAI_FILTER_OBJ.generateCTAText );
             
             $(this).closest('.wtai-ref-product-form-postbox-wrapper').find('.wtai-custom-style-ref-prod-sel').removeClass('disabled');
             $(this).closest('.wtai-ref-product-form-postbox-wrapper').find('.wtai-custom-style-ref-prod').prop('checked', true);
-            $(this).closest('.wtai-postbox-process').find('.wtai-button-label').addClass('disabled');
-            $(this).closest('.wtai-postbox-process').find('.wtai-button-label').removeClass('warning');
 
-            $('.wtai-generate-wrapper .button-primary.toggle').addClass('disabled');
-            $('.wtai-generate-wrapper .wtai-toggle-wrapper').removeClass('open');
+            //$(this).closest('.wtai-postbox-process').find('.wtai-button-label').addClass('disabled');
+            //$(this).closest('.wtai-postbox-process').find('.wtai-button-label').removeClass('warning');
 
+            $('.wtai-filter-main-actions .wtai-generate-wrapper .button-primary.toggle').addClass('disabled');
+            $('.wtai-filter-main-actions .wtai-generate-wrapper .wtai-toggle-wrapper').removeClass('open');
+            
             setTimeout(function() {
-                updateToolTipForStyleTone( WTAI_FILTER_OBJ.tooltipDisableToneStyleMessage1, 1 );      
-                updateToolTipForAudience( WTAI_FILTER_OBJ.tooltipDisableAudienceMessage1, 1 );      
+                //updateToolTipForStyleTone( WTAI_FILTER_OBJ.tooltipDisableToneStyleMessage1, 1 );      
+                //updateToolTipForAudience( WTAI_FILTER_OBJ.tooltipDisableAudienceMessage1, 1 );      
                 updateToolTipForReferenceProduct( '...', 0, 'full' );      
             }, 300);
 
-            toggleRewriteDisabledTooltip( WTAI_FILTER_OBJ.tooltipDisableRewriteMessage1, 0 );
+            if( referenceProductID != '' ){
+                $('.wtai-filter-main-actions .wtai-generate-wrapper .wtai-cta-radio-label-rewrite').addClass('disabled');
+                $('.wtai-filter-main-actions .wtai-generate-wrapper #wtai-cta-generate-type-rewrite').prop('disabled', true);
+
+                toggleRewriteDisabledTooltip( WTAI_FILTER_OBJ.tooltipDisableRewriteMessage1, 0 );
+            }
         } 
         else {
             $(this).closest('.wtai-ref-product-form-postbox-wrapper').find('.wtai-custom-style-ref-prod-sel').addClass('disabled');
             $(this).closest('.wtai-ref-product-form-postbox-wrapper').find('.wtai-custom-style-ref-prod').prop('checked', false);
-            $(this).closest('.wtai-postbox-process').find('.wtai-button-label').removeClass('disabled');
+            //$(this).closest('.wtai-postbox-process').find('.wtai-button-label').removeClass('disabled');
             $(this).closest('.wtai-ref-product-form-postbox-wrapper').find('.selectize-input').removeClass('warning');
 
-            $('.wtai-generate-wrapper .button-primary.toggle').removeClass('disabled');
-            $('.wtai-generate-wrapper .wtai-toggle-wrapper').removeClass('open');
+            $('.wtai-filter-main-actions .wtai-generate-wrapper .button-primary.toggle').removeClass('disabled');
+            $('.wtai-filter-main-actions .wtai-generate-wrapper .wtai-toggle-wrapper').removeClass('open');
 
+            if( hasRewriteText() ){
+                $('.wtai-filter-main-actions .wtai-generate-wrapper .wtai-cta-radio-label-rewrite').removeClass('disabled');
+                $('.wtai-filter-main-actions .wtai-generate-wrapper #wtai-cta-generate-type-rewrite').prop('disabled', false);
+            }
+            
+            
             setTimeout(function() {
                 updateToolTipForStyleTone( WTAI_FILTER_OBJ.tooltipDisableToneStyleMessage1, 0 );      
                 updateToolTipForAudience( WTAI_FILTER_OBJ.tooltipDisableAudienceMessage1, 0 );     
@@ -523,6 +549,39 @@ jQuery(document).ready(function( $ ){
         }
         catch( err ){
         }
+
+        try{ 
+            $('.wtai-highlight-incorrect-pronouns-label').each(function(){
+                $(this).tooltipster({
+                    'theme': 'tooltipform-default',
+                    'position': 'bottom',
+                    'arrow': true,
+                    debug: false,
+                    contentAsHTML: true,
+                    content: '...',
+                    trigger: 'custom',
+                    triggerOpen: {
+                        mouseenter: true,
+                        click: true,
+                        touchstart: true,
+                        tap: true
+                    },
+                    triggerClose: {
+                        mouseleave: true,
+                        tap: true,
+                        touchleave: true,
+                        scroll: true
+                    }
+                });
+
+                $(this).tooltipster('content', '<span class="wtai-higlight-pronoun-tooltip" >' + WTAI_FILTER_OBJ.tooltipDisabledHighlightIncorrectPronouns + '</span>');
+
+                //enable this by default
+                $(this).tooltipster('disable');
+            });
+        }
+        catch( err ){
+        }
     }
 
     function set_disallowed_combinations_single(){
@@ -665,6 +724,40 @@ jQuery(document).ready(function( $ ){
                 });                
             }
         });
+
+        if( $('.wtai-highlight-incorrect-pronouns-cb').length ){
+            var hasFormalSelected = false;
+            $('.wtai-wp-filter .wtai-product-tonestyles-container input[type="checkbox"]').each(function(){
+                if( $(this).is(':checked') && $(this).val().toLowerCase() == 'formal' ){
+                    hasFormalSelected = true;
+                }
+            });
+
+            if( hasFormalSelected ){
+                $('.wtai-highlight-incorrect-pronouns-label').removeClass('disabled');
+                $('.wtai-highlight-incorrect-pronouns-cb').prop('disabled', false);
+
+                setTimeout( function(){
+                    try{
+                        $('.wtai-highlight-incorrect-pronouns-label').tooltipster('disable');
+                    }
+                    catch(err) {
+                    }
+                }, 300 );
+            } else {
+                $('.wtai-highlight-incorrect-pronouns-label').addClass('disabled');
+                $('.wtai-highlight-incorrect-pronouns-cb').prop('disabled', true);
+                $('.wtai-highlight-incorrect-pronouns-cb').prop('checked', false);
+
+                setTimeout( function(){
+                    try{
+                        $('.wtai-highlight-incorrect-pronouns-label').tooltipster('enable');
+                    }
+                    catch(err) {
+                    }
+                }, 300 );
+            }
+        }
     }
 
     function updateToolTipForStyleTone( tooltipMessage, isEnabled = 1 ){
@@ -733,19 +826,48 @@ jQuery(document).ready(function( $ ){
                 $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap').remove();
             }
 
+            var referenceProductArr = referenceProduct.split('-');
+
+            var referenceCharCountDesc = referenceProductArr[1];
+            var referenceCharCountShortDesc = referenceProductArr[2];
+
+            /*console.log( 'referenceCharCountDesc: ', referenceCharCountDesc );
+            console.log( 'referenceCharCountShortDesc: ', referenceCharCountShortDesc );*/
+
             $('.wtai-metabox-product_description').find('.wtai-text-count-details').prepend( WTAI_FILTER_OBJ.referenceCharCountHTML );
             $('.wtai-metabox-product_excerpt').find('.wtai-text-count-details').prepend( WTAI_FILTER_OBJ.referenceCharCountHTML );
 
-            $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').text( selectedReferenceproduct );
-            $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').attr( 'title', selectedReferenceproduct );
-            $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').text( selectedReferenceproduct );
-            $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').attr( 'title', selectedReferenceproduct );
-            
-            var referenceProductArr = referenceProduct.split('-');
-            $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wtai-char-count').text( referenceProductArr[1] );
-            $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wtai-char-count').text( referenceProductArr[2] );
-            $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .word-count').text( referenceProductArr[3] );
-            $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .word-count').text( referenceProductArr[4] );
+            if( parseInt(referenceCharCountDesc) <= 0 ){
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').text( 'N/A' );
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').attr( 'title', 'N/A' );
+
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-wrap').hide();
+                
+            } else {
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').text( selectedReferenceproduct );
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').attr( 'title', selectedReferenceproduct );
+                
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wtai-char-count').text( referenceProductArr[1] );
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .word-count').text( referenceProductArr[3] );
+
+                $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-wrap').show();
+            }
+
+            if( parseInt(referenceCharCountShortDesc) <= 0 ){
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').text( 'N/A' );
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').attr( 'title', 'N/A' );
+
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-wrap').hide();
+                
+            } else {
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').text( selectedReferenceproduct );
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-prod-name').attr( 'title', selectedReferenceproduct );
+
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wtai-char-count').text( referenceProductArr[2] );
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .word-count').text( referenceProductArr[4] );
+
+                $('.wtai-metabox-product_excerpt .wtai-text-count-details .wtai-reference-count-main-wrap .wt-reference-count-wrap').show();
+            }
         }
         else{
             if( $('.wtai-metabox-product_description .wtai-text-count-details .wtai-reference-count-main-wrap').length ){
@@ -763,18 +885,18 @@ jQuery(document).ready(function( $ ){
         if( $('#postbox-container-2').find('.wtai-metabox .wtai-checkboxes:checked').length > 0 ){        
             if( enabled == 1 ){
                 if( hasRewriteText() ){
-                    $('#wtai-cta-generate-type-generate').prop('checked', true);
-                    $('#wtai-cta-generate-type-rewrite').prop('disabled', false);
-                    $('#wtai-cta-generate-type-rewrite').closest('label').removeClass('disabled');
+                    $('.wtai-filter-main-actions #wtai-cta-generate-type-generate').prop('checked', true);
+                    $('.wtai-filter-main-actions #wtai-cta-generate-type-rewrite').prop('disabled', false);
+                    $('.wtai-filter-main-actions #wtai-cta-generate-type-rewrite').closest('label').removeClass('disabled');
                 }
                 else{
                     showTooltip = 1;
                 }
             }
             else{
-                $('#wtai-cta-generate-type-generate').prop('checked', true);
-                $('#wtai-cta-generate-type-rewrite').prop('disabled', true);
-                $('#wtai-cta-generate-type-rewrite').closest('label').addClass('disabled');
+                $('.wtai-filter-main-actions #wtai-cta-generate-type-generate').prop('checked', true);
+                $('.wtai-filter-main-actions #wtai-cta-generate-type-rewrite').prop('disabled', true);
+                $('.wtai-filter-main-actions #wtai-cta-generate-type-rewrite').closest('label').addClass('disabled');
                 
                 showTooltip = 1;
             }
@@ -785,9 +907,30 @@ jQuery(document).ready(function( $ ){
 
     function toggleRewriteDisabledTooltipState( tooltipMessage = '', showTooltip = 1 ){
         try{
-            $('.wtai-cta-radio-option-label').each(function(){
+            $('.wtai-filter-main-actions .wtai-cta-radio-option-label').each(function(){
                 $(this).tooltipster('content', tooltipMessage );
-    
+
+                var refIsChecked = $('.wtai-custom-style-ref-prod').is(':checked');
+                var referenceProductData = $('select.wtai-custom-style-ref-prod-sel').val();
+                var refProductArr = [];
+                var referenceProductID = 0;
+
+                if( referenceProductData != '' && referenceProductData !== undefined ){
+                    try{
+                        refProductArr = referenceProductData.split('-');
+                        referenceProductID = refProductArr[0];
+                    } catch( errRef ){
+                    }
+                }   
+
+                if( refIsChecked && referenceProductID > 0 ){
+                    $(this).tooltipster('content', WTAI_FILTER_OBJ.tooltipDisableRewriteMessage1 );
+                } else {
+                    if( ! hasRewriteText() ){
+                        $(this).tooltipster('content', WTAI_FILTER_OBJ.tooltipDisableRewriteMessage2 );
+                    }
+                }
+
                 if( showTooltip == 1 ){
                     $(this).tooltipster('enable');
                 }
@@ -808,6 +951,16 @@ jQuery(document).ready(function( $ ){
            
             if ( content.trim() != '' && cbChecked ) {
                 hasDataText = true;                
+            }
+        });
+
+        // If alt text is not empty and checked, lets also assume that data is available for rewrite.
+        $('#postbox-container-2').find('.wtai-image-alt-metabox').each(function () {
+            var cbChecked = $(this).find('.wtai-checkboxes-alt').is(':checked');
+            var content = $(this).find('.wtai-current-value').find('.wtai-text-message').text();
+
+            if (content.trim() != '' && cbChecked) {
+                hasDataText = true;
             }
         });
 
@@ -935,7 +1088,9 @@ jQuery(document).ready(function( $ ){
 
         $('.wtai-input-text-suggested-audiance').val( '' );
 
-        wtaiTypeWriterTextBox( $('.wtai-input-text-suggested-audiance'), selected_text, 0, 20 );
+        //wtaiTypeWriterTextBox( $('.wtai-input-text-suggested-audiance'), selected_text, 0, 1 );
+
+        $('.wtai-input-text-suggested-audiance').val( selected_text ).trigger('change');
     });
 
     $(document).on('change', '.wtai-input-text-suggested-audiance', function(){
@@ -994,6 +1149,8 @@ jQuery(document).ready(function( $ ){
             $('.wtai-page-generate-all').attr('data-rewrite', '1');
             $('.wtai-cta-type-label').text( WTAI_FILTER_OBJ.rewriteCTAText );
 
+            $('.wtai-keyword-auto-generate-label .wtai-keyword-auto-generate-cb-txt').text($('.wtai-keyword-auto-generate-label').attr('data-label2'));
+
             $('.wtai-custom-style-ref-prod').prop('disabled', true);
             $('.wtai-custom-style-ref-prod').prop('checked', false);
             $('.wtai-custom-style-ref-prod').closest('label').addClass('disabled-label');
@@ -1008,6 +1165,8 @@ jQuery(document).ready(function( $ ){
         else{
             $('.wtai-page-generate-all').attr('data-rewrite', '0');
             $('.wtai-cta-type-label').text( WTAI_FILTER_OBJ.generateCTAText );
+
+            $('.wtai-keyword-auto-generate-label .wtai-keyword-auto-generate-cb-txt').text($('.wtai-keyword-auto-generate-label').attr('data-label1'));
 
             $('.wtai-postbox-process-style-tone-wrapper .wtai-button-label').removeClass('disabled-select');
 

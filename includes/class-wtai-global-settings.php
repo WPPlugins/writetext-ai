@@ -35,6 +35,8 @@ class WTAI_Global_Settings extends WTAI_Init {
 		add_action( 'admin_menu', array( $this, 'get_submenu_page' ) );
 
 		add_filter( 'wtai_global_settings', array( $this, 'get_global_settings' ), 10 );
+
+		add_action( 'wp_ajax_wtai_save_and_update_triggers', array( $this, 'save_and_update_triggers' ) );
 	}
 
 	/**
@@ -75,22 +77,6 @@ class WTAI_Global_Settings extends WTAI_Init {
 			}
 		}
 
-		$current_user_id = get_current_user_id();
-
-		$popupblocker_nonce             = wp_create_nonce( 'wtai-popupblocker-nonce' );
-		$popup_blocker_notice_dismissed = wtai_get_popup_blocker_dismiss_state();
-
-		if ( ! $popup_blocker_notice_dismissed ) {
-			?>
-			<input type="hidden" id="wtai-popupblocker-nonce" value="<?php echo esc_attr( $popupblocker_nonce ); ?>" />
-			<div id="wtai-popup-blocker-notice" class="updated error notice wtai-popup-blocker-notice is-dismissible" style="margin-bottom: 20px;margin-top: 20px;text-align: left;" >
-				<p><?php echo wp_kses_post( __( '<strong>Warning:</strong> Disable all pop-up blockers then refresh this page. WriteText.ai does not work when you have pop-up blockers enabled.', 'writetext-ai' ) ); ?></p>
-			</div>
-			<?php
-		}
-
-		require WTAI_ABSPATH . 'templates/admin/translation-ongoing.php';
-
 		do_action( 'wtai_premium_modal' );
 
 		$this->save_settings();
@@ -111,6 +97,9 @@ class WTAI_Global_Settings extends WTAI_Init {
 		if ( isset( $_POST['wtai_settings_wpnonce'] ) &&
 			wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wtai_settings_wpnonce'] ) ), 'wtai_settings' ) ) {
 
+			$account_credit_details = wtai_get_account_credit_details( true );
+			$is_premium             = $account_credit_details['is_premium'];
+
 			$fields = array(
 				'wtai_installation_tones',
 				'wtai_installation_styles',
@@ -122,10 +111,23 @@ class WTAI_Global_Settings extends WTAI_Init {
 				'wtai_installation_product_excerpt_max',
 				'wtai_installation_category_description_min',
 				'wtai_installation_category_description_max',
+				'wtai_no_of_cluster_based_pipeline',
+				'wtai_trigger_action',
+				'wtai_trigger_action_ranking_position',
+				'wtai_trigger_action_days',
+				'wtai_automatic_text_optimization',
+				'wtai_ko_product_text_fields',
+				'wtai_ko_category_text_fields',
 			);
 
-			$account_credit_details = wtai_get_account_credit_details( true );
-			$is_premium             = $account_credit_details['is_premium'];
+			if ( ! $is_premium ) {
+				$fields = array_diff( $fields, array( 'wtai_no_of_cluster_based_pipeline', 'wtai_trigger_action', 'wtai_trigger_action_ranking_position', 'wtai_trigger_action_days', 'wtai_automatic_text_optimization', 'wtai_ko_product_text_fields', 'wtai_ko_category_text_fields' ) );
+			}
+
+			// phpcs:ignore WordPress.Security.NonceVerification
+			if ( $is_premium && isset( $_POST['wtai_trigger_action'] ) && 'none' === $_POST['wtai_trigger_action'] ) {
+				$fields = array_diff( $fields, array( 'wtai_automatic_text_optimization', 'wtai_ko_product_text_fields', 'wtai_ko_category_text_fields' ) );
+			}
 
 			foreach ( $fields as $field ) {
 				if ( 'wtai_installation_product_attr' === $field ) {
@@ -145,12 +147,39 @@ class WTAI_Global_Settings extends WTAI_Init {
 				update_option( $field, $value );
 			}
 
-			$current_user_id = get_current_user_id();
-			// phpcs:ignore WordPress.Security.NonceVerification
-			if ( isset( $_POST['wtai-bulk-generate-ppopup'] ) ) {
-				update_user_meta( $current_user_id, 'wtai_bulk_generate_popup', wp_kses( wp_unslash( $_POST['wtai-bulk-generate-ppopup'] ), 'post' ) ); // phpcs:ignore WordPress.Security.NonceVerification
-			} else {
-				delete_user_meta( $current_user_id, 'wtai_bulk_generate_popup' );
+			// Save per level trigger actions.
+			if ( $is_premium ) {
+				$trigger_action_levels = wtai_get_trigger_action_levels();
+				foreach ( $trigger_action_levels as $ta_level_key => $ta_level ) {
+					$trigger_action                  = 'ranking_position'; // Set defaults.
+					$trigger_action_ranking_position = 10; // Set defaults.
+					$trigger_action_days             = 30; // Set defaults.
+
+					// phpcs:ignore WordPress.Security.NonceVerification
+					if ( isset( $_POST[ 'wtai_trigger_action_' . $ta_level_key ] ) ) {
+						$trigger_action = wp_kses_post( wp_unslash( $_POST[ 'wtai_trigger_action_' . $ta_level_key ] ) );
+					}
+
+					// phpcs:ignore WordPress.Security.NonceVerification
+					if ( isset( $_POST[ 'wtai_trigger_action_ranking_position_' . $ta_level_key ] ) ) {
+						$trigger_action_ranking_position = wp_kses_post( wp_unslash( $_POST[ 'wtai_trigger_action_ranking_position_' . $ta_level_key ] ) );
+					}
+
+					// phpcs:ignore WordPress.Security.NonceVerification
+					if ( isset( $_POST[ 'wtai_trigger_action_days_' . $ta_level_key ] ) ) {
+						$trigger_action_days = wp_kses_post( wp_unslash( $_POST[ 'wtai_trigger_action_days_' . $ta_level_key ] ) );
+					}
+
+					update_option( 'wtai_trigger_action_' . $ta_level_key, $trigger_action );
+
+					if ( 'ranking_position' === $trigger_action ) {
+						update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, $trigger_action_ranking_position );
+					}
+
+					if ( 'days' === $trigger_action ) {
+						update_option( 'wtai_trigger_action_days_' . $ta_level_key, $trigger_action_days );
+					}
+				}
 			}
 
 			wp_safe_redirect( admin_url( 'admin.php?page=write-text-ai-settings' ) );
@@ -178,7 +207,22 @@ class WTAI_Global_Settings extends WTAI_Init {
 			'wtai_installation_product_excerpt_max'      => 0,
 			'wtai_installation_category_description_min' => 0,
 			'wtai_installation_category_description_max' => 0,
+			'wtai_no_of_cluster_based_pipeline'          => 0,
+			'wtai_trigger_action'                        => '',
+			'wtai_trigger_action_ranking_position'       => '',
+			'wtai_trigger_action_days'                   => '',
+			'wtai_automatic_text_optimization'           => '',
+			'wtai_ko_product_text_fields'                => array(),
+			'wtai_ko_category_text_fields'               => array(),
 		);
+
+		// Add trigger action levels in the setting options.
+		$trigger_action_levels = wtai_get_trigger_action_levels();
+		foreach ( $trigger_action_levels as $ta_level_key => $ta_level ) {
+			$fields[ 'wtai_trigger_action_' . $ta_level_key ]                  = 'ranking_position';
+			$fields[ 'wtai_trigger_action_ranking_position_' . $ta_level_key ] = 10;
+			$fields[ 'wtai_trigger_action_days_' . $ta_level_key ]             = 30;
+		}
 
 		if ( ! isset( $fields[ $key_settings ] ) ) {
 			return '';
@@ -187,7 +231,6 @@ class WTAI_Global_Settings extends WTAI_Init {
 		$value = get_option( $key_settings, $fields[ $key_settings ] );
 
 		if ( ! $value ) {
-			$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 			switch ( $key_settings ) {
 				case 'wtai_installation_product_description_min':
 					$value = 75;
@@ -207,10 +250,190 @@ class WTAI_Global_Settings extends WTAI_Init {
 				case 'wtai_installation_category_description_max':
 					$value = 150;
 					break;
+				case 'wtai_no_of_cluster_based_pipeline':
+					$value = 2;
+					break;
+				case 'wtai_trigger_action':
+					$value = 'ranking_position';
+					break;
+				case 'wtai_trigger_action_apply_all':
+					$value = '';
+					break;
+				case 'wtai_trigger_action_ranking_position':
+					$value = 10;
+					break;
+				case 'wtai_trigger_action_days':
+					$value = 30;
+					break;
+				case 'wtai_automatic_text_optimization':
+					$value = 'queue_for_rewrite';
+					break;
+				case 'wtai_ko_product_text_fields':
+					$product_text_fields = wtai_get_product_text_fields( false );
+					$value               = array_keys( $product_text_fields );
+					break;
+				case 'wtai_ko_category_text_fields':
+					$category_text_fields = wtai_get_category_text_fields();
+					$value                = array_keys( $category_text_fields );
+					break;
+			}
+
+			// Set default for trigger action level.
+			foreach ( $trigger_action_levels as $ta_level_key => $ta_level ) {
+				if ( 'wtai_trigger_action_' . $ta_level_key === $key_settings ) {
+					$value = 'ranking_position';
+				}
+
+				if ( 'wtai_trigger_action_ranking_position_' . $ta_level_key === $key_settings ) {
+					$value = 10;
+				}
+
+				if ( 'wtai_trigger_action_days_' . $ta_level_key === $key_settings ) {
+					$value = 30;
+				}
 			}
 		}
 
 		return $value;
+	}
+
+	/**
+	 * AJAX refresh now keyword pipeline.
+	 */
+	public function save_and_update_triggers() {
+		define( 'WTAI_DOING_AJAX', true );
+
+		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
+		if ( $is_ajax ) {
+			$access                   = 0;
+			$message                  = '';
+			$error                    = 0;
+			$updated                  = 0;
+			$results                  = array();
+			$api_results              = array();
+			$api_data                 = array();
+			$triggers_per_record_type = array();
+
+			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai_settings' ) ) {
+				$account_credit_details = wtai_get_account_credit_details();
+				$is_premium             = $account_credit_details['is_premium'];
+
+				$is_premium = $is_premium ? '1' : '0';
+
+				if ( 0 === intval( $is_premium ) ) {
+					echo wp_json_encode(
+						array(
+							'results' => array(),
+							'access'  => $access,
+							/* translators: %s: Premium url */
+							'message' => sprintf( __( '<a href="%s" target="_blank" >Premium</a> is required to do this action.', 'writetext-ai' ), WTAI_PREMIUM_SUBSCRIPTION_LINK ),
+							'error'   => 1,
+						)
+					);
+					exit;
+				}
+
+				$triggers = array();
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( isset( $_POST['triggers'] ) ) {
+					// phpcs:ignore WordPress.Security.NonceVerification
+					if ( is_array( $_POST['triggers'] ) ) {
+						$triggers = map_deep( wp_unslash( $_POST['triggers'] ), 'sanitize_text_field' ); // phpcs:ignore WordPress.Security.NonceVerification
+					} else {
+						// phpcs:ignore WordPress.Security.NonceVerification
+						$triggers = sanitize_text_field( wp_unslash( $_POST['triggers'] ) );
+					}
+				}
+
+				// Save and update triggers.
+				$automatic_action = '';
+				foreach ( $triggers as $trigger ) {
+					$level            = $trigger['level'];
+					$option_value     = $trigger['option'];
+					$automatic_action = $trigger['action'];
+					$ranking_position = $trigger['ranking_position'];
+					$days             = $trigger['days'];
+
+					update_option( 'wtai_trigger_action_' . $level, $option_value );
+					update_option( 'wtai_trigger_action_ranking_position_' . $level, $ranking_position );
+					update_option( 'wtai_trigger_action_days_' . $level, $days );
+				}
+
+				// Save triggers in the API.
+				$record_types = array( 'product', 'category' );
+				foreach ( $record_types as $record_type ) {
+					$triggers_parsed = array();
+
+					foreach ( $triggers as $trigger ) {
+						$level             = $trigger['level'];
+						$option_value      = $trigger['option'];
+						$option_item_value = $trigger['value'];
+						$automatic_action  = $trigger['action'];
+						$product_fields    = $trigger['productFields'];
+						$category_fields   = $trigger['categoryFields'];
+						$ranking_position  = $trigger['ranking_position'];
+						$days              = $trigger['days'];
+
+						$product_fields_array  = explode( ',', $product_fields );
+						$category_fields_array = explode( ',', $category_fields );
+
+						$text_types = array();
+						if ( 'product' === $record_type ) {
+							foreach ( $product_fields_array as $ko_text_type ) {
+								$text_types[] = strtolower( apply_filters( 'wtai_field_conversion', $ko_text_type, 'product' ) );
+							}
+						} else {
+							foreach ( $category_fields_array as $ko_text_type ) {
+								$text_types[] = strtolower( apply_filters( 'wtai_field_conversion', $ko_text_type, 'category' ) );
+							}
+						}
+
+						$level_key_api              = apply_filters( 'wtai_get_difficulty_trigger_action_mapping', $level, 1 );
+						$option_value_api           = apply_filters( 'wtai_get_trigger_action_mapping', $option_value, 1 );
+						$automatic_action_value_api = apply_filters( 'wtai_get_automatic_text_optimization_mapping', $automatic_action, 1 );
+
+						$triggers_parsed[ $level_key_api ] = array(
+							'option' => $option_value_api,
+							'value'  => $option_item_value,
+						);
+					}
+
+					$triggers_per_record_type[ $record_type ] = $triggers_parsed;
+
+					$record_api_results = apply_filters( 'wtai_save_optimization_pipeline_triggers', array(), 0, $record_type, $triggers_parsed );
+
+					if ( 200 === intval( $record_api_results['http_header'] ) ) {
+						$record_api_result_data = json_decode( $record_api_results['result'], true );
+
+						$api_data[ $record_type ] = $record_api_result_data;
+					}
+
+					$api_results[ $record_type ] = $record_api_results;
+				}
+
+				$access = 1;
+
+				$results = array(
+					'api_data'                 => $api_data,
+					'api_results'              => $api_results,
+					'triggers'                 => $triggers,
+					'triggers_per_record_type' => $triggers_per_record_type,
+				);
+
+			} else {
+				$message = WTAI_INVALID_NONCE_MESSAGE;
+			}
+
+			$output = array(
+				'message' => $message,
+				'access'  => $access,
+				'error'   => $error,
+				'results' => $results,
+			);
+
+			echo wp_json_encode( $output );
+			exit;
+		}
 	}
 }
 

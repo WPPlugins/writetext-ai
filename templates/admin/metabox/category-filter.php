@@ -35,7 +35,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 		<div class="wtai-postbox-process-left">
 			<div class="wtai-postbox-process-content-left" >
 				<div class="wtai-step-5-container-wrap" >
-					<span class="wtai-step-guideline wtai-step-guideline-5" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
+					<span class="wtai-step-guideline wtai-step-guideline-5" ><?php echo wp_kses_post( __( 'Step 4', 'writetext-ai' ) ); ?></span>
 				</div>
 
 				<div class="wtai-postbox-process-style-tone-wrapper" >
@@ -50,7 +50,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 							<?php echo wp_kses( $style_and_tones_list, wtai_kses_allowed_html() ); ?>
 							<div class="wtai-tooltip">
 								<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-								<div class="wtai-tooltiptext">
+								<div class="wtai-tooltiptext wtai-tone-style-filter-tooltip">
 									<div class="wtai-tooltip-arrow"></div>
 									<?php
 									// TODO: Update PO files.
@@ -109,7 +109,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 
 		<div class="wtai-generate-cta-radio-wrap" >
 			<div class="wtai-step-6-container-wrap" >
-				<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 6', 'writetext-ai' ) ); ?></span>
+				<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
 			</div>
 			<div class="wtai-cta-radio-container-wrap" >
 				<div class="wtai-cta-radio-option-wrap" >

@@ -84,10 +84,10 @@ class WTAI_Product_Single extends WTAI_Init {
 		$style_and_tones_list = $this->get_product_text_style_tone_audiences( '', 'form_style_tone', array( 'tones', 'styles' ) );
 
 		$current_user_id   = get_current_user_id();
-		$tones_user_pref   = get_user_meta( $current_user_id, 'wtai_tones_options_user_preference', true );
-		$style_user_pref   = get_user_meta( $current_user_id, 'wtai_styles_options_user_preference', true );
-		$custom_tones_cb   = get_user_meta( $current_user_id, 'wtai_tones_custom_user_preference', true );
-		$custom_tones_text = get_user_meta( $current_user_id, 'wtai_tones_custom_text_user_preference', true );
+		$tones_user_pref   = wtai_get_user_meta( $current_user_id, 'wtai_tones_options_user_preference', true );
+		$style_user_pref   = wtai_get_user_meta( $current_user_id, 'wtai_styles_options_user_preference', true );
+		$custom_tones_cb   = wtai_get_user_meta( $current_user_id, 'wtai_tones_custom_user_preference', true );
+		$custom_tones_text = wtai_get_user_meta( $current_user_id, 'wtai_tones_custom_text_user_preference', true );
 
 		$style_and_tones_count = 0;
 		$tones                 = apply_filters( 'wtai_global_settings', 'wtai_installation_tones' );

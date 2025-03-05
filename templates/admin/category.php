@@ -66,7 +66,7 @@ $rep_product_disabled_tooltip = '<span class="wtai-rep-prod-tooltip" >' . sprint
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle wtai-post-data-json" data-postfield="post_status_ucfirst">
 									<span class="wtai-mb-headline" >
-										<span class="wtai-step-guideline wtai-step-guideline-7" ><?php echo wp_kses_post( __( 'Step 7', 'writetext-ai' ) ); ?></span>
+										<span class="wtai-step-guideline wtai-step-guideline-7" ><?php echo wp_kses_post( __( 'Step 6', 'writetext-ai' ) ); ?></span>
 										<?php echo wp_kses_post( __( 'Transfer to WordPress', 'writetext-ai' ) ); ?>
 									</span>
 								</h2>
@@ -128,7 +128,7 @@ $rep_product_disabled_tooltip = '<span class="wtai-rep-prod-tooltip" >' . sprint
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle">
 									<span class="wtai-mb-headline" >
-										<span class="wtai-step-guideline wtai-step-guideline-3" ><?php echo wp_kses_post( __( 'Step 3', 'writetext-ai' ) ); ?></span>
+										<span class="wtai-step-guideline wtai-step-guideline-3" ><?php echo wp_kses_post( __( 'Step 2', 'writetext-ai' ) ); ?></span>
 										<?php echo wp_kses_post( __( 'Category image', 'writetext-ai' ) ); ?>
 									</span>
 								</h2>
@@ -156,7 +156,7 @@ $rep_product_disabled_tooltip = '<span class="wtai-rep-prod-tooltip" >' . sprint
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle">
 									<span class="wtai-mb-headline" >
-										<span class="wtai-step-guideline wtai-step-guideline-4" ><?php echo wp_kses_post( __( 'Step 4', 'writetext-ai' ) ); ?></span>
+										<span class="wtai-step-guideline wtai-step-guideline-4" ><?php echo wp_kses_post( __( 'Step 3', 'writetext-ai' ) ); ?></span>
 										<?php echo wp_kses_post( __( 'Representative products', 'writetext-ai' ) ); ?>
 									</span>
 								</h2>
@@ -245,7 +245,7 @@ $rep_product_disabled_tooltip = '<span class="wtai-rep-prod-tooltip" >' . sprint
 
 						// TODO: Update PO files.
 						/* translators: %s: max open graph limit */
-						$open_graph_tooltip = '<p>' . sprintf( __( 'This is the text that appears in the preview when you share the category page on social media sites like Facebook, Twitter, or LinkedIn. WriteText.ai aims to generate text with more or less %s characters, based on current best practices. The current Open Graph text saved for the category is displayed in the box on the right for your reference only.', 'writetext-ai' ), WTAI_MAX_OPEN_GRAPH_LIMIT ) . '</p>';
+						$open_graph_tooltip = '<p>' . sprintf( __( 'This is the text that appears in the preview when you share the category page on social media sites like Facebook, X (Twitter), or LinkedIn. WriteText.ai aims to generate text with more or less %s characters, based on current best practices. The current Open Graph text saved for the category is displayed in the box on the right for your reference only.', 'writetext-ai' ), WTAI_MAX_OPEN_GRAPH_LIMIT ) . '</p>';
 
 						$tooltiptext_array = array(
 							'page_title'           => $page_title_tooltip,
@@ -336,9 +336,20 @@ $rep_product_disabled_tooltip = '<span class="wtai-rep-prod-tooltip" >' . sprint
 																<span class="wtai-plus-minus-wrapper">
 																	<span class="dashicons dashicons-plus wtai-txt-plus"></span>
 																	<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-																</span>
+															</span>
 															</span>
 														</span>
+														<?php
+														echo wp_kses(
+															render_generate_feedback(
+																$column_key,
+																array(
+																	'field_type' => $column_key,
+																)
+															),
+															wtai_kses_allowed_html()
+														);
+														?>
 													</div>
 												<?php endif; ?>
 											</div>
@@ -392,5 +403,7 @@ $rep_product_disabled_tooltip = '<span class="wtai-rep-prod-tooltip" >' . sprint
 
 	<input type="hidden" class="wtai-keyword-analysis-view" id="wtai-keyword-analysis-view" value="0" />
 	<input type="hidden" class="wtai-record-type" id="wtai-record-type" value="category" />
+
+	<input type="hidden" class="wtai-feedback-nonce" value="<?php echo esc_attr( wp_create_nonce( 'wtai_feedback_nonce' ) ); ?>" />
 </form>
 

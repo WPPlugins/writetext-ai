@@ -29,13 +29,20 @@ if ( ! empty( $audiences_array ) ) {
 echo '<input type="hidden" id="wtai-settting-style" value="' . esc_attr( wp_unslash( $style_default ) ) . '" />';
 echo '<input type="hidden" id="wtai-settting-tones" value="' . esc_attr( wp_unslash( $tones ) ) . '" />';
 echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_unslash( $audiences ) ) . '" />';
+
+$filter_step_number_label     = __( 'Step 4', 'writetext-ai' );
+$filter_cta_step_number_label = __( 'Step 5', 'writetext-ai' );
+if ( 'product' === wtai_get_current_page_type() ) {
+	$filter_step_number_label     = __( 'Step 3', 'writetext-ai' );
+	$filter_cta_step_number_label = __( 'Step 4', 'writetext-ai' );
+}
 ?>
 <div class="wtai-wp-filter wtai-filter-main-wrap">
 	<div class="wtai-postbox-process wtai-flex-item">
 		<div class="wtai-postbox-process-left">
 			<div class="wtai-postbox-process-content-left" >
 				<div class="wtai-step-4-container-wrap" >
-					<span class="wtai-step-guideline wtai-step-guideline-4" ><?php echo wp_kses_post( __( 'Step 4', 'writetext-ai' ) ); ?></span>
+					<span class="wtai-step-guideline wtai-step-guideline-4" ><?php echo wp_kses_post( $filter_step_number_label ); ?></span>
 				</div>
 
 				<div class="wtai-postbox-process-style-tone-wrapper" >
@@ -50,7 +57,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 							<?php echo wp_kses( $style_and_tones_list, wtai_kses_allowed_html() ); ?>
 							<div class="wtai-tooltip">
 								<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-								<div class="wtai-tooltiptext">
+								<div class="wtai-tooltiptext wtai-tone-style-filter-tooltip">
 									<div class="wtai-tooltip-arrow"></div>
 									<?php
 									// TODO: Update PO files.
@@ -115,9 +122,10 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 						<div class="wtai-tooltiptext">
 							<div class="wtai-tooltip-arrow"></div>
 							<?php
-							echo '<p>' . wp_kses_post( __( 'If you have already edited a certain product’s texts to fit the specific style and structure that you want, you can set it as a “Reference product” which WriteText.ai will use as the basis for generating text. When using a reference product, the individual settings for tone, style, and audience will be ignored. Note that image alt text generation will not be affected by the reference product.', 'writetext-ai' ) ) . '</p>
-							<p>' . wp_kses_post( __( 'Note: The texts that will be used as reference are the ones currently in WordPress. Only products with all text types saved in WordPress will be available for selection in this list.', 'writetext-ai' ) ) . '</p>' .
-							'<p>' . wp_kses_post( __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how your credit cost is calculated</a>.', 'writetext-ai' ) ) . '</p>';
+							echo '<p>' . wp_kses_post( __( 'If you have already edited a certain product’s texts to fit the specific style and structure that you want, you can set it as a “Reference product” which WriteText.ai will use as the basis for generating text.', 'writetext-ai' ) ) . '</p>
+							<p>' . wp_kses_post( __( 'When using a reference product, the individual settings for tone, style, and audience will be ignored, unless the specific text type you’re generating does not have a counterpart in your reference product, in which case WriteText.ai will revert to the individual settings for tone, style, and audience.', 'writetext-ai' ) ) . '</p>' .
+							'<p>' . wp_kses_post( __( 'Note that image alt text generation will not be affected by the reference product.', 'writetext-ai' ) ) . '</p>' .
+							'<p>' . wp_kses_post( __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how credit cost is calculated.</a>', 'writetext-ai' ) ) . '</p>';
 							?>
 						</div>
 					</div>
@@ -149,7 +157,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 
 		<div class="wtai-generate-cta-radio-wrap" >
 			<div class="wtai-step-5-container-wrap" >
-				<span class="wtai-step-guideline wtai-step-guideline-5" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
+				<span class="wtai-step-guideline wtai-step-guideline-5" ><?php echo wp_kses_post( $filter_cta_step_number_label ); ?></span>
 			</div>
 			<div class="wtai-cta-radio-container-wrap" >
 				<div class="wtai-cta-radio-option-wrap" >
@@ -170,6 +178,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 				</div>				
 			</div>
 		</div>
+		
 		<div class="wtai-generate-cta-wrap" >
 			<div class="wtai-toggle-wrapper">
 				<a type="button" class="button button-primary wtai-page-generate-all disabled" data-rewrite="0" ><?php echo '<span class="wtai-cta-type-label" >' . wp_kses_post( __( 'Generate selected', 'writetext-ai' ) ) . '</span><span class="wtai-credit-cost-wrap" style="display: none;" > (<span class="wtai-credvalue">0</span> <span class="wtai-cred-label" >' . wp_kses_post( __( 'credits', 'writetext-ai' ) ) . '</span>)'; ?></span></a>

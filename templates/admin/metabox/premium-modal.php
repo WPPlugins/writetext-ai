@@ -36,19 +36,15 @@ if ( ! wtai_current_user_can( 'writeai_generate_text' ) ) {
 				<ul>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Bulk generate and bulk transfer text', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Bulk generate, rewrite, and transfer text', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Add target keywords', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Do AI-powered keyword research and analysis', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Get keyword search volume and competition data as well as related keyword ideas (Keyword Analysis)', 'writetext-ai' ) ); ?></span>
-					</li>
-					<li>
-						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Get semantic keyword suggestions', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Monitor keyword progression and automatically rewrite content as rankings improve', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>

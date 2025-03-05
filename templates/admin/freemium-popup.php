@@ -32,16 +32,6 @@ if ( $free_credits_already_premium ) {
 
 	/* translators: %s: Freemium credit count */
 	$text_content = sprintf( __( "You've generated your first text within 24 hours of signup. As a special reward, we're giving you <strong>free %s credits</strong>! Enjoy enhanced features and more powerful tools to make your content shine.", 'writetext-ai' ), $freemium_credits );
-} elseif ( $free_premium_credits ) {
-	$freemium_type = 'wtai-free-premium';
-
-	$text_headline = __( "You've unlocked premium!", 'writetext-ai' );
-
-	/* translators: %s: Freemium credit count */
-	$text_content = sprintf( __( "You've generated your first text within 24 hours of signup. As a special reward, we're giving you <strong>access to Premium* and free %s credits</strong>! Enjoy enhanced features and more powerful tools to make your content shine.", 'writetext-ai' ), $freemium_credits );
-
-	/* translators: %s: Freemium credit count */
-	$text_content .= '<span class="wtai-premium-disclaimer-text" >' . sprintf( __( '*Premium access is valid for one year or until you have used up your premium %s credits, whichever comes first.', 'writetext-ai' ), $freemium_credits ) . '</span>';
 } else {
 	return;
 }
