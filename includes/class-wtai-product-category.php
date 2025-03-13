@@ -467,8 +467,28 @@ class WTAI_Product_Category extends WTAI_Init {
 		if ( '1' === get_option( 'wtai_latest_version_outdated' ) && '1' === get_option( 'wtai_force_version_update' ) ) {
 			$latest_version_message = get_option( 'wtai_latest_version_message' );
 			?>
-			<div class="wtai-update-notice notice notice-error is-dismissible" >
+			<style type="text/css">
+				#screen-meta-links{
+					display: none!important;
+				}
+			</style>
+			<div class="wtai-update-notice notice notice-error" >
 				<p><?php echo wp_kses( $latest_version_message, wtai_kses_allowed_html() ); ?></p>
+			</div>
+			<?php
+
+			return;
+		}
+
+		if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) && WTAI_CREDIT_ACCOUNT_DETAILS['not_accepted_terms'] ) {
+			?>
+			<style type="text/css">
+				#screen-meta-links{
+					display: none!important;
+				}
+			</style>
+			<div class="wtai-terms-notice-message-notice notice notice-error" >
+				<p><?php echo wp_kses( WTAI_CREDIT_ACCOUNT_DETAILS['accepted_terms_notice'], wtai_kses_allowed_html() ); ?></p>
 			</div>
 			<?php
 
@@ -1573,7 +1593,8 @@ class WTAI_Product_Category extends WTAI_Init {
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
 				$account_credit_details = wtai_get_account_credit_details( true );
 				$is_premium             = $account_credit_details['is_premium'];
-				$available_credit_count = $credit_account_details['available_credits'];
+				$available_credit_count = $account_credit_details['available_credits'];
+				$credit_error           = $account_credit_details['error'];
 
 				$is_premium             = $is_premium ? '1' : '0';
 				$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
@@ -1588,6 +1609,20 @@ class WTAI_Product_Category extends WTAI_Init {
 						$clear_response = wtai_clear_user_bulk_transfer();
 
 						$doing_bulk_generation = isset( $_POST['doingBulkGeneration'] ) ? sanitize_text_field( wp_unslash( $_POST['doingBulkGeneration'] ) ) : '0'; // phpcs:ignore WordPress.Security.NonceVerification
+
+						if ( '' !== $credit_error ) { // phpcs:ignore WordPress.Security.NonceVerification
+							echo wp_json_encode(
+								array(
+									'results'     => null,
+									'access'      => $access,
+									/* translators: %s: Premium url */
+									'message'     => $credit_error,
+									'is_premium'  => $is_premium,
+									'api_results' => array(),
+								)
+							);
+							exit;
+						}
 
 						if ( 0 === intval( $is_premium ) &&
 							( 1 === intval( $doing_bulk_generation ) ||

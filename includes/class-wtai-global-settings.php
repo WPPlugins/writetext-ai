@@ -77,6 +77,16 @@ class WTAI_Global_Settings extends WTAI_Init {
 			}
 		}
 
+		if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) && WTAI_CREDIT_ACCOUNT_DETAILS['not_accepted_terms'] ) {
+			?>
+			<div class="wtai-terms-notice-message-notice notice notice-error" >
+				<p><?php echo wp_kses( WTAI_CREDIT_ACCOUNT_DETAILS['accepted_terms_notice'], wtai_kses_allowed_html() ); ?></p>
+			</div>
+			<?php
+
+			return;
+		}
+
 		do_action( 'wtai_premium_modal' );
 
 		$this->save_settings();

@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.7
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -165,6 +165,12 @@ By integrating these AI-driven features, WriteText.ai helps in making your produ
 
 == Changelog ==
 
+= 2.0.2 2025-03-13 =
+
+* Fix - Resolved issue with All In One SEO not displaying the generated meta title, description, and OG description on the WC product edit page.
+* Fix - Fix issue with wtai_bulk_product_ids param from failed bulk email notification.
+* Update - Displayed the terms and conditions notice on the initial page load in case it hasn't been accepted by the user yet, so they can see it right away before using WriteText.ai.
+
 = 2.0.1 2025-03-05 =
 
 * Add - Introduced a structured Keyword Optimization Pipeline that prioritizes low-difficulty, easy-to-rank keywords and gradually targets more competitive ones for strategic and effective SEO growth.
@@ -174,6 +180,7 @@ By integrating these AI-driven features, WriteText.ai helps in making your produ
 * Add - Introduced a keyword optimization tab within the bulk generate pop-up for managing bulk keyword analysis.
 * Add - Introduced a quick feedback button to allow users to easily provide input on generated content.
 * Add - Improved pagination to simplify navigation and management of extensive product inventories.
+* Add - Highlight keywords for alt text image
 * Update - Updated the bulk generate pop-up with a tabbed settings interface for better usability.
 * Update - Updated the conditions for using reference products, expanding selection options to include all products in the catalog.
 * Update - Updates for the "Highlight potentially incorrect pronouns" feature.
@@ -394,6 +401,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 2.0.1 =
+= 2.0.2 =
 
 Please upgrade, to ensure all plugin features works as expected.

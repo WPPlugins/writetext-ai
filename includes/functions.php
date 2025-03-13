@@ -5162,6 +5162,9 @@ function wtai_get_account_credit_details( $refresh = false ) {
 			'total_credits'                => '--',
 			'free_premium_credits'         => false,
 			'free_credits_already_premium' => false,
+			'not_accepted_terms'           => false,
+			'accepted_terms_notice'        => '',
+			'error'                        => '',
 		);
 		if ( 200 === intval( $content['http_header'] ) ) {
 			$content = json_decode( $content['result'], true );
@@ -5181,6 +5184,15 @@ function wtai_get_account_credit_details( $refresh = false ) {
 			if ( isset( $content['freeCreditsAlreadyPremium'] ) && ( 'true' === $content['freeCreditsAlreadyPremium'] || 1 === intval( $content['freeCreditsAlreadyPremium'] ) ) ) {
 				$result['free_credits_already_premium'] = true;
 			}
+		} elseif ( 400 === intval( $content['http_header'] ) ) {
+			$content = json_decode( $content['result'], true );
+
+			if ( intval( $content['code'] ) === 21 ) {
+				$result['not_accepted_terms']    = true;
+				$result['accepted_terms_notice'] = $content['error'];
+			}
+
+			$result['error'] = $content['error'];
 		}
 
 		set_transient( 'wtai_account_credit_details', $result, 5 );
@@ -8107,4 +8119,50 @@ function wtai_get_user_token_meta_name() {
 	}
 
 	return $meta_key;
+}
+
+/**
+ * Sync meta to All in One SEO Pack.
+ *
+ * @param int $product_id Product ID.
+ */
+function wtai_sync_meta_to_all_in_one_seo_pack( $product_id = 0 ) {
+	if ( ! $product_id ) {
+		return;
+	}
+
+	if ( ! function_exists( 'aioseo' ) ) {
+		return;
+	}
+
+	$product_post = AIOSEO\Plugin\Common\Models\Post::getPost( $product_id );
+
+	if ( ! $product_post ) {
+		return;
+	}
+
+	$fields      = array( 'page_title', 'page_description', 'open_graph' );
+	$meta_values = wtai_get_meta_values( $product_id, $fields );
+
+	foreach ( $meta_values as $field_name => $field_value ) {
+		if ( 'page_title' === $field_name ) {
+			$product_post->title         = $field_value;
+			$product_post->og_title      = $field_value;
+			$product_post->twitter_title = $field_value;
+		}
+
+		if ( 'page_description' === $field_name ) {
+			$product_post->description = $field_value;
+		}
+
+		if ( 'open_graph' === $field_name ) {
+			$product_post->og_description      = $field_value;
+			$product_post->twitter_description = $field_value;
+		}
+	}
+
+	$product_post = apply_filters( 'aioseo_save_post', $product_post );
+
+	$product_post->save();
+	$product_post->reset();
 }

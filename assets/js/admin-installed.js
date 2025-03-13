@@ -10068,6 +10068,17 @@ jQuery(document).ready(function ($) {
             url: WTAI_OBJ.ajax_url,
             data: data,
             success: function (data) {
+                if( data.credit_error != '' ){
+                    setTimeout(() => {
+                        if ($('.wtai-table-list-wrapper').find('.wtai-terms-notice-message-notice').length > 0) {
+                            $('.wtai-table-list-wrapper').find('.wtai-terms-notice-message-notice').remove();
+                        }
+                        $('<div class="wtai-terms-notice-message-notice error notice is-dismissible"><p>' + data.credit_error + ' </p></div>').insertAfter($('.wtai-table-list-wrapper').find('.wtai-title-header'));
+        
+                        $(window).trigger('resize');
+                    }, 1000);
+                }
+
                 if (data.html != '') {
                     displayLoaderNotif(data.html, data.jobs_user_ids, data.job_loader_data, data.has_error);
 

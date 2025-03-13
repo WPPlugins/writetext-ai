@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [2.0.2] - 2025-03-13
+
+### Fixed
+
+- Resolved issue with All In One SEO not displaying the generated meta title, description, and OG description on the WC product edit page.
+- Fix issue with wtai_bulk_product_ids param from failed bulk email notification.
+
+### Changed
+
+- Displayed the terms and conditions notice on the initial page load in case it hasn't been accepted by the user yet, so they can see it right away before using WriteText.ai.
+
 ## [2.0.1] - 2025-03-05
 
 ### Added
@@ -20,6 +31,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Introduced a keyword optimization tab within the bulk generate pop-up for managing bulk keyword analysis.
 - Introduced a quick feedback button to allow users to easily provide input on generated content.
 - Improved pagination to simplify navigation and management of extensive product inventories.
+- Highlight keywords for alt text image
 
 ### Changed
 

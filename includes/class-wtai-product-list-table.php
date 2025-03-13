@@ -670,7 +670,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$bulk_product_ids = array_filter( $bulk_product_ids );
 
 			// Check if 'post__in' is already set in $args.
-			if ( $bulk_product_ids ) {
+			if ( $bulk_product_ids && is_array( $args['post__in'] ) ) {
 				$args['post__in'] = array_intersect( $args['post__in'], $bulk_product_ids );
 			} else {
 				// If 'post__in' is not set, assign the bulk product IDs directly.
@@ -752,12 +752,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 							}
 						}
 					}
-				}
-
-				// phpcs:ignore WordPress.Security.NonceVerification
-				if ( isset( $_GET['wtai_grid_filter_debug'] ) ) {
-					print_r( $api_results ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-					print '</pre>';
 				}
 			}
 
