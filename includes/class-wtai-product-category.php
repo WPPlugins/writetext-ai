@@ -180,7 +180,8 @@ class WTAI_Product_Category extends WTAI_Init {
 				wp_enqueue_script( 'jquery-ui-droppable' );
 				wp_enqueue_script( 'jquery-ui-sortable' );
 
-				wp_enqueue_script( 'wtai-jquery-ui-touchpunch', WTAI_DIR_URL . 'assets/js/jquery.ui.touch-punch.min.js', array( 'jquery' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				// Handling touch events on jQuery UI for ipad and mobile devices.
+				wp_enqueue_script( 'jquery-touch-punch' );
 
 				wp_enqueue_script( 'wtai-admin-signalr', WTAI_DIR_URL . 'assets/js/signalr.min.js', array(), '3.1.31' ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
 				wp_enqueue_script( 'wtai-admin-streaming', WTAI_DIR_URL . 'assets/js/admin-streaming.js', array( 'jquery', 'wtai-admin-signalr' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
@@ -201,6 +202,7 @@ class WTAI_Product_Category extends WTAI_Init {
 
 				// Tooltipster script.
 				wp_register_script( 'wtai-toolstipster', WTAI_DIR_URL . 'assets/js/tooltipster.bundle.min.js', array( 'jquery' ), 'v4.2.8' ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				wp_enqueue_script( 'wtai-toolstipster' );
 
 				// Common functions script.
 				wp_enqueue_script( 'wtai-admin-common-functions', WTAI_DIR_URL . 'assets/js/admin-common-functions.js', array( 'jquery' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
@@ -312,6 +314,10 @@ class WTAI_Product_Category extends WTAI_Init {
 				/* translators: %s: Max keyword length */
 				$rep_product_disabled_tooltip = sprintf( __( 'You can only add up to %s products. Please remove an existing product to add a new one.', 'writetext-ai' ), $max_representative_product );
 
+				$current_language = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+				$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
+				$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
+
 				wp_localize_script(
 					'wtai-admin-category',
 					'WTAI_OBJ',
@@ -373,6 +379,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						'gridKOFailedLabel'              => __( 'Keyword analysis processing failed', 'writetext-ai' ),
 						'premiumOnlyLabel'               => __( 'Premium only', 'writetext-ai' ),
 						'pendingAnalysisLabel'           => __( 'Pending analysis', 'writetext-ai' ),
+						'currentLanguage'                => $current_language,
 					)
 				);
 
@@ -1001,7 +1008,7 @@ class WTAI_Product_Category extends WTAI_Init {
 				$time                    = get_term_meta( $category_id, 'wtai_generate_date', true );
 				$result['generate_date'] = sprintf(
 					/* translators: %1$s: date, %2$s: time */
-					__( '%1$s at %2$s' ),
+					__( '%1$s at %2$s', 'writetext-ai' ),
 					date_i18n( get_option( 'date_format' ), $time ),
 					date_i18n( get_option( 'time_format' ), $time )
 				);
@@ -1956,7 +1963,7 @@ class WTAI_Product_Category extends WTAI_Init {
 
 											$results[ $category_id ]['generate_date'] = sprintf(
 												/* translators: %1$s: date  %2$s time */
-												__( '%1$s at %2$s' ),
+												__( '%1$s at %2$s', 'writetext-ai' ),
 												date_i18n( get_option( 'date_format' ), $time ),
 												date_i18n( get_option( 'time_format' ), $time )
 											);
@@ -1985,7 +1992,7 @@ class WTAI_Product_Category extends WTAI_Init {
 
 										$results[ $category_id ]['generate_date'] = sprintf(
 											/* translators: %1$s: date  %2$s time */
-											__( '%1$s at %2$s' ),
+											__( '%1$s at %2$s', 'writetext-ai' ),
 											date_i18n( get_option( 'date_format' ), $time ),
 											date_i18n( get_option( 'time_format' ), $time )
 										);
@@ -2111,7 +2118,7 @@ class WTAI_Product_Category extends WTAI_Init {
 								$time                                     = get_term_meta( $category_id, 'wtai_generate_date', true );
 								$results[ $category_id ]['generate_date'] = sprintf(
 									/* translators: %1$s: date  %2$s time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $time ),
 									date_i18n( get_option( 'time_format' ), $time )
 								);
@@ -2121,7 +2128,7 @@ class WTAI_Product_Category extends WTAI_Init {
 
 							$results[ $category_id ][ $meta_post_date . '_date' ] = sprintf(
 								/* translators: %1$s: date  %2$s time */
-								__( '%1$s at %2$s' ),
+								__( '%1$s at %2$s', 'writetext-ai' ),
 								date_i18n( get_option( 'date_format' ), $time ),
 								date_i18n( get_option( 'time_format' ), $time )
 							);
@@ -2321,7 +2328,7 @@ class WTAI_Product_Category extends WTAI_Init {
 							if ( ! isset( $results[ $timekey ]['date'] ) ) {
 								$results[ $timekey ]['date'] = sprintf(
 									/* translators: %1$s: date, %2$s: time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $timezone_converted_timestamp ),
 									date_i18n( get_option( 'time_format' ), $timezone_converted_timestamp )
 								);
@@ -2484,7 +2491,7 @@ class WTAI_Product_Category extends WTAI_Init {
 							if ( ! isset( $results[ $timekey ]['date'] ) ) {
 								$results[ $timekey ]['date'] = sprintf(
 									/* translators: %1$s: date, %2$s: time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $timezone_converted_timestamp ),
 									gmdate( get_option( 'time_format' ), $timezone_converted_timestamp )
 								);
@@ -2760,7 +2767,7 @@ class WTAI_Product_Category extends WTAI_Init {
 		add_screen_option(
 			'per_page',
 			array(
-				'label'   => __( 'Number of items per page:' ),
+				'label'   => __( 'Number of items per page:', 'writetext-ai' ),
 				'default' => $per_page,
 				'option'  => 'wtai_category_list_per_page',
 			)

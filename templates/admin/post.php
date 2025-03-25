@@ -96,8 +96,8 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 											</div>
 										 
 										<div id="misc-publishing-actions">
-											<div class="misc-pub-section misc-pub-post-status"><?php echo wp_kses_post( __( 'Status:' ) ); ?> <span id="post-status-display" class="wtai-post-data-json" data-postfield="status"></span></div>
-											<div class="misc-pub-section misc-pub-visibility" id="visibility"><?php echo wp_kses_post( __( 'Visibility:' ) ); ?> <span id="post-visibility-display" class="wtai-post-data-json" data-postfield="post_visibility" ></span></div>
+											<div class="misc-pub-section misc-pub-post-status"><?php echo wp_kses_post( __( 'Status:', 'writetext-ai' ) ); ?> <span id="post-status-display" class="wtai-post-data-json" data-postfield="status"></span></div>
+											<div class="misc-pub-section misc-pub-visibility" id="visibility"><?php echo wp_kses_post( __( 'Visibility:', 'writetext-ai' ) ); ?> <span id="post-visibility-display" class="wtai-post-data-json" data-postfield="post_visibility" ></span></div>
 											<div class="misc-pub-section curtime misc-pub-curtime"><span id="timestamp" class="wtai-post-data-json" data-postfield="post_timedate"></span></div>
 											<div class="clear"></div>
 										</div>

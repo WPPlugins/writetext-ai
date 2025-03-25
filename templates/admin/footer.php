@@ -98,14 +98,7 @@ if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option(
 				
 				<div class="wtai-site-credits" >
 					<?php
-					$version = wtai_get_version( true );
-					if ( defined( 'WTAI_ENV' ) && WTAI_ENV === 'development' ) {
-						$version .= '-dev';
-					}
-
-					if ( defined( 'WTAI_ENV' ) && WTAI_ENV === 'staging' ) {
-						$version .= '-staging';
-					}
+					$version = wtai_get_version( false );
 
 					/* translators: %s: wta version */
 					echo wp_kses_post( sprintf( __( 'version %s', 'writetext-ai' ), $version ) );

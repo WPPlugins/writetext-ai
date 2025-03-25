@@ -127,7 +127,7 @@ if ( ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) || ( '1' === 
 
 			<div class="wtai-button-set">
 				<div></div>
-				<input type="submit" id="submit" class="button button-primary wtai-settings-btn-save" value="<?php echo wp_kses_post( __( 'Save changes' ) ); ?>" >
+				<input type="submit" id="submit" class="button button-primary wtai-settings-btn-save" value="<?php echo wp_kses_post( __( 'Save changes', 'writetext-ai' ) ); ?>" >
 			</div>
 		</div>
 		

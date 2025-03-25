@@ -8029,7 +8029,8 @@ jQuery(document).ready(function( $ ){
                         record_ids: batch.join(','),
                         record_type: 'category',
                         wtai_nonce: wtai_nonce,
-                        check_ko_in_progress: check_ko_in_progress
+                        check_ko_in_progress: check_ko_in_progress,
+                        currentLanguage: WTAI_OBJ.currentLanguage
                     },
                     success: function(response) {
                         var api_values = response.api_values;

@@ -3,13 +3,14 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 2.0.2
+ * Version: 2.0.3
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
  * Text Domain: writetext-ai
  * Domain Path: /languages/
+ * WC tested up to: 9.4.1
  *
  * @package WriteText
  */
@@ -23,14 +24,9 @@ if ( ! function_exists( 'is_plugin_active' ) ) {
 }
 
 if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
-	// Plugin ENV.
-	if ( ! defined( 'WTAI_ENV' ) ) {
-		define( 'WTAI_ENV', 'production' );
-	}
-
 	// ENABLE LOGGING.
 	if ( ! defined( 'WTAI_API_LOGGING' ) ) {
-		define( 'WTAI_API_LOGGING', true );
+		define( 'WTAI_API_LOGGING', false );
 	}
 
 	// Define WTAI_PLUGIN_FILE.
@@ -55,7 +51,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '2.0.2' );
+		define( 'WTAI_VERSION', '2.0.3' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -74,34 +70,19 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		define( 'WTAI_TRANSLATION_ONGOING', true );
 	}
 
+	// API host.
 	if ( ! defined( 'WTAI_API_HOST' ) ) {
-		if ( WTAI_ENV === 'production' ) {
-			define( 'WTAI_API_HOST', 'api.writetext.ai' );
-		} elseif ( WTAI_ENV === 'staging' ) {
-			define( 'WTAI_API_HOST', 'writetextai-api-staging.azurewebsites.net' );
-		} else {
-			define( 'WTAI_API_HOST', 'writetextai-api-dev.azurewebsites.net' );
-		}
+		define( 'WTAI_API_HOST', 'api.writetext.ai' );
 	}
 
+	// Premium subscription link.
 	if ( ! defined( 'WTAI_PREMIUM_SUBSCRIPTION_LINK' ) ) {
-		if ( WTAI_ENV === 'production' ) {
-			define( 'WTAI_PREMIUM_SUBSCRIPTION_LINK', 'https://platform.writetext.ai/premium' );
-		} elseif ( WTAI_ENV === 'staging' ) {
-			define( 'WTAI_PREMIUM_SUBSCRIPTION_LINK', 'https://writetextai-staging.azurewebsites.net/premium' );
-		} else {
-			define( 'WTAI_PREMIUM_SUBSCRIPTION_LINK', 'https://writetextai-dev.azurewebsites.net/premium' );
-		}
+		define( 'WTAI_PREMIUM_SUBSCRIPTION_LINK', 'https://platform.writetext.ai/premium' );
 	}
 
+	// Auth host.
 	if ( ! defined( 'WTAI_AUTH_HOST' ) ) {
-		if ( WTAI_ENV === 'production' ) {
-			define( 'WTAI_AUTH_HOST', 'login.writetext.ai' );
-		} elseif ( WTAI_ENV === 'staging' ) {
-			define( 'WTAI_AUTH_HOST', 'writetextai-auth-staging.azurewebsites.net' );
-		} else {
-			define( 'WTAI_AUTH_HOST', 'writetextai-auth-dev.azurewebsites.net' );
-		}
+		define( 'WTAI_AUTH_HOST', 'login.writetext.ai' );
 	}
 
 	if ( ! defined( 'WTAI_GENERATE_TEXT_PLATFORM' ) ) {

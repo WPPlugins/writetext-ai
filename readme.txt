@@ -4,14 +4,14 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.7
-Stable tag: 2.0.2
+Stable tag: 2.0.3
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 WC requires at least: 7.0.0
 
 Copyright © 1902 Software
-WriteText.ai automates SEO-friendly product descriptions in WordPress with keyword optimization, and dynamic updates—no import-export needed.
+WriteText.ai automates SEO-friendly product descriptions, keyword optimization, and dynamic updates—no import-export needed.
 
 == Description ==
 
@@ -164,6 +164,13 @@ By integrating these AI-driven features, WriteText.ai helps in making your produ
 10. Select representative products to generate contextually relevant category text.
 
 == Changelog ==
+
+= 2.0.3 2025-03-25 =
+
+* Fix - Remove dependency to WordPress's heartbeat js to ensure that the product grid will still work even if heartbeat is purposely disabled.
+* Fix - Fix conflict with All in One SEO plugin filter for displaying seo fields when no source has been set yet.
+* Fix - Fix issue with Polylang not displaying correct writetext values in the field for other languages.
+* Update - WooCommerce marketplace compatibility.
 
 = 2.0.2 2025-03-13 =
 
@@ -401,6 +408,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 2.0.2 =
+= 2.0.3 =
 
 Please upgrade, to ensure all plugin features works as expected.

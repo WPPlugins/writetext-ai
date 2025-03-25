@@ -15583,7 +15583,8 @@ jQuery(document).ready(function ($) {
                     record_type: 'product',
                     wtai_nonce: wtai_nonce,
                     check_ko_in_progress: check_ko_in_progress,
-                    sync_dates: sync_dates
+                    sync_dates: sync_dates,
+                    language: WTAI_OBJ.currentLanguage
                 },
                 success: function (response) {
                     var api_values = response.api_values;

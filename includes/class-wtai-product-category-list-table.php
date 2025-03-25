@@ -923,7 +923,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 				$wtai_value_full = $item[ $column_name . '_full' ];
 				$wtai_value      = $item[ $column_name ];
 
-				$data .= ' data-text="' . htmlentities( $wtai_value_full ) . '"';
+				$data .= ' data-text="' . htmlentities( $wtai_value_full, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 
 				if ( $this->ends_with_dots( $wtai_value ) ) {
 					$add_tooltip_hover_class = true;
@@ -936,7 +936,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 				$wp_value_full = $item[ $column_name . '_full' ];
 				$wp_value      = $item[ $column_name ];
 
-				$data .= ' data-text="' . htmlentities( $wp_value_full ) . '"';
+				$data .= ' data-text="' . htmlentities( $wp_value_full, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 
 				if ( $this->ends_with_dots( $wp_value ) ) {
 					$add_tooltip_hover_class = true;

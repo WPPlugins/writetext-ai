@@ -200,6 +200,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				wp_enqueue_style( 'wtai-admin-installation', WTAI_DIR_URL . 'assets/css/admin-installation.css', array( 'wtai-toolstipster' ), $cache_buster_version );
 
 				wp_register_script( 'wtai-toolstipster', WTAI_DIR_URL . 'assets/js/tooltipster.bundle.min.js', array( 'jquery' ), 'v4.2.8' ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				wp_enqueue_script( 'wtai-toolstipster' );
 				wp_enqueue_script( 'wtai-admin-installation', WTAI_DIR_URL . 'assets/js/admin-installation.js', array( 'jquery', 'wtai-toolstipster' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
 				wp_localize_script(
 					'wtai-admin-installation',
@@ -225,7 +226,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				wp_deregister_script( 'autosave' );
 				wp_enqueue_editor();
 				wp_enqueue_script( 'jquery-ui-datepicker' );
+
 				wp_register_script( 'wtai-toolstipster', WTAI_DIR_URL . 'assets/js/tooltipster.bundle.min.js', array( 'jquery' ), 'v4.2.8' ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				wp_enqueue_script( 'wtai-toolstipster' );
 
 				wp_register_style( 'wtai-jquery-ui', WTAI_DIR_URL . 'assets/lib/jquery-ui.css', array(), 'v1.12.1' );
 				wp_enqueue_style( 'wtai-jquery-ui' );
@@ -324,7 +327,8 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				wp_enqueue_script( 'jquery-ui-droppable' );
 				wp_enqueue_script( 'jquery-ui-sortable' );
 
-				wp_enqueue_script( 'wtai-jquery-ui-touchpunch', WTAI_DIR_URL . 'assets/js/jquery.ui.touch-punch.min.js', array( 'jquery' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				// Handling touch events on jQuery UI for ipad and mobile devices.
+				wp_enqueue_script( 'jquery-touch-punch' );
 
 				// Common functions script.
 				wp_enqueue_script( 'wtai-admin-common-functions', WTAI_DIR_URL . 'assets/js/admin-common-functions.js', array( 'jquery' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
@@ -416,7 +420,22 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					)
 				);
 
-				wp_enqueue_script( 'wtai-admin-installed', WTAI_DIR_URL . 'assets/js/admin-installed.js', array( 'jquery', 'wtai-toolstipster', 'jquery-ui-datepicker', 'wtai-selectize', 'wp-tinymce', 'select2', 'wtai-admin-common-functions', 'wtai-admin-filter', 'wtai-admin-keywords', 'heartbeat' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				$current_language = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+				$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
+				$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
+
+				// Lets attempt to enqueue heartbeat.
+				if ( ! wp_script_is( 'heartbeat', 'registered' ) ) {
+					global $wp_version;
+
+					wp_register_script( 'heartbeat', includes_url( 'js/heartbeat.min.js' ), array( 'jquery' ), $wp_version, true );
+				}
+
+				if ( ! wp_script_is( 'heartbeat', 'enqueued' ) ) {
+					wp_enqueue_script( 'heartbeat' );
+				}
+
+				wp_enqueue_script( 'wtai-admin-installed', WTAI_DIR_URL . 'assets/js/admin-installed.js', array( 'jquery', 'wtai-toolstipster', 'jquery-ui-datepicker', 'wtai-selectize', 'wp-tinymce', 'select2', 'wtai-admin-common-functions', 'wtai-admin-filter', 'wtai-admin-keywords' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
 
 				wp_localize_script(
 					'wtai-admin-installed',
@@ -554,6 +573,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						'bulkKODisabledTooltip'            => __( 'These settings are linked to the checkbox above. Enable the checkbox to configure these options.', 'writetext-ai' ),
 						'premiumOnlyLabel'                 => __( 'Premium only', 'writetext-ai' ),
 						'pendingAnalysisLabel'             => __( 'Pending analysis', 'writetext-ai' ),
+						'currentLanguage'                  => $current_language,
 					)
 				);
 				wp_enqueue_script( 'wtai-admin-feedback', WTAI_DIR_URL . 'assets/js/admin-feedback.js', array( 'jquery' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
@@ -1681,16 +1701,16 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					if ( 'private' === $post->post_status ) {
 						$post->post_password = '';
 						$visibility          = 'private';
-						$visibility_trans    = __( 'Private' );
+						$visibility_trans    = __( 'Private', 'writetext-ai' );
 					} elseif ( ! empty( $post->post_password ) ) {
 						$visibility       = 'password';
-						$visibility_trans = __( 'Password protected' );
+						$visibility_trans = __( 'Password protected', 'writetext-ai' );
 					} elseif ( 'post' === $post->post_type && is_sticky( $post_id ) ) {
 						$visibility       = 'public';
-						$visibility_trans = __( 'Public, Sticky' );
+						$visibility_trans = __( 'Public, Sticky', 'writetext-ai' );
 					} else {
 						$visibility       = 'public';
-						$visibility_trans = __( 'Public' );
+						$visibility_trans = __( 'Public', 'writetext-ai' );
 					}
 					$result['post_visibility'] = esc_html( $visibility_trans );
 
@@ -1884,11 +1904,11 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						else :
 							$prod_attr_label = $product_attr_key;
 							if ( 'stock status' === strtolower( $product_attr_key ) ) {
-								$prod_attr_label = __( 'Stock status', 'woocommerce' );
+								$prod_attr_label = __( 'Stock status', 'writetext-ai' );
 							} elseif ( 'weight' === strtolower( $product_attr_key ) ) {
-								$prod_attr_label = __( 'Weight', 'woocommerce' );
+								$prod_attr_label = __( 'Weight', 'writetext-ai' );
 							} elseif ( 'price' === strtolower( $product_attr_key ) ) {
-								$prod_attr_label = __( 'Price', 'woocommerce' );
+								$prod_attr_label = __( 'Price', 'writetext-ai' );
 							}
 							?>
 							<li><input type="checkbox" class="wtai-attr-checkboxes" name="attribute[]" value="<?php echo esc_attr( wp_unslash( $key_input ) ); ?>" data-apiname="<?php echo esc_attr( $key_input ); ?>" <?php echo ( is_array( $attributes ) && in_array( $key_input, $attributes, true ) ) ? 'checked' : ''; ?>  /><label class="wtai-details"><strong><?php echo wp_kses_post( $prod_attr_label ); ?></strong><br /><span class="wtai-details"><?php echo wp_kses_post( $product_attr_value ); ?></span></label></li>
@@ -1899,23 +1919,23 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				$result['post_permalink'] = get_permalink( $product_id );
 
 				/* translators: %1$s: date  %2$s time */
-				$date_string = __( '%1$s at %2$s' );
+				$date_string = __( '%1$s at %2$s', 'writetext-ai' );
 				$date_format = get_option( 'date_format' );
 				$time_format = get_option( 'time_format' );
 				if ( 'future' === $post->post_status ) { // Scheduled for publishing at a future date.
 					/* translators: %s: datetime */
-					$stamp = __( 'Scheduled for: %s' );
+					$stamp = __( 'Scheduled for: %s', 'writetext-ai' );
 				} elseif ( 'publish' === $post->post_status || 'private' === $post->post_status ) { // Already published.
 					/* translators: %s: datetime */
-					$stamp = __( 'Published on: %s' );
+					$stamp = __( 'Published on: %s', 'writetext-ai' );
 				} elseif ( '0000-00-00 00:00:00' === $post->post_date_gmt ) { // Draft, 1 or more saves, no date specified.
-					$stamp = __( 'Publish <b>immediately</b>' );
+					$stamp = __( 'Publish <b>immediately</b>', 'writetext-ai' );
 				} elseif ( time() < strtotime( $post->post_date_gmt . ' +0000' ) ) { // Draft, 1 or more saves, future date specified.
 					/* translators: %s: datetime */
-					$stamp = __( 'Schedule for: %s' );
+					$stamp = __( 'Schedule for: %s', 'writetext-ai' );
 				} else { // Draft, 1 or more saves, date specified.
 					/* translators: %s: datetime */
-					$stamp = __( 'Publish on: %s' );
+					$stamp = __( 'Publish on: %s', 'writetext-ai' );
 				}
 
 				$date = sprintf(
@@ -1928,7 +1948,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 				$result['post_publish_date2'] = sprintf(
 					/* translators: %1$s: date, %2$s: time */
-					__( '%1$s at %2$s' ),
+					__( '%1$s at %2$s', 'writetext-ai' ),
 					get_the_date( get_option( 'date_format' ), $product_id ),
 					get_the_date( get_option( 'time_format' ), $product_id )
 				);
@@ -1937,26 +1957,26 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				$time                    = get_post_meta( $product_id, 'wtai_generate_date', true );
 				$result['generate_date'] = sprintf(
 					/* translators: %1$s: date, %2$s: time */
-					__( '%1$s at %2$s' ),
+					__( '%1$s at %2$s', 'writetext-ai' ),
 					date_i18n( get_option( 'date_format' ), $time ),
 					date_i18n( get_option( 'time_format' ), $time )
 				);
 				switch ( $post->post_status ) {
 					case 'private':
-						$result['post_status'] = __( 'Privately Published' );
+						$result['post_status'] = __( 'Privately Published', 'writetext-ai' );
 						break;
 					case 'publish':
-						$result['post_status'] = __( 'Published' );
+						$result['post_status'] = __( 'Published', 'writetext-ai' );
 						break;
 					case 'future':
-						$result['post_status'] = __( 'Scheduled' );
+						$result['post_status'] = __( 'Scheduled', 'writetext-ai' );
 						break;
 					case 'pending':
-						$result['post_status'] = __( 'Pending Review' );
+						$result['post_status'] = __( 'Pending Review', 'writetext-ai' );
 						break;
 					case 'draft':
 					case 'auto-draft':
-						$result['post_status'] = __( 'Draft' );
+						$result['post_status'] = __( 'Draft', 'writetext-ai' );
 						break;
 				}
 
@@ -2261,7 +2281,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 							if ( ! isset( $results[ $timekey ]['date'] ) ) {
 								$results[ $timekey ]['date'] = sprintf(
 									/* translators: %1$s: date, %2$s: time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $timezone_converted_timestamp ),
 									gmdate( get_option( 'time_format' ), $timezone_converted_timestamp )
 								);
@@ -2414,7 +2434,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 							if ( ! isset( $results[ $timekey ]['date'] ) ) {
 								$results[ $timekey ]['date'] = sprintf(
 									/* translators: %1$s: date, %2$s: time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $timezone_converted_timestamp ),
 									date_i18n( get_option( 'time_format' ), $timezone_converted_timestamp )
 								);
@@ -2990,7 +3010,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				<div class="wtai-single-wtai-loading-header-number"><span>{{startProductCount}} / {{endProductCount}}</span> <?php echo wp_kses_post( __( 'product/s', 'writetext-ai' ) ); ?></div>
 			</div>	
 			<div class="wtai-single-loading-actions-show-wrap ">
-				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-show" data-type="show"><?php echo wp_kses_post( __( 'See more' ) ); ?></a>
+				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-show" data-type="show"><?php echo wp_kses_post( __( 'See more', 'writetext-ai' ) ); ?></a>
 			</div>
 		</div>
 		<?php
@@ -3008,7 +3028,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				<div class="wtai-single-wtai-loading-header-number"><span>{{startProductCount}} / {{endProductCount}}</span> <?php echo wp_kses_post( __( 'product/s', 'writetext-ai' ) ); ?></div>
 			</div>	
 			<div class="wtai-single-loading-actions-show-wrap ">
-				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-show" data-type="show"><?php echo wp_kses_post( __( 'See more' ) ); ?></a>
+				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-show" data-type="show"><?php echo wp_kses_post( __( 'See more', 'writetext-ai' ) ); ?></a>
 			</div>
 		</div>
 		<?php
@@ -3018,10 +3038,10 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		?>
 		<div class="wtai-see-more-less-wrapper">
 			<div class="wtai-loading-actions-show-wrap <?php echo esc_attr( $show_more_class ); ?>" >
-				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-show" data-type="show" ><?php echo wp_kses_post( __( 'See more' ) ); ?></a>
+				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-show" data-type="show" ><?php echo wp_kses_post( __( 'See more', 'writetext-ai' ) ); ?></a>
 			</div>
 			<div class="wtai-loading-actions-hide-wrap <?php echo esc_attr( $show_less_class ); ?>" >
-				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-less" data-type="hide" ><?php echo wp_kses_post( __( 'See less' ) ); ?></a>
+				<a href="#" class="wtai-loading-actions-show-hide-cta wtai-less" data-type="hide" ><?php echo wp_kses_post( __( 'See less', 'writetext-ai' ) ); ?></a>
 			</div>
 		</div>
 		<?php
@@ -4583,7 +4603,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		add_screen_option(
 			'per_page',
 			array(
-				'label'   => __( 'Number of items per page:' ),
+				'label'   => __( 'Number of items per page:', 'writetext-ai' ),
 				'default' => $per_page,
 				'option'  => 'wtai_product_list_per_page',
 			)
@@ -5315,7 +5335,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 											$results[ $product_id ]['generate_date'] = sprintf(
 												/* translators: %1$s: date  %2$s time */
-												__( '%1$s at %2$s' ),
+												__( '%1$s at %2$s', 'writetext-ai' ),
 												date_i18n( get_option( 'date_format' ), $time ),
 												date_i18n( get_option( 'time_format' ), $time )
 											);
@@ -5343,7 +5363,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 										$results[ $product_id ]['generate_date'] = sprintf(
 											/* translators: %1$s: date  %2$s time */
-											__( '%1$s at %2$s' ),
+											__( '%1$s at %2$s', 'writetext-ai' ),
 											date_i18n( get_option( 'date_format' ), $time ),
 											date_i18n( get_option( 'time_format' ), $time )
 										);
@@ -5558,7 +5578,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 										$time                                 = get_post_meta( $product_id, 'wtai_transfer_date', true );
 										$results[ $product_id ]['wtai_transfer_date'] = sprintf(
 											/* translators: %1$s: date  %2$s time */
-											__( '%1$s at %2$s' ),
+											__( '%1$s at %2$s', 'writetext-ai' ),
 											date_i18n( get_option( 'date_format' ), $time ),
 											date_i18n( get_option( 'time_format' ), $time )
 										);
@@ -5785,7 +5805,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 								$time                                    = get_post_meta( $product_id, 'wtai_generate_date', true );
 								$results[ $product_id ]['generate_date'] = sprintf(
 									/* translators: %1$s: date  %2$s time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $time ),
 									date_i18n( get_option( 'time_format' ), $time )
 								);
@@ -5793,7 +5813,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 							$time = get_post_meta( $product_id, 'wtai_' . $meta_post_date . '_date', true );
 							$results[ $product_id ][ $meta_post_date . '_date' ] = sprintf(
 								/* translators: %1$s: date  %2$s time */
-								__( '%1$s at %2$s' ),
+								__( '%1$s at %2$s', 'writetext-ai' ),
 								date_i18n( get_option( 'date_format' ), $time ),
 								date_i18n( get_option( 'time_format' ), $time )
 							);
@@ -6224,7 +6244,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 								$transfer_data[ $product_id ]['wtai_transfer_date'] = sprintf(
 									/* translators: %1$s: date  %2$s time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $time ),
 									date_i18n( get_option( 'time_format' ), $time )
 								);
@@ -6648,13 +6668,18 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 			$check_ko_in_progress = intval( $check_ko_in_progress );
 
+			$locale_language = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+
+			$language = isset( $_POST['language'] ) ? sanitize_text_field( wp_unslash( $_POST['language'] ) ) : $locale_language; // phpcs:ignore WordPress.Security.NonceVerification
+
 			if ( 'product' === $record_type ) {
 				$meta_keys = apply_filters( 'wtai_fields', array() );
 				$meta_keys = array_keys( $meta_keys );
 
 				$fields = array(
-					'fields'       => $meta_keys,
-					'single_value' => 1,
+					'fields'         => $meta_keys,
+					'single_value'   => 1,
+					'force_language' => $language,
 				);
 
 				$api_record_per_page = 5;
@@ -6712,7 +6737,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 							$generated_date_formatted = sprintf(
 								/* translators: %1$s: date, %2$s: time */
-								__( '%1$s at %2$s' ),
+								__( '%1$s at %2$s', 'writetext-ai' ),
 								date_i18n( get_option( 'date_format' ), $api_date_timestamp ),
 								date_i18n( get_option( 'time_format' ), $api_date_timestamp )
 							);
@@ -6999,6 +7024,17 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	 * @return object Post object.
 	 */
 	public function handling_for_aioseo_get_post( $post ) {
+		if ( ! $post ) {
+			return $post;
+		}
+
+		$source = get_option( 'wtai_installation_source', '' );
+
+		// Return if the source is not set.
+		if ( '' === $source ) {
+			return $post;
+		}
+
 		$post_id = $post->post_id;
 
 		// Check if the post is a product.
@@ -7014,19 +7050,19 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			$page_description = get_post_meta( $post_id, $key_description, true );
 			$open_graph       = get_post_meta( $post_id, $key_open_graph, true );
 
-			if ( $page_title ) {
+			if ( $page_title && ! is_array( $page_title ) ) {
 				$post->title         = $page_title;
 				$post->og_title      = $page_title;
 				$post->twitter_title = $page_title;
 			}
 
-			if ( $page_description ) {
+			if ( $page_description && ! is_array( $page_description ) ) {
 				$post->description         = $page_description;
 				$post->og_description      = $page_description;
 				$post->twitter_description = $page_description;
 			}
 
-			if ( $open_graph ) {
+			if ( $open_graph && ! is_array( $open_graph ) ) {
 				$post->og_description      = $open_graph;
 				$post->twitter_description = $open_graph;
 			}

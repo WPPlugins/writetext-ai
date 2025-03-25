@@ -42,7 +42,7 @@ if ( 1 === intval( $is_active ) ) {
 }
 
 /* translators: %1$s: Date, %2$s: Time */
-$date_string = __( '%1$s at %2$s' );
+$date_string = __( '%1$s at %2$s', 'writetext-ai' );
 $date_format = get_option( 'date_format' );
 $time_format = get_option( 'time_format' );
 

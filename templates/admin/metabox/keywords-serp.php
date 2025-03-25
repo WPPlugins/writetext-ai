@@ -40,7 +40,7 @@ if ( 'ranked' === $keyword_type ) {
 							$serp_date_timestamp = strtotime( get_date_from_gmt( $serp_date, 'Y-m-d H:i:s' ) );
 							$serp_date_formatted = sprintf(
 								/* translators: %1$s: date, %2$s: time */
-								__( '%1$s at %2$s' ),
+								__( '%1$s at %2$s', 'writetext-ai' ),
 								date_i18n( get_option( 'date_format' ), $serp_date_timestamp ),
 								date_i18n( get_option( 'time_format' ), $serp_date_timestamp )
 							);

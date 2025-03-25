@@ -9,6 +9,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [2.0.3] - 2025-03-25
+
+### Fixed
+
+- Remove dependency to WordPress's heartbeat js to ensure that the product grid will still work even if heartbeat is purposely disabled.
+- Fix conflict with All in One SEO plugin filter for displaying seo fields when no source has been set yet.
+- Fix issue with Polylang not displaying correct writetext values in the field for other languages.
+
+### Changed
+
+- WooCommerce marketplace compatibility.
+
 ## [2.0.2] - 2025-03-13
 
 ### Fixed

@@ -1776,6 +1776,10 @@ class WTAI_API_Services extends WTAI_Init {
 		$language = apply_filters( 'wtai_language_code_by_product', $locale_lang, $product_ids );
 		$language = str_replace( '_', '-', $language );
 
+		if ( isset( $fields['force_language'] ) && $fields['force_language'] ) {
+			$language = $fields['force_language'];
+		}
+
 		$curl_params        = array();
 		$params['Type']     = 'Product';
 		$params['storeID']  = wtai_get_store_id();

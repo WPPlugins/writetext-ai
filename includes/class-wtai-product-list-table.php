@@ -769,61 +769,61 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 				switch ( $post->post_status ) {
 					case 'private':
-						$post_return['status'] = __( 'Privately Published' );
+						$post_return['status'] = __( 'Privately Published', 'writetext-ai' );
 						break;
 					case 'publish':
-						$post_return['status'] = __( 'Published' );
+						$post_return['status'] = __( 'Published', 'writetext-ai' );
 						break;
 					case 'future':
-						$post_return['status'] = __( 'Scheduled' );
+						$post_return['status'] = __( 'Scheduled', 'writetext-ai' );
 						break;
 					case 'pending':
-						$post_return['status'] = __( 'Pending' );
+						$post_return['status'] = __( 'Pending', 'writetext-ai' );
 						break;
 					case 'pending':
-						$post_return['status'] = __( 'Pending Review' );
+						$post_return['status'] = __( 'Pending Review', 'writetext-ai' );
 						break;
 					case 'draft':
 					case 'auto-draft':
-						$post_return['status'] = __( 'Draft' );
+						$post_return['status'] = __( 'Draft', 'writetext-ai' );
 						break;
 				}
 
 				if ( 'private' === $post->post_status ) {
 					$post->post_password = '';
 					$visibility          = 'private';
-					$visibility_trans    = __( 'Private' );
+					$visibility_trans    = __( 'Private', 'writetext-ai' );
 				} elseif ( ! empty( $post->post_password ) ) {
 					$visibility       = 'password';
-					$visibility_trans = __( 'Password protected' );
+					$visibility_trans = __( 'Password protected', 'writetext-ai' );
 				} elseif ( 'post' === $post->post_type && is_sticky( $post_id ) ) {
 					$visibility       = 'public';
-					$visibility_trans = __( 'Public, Sticky' );
+					$visibility_trans = __( 'Public, Sticky', 'writetext-ai' );
 				} else {
 					$visibility       = 'public';
-					$visibility_trans = __( 'Public' );
+					$visibility_trans = __( 'Public', 'writetext-ai' );
 				}
 
 				$post_return['post_visibility'] = esc_html( $visibility_trans );
 
 				/* translators: %1$s: date  %2$s time */
-				$date_string = __( '%1$s at %2$s' );
+				$date_string = __( '%1$s at %2$s', 'writetext-ai' );
 				$date_format = get_option( 'date_format' );
 				$time_format = get_option( 'time_format' );
 				if ( 'future' === $post->post_status ) { // Scheduled for publishing at a future date.
 					/* translators: %s: datetime */
-					$stamp = __( 'Scheduled for: %s' );
+					$stamp = __( 'Scheduled for: %s', 'writetext-ai' );
 				} elseif ( 'publish' === $post->post_status || 'private' === $post->post_status ) { // Already published.
 					/* translators: %s: datetime */
-					$stamp = __( 'Published on: %s' );
+					$stamp = __( 'Published on: %s', 'writetext-ai' );
 				} elseif ( '0000-00-00 00:00:00' === $post->post_date_gmt ) { // Draft, 1 or more saves, no date specified.
-					$stamp = __( 'Publish <b>immediately</b>' );
+					$stamp = __( 'Publish <b>immediately</b>', 'writetext-ai' );
 				} elseif ( time() < strtotime( $post->post_date_gmt . ' +0000' ) ) { // Draft, 1 or more saves, future date specified.
 					/* translators: %s: datetime */
-					$stamp = __( 'Schedule for: %s' );
+					$stamp = __( 'Schedule for: %s', 'writetext-ai' );
 				} else { // Draft, 1 or more saves, date specified.
 					/* translators: %s: datetime */
-					$stamp = __( 'Publish on: %s' );
+					$stamp = __( 'Publish on: %s', 'writetext-ai' );
 				}
 
 				$date = sprintf(
@@ -1092,7 +1092,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				if ( ! empty( $item_value ) ) {
 					$t_time = sprintf(
 						/* translators: %1$s: date  %2$s time */
-						__( '%1$s at %2$s' ),
+						__( '%1$s at %2$s', 'writetext-ai' ),
 						date_i18n( get_option( 'date_format' ), $item_value ),
 						date_i18n( get_option( 'time_format' ), $item_value )
 					);
@@ -1377,12 +1377,12 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$class_all = 'current';
 				break;
 		}
-		$all_text       = __( 'All' );
-		$publish_text   = __( 'Published' );
-		$scheduled_text = __( 'Scheduled' );
-		$draft_text     = __( 'Draft' );
-		$pending_text   = __( 'Pending' );
-		$private_text   = __( 'Private' );
+		$all_text       = __( 'All', 'writetext-ai' );
+		$publish_text   = __( 'Published', 'writetext-ai' );
+		$scheduled_text = __( 'Scheduled', 'writetext-ai' );
+		$draft_text     = __( 'Draft', 'writetext-ai' );
+		$pending_text   = __( 'Pending', 'writetext-ai' );
+		$private_text   = __( 'Private', 'writetext-ai' );
 
 		$status_links['all'] = "<a href='$page_url' class='$class_all'>$all_text ($count_all)</a>";
 
@@ -1431,7 +1431,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					<?php endif; ?>
 				<?php
 				$cat_args = array(
-					'show_option_all' => __( 'All categories' ),
+					'show_option_all' => __( 'All categories', 'writetext-ai' ),
 					'taxonomy'        => 'product_cat',
 					'hide_empty'      => 0,
 					'hierarchical'    => 1,
@@ -1456,7 +1456,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 					?>
 					<select name="wtai_stock_status" >
-						<option value=""><?php echo esc_html__( 'Filter by stock status', 'woocommerce' ); ?></option>
+						<option value=""><?php echo esc_html__( 'Filter by stock status', 'writetext-ai' ); ?></option>
 						<?php
 						foreach ( $stock_statuses as $status => $label ) {
 							?>
@@ -1694,12 +1694,12 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		global $mode;
 
 		if ( '0000-00-00 00:00:00' === $post->post_date ) {
-			$t_time    = __( 'Unpublished' );
+			$t_time    = __( 'Unpublished', 'writetext-ai' );
 			$time_diff = 0;
 		} else {
 			$t_time = sprintf(
 				/* translators: 1: Post date, 2: Post time. */
-				__( '%1$s at %2$s' ),
+				__( '%1$s at %2$s', 'writetext-ai' ),
 				/* translators: Post date format. See https://www.php.net/manual/datetime.format.php */
 				get_the_time( get_option( 'date_format' ), $post ),
 				/* translators: Post time format. See https://www.php.net/manual/datetime.format.php */
@@ -1711,15 +1711,15 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		}
 
 		if ( 'publish' === $post->post_status ) {
-			$status = __( 'Published' );
+			$status = __( 'Published', 'writetext-ai' );
 		} elseif ( 'future' === $post->post_status ) {
 			if ( $time_diff > 0 ) {
-				$status = '<strong class="error-message">' . __( 'Missed schedule' ) . '</strong>';
+				$status = '<strong class="error-message">' . __( 'Missed schedule', 'writetext-ai' ) . '</strong>';
 			} else {
-				$status = __( 'Scheduled' );
+				$status = __( 'Scheduled', 'writetext-ai' );
 			}
 		} else {
-			$status = __( 'Last Modified' );
+			$status = __( 'Last Modified', 'writetext-ai' );
 		}
 
 		/**
@@ -1936,7 +1936,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					case 'wtai_product_description':
 					case 'wtai_product_excerpt': // Added for undefined fixed on hover.
 					case 'wtai_open_graph':
-						$data .= ' data-text="' . htmlentities( $item[ $column_name . '_full' ] ) . '"';
+						$data .= ' data-text="' . htmlentities( $item[ $column_name . '_full' ], ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 						break;
 				}
 			}
@@ -1948,13 +1948,13 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				case 'product_description':
 					if ( ! empty( $post->post_password ) && 'product_description' === $column_name ) {
 						$product_content = $prod->get_description();
-						$data           .= ' data-text="' . htmlentities( $product_content ) . '"';
+						$data           .= ' data-text="' . htmlentities( $product_content, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 					}
 					// No break.
 				case 'product_excerpt': // No break.
 					if ( ! empty( $post->post_password ) && 'product_excerpt' === $column_name ) {
 						$product_excerpt = $prod->get_short_description();
-						$data           .= ' data-text="' . htmlentities( $product_excerpt ) . '"';
+						$data           .= ' data-text="' . htmlentities( $product_excerpt, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 					}
 					// No break.
 				case 'open_graph':

@@ -84,9 +84,9 @@ function wtai_get_product_attr( $product_id = null ) {
 		}
 	} else {
 		$product_attr = array(
-			'Price'        => __( 'Price', 'woocommerce' ),
-			'Stock Status' => __( 'Stock status', 'woocommerce' ),
-			'Weight'       => __( 'Weight', 'woocommerce' ),
+			'Price'        => __( 'Price', 'writetext-ai' ),
+			'Stock Status' => __( 'Stock status', 'writetext-ai' ),
+			'Weight'       => __( 'Weight', 'writetext-ai' ),
 			'attributes'   => array(),
 		);
 
@@ -953,59 +953,59 @@ function wtai_get_product_data_values( $post_id ) {
 
 	switch ( $post->post_status ) {
 		case 'private':
-			$post_return['status'] = __( 'Privately Published' );
+			$post_return['status'] = __( 'Privately Published', 'writetext-ai' );
 			break;
 		case 'publish':
-			$post_return['status'] = __( 'Published' );
+			$post_return['status'] = __( 'Published', 'writetext-ai' );
 			break;
 		case 'future':
-			$post_return['status'] = __( 'Scheduled' );
+			$post_return['status'] = __( 'Scheduled', 'writetext-ai' );
 			break;
 		case 'pending':
-			$post_return['status'] = __( 'Pending Review' );
+			$post_return['status'] = __( 'Pending Review', 'writetext-ai' );
 			break;
 		case 'draft':
 		case 'auto-draft':
-			$post_return['status'] = __( 'Draft' );
+			$post_return['status'] = __( 'Draft', 'writetext-ai' );
 			break;
 	}
 
 	if ( 'private' === $post->post_status ) {
 		$post->post_password = '';
 		$visibility          = 'private';
-		$visibility_trans    = __( 'Private' );
+		$visibility_trans    = __( 'Private', 'writetext-ai' );
 	} elseif ( ! empty( $post->post_password ) ) {
 		$visibility       = 'password';
-		$visibility_trans = __( 'Password protected' );
+		$visibility_trans = __( 'Password protected', 'writetext-ai' );
 	} elseif ( 'post' === $post->post_type && is_sticky( $post_id ) ) {
 		$visibility       = 'public';
-		$visibility_trans = __( 'Public, Sticky' );
+		$visibility_trans = __( 'Public, Sticky', 'writetext-ai' );
 	} else {
 		$visibility       = 'public';
-		$visibility_trans = __( 'Public' );
+		$visibility_trans = __( 'Public', 'writetext-ai' );
 	}
 
 	$post_return['post_visibility'] = esc_html( $visibility_trans );
 
 	/* translators: Publish box date string. 1: Date, 2: Time. See https://www.php.net/manual/datetime.format.php */
-	$date_string = __( '%1$s at %2$s' );
+	$date_string = __( '%1$s at %2$s', 'writetext-ai' );
 
 	$date_format = get_option( 'date_format' );
 	$time_format = get_option( 'time_format' );
 	if ( 'future' === $post->post_status ) { // Scheduled for publishing at a future date.
 		/* translators: Post date information. %s: Date on which the post is currently scheduled to be published. */
-		$stamp = __( 'Scheduled for: %s' );
+		$stamp = __( 'Scheduled for: %s', 'writetext-ai' );
 	} elseif ( 'publish' === $post->post_status || 'private' === $post->post_status ) { // Already published.
 		/* translators: Post date information. %s: Date on which the post was published. */
-		$stamp = __( 'Published on: %s' );
+		$stamp = __( 'Published on: %s', 'writetext-ai' );
 	} elseif ( '0000-00-00 00:00:00' === $post->post_date_gmt ) { // Draft, 1 or more saves, no date specified.
-		$stamp = __( 'Publish <b>immediately</b>' );
+		$stamp = __( 'Publish <b>immediately</b>', 'writetext-ai' );
 	} elseif ( time() < strtotime( $post->post_date_gmt . ' +0000' ) ) { // Draft, 1 or more saves, future date specified.
 		/* translators: Post date information. %s: Date on which the post is to be published. */
-		$stamp = __( 'Schedule for: %s' );
+		$stamp = __( 'Schedule for: %s', 'writetext-ai' );
 	} else { // Draft, 1 or more saves, date specified.
 		/* translators: Post date information. %s: Date on which the post is to be published. */
-		$stamp = __( 'Publish on: %s' );
+		$stamp = __( 'Publish on: %s', 'writetext-ai' );
 	}
 
 	$date = sprintf(
@@ -1185,7 +1185,7 @@ function wtai_display_empty_description_tab( $tabs ) {
 		$fields = wtai_preview_changes();
 
 		$tabs['description'] = array(
-			'title'    => __( 'Description', 'woocommerce' ),
+			'title'    => __( 'Description', 'writetext-ai' ),
 			'priority' => 10,
 			'callback' => 'wtai_preview_product_description_tab',
 		);
@@ -3867,20 +3867,20 @@ function wtai_get_product_wp_status( $post_id = 0 ) {
 	$status_display = '';
 	switch ( $product_status ) {
 		case 'private':
-			$status_display = __( 'Privately Published' );
+			$status_display = __( 'Privately Published', 'writetext-ai' );
 			break;
 		case 'publish':
-			$status_display = __( 'Published' );
+			$status_display = __( 'Published', 'writetext-ai' );
 			break;
 		case 'future':
-			$status_display = __( 'Scheduled' );
+			$status_display = __( 'Scheduled', 'writetext-ai' );
 			break;
 		case 'pending':
-			$status_display = __( 'Pending Review' );
+			$status_display = __( 'Pending Review', 'writetext-ai' );
 			break;
 		case 'draft':
 		case 'auto-draft':
-			$status_display = __( 'Draft' );
+			$status_display = __( 'Draft', 'writetext-ai' );
 			break;
 	}
 
@@ -3905,7 +3905,7 @@ function wtai_clean_up_html_string( $html = '', $strip_shortcodes = false ) {
 		$html = preg_replace( '#\[[^\]]+\]#', '', $html );
 	}
 
-	$html = str_replace( '<!--more-->', '<p><a href="#"><span>(' . __( 'more...' ) . ')</span></a></p>', $html );
+	$html = str_replace( '<!--more-->', '<p><a href="#"><span>(' . __( 'more...', 'writetext-ai' ) . ')</span></a></p>', $html );
 
 	$allowed_tags = array(
 		'ul'         => array(),
@@ -4620,7 +4620,7 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 		$created_date_timestamp = strtotime( get_date_from_gmt( $created_date, 'Y-m-d H:i:s' ) );
 		$created_date_formatted = sprintf(
 		/* translators: %1$s: date, %2$s: time */
-			__( '%1$s at %2$s' ),
+			__( '%1$s at %2$s', 'writetext-ai' ),
 			date_i18n( get_option( 'date_format' ), $created_date_timestamp ),
 			date_i18n( get_option( 'time_format' ), $created_date_timestamp )
 		);
@@ -6163,20 +6163,20 @@ function wtai_get_post_status_label( $post_status = '' ) {
 	$post_status_label = '';
 	switch ( $post_status ) {
 		case 'private':
-			$post_status_label = __( 'Privately Published' );
+			$post_status_label = __( 'Privately Published', 'writetext-ai' );
 			break;
 		case 'publish':
-			$post_status_label = __( 'Published' );
+			$post_status_label = __( 'Published', 'writetext-ai' );
 			break;
 		case 'future':
-			$post_status_label = __( 'Scheduled' );
+			$post_status_label = __( 'Scheduled', 'writetext-ai' );
 			break;
 		case 'pending':
-			$post_status_label = __( 'Pending Review' );
+			$post_status_label = __( 'Pending Review', 'writetext-ai' );
 			break;
 		case 'draft':
 		case 'auto-draft':
-			$post_status_label = __( 'Draft' );
+			$post_status_label = __( 'Draft', 'writetext-ai' );
 			break;
 		default:
 			$post_status_label = $post_status;
@@ -7117,7 +7117,7 @@ function wtai_get_keyword_optimization_details( $record_id = 0, $record_type = '
 	$keyword_analysis_date_modified = $api_results['date'];
 
 	/* translators: %1$s: date, %2$s: time */
-	$date_string = __( '%1$s at %2$s' );
+	$date_string = __( '%1$s at %2$s', 'writetext-ai' );
 	$date_format = get_option( 'date_format' );
 	$time_format = get_option( 'time_format' );
 
@@ -8060,12 +8060,12 @@ function wtai_get_grid_last_modified_date( $record_id = 0 ) {
 	}
 
 	if ( '0000-00-00 00:00:00' === $post->post_date ) {
-		$t_time    = __( 'Unpublished' );
+		$t_time    = __( 'Unpublished', 'writetext-ai' );
 		$time_diff = 0;
 	} else {
 		$t_time = sprintf(
 			/* translators: 1: Post date, 2: Post time. */
-			__( '%1$s at %2$s' ),
+			__( '%1$s at %2$s', 'writetext-ai' ),
 			/* translators: Post date format. See https://www.php.net/manual/datetime.format.php */
 			get_the_time( get_option( 'date_format' ), $post ),
 			/* translators: Post time format. See https://www.php.net/manual/datetime.format.php */
@@ -8077,15 +8077,15 @@ function wtai_get_grid_last_modified_date( $record_id = 0 ) {
 	}
 
 	if ( 'publish' === $post->post_status ) {
-		$status = __( 'Published' );
+		$status = __( 'Published', 'writetext-ai' );
 	} elseif ( 'future' === $post->post_status ) {
 		if ( $time_diff > 0 ) {
-			$status = '<strong class="error-message">' . __( 'Missed schedule' ) . '</strong>';
+			$status = '<strong class="error-message">' . __( 'Missed schedule', 'writetext-ai' ) . '</strong>';
 		} else {
-			$status = __( 'Scheduled' );
+			$status = __( 'Scheduled', 'writetext-ai' );
 		}
 	} else {
-		$status = __( 'Last Modified' );
+		$status = __( 'Last Modified', 'writetext-ai' );
 	}
 
 	/**

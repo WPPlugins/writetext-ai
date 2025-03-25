@@ -2560,7 +2560,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 							$timezone = wtai_get_wordpress_timezone_offset();
 
 							/* translators: %1$s date %2$s time */
-							$date_string = __( '%1$s at %2$s' );
+							$date_string = __( '%1$s at %2$s', 'writetext-ai' );
 							$date_format = get_option( 'date_format' );
 							$time_format = get_option( 'time_format' );
 
