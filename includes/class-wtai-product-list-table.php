@@ -667,7 +667,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		if ( isset( $_GET['wtai_bulk_product_ids'] ) ) {
 			// Sanitize and explode the parameter to get an array of product IDs.
 			$bulk_product_ids = explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_bulk_product_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-			$bulk_product_ids = array_filter( $bulk_product_ids );
+			$bulk_product_ids = wtai_filter_empty_values( $bulk_product_ids );
 
 			// Check if 'post__in' is already set in $args.
 			if ( $bulk_product_ids && is_array( $args['post__in'] ) ) {

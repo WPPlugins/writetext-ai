@@ -567,10 +567,12 @@ class WTAI_Init {
 
 			if ( $product_attr ) {
 				foreach ( $product_attr as $attribute_id => $attr ) {
-					$name = $attr->get_name();
-					$id   = sanitize_title( $name );
-					if ( ! str_contains( $name, 'pa_' ) ) {
-						$custom_pa[ $product_id ][ $id ] = $name;
+					if ( is_object( $attr ) && method_exists( $attr, 'get_name' ) ) {
+						$name = $attr->get_name();
+						$id   = sanitize_title( $name );
+						if ( ! str_contains( $name, 'pa_' ) ) {
+							$custom_pa[ $product_id ][ $id ] = $name;
+						}
 					}
 				}
 			}
@@ -721,7 +723,8 @@ class WTAI_Init {
 				continue;
 			}
 
-			$lists          = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), $force_check_type );
+			$lists = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), $force_check_type );
+
 			$product_values = apply_filters( 'wtai_global_settings', 'wtai_installation_' . strtolower( $type ) );
 			if ( $form && 'tones' === $type ) {
 				if ( '' !== $custom_tones_cb && '' !== $custom_tones_text ) {
@@ -743,6 +746,8 @@ class WTAI_Init {
 
 					unset( $lists[ ucfirst( $type ) . '_defaults' ] );
 				}
+			} elseif ( isset( $lists[ ucfirst( $type ) . '_defaults' ] ) ) {
+					unset( $lists[ ucfirst( $type ) . '_defaults' ] );
 			}
 
 			if ( $form && 'styles' === $type ) {
@@ -974,7 +979,12 @@ class WTAI_Init {
 			if ( ! empty( $fields ) && ! in_array( $type, $fields, true ) ) {
 				continue;
 			}
-			$lists          = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), '' );
+			$lists = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), '' );
+
+			if ( isset( $lists[ ucfirst( $type ) . '_defaults' ] ) ) {
+				unset( $lists[ ucfirst( $type ) . '_defaults' ] );
+			}
+
 			$product_values = apply_filters( 'wtai_global_settings', 'wtai_installation_' . strtolower( $type ) );
 			$html          .= '<div class="wtai-product-wrap wtai-product-all-trigger wtai-product-' . $type . '-wrap">';
 
@@ -1071,7 +1081,12 @@ class WTAI_Init {
 			if ( ! empty( $fields ) && ! in_array( $type, $fields, true ) ) {
 				continue;
 			}
-			$lists          = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), '' );
+			$lists = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), '' );
+
+			if ( isset( $lists[ ucfirst( $type ) . '_defaults' ] ) ) {
+				unset( $lists[ ucfirst( $type ) . '_defaults' ] );
+			}
+
 			$product_values = apply_filters( 'wtai_global_settings', 'wtai_installation_' . strtolower( $type ) );
 			$html          .= '<div class="wtai-product-wrap wtai-product-' . $type . '-wrap">';
 
@@ -1163,7 +1178,12 @@ class WTAI_Init {
 			if ( ! empty( $fields ) && ! in_array( $type, $fields, true ) ) {
 				continue;
 			}
-			$lists          = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), '' );
+			$lists = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), '' );
+
+			if ( isset( $lists[ ucfirst( $type ) . '_defaults' ] ) ) {
+				unset( $lists[ ucfirst( $type ) . '_defaults' ] );
+			}
+
 			$product_values = apply_filters( 'wtai_global_settings', 'wtai_installation_' . strtolower( $type ) );
 			if ( 'form_audience' === $form ) {
 				$trigger_class = 'product_not_all_trigger';

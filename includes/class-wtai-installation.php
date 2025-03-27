@@ -279,10 +279,10 @@ class WTAI_Installation extends WTAI_Init {
 
 			echo wp_json_encode(
 				array(
-					'step'    => $step,
-					'status'  => $status,
-					'message' => $message,
-					'source'  => $source,
+					'step'    => intval( $step ),
+					'status'  => intval( $status ),
+					'message' => esc_html( $message ),
+					'source'  => esc_html( $source ),
 				)
 			);
 			exit;
@@ -371,9 +371,20 @@ class WTAI_Installation extends WTAI_Init {
 				)
 			);
 
-			$skin     = new WP_Ajax_Upgrader_Skin( array( 'api' => $api ) );
-			$upgrader = new Plugin_Upgrader( $skin );
-			$install  = $upgrader->install( $api->download_link, array( 'clear_update_cache' => true ) );
+			// Add checking if download link is valid.
+			$download_link = esc_url_raw( $api->download_link );
+
+			if ( current_user_can( 'install_plugins' ) && filter_var( $download_link, FILTER_VALIDATE_URL ) ) {
+				$skin     = new WP_Ajax_Upgrader_Skin( array( 'api' => $api ) );
+				$upgrader = new Plugin_Upgrader( $skin ); // nosemgrep: audit.php.wp.security.arbitrary-plugin-install // Secuity woo check.
+				$install  = $upgrader->install( $download_link, array( 'clear_update_cache' => true ) );
+
+				if ( is_wp_error( $install ) ) {
+					$return = false;
+				}
+			} else {
+				$install = false;
+			}
 
 			if ( true !== $install ) {
 				$return = false;

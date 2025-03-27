@@ -542,7 +542,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 				if ( ! empty( $item_value ) ) {
 					$t_time = sprintf(
 						/* translators: %1$s: date  %2$s time */
-						__( '%1$s at %2$s' ),
+						__( '%1$s at %2$s', 'writetext-ai' ),
 						date_i18n( get_option( 'date_format' ), $item_value ),
 						date_i18n( get_option( 'time_format' ), $item_value )
 					);

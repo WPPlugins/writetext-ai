@@ -8166,3 +8166,18 @@ function wtai_sync_meta_to_all_in_one_seo_pack( $product_id = 0 ) {
 	$product_post->save();
 	$product_post->reset();
 }
+
+/**
+ * Filter empty values from an array.
+ *
+ * @param array $filtered_array Filtered array.
+ */
+function wtai_filter_empty_values( $filtered_array ) {
+	return array_filter(
+		$filtered_array,
+		function ( $array_value ) {
+			return ! empty( $array_value );
+		}
+	);
+}
+

@@ -4,7 +4,7 @@ Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
 Tested up to: 6.7
-Stable tag: 2.0.3
+Stable tag: 2.0.4
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -164,6 +164,10 @@ By integrating these AI-driven features, WriteText.ai helps in making your produ
 10. Select representative products to generate contextually relevant category text.
 
 == Changelog ==
+
+= 2.0.4 2025-03-27 =
+
+* Update - WooCommerce marketplace compatibility.
 
 = 2.0.3 2025-03-25 =
 
@@ -408,6 +412,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 2.0.3 =
+= 2.0.4 =
 
 Please upgrade, to ensure all plugin features works as expected.

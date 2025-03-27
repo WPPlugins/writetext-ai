@@ -1370,7 +1370,7 @@ class WTAI_Product_Category extends WTAI_Init {
 				$category_id    = isset( $_POST['category_id'] ) ? sanitize_text_field( wp_unslash( $_POST['category_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 
 				if ( $selected_types && is_array( $selected_types ) ) {
-					$selected_types = array_filter( $selected_types );
+					$selected_types = wtai_filter_empty_values( $selected_types );
 				}
 
 				wtai_delete_user_meta( $current_user_id, 'wtai_preselected_category_types' );
@@ -1495,7 +1495,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						$error_alt_images = array_unique( $error_alt_images );
 					}
 
-					$alt_image_error_ids = is_array( $alt_image_error_ids ) ? array_filter( $alt_image_error_ids ) : array();
+					$alt_image_error_ids = is_array( $alt_image_error_ids ) ? wtai_filter_empty_values( $alt_image_error_ids ) : array();
 
 					if ( $error_images || $alt_image_error_ids ) {
 						ob_start();
@@ -1689,7 +1689,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						// phpcs:ignore WordPress.Security.NonceVerification
 						if ( isset( $_POST['tones'] ) ) {
 							$values['tones'] = ( false !== strpos( sanitize_text_field( wp_unslash( $_POST['tones'] ) ), ',' ) ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['tones'] ) ) ) : array( sanitize_text_field( wp_unslash( $_POST['tones'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-							$values['tones'] = array_filter( $values['tones'] );
+							$values['tones'] = wtai_filter_empty_values( $values['tones'] );
 						} else {
 							$values['tones'] = apply_filters( 'wtai_global_settings', 'wtai_installation_tones' );
 						}
@@ -1805,7 +1805,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						// phpcs:ignore WordPress.Security.NonceVerification
 						if ( isset( $_POST['altimageserror'] ) ) {
 							$error_alt_images = ( false !== strpos( sanitize_text_field( wp_unslash( $_POST['altimageserror'] ) ), ',' ) ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['altimageserror'] ) ) ) : array( sanitize_text_field( wp_unslash( $_POST['altimageserror'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-							$error_alt_images = array_filter( $error_alt_images );
+							$error_alt_images = wtai_filter_empty_values( $error_alt_images );
 
 							if ( $error_alt_images ) {
 								$error_alt_images = array_unique( $error_alt_images );
@@ -1868,7 +1868,7 @@ class WTAI_Product_Category extends WTAI_Init {
 							if ( isset( $_POST['ko_intents'] ) ) {
 								$ko_data_intents = isset( $_POST['ko_intents'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['ko_intents'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 
-								$ko_data_intents = array_filter( $ko_data_intents );
+								$ko_data_intents = wtai_filter_empty_values( $ko_data_intents );
 								if ( ! $ko_data_intents ) {
 									$ko_data_intents = WTAI_DEFAULT_SEARCH_INTENT;
 								}

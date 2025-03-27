@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 2.0.3
+ * Version: 2.0.4
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -51,7 +51,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '2.0.3' );
+		define( 'WTAI_VERSION', '2.0.4' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -437,6 +437,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
 				GROUP BY user_id',
 				$wpdb->usermeta,
 				'wtai_comparison_cb%',
@@ -471,6 +472,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 				'wtai_category_list_per_page%',
 				'wtai_product_list_per_page%',
 				'wtai_product_bulk_generate_user_preference%',
+				'wtai_keyword_search_intents%',
 			)
 		); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared.
 
@@ -506,6 +508,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 			wtai_update_user_meta( $user->user_id, 'wtai_category_list_per_page', '' );
 			wtai_update_user_meta( $user->user_id, 'wtai_product_list_per_page', '' );
 			wtai_update_user_meta( $user->user_id, 'wtai_product_bulk_generate_user_preference', '' );
+			wtai_update_user_meta( $user->user_id, 'wtai_keyword_search_intents', '' );
 
 			// Reset popup blocker dismiss option.
 			if ( 'deactivate' === $reset_type ) {
@@ -1190,9 +1193,23 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	function wtai_get_active_seo_data() {
 		$seo = get_option( 'wtai_installation_source', '' );
 
+		if ( '' === $seo ) {
+			return array(
+				'source'  => '',
+				'version' => '',
+			);
+		}
+
 		$plugin_lists    = wtai_get_list_of_seoplugin();
-		$seo_plugin_data = $plugin_lists[ $seo ];
-		$plugin_uri      = $seo_plugin_data['plugin_uri'];
+		$seo_plugin_data = isset( $plugin_lists[ $seo ] ) ? $plugin_lists[ $seo ] : '';
+		$plugin_uri      = isset( $seo_plugin_data['plugin_uri'] ) ? $seo_plugin_data['plugin_uri'] : '';
+
+		if ( '' === $plugin_uri ) {
+			return array(
+				'source'  => '',
+				'version' => '',
+			);
+		}
 
 		if ( ! function_exists( 'get_plugin_data' ) ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';

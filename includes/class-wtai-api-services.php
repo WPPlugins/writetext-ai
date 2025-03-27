@@ -573,7 +573,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 								$generated_texts[ $product_id ]['generate_date'] = sprintf(
 									/* translators: %1$s: date  %2$s time */
-									__( '%1$s at %2$s' ),
+									__( '%1$s at %2$s', 'writetext-ai' ),
 									date_i18n( get_option( 'date_format' ), $time ),
 									date_i18n( get_option( 'time_format' ), $time )
 								);
@@ -983,6 +983,7 @@ class WTAI_API_Services extends WTAI_Init {
 		global $global_style_and_tones;
 
 		$token = $this->get_web_token();
+
 		if ( ! $token ) {
 			return ( $global_style_and_tones && isset( $global_style_and_tones[ $api_type ] ) ) ? $global_style_and_tones[ $api_type ] : array();
 		}
@@ -1071,6 +1072,8 @@ class WTAI_API_Services extends WTAI_Init {
 
 					$content = $this->get_data_via_api( array(), $settings, $headers, 'GET' );
 
+					$is_doing_installation = defined( 'WTAI_DOING_INSTALLATION' ) && WTAI_DOING_INSTALLATION;
+
 					if ( 200 === intval( $content['http_header'] ) ) {
 						$content['result']   = json_decode( $content['result'], true );
 						$api_content_results = $content['result'];
@@ -1110,7 +1113,9 @@ class WTAI_API_Services extends WTAI_Init {
 					}
 
 					if ( isset( $content['headers']['etag'][0] ) ) {
-						unset( $results[ $api_type . '_defaults' ] ); // Unset the temp default values.
+						if ( ! $is_doing_installation ) {
+							unset( $results[ $api_type . '_defaults' ] ); // Unset the temp default values.
+						}
 
 						$content['headers']['etag'][0] = str_replace( '"', '', $content['headers']['etag'][0] );
 						update_option( 'wtai_filters_' . $get_tsa_type . '_value', $results );
@@ -2339,6 +2344,7 @@ class WTAI_API_Services extends WTAI_Init {
 				'Cache-Control' => 'no-cache',
 				'Authorization' => 'Bearer ' . $wtai_connect_token,
 			);
+
 			if ( $settings ) {
 				$content = $this->get_data_via_api( array(), $settings, $headers, 'GET' );
 

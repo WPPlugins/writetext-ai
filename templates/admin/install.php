@@ -234,8 +234,8 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 					</div>
 					<?php
 					$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
-					$min_output_words   = $global_rule_fields['minOutputWords'];
-					$max_output_words   = $global_rule_fields['maxOutputWords'];
+					$min_output_words   = isset( $global_rule_fields['minOutputWords'] ) ? $global_rule_fields['minOutputWords'] : 0;
+					$max_output_words   = isset( $global_rule_fields['maxOutputWords'] ) ? $global_rule_fields['maxOutputWords'] : 0;
 					?>
 					<div class="wtai-product-length-main-wrap" >
 						<label for="wtai-select-text-tone" class="wtai-global-setting-section-headline"><?php echo wp_kses_post( __( 'Set default description length', 'writetext-ai' ) ); ?></label>
@@ -249,7 +249,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 								<span>
 									<span><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
 									<span class="wtai-input-group">
-										<input type="number" id="wtai-installation-product-description-min" name="wtai_installation_product_description_min" class="wtai-specs-input wtai-min-text" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_description_min'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_description_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>"/>
+										<input type="number" id="wtai-installation-product-description-min" name="wtai_installation_product_description_min" class="wtai-specs-input wtai-min-text" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_description_min'] ) ); ?>" min="<?php echo esc_attr( $min_output_words ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_description_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>"/>
 										<span class="wtai-plus-minus-wrapper">
 											<span class="dashicons dashicons-plus wtai-txt-plus"></span>
 											<span class="dashicons dashicons-minus wtai-txt-minus"></span>
@@ -259,7 +259,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 								<span>
 									<span class="wtai-text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
 									<span class="wtai-input-group">
-										<input type="number" class="wtai-specs-input wtai-max-text" id="wtai-installation-product-description-max" name="wtai_installation_product_description_max"   value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_description_max'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_description_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>">
+										<input type="number" class="wtai-specs-input wtai-max-text" id="wtai-installation-product-description-max" name="wtai_installation_product_description_max"   value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_description_max'] ) ); ?>" min="<?php echo esc_attr( $min_output_words ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_description_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>">
 										<span class="wtai-plus-minus-wrapper">
 											<span class="dashicons dashicons-plus wtai-txt-plus"></span>
 											<span class="dashicons dashicons-minus wtai-txt-minus"></span>
@@ -277,7 +277,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 								<span>
 									<span><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
 									<span class="wtai-input-group">
-										<input type="number"  id="wtai-installation-product-excerpt-min" class="wtai-specs-input wtai-min-text" name="wtai_installation_product_excerpt_min" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_excerpt_min'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>" data-original-value="<?php echo esc_attr( $field_text_fields['product_excerpt_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
+										<input type="number"  id="wtai-installation-product-excerpt-min" class="wtai-specs-input wtai-min-text" name="wtai_installation_product_excerpt_min" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_excerpt_min'] ) ); ?>" min="<?php echo esc_attr( $min_output_words ); ?>" data-original-value="<?php echo esc_attr( $field_text_fields['product_excerpt_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
 										<span class="wtai-plus-minus-wrapper">
 											<span class="dashicons dashicons-plus wtai-txt-plus"></span>
 											<span class="dashicons dashicons-minus wtai-txt-minus"></span>
@@ -287,7 +287,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 								<span>
 									<span class="wtai-text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
 									<span class="wtai-input-group">
-										<input type="number" class="wtai-specs-input wtai-max-text" id="wtai-installation-product-excerpt-max" name="wtai_installation_product_excerpt_max" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_excerpt_max'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_excerpt_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
+										<input type="number" class="wtai-specs-input wtai-max-text" id="wtai-installation-product-excerpt-max" name="wtai_installation_product_excerpt_max" value="<?php echo esc_attr( wp_unslash( $field_text_fields['product_excerpt_max'] ) ); ?>" min="<?php echo esc_attr( $min_output_words ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['product_excerpt_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
 										<span class="wtai-plus-minus-wrapper">
 											<span class="dashicons dashicons-plus wtai-txt-plus"></span>
 											<span class="dashicons dashicons-minus wtai-txt-minus"></span>
@@ -305,7 +305,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 								<span>
 									<span><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
 									<span class="wtai-input-group">
-										<input type="number"  id="wtai-installation-category-description-min" class="wtai-specs-input wtai-min-text" name="wtai_installation_category_description_min" value="<?php echo esc_attr( wp_unslash( $field_text_fields['category_description_min'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>" data-original-value="<?php echo esc_attr( $field_text_fields['category_description_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
+										<input type="number"  id="wtai-installation-category-description-min" class="wtai-specs-input wtai-min-text" name="wtai_installation_category_description_min" value="<?php echo esc_attr( wp_unslash( $field_text_fields['category_description_min'] ) ); ?>" min="<?php echo esc_attr( $min_output_words ); ?>" data-original-value="<?php echo esc_attr( $field_text_fields['category_description_min'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
 										<span class="wtai-plus-minus-wrapper">
 											<span class="dashicons dashicons-plus wtai-txt-plus"></span>
 											<span class="dashicons dashicons-minus wtai-txt-minus"></span>
@@ -315,7 +315,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 								<span>
 									<span class="wtai-text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
 									<span class="wtai-input-group">
-										<input type="number" class="wtai-specs-input wtai-max-text" id="wtai-installation-category-description-max" name="wtai_installation_category_description_max" value="<?php echo esc_attr( wp_unslash( $field_text_fields['category_description_max'] ) ); ?>" min="<?php echo esc_attr( $global_rule_fields['minOutputWords'] ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['category_description_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
+										<input type="number" class="wtai-specs-input wtai-max-text" id="wtai-installation-category-description-max" name="wtai_installation_category_description_max" value="<?php echo esc_attr( wp_unslash( $field_text_fields['category_description_max'] ) ); ?>" min="<?php echo esc_attr( $min_output_words ); ?>"  data-original-value="<?php echo esc_attr( $field_text_fields['category_description_max'] ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
 										<span class="wtai-plus-minus-wrapper">
 											<span class="dashicons dashicons-plus wtai-txt-plus"></span>
 											<span class="dashicons dashicons-minus wtai-txt-minus"></span>
