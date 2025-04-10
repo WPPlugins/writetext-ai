@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [2.0.5] - 2025-04-10
+
+### Changed
+
+- Declare WooCommerce HPOS compatibility.
+
 ## [2.0.4] - 2025-03-27
 
 ### Changed

@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 2.0.4
+ * Version: 2.0.5
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -51,7 +51,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '2.0.4' );
+		define( 'WTAI_VERSION', '2.0.5' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -1258,6 +1258,17 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 		return $multilingual_plugin_data;
 	}
+
+	// Add compatibility with HPOS.
+	// Note: WriteText AI does not use custom order tables.
+	add_action(
+		'before_woocommerce_init',
+		function () {
+			if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+				\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+			}
+		}
+	);
 
 	include_once WTAI_ABSPATH . 'includes/class-wtai-init.php';
 }

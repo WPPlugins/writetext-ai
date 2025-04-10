@@ -1,7 +1,7 @@
 /* jshint -W065 */
 /* jshint -W117 */
 
-console.log('WriteText.ai - Version: [2.0.4] - 2025-03-27 - 5');
+console.log('WriteText.ai - Version: [2.0.5] - 2025-04-10 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
