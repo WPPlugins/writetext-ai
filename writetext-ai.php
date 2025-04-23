@@ -3,14 +3,14 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 2.0.5
+ * Version: 2.1.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
  * Text Domain: writetext-ai
  * Domain Path: /languages/
- * WC tested up to: 9.4.1
+ * WC tested up to: 9.8.1
  *
  * @package WriteText
  */
@@ -51,7 +51,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '2.0.5' );
+		define( 'WTAI_VERSION', '2.1.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -324,6 +324,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		// Reset v2 new install flag.
 		update_option( 'wtai_v2_new_install_flag', '' );
 		update_option( 'wtai_welcome_v2_seen', '' );
+		update_option( 'wtai_plugin_updated_flag', '' );
 
 		// Reset site uid.
 		update_option( 'wtai_site_uid', '' );
@@ -438,6 +439,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
 				GROUP BY user_id',
 				$wpdb->usermeta,
 				'wtai_comparison_cb%',
@@ -473,6 +475,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 				'wtai_product_list_per_page%',
 				'wtai_product_bulk_generate_user_preference%',
 				'wtai_keyword_search_intents%',
+				'wtai_domains_registered%',
 			)
 		); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared.
 
@@ -509,6 +512,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 			wtai_update_user_meta( $user->user_id, 'wtai_product_list_per_page', '' );
 			wtai_update_user_meta( $user->user_id, 'wtai_product_bulk_generate_user_preference', '' );
 			wtai_update_user_meta( $user->user_id, 'wtai_keyword_search_intents', '' );
+			wtai_update_user_meta( $user->user_id, 'wtai_domains_registered', '' );
 
 			// Reset popup blocker dismiss option.
 			if ( 'deactivate' === $reset_type ) {
@@ -1003,7 +1007,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
                 </style>';
 			}
 
-			echo '<div class="notice notice-error is-dismissible wtai-lang-error-notice">
+			echo '<div class="notice notice-error is-dismissible wtai-lang-error-notice wtai-notice">
                 <p>' . wp_kses( $message, 'post' ) . '</p>
             </div>';
 		}
@@ -1017,7 +1021,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
 			$latest_version_message = get_option( 'wtai_latest_version_message' );
 			?>
-			<div class="wtai-update-notice notice notice-error is-dismissible">
+			<div class="wtai-update-notice notice wtai-notice notice-error is-dismissible">
 				<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
 			</div>
 			<?php

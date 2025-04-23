@@ -26,11 +26,11 @@ if ( ! wtai_should_welcome_v2_be_displayed() ) {
 				</div>
 
 				<div class="wtai-v2-popup-content-header-wrapper">
-					<?php echo wp_kses_post( __( 'Welcome to <br>WriteText.ai Version 2.0!', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Welcome to <br>WriteText.ai Version 2.1!', 'writetext-ai' ) ); ?>
 				</div>
 				<div class="wtai-v2-popup-content-text-wrapper">
-					<p><?php echo wp_kses_post( __( 'With version 2.0, you can now automate your SEO on-page optimization — from AI-powered keyword analysis to autonomous text rewriting as your products start to rank.', 'writetext-ai' ) ); ?></p>
-					<p><?php echo wp_kses_post( __( 'You are currently using our recommended default settings. To configure your own, go to <strong>WriteText.ai > Settings</strong> or ask an administrator to do so.', 'writetext-ai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( "We're excited to introduce <strong>Keyword Cannibalization Reports</strong>—a powerful new tool to help you identify when multiple pages on your site are competing for the same keywords.", 'writetext-ai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( 'Head over to your <a href="https://platform.writetext.ai/keyword/" target="_blank">platform.writetext.ai</a> account to configure tracking settings, view keyword cannibalization reports, and make the most of your keyword strategy.', 'writetext-ai' ) ); ?></p>
 				</div>
 			</div>
 		</div>

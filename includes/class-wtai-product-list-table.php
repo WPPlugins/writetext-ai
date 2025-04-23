@@ -678,6 +678,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			}
 		}
 
+		// Force empty results if wtai_kc_empty is set.
+		if ( isset( $_GET['wtai_kc_empty'] ) && 1 === intval( $_GET['wtai_kc_empty'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$args['post__in'] = array( 0 );
+		}
+
 		// Sort by last generated and last transferred date.
 		$has_date_sorting = false;
 		if ( $order_by && in_array( $order_by, array( 'wtai_generate_date', 'wtai_transfer_date' ), true ) ) {

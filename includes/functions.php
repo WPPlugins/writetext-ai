@@ -3173,6 +3173,11 @@ function wtai_is_formal_informal_lang_supported() {
 		$is_supported = true;
 	}
 
+	// Handle special language code.
+	if ( 'fil' === $current_lang && in_array( 'tl', $languages, true ) ) {
+		$is_supported = true;
+	}
+
 	return $is_supported;
 }
 
@@ -3490,8 +3495,8 @@ function wtai_match_language_locale( $language_code ) {
 	$parsed_language_locale = $language_code;
 
 	$country_init = wtai_get_country_per_language( $language_code );
-	if ( $country_init ) {
 
+	if ( $country_init ) {
 		$found_country = false;
 		foreach ( $country_init as $country_lang ) {
 			if ( $country_lang['lang'] === $language_code ) {
@@ -3779,6 +3784,9 @@ function wtai_match_language_locale( $language_code ) {
 			break;
 		case 'tl':
 			$parsed_language_locale = 'tl_PH';
+			break;
+		case 'fil':
+			$parsed_language_locale = 'fil_PH';
 			break;
 		case 'tah':
 			$parsed_language_locale = 'tah_PF';
@@ -7310,19 +7318,22 @@ function wtai_keyword_custom_cluster_arrangement_options() {
 /**
  * Get the site language code (without the country code).
  *
+ * @param bool $do_language_mapping Do language mapping.
  * @return string
  */
-function wtai_get_language_code() {
-	$language_code = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+function wtai_get_language_code( $do_language_mapping = true ) {
+	$language_code = apply_filters( 'wtai_language_code', wtai_get_site_language(), $do_language_mapping );
 	$language_code = str_replace( '_', '-', $language_code );
 
 	$language_code_array = explode( '-', $language_code );
 
 	// Get the country code if it is not available in locale.
-	if ( ! isset( $language_code_array[1] ) ) {
+	if ( ! isset( $language_code_array[1] ) && $do_language_mapping ) {
 		$language_code = wtai_match_language_locale( $language_code );
 		$language_code = str_replace( '_', '-', $language_code );
 	}
+
+	$language_code = wtai_handling_for_special_language_code( $language_code );
 
 	return $language_code;
 }
@@ -7967,6 +7978,18 @@ function wtai_should_welcome_v2_be_displayed() {
 		$display_welcome_v2 = true;
 	}
 
+	$is_version_latest = false;
+	if ( version_compare( $current_version, '2.1.0', '>=' ) ) {
+		$is_version_latest = true;
+	}
+
+	// New flag for general updates moving forward.
+	$plugin_updated_flag = get_option( 'wtai_plugin_updated_flag', '0' );
+
+	if ( $is_version_latest && 0 === intval( $plugin_updated_flag ) ) {
+		$display_welcome_v2 = true;
+	}
+
 	return $display_welcome_v2;
 }
 
@@ -8181,3 +8204,571 @@ function wtai_filter_empty_values( $filtered_array ) {
 	);
 }
 
+/**
+ * Get cannibalization notice HTML.
+ */
+function wtai_get_cannibalization_notice_html() {
+	$html        = '';
+	$render_html = false;
+
+	$other_domain_product_ids  = array();
+	$other_domain_category_ids = array();
+
+	$cms_links          = array();
+	$other_domain_links = array();
+
+	// phpcs:ignore WordPress.Security.NonceVerification
+	if ( isset( $_GET['wtai_bulk_cms_links'] ) || isset( $_GET['wtai_bulk_category_ids'] ) ) {
+		$cms_links    = explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_bulk_cms_links'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		$category_ids = explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_bulk_category_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+
+		// Remove empty values.
+		$cms_links    = wtai_filter_empty_values( $cms_links );
+		$category_ids = wtai_filter_empty_values( $category_ids );
+
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( $cms_links || ( $category_ids && isset( $_GET['page'] ) && 'write-text-ai-category' !== $_GET['page'] ) ) {
+			$render_html = true;
+		}
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification
+	if ( isset( $_GET['wtai_other_domain_product_ids'] ) ) {
+		$other_domain_product_ids = explode( '|', sanitize_text_field( wp_unslash( $_GET['wtai_other_domain_product_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+
+		$render_html = true;
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification
+	if ( isset( $_GET['wtai_other_domain_category_ids'] ) ) {
+		$other_domain_category_ids = explode( '|', sanitize_text_field( wp_unslash( $_GET['wtai_other_domain_category_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+
+		$render_html = true;
+	}
+
+	if ( $render_html ) {
+		$site_url = home_url();
+		$site_url = trailingslashit( $site_url );
+
+		if ( function_exists( 'pll_home_url' ) ) {
+			$language = pll_current_language();
+			$site_url = pll_home_url( $language );
+			$site_url = trailingslashit( $site_url );
+		}
+
+		$html = '<div id="wtai-cannibalization-notice" class="wtai-cannibalization-notice wtai-notice notice-warning notice is-dismissible">';
+
+		$all_network_domains = wtai_get_all_network_domains();
+
+		$product_links = array();
+		if ( $other_domain_product_ids ) {
+			foreach ( $other_domain_product_ids as $other_domain_product_id ) {
+				$other_domain_product_id_array = explode( ',', $other_domain_product_id );
+				$other_domain_product_url      = $other_domain_product_id_array[0];
+				$other_domain_product_ids      = array_slice( $other_domain_product_id_array, 1 );
+
+				foreach ( $all_network_domains as $all_network_domain ) {
+					if ( $other_domain_product_url === $all_network_domain['url'] ) {
+						$other_domain_product_link = $all_network_domain['admin_url'];
+					}
+				}
+
+				$other_domain_product_link .= '&wtai_bulk_product_ids=' . implode( ',', $other_domain_product_ids );
+
+				if ( $cms_links ) {
+					$other_domain_product_link .= '&wtai_bulk_cms_links=' . implode( ',', $cms_links );
+				}
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( isset( $_GET['wtai_other_domain_product_ids'] ) ) {
+					$other_domain_product_link .= '&wtai_other_domain_product_ids=' . sanitize_text_field( wp_unslash( $_GET['wtai_other_domain_product_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+				}
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( isset( $_GET['wtai_other_domain_category_ids'] ) ) {
+					$other_domain_product_link .= '&wtai_other_domain_category_ids=' . sanitize_text_field( wp_unslash( $_GET['wtai_other_domain_category_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+				}
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( $other_domain_product_url !== $site_url || 'write-text-ai-category' === $_GET['page'] ) {
+					$product_links[] = array(
+						'url'    => $other_domain_product_link,
+						'domain' => $other_domain_product_url,
+					);
+				}
+			}
+		}
+
+		$category_links = array();
+		if ( $other_domain_category_ids ) {
+			foreach ( $other_domain_category_ids as $other_domain_category_id ) {
+				$other_domain_category_id_array = explode( ',', $other_domain_category_id );
+				$other_domain_category_url      = $other_domain_category_id_array[0];
+				$other_domain_category_ids      = array_slice( $other_domain_category_id_array, 1 );
+
+				foreach ( $all_network_domains as $all_network_domain ) {
+					if ( $other_domain_category_url === $all_network_domain['url'] ) {
+						$other_domain_category_link = $all_network_domain['category_admin_url'];
+					}
+				}
+
+				$other_domain_category_link .= '&wtai_bulk_category_ids=' . implode( ',', $other_domain_category_ids );
+
+				if ( $cms_links ) {
+					$other_domain_category_link .= '&wtai_bulk_cms_links=' . implode( ',', $cms_links );
+				}
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( isset( $_GET['wtai_other_domain_product_ids'] ) ) {
+					$other_domain_category_link .= '&wtai_other_domain_product_ids=' . sanitize_text_field( wp_unslash( $_GET['wtai_other_domain_product_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+				}
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( isset( $_GET['wtai_other_domain_category_ids'] ) ) {
+					$other_domain_category_link .= '&wtai_other_domain_category_ids=' . sanitize_text_field( wp_unslash( $_GET['wtai_other_domain_category_ids'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+				}
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( $other_domain_category_url !== $site_url || 'write-text-ai' === $_GET['page'] ) {
+					$category_links[] = array(
+						'url'    => $other_domain_category_link,
+						'domain' => $other_domain_category_url,
+					);
+				}
+			}
+		}
+
+		// Lets group the domain urls together.
+		$other_domain_links = array();
+		if ( $product_links ) {
+			foreach ( $product_links as $product_link ) {
+				$tld_domain = $product_link['domain'];
+
+				// Remove protocol.
+				$tld_domain_host = preg_replace( '#^https?://#', '', $tld_domain );
+
+				// Remove trailing slash.
+				$tld_domain_host = rtrim( $tld_domain_host, '/' );
+
+				$other_domain_links[ $tld_domain ][] = array(
+					'url'    => $product_link['url'],
+					'type'   => 'product',
+					'label'  => __( 'Products', 'writetext-ai' ),
+					'domain' => $tld_domain_host,
+				);
+			}
+		}
+
+		if ( $category_links ) {
+			foreach ( $category_links as $category_link ) {
+				$tld_domain = $category_link['domain'];
+
+				// Remove protocol.
+				$tld_domain_host = preg_replace( '#^https?://#', '', $tld_domain );
+
+				// Remove trailing slash.
+				$tld_domain_host = rtrim( $tld_domain_host, '/' );
+
+				$other_domain_links[ $tld_domain ][] = array(
+					'url'    => $category_link['url'],
+					'type'   => 'category',
+					'label'  => __( 'Categories', 'writetext-ai' ),
+					'domain' => $tld_domain_host,
+				);
+			}
+		}
+
+		$has_other_domain_links = false;
+		if ( $other_domain_links ) {
+			$has_other_domain_links = true;
+			$html                  .= '<p>' . __( 'Click the following links to view products or categories that are ranking for the same keyword:', 'writetext-ai' ) . '</p>';
+
+			$html .= '<div class="wtai-other-domain-links">';
+			foreach ( $other_domain_links as $other_domain_link ) {
+				foreach ( $other_domain_link as $other_domain_link_item ) {
+					$html .= '<div class="wtai-other-domain-link"><a href="' . esc_url( $other_domain_link_item['url'] ) . '" target="_blank">' . $other_domain_link_item['label'] . '</a> - ' . $other_domain_link_item['domain'] . '</div>';
+				}
+			}
+
+			$html .= '</div>';
+		}
+
+		if ( $cms_links ) {
+			// phpcs:ignore WordPress.Security.NonceVerification
+			if ( $has_other_domain_links ) {
+				$html .= '<p>' . __( 'Meanwhile, the following URLs <strong>have not been identified as product or category pages</strong>. Please review them manually:', 'writetext-ai' ) . '</p>';
+			} else {
+				$html .= '<p>' . __( 'The following URLs <strong>have not been identified as product or category pages</strong>. Please review them manually:', 'writetext-ai' ) . '</p>';
+			}
+
+			$html .= '<ul>';
+			foreach ( $cms_links as $cms_link ) {
+				if ( false === filter_var( $cms_link, FILTER_VALIDATE_URL ) ) {
+					$cms_link = site_url() . '/' . trim( $cms_link, '/' ) . '/';
+				}
+
+				$html .= '<li><a href="' . esc_url( $cms_link ) . '" target="_blank">' . $cms_link . '</a></li>';
+			}
+			$html .= '</ul>';
+		}
+
+		$html .= '<button type="button" class="notice-dismiss" >&nbsp;</button>';
+		$html .= '</div>';
+	}
+
+	if ( ! $other_domain_links && ! $cms_links ) {
+		$html = '';
+	}
+
+	return $html;
+}
+
+/**
+ * Get all available languages.
+ *
+ * @param bool $map_lang_info Map language info.
+ * @return array Array of language codes.
+ */
+function wtai_get_available_language_data( $map_lang_info = true ) {
+	$languages = array();
+
+	$languages = array();
+	if ( function_exists( 'pll_the_languages' ) ) {
+		// Check if using polylang, if yes get all available languages.
+		$language_list = pll_the_languages(
+			array(
+				'raw'           => 1,
+				'hide_if_empty' => 0,
+			)
+		);
+
+		foreach ( $language_list as $lang_code => $lang_data ) {
+			$locale = $lang_data['locale'];
+			$url    = $lang_data['url'];
+			$url    = trailingslashit( $url );
+
+			// Check if locale has no country code.
+			if ( false === strpos( $locale, '-' ) ) {
+				$countries = wtai_get_country_per_language( $locale );
+				if ( $countries ) {
+					foreach ( $countries as $country ) {
+						$language_code = $locale . '-' . $country['country'];
+						$languages[]   = array(
+							'language_code'        => $language_code,
+							'language_code_source' => $language_code,
+							'url'                  => $url,
+							'type'                 => 'polylang',
+						);
+					}
+				} elseif ( $map_lang_info ) {
+					$language_code = wtai_match_language_locale( $locale );
+					$language_code = str_replace( '_', '-', $language_code );
+
+					$languages[] = array(
+						'language_code'        => $language_code,
+						'language_code_source' => $language_code,
+						'url'                  => $url,
+						'type'                 => 'polylang',
+					);
+				}
+			} else {
+				$languages[] = array(
+					'language_code'        => $locale,
+					'language_code_source' => $locale,
+					'url'                  => $url,
+					'type'                 => 'polylang',
+				);
+			}
+		}
+	} elseif ( function_exists( 'icl_get_languages' ) ) {
+		$language_list = icl_get_languages();
+
+		foreach ( $language_list as $language_code => $language_data ) {
+			$language_url = $language_data['url'];
+			$language_url = trailingslashit( $language_url );
+
+			if ( $language_data['default_locale'] ) {
+				$locale = $language_data['default_locale'];
+				$locale = str_replace( '_', '-', $locale );
+
+				$language_code_wpml = $language_data['language_code'];
+
+				if ( false === strpos( $locale, '-' ) ) {
+					$countries = wtai_get_country_per_language( $locale );
+					if ( $countries ) {
+						foreach ( $countries as $country ) {
+							$language_code = $locale . '-' . $country['country'];
+
+							$languages[] = array(
+								'language_code'        => $language_code,
+								'language_code_source' => $language_code_wpml,
+								'url'                  => $language_url,
+								'type'                 => 'wpml',
+							);
+						}
+					} elseif ( $map_lang_info ) {
+						$language_code = wtai_match_language_locale( $locale );
+						$language_code = str_replace( '_', '-', $language_code );
+
+						$languages[] = array(
+							'language_code'        => $language_code,
+							'language_code_source' => $language_code_wpml,
+							'url'                  => $language_url,
+							'type'                 => 'wpml',
+						);
+					}
+				} else {
+					$languages[] = array(
+						'language_code'        => $locale,
+						'language_code_source' => $language_code_wpml,
+						'url'                  => $language_url,
+						'type'                 => 'wpml',
+					);
+				}
+			}
+		}
+	} else {
+		$url = site_url();
+		// Always add ending slash.
+		$url = trailingslashit( $url );
+
+		$language_code = wtai_get_language_code( $map_lang_info );
+		if ( $language_code ) {
+			$languages[] = array(
+				'language_code'        => $language_code,
+				'language_code_source' => $language_code,
+				'url'                  => $url,
+				'type'                 => 'default',
+			);
+		}
+	}
+
+	// Set language and country.
+	foreach ( $languages as $language_index => $language ) {
+		$language_code = $language['language_code'];
+
+		$language_code = explode( '-', $language_code );
+		$lang          = $language_code[0];
+		$country       = $language_code[1];
+
+		if ( function_exists( 'icl_get_languages' ) ) {
+			$lang = $language['language_code_source'];
+		}
+
+		$languages[ $language_index ]['country'] = $country;
+		$languages[ $language_index ]['lang']    = $lang;
+	}
+
+	return $languages;
+}
+
+/**
+ * Get site domains.
+ */
+function wtai_get_site_domains() {
+	$domains = array();
+
+	$site_url = site_url();
+
+	$available_languages = wtai_get_available_language_data( false );
+	$host_unique_domains = array();
+	if ( $available_languages ) {
+		foreach ( $available_languages as $language_index => $language_data ) {
+			$url     = isset( $language_data['url'] ) ? $language_data['url'] : '';
+			$country = isset( $language_data['country'] ) ? $language_data['country'] : '';
+
+			if ( '' !== $country && ! empty( $country ) ) {
+				// Get main domain: example writetext.ai.
+				// Parse the URL and extract the host.
+				$parsed_url = wp_parse_url( $url );
+				$host       = $parsed_url['host'];
+
+				$host_unique = $host . '-' . $country;
+
+				if ( ! in_array( $host_unique, $host_unique_domains, true ) ) {
+					$host_unique_domains[] = $host_unique;
+
+					$domains[] = array(
+						'domain'      => $host,
+						'countryCode' => $country,
+					);
+				}
+			}
+		}
+	}
+
+	return $domains;
+}
+
+/**
+ * Get all site domains in the network.
+ */
+function wtai_get_all_network_domains() {
+	$domains = array();
+
+	$site_id = get_current_blog_id();
+
+	$available_languages = wtai_get_available_language_data( true );
+	$domain_url_array    = array();
+	if ( $available_languages ) {
+		foreach ( $available_languages as $language_index => $language_data ) {
+			$url  = $language_data['url'];
+			$lang = $language_data['lang'];
+			$type = $language_data['type'];
+			if ( ! in_array( $url, $domains, true ) ) {
+				$domains[] = $url;
+
+				// Get the admin url of the site.
+				$admin_url          = admin_url( 'admin.php?page=write-text-ai&lang=' . $lang );
+				$category_admin_url = admin_url( 'admin.php?page=write-text-ai-category&lang=' . $lang );
+
+				$domain_url_array[] = array(
+					'url'                => $url,
+					'admin_url'          => $admin_url,
+					'category_admin_url' => $category_admin_url,
+					'site_id'            => $site_id,
+					'type'               => $type,
+					'lang'               => $lang,
+				);
+			}
+		}
+	}
+
+	if ( is_multisite() ) {
+		$sites = get_sites();
+		foreach ( $sites as $site ) {
+			$site_url = get_site_url( $site->blog_id );
+			$site_url = trailingslashit( $site_url );
+			$site_id  = $site->blog_id;
+
+			if ( ! in_array( $site_url, $domains, true ) ) {
+				$domains[] = $site_url;
+
+				// Switch to the specific site.
+				switch_to_blog( $site_id );
+
+				// Get the admin url of the site.
+				$admin_url          = admin_url( 'admin.php?page=write-text-ai' );
+				$category_admin_url = admin_url( 'admin.php?page=write-text-ai-category' );
+
+				// Restore the original site.
+				restore_current_blog();
+
+				$domain_url_array[] = array(
+					'url'                => $site_url,
+					'admin_url'          => $admin_url,
+					'category_admin_url' => $category_admin_url,
+					'site_id'            => $site_id,
+					'type'               => 'subsite',
+				);
+			}
+		}
+	}
+
+	return $domain_url_array;
+}
+
+/**
+ * Switch Polylang language.
+ *
+ * @param string $language Language code.
+ * @return bool True if language switched, false otherwise.
+ */
+function wtai_switch_polylang_language( $language ) {
+	// First check if Polylang is active.
+	if ( ! defined( 'POLYLANG_VERSION' ) ) {
+		return false;
+	}
+
+	try {
+		// Method 1: Using PLL() function.
+		if ( function_exists( 'PLL' ) ) {
+			$pll      = PLL();
+			$new_lang = $pll->model->get_language( $language );
+			if ( $new_lang ) {
+				$pll->curlang = $new_lang;
+				// Consider additional steps here for user session handling.
+				return true;
+			}
+		}
+
+		// Method 2: Using global instance.
+		global $polylang;
+		if ( isset( $polylang ) && method_exists( $polylang->model, 'get_language' ) ) {
+			$new_lang = $polylang->model->get_language( $language );
+			if ( $new_lang ) {
+				$polylang->curlang = $new_lang;
+				// Similarly here, ensure proper session handling.
+				return true;
+			}
+		}
+
+		// Method 3: Using filter (however, likely not the correct way to switch dynamically).
+		if ( function_exists( 'pll_current_language' ) ) {
+			add_filter(
+				'pll_current_language',
+				function () use ( $language ) {
+					return $language;
+				}
+			);
+			// This may not have the intended effect of switching language immediately.
+			return true;
+		}
+
+		return false;
+	} catch ( Exception $e ) {
+		// Consider logging the exception for better debugging.
+		return false;
+	}
+}
+
+/**
+ * Handling for special language code.
+ *
+ * @param string $language_code Language code.
+ */
+function wtai_handling_for_special_language_code( $language_code ) {
+	$language_code = str_replace( '_', '-', $language_code );
+
+	// Additional handling if language code is tl, change it to fil. Also change instances where tl-{country_code} is used.
+	$language_code_array = explode( '-', $language_code );
+
+	if ( 'tl' === $language_code_array[0] ) {
+		$language_code = 'fil';
+
+		if ( isset( $language_code_array[1] ) ) {
+			$language_code = 'fil-' . $language_code_array[1];
+		}
+	}
+
+	$language_code = apply_filters( 'wtai_special_handling_for_language_code', $language_code );
+
+	return $language_code;
+}
+
+/**
+ * Maybe map country code.
+ *
+ * @param string $language_code Language code.
+ */
+function wtai_maybe_map_country_code( $language_code ) {
+
+	$language_code       = str_replace( '_', '-', $language_code );
+	$language_code_array = explode( '-', $language_code );
+
+	$lang = $language_code_array[0];
+
+	if ( ! isset( $language_code_array[1] ) ) {
+		$countries = wtai_get_country_per_language( $lang );
+		if ( $countries ) {
+			foreach ( $countries as $country ) {
+				$language_code = $lang . '-' . $country['country'];
+				break;
+			}
+		}
+	}
+
+	$language_code = str_replace( '-', '_', $language_code );
+
+	return $language_code;
+}

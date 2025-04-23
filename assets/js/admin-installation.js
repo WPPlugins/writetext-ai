@@ -194,7 +194,7 @@ jQuery(document).ready(function($){
                         if ( $( '.wtai-cart-install-wrapper' ).find('#message').length > 0  ){
                             $( '.wtai-cart-install-wrapper' ).find('#message').remove();
                         }
-                        $('<div id="message" class="error notice is-dismissible"><p>'+resMessage+' </p></div>').insertAfter( $( '.wtai-cart-install-wrapper' ).find('.wtai-site-title') );
+                        $('<div id="message" class="error notice wtai-notice is-dismissible"><p>'+resMessage+' </p></div>').insertAfter( $( '.wtai-cart-install-wrapper' ).find('.wtai-site-title') );
                         event.removeClass('disabled');
 
                         $('html, body').animate({ scrollTop: 0 }, 'fast');

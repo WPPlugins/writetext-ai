@@ -55,6 +55,8 @@ class WTAI_Init {
 		add_filter( 'plugin_action_links', array( $this, 'plugin_action_links' ), 10, 2 );
 
 		add_action( 'init', array( $this, 'admin_maybe_redirect' ), 20 );
+
+		add_action( 'wtai_hide_notices', array( $this, 'hide_notices' ) );
 	}
 
 	/**
@@ -115,19 +117,26 @@ class WTAI_Init {
 	 * @param  bool   $do_language_mapping Do Language Mapping.
 	 */
 	public function get_language_locale( $language_code, $do_language_mapping = true ) {
+
 		if ( function_exists( 'pll_current_language' ) ) {
 			$lang = pll_current_language( 'locale' );
 			if ( ! $lang ) {
 				$lang = pll_default_language( 'locale' );
 			}
 
+			$lang = wtai_handling_for_special_language_code( $lang );
+			$lang = wtai_maybe_map_country_code( $lang );
 			return trim( $lang );
 		} else {
 			$my_current_lang = apply_filters( 'wpml_current_language', null );
 			if ( $my_current_lang ) {
 				$wpml_active_languages = apply_filters( 'wpml_active_languages', null );
 				if ( isset( $wpml_active_languages[ $my_current_lang ]['default_locale'] ) ) {
-					return trim( $wpml_active_languages[ $my_current_lang ]['default_locale'] );
+					$lang = trim( $wpml_active_languages[ $my_current_lang ]['default_locale'] );
+
+					$lang = wtai_handling_for_special_language_code( $lang );
+					$lang = wtai_maybe_map_country_code( $lang );
+					return $lang;
 				}
 			}
 		}
@@ -135,6 +144,9 @@ class WTAI_Init {
 		if ( $do_language_mapping ) {
 			$language_code = wtai_match_language_locale( $language_code );
 		}
+
+		$language_code = wtai_handling_for_special_language_code( $language_code );
+		$language_code = wtai_maybe_map_country_code( $language_code );
 
 		return $language_code;
 	}
@@ -177,6 +189,9 @@ class WTAI_Init {
 						$language = wtai_match_language_locale( $language );
 					}
 
+					$language = wtai_handling_for_special_language_code( $language );
+					$language = wtai_maybe_map_country_code( $language );
+
 					return $language;
 				} else {
 					$wpml_language_code = apply_filters( 'wpml_post_language_details', null, $product_id );
@@ -189,6 +204,9 @@ class WTAI_Init {
 						if ( $do_language_mapping ) {
 							$language = wtai_match_language_locale( $language );
 						}
+
+						$language = wtai_handling_for_special_language_code( $language );
+						$language = wtai_maybe_map_country_code( $language );
 
 						return $language;
 					}
@@ -223,6 +241,9 @@ class WTAI_Init {
 		if ( $do_language_mapping ) {
 			$language_code = wtai_match_language_locale( $language_code );
 		}
+
+		$language_code = wtai_handling_for_special_language_code( $language_code );
+		$language_code = wtai_maybe_map_country_code( $language_code );
 
 		return $language_code;
 	}
@@ -1324,10 +1345,28 @@ class WTAI_Init {
 			}
 		}
 	}
+
+	/**
+	 * Hide notices in writetext pages.
+	 */
+	public function hide_notices() {
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['page'] ) && ( 'write-text-ai' === $_GET['page'] || 'write-text-ai-category' === $_GET['page'] || 'write-text-ai-settings' === $_GET['page'] ) ) {
+			echo '<style type="text/css" >
+				.notice{
+					display: none;
+				}
+				.wtai-notice,
+				.wtai-lang-error-notice,
+				.wtai-update-notice{
+					display: block;
+				}
+			</style>';
+		}
+	}
 }
 
 new WTAI_Init();
-
 require_once WTAI_ABSPATH . 'includes/functions.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-api-services.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-installation.php';

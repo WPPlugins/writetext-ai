@@ -9,6 +9,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [2.1.1] - 2025-04-23
+
+### Added
+
+- Keyword cannibalization filtered list for products and categories.
+- Register the countries for the domains to be used in keyword cannibalization.
+
+### Changed
+
+- Updated new version banner welcome screen.
+
+### Fixed
+
+- Hide notice displays for WTA pages that does not belong to writetext.ai to prevent layout issues.
+- Fix free to premium banner not displaying for newly setup users.
+- Fix for some informal pronouns for other languages not highlighted.
+- Fix for preview not displaying in the grid if WP text is empty and after new text generation or transfer.
+- Fix for incorrect Generate label displaying in the single edit page after doing bulk rewrite.
+
 ## [2.0.5] - 2025-04-10
 
 ### Changed

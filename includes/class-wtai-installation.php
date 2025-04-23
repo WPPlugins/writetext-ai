@@ -322,6 +322,9 @@ class WTAI_Installation extends WTAI_Init {
 			update_option( 'wtai_installation_step_1_loaded', 1 );
 		}
 
+		// Hide notices.
+		do_action( 'wtai_hide_notices' );
+
 		include_once WTAI_ABSPATH . 'templates/admin/install.php';
 	}
 

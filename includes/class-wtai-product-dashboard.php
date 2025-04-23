@@ -169,6 +169,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 		// Attach bulk generate in heartbeat for performance.
 		add_filter( 'aioseo_get_post', array( $this, 'handling_for_aioseo_get_post' ), 10, 1 );
+
+		// Ajax processing of keyword cannibalization.
+		add_action( 'wp_ajax_wtai_check_keyword_cannibalization_urls', array( $this, 'check_keyword_cannibalization_urls' ) );
 	}
 
 	/**
@@ -435,6 +438,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					wp_enqueue_script( 'heartbeat' );
 				}
 
+				// Get html for the cannibalization notice.
+				$cannibalization_notice_html = wtai_get_cannibalization_notice_html();
+
 				wp_enqueue_script( 'wtai-admin-installed', WTAI_DIR_URL . 'assets/js/admin-installed.js', array( 'jquery', 'wtai-toolstipster', 'jquery-ui-datepicker', 'wtai-selectize', 'wp-tinymce', 'select2', 'wtai-admin-common-functions', 'wtai-admin-filter', 'wtai-admin-keywords' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
 
 				wp_localize_script(
@@ -574,6 +580,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						'premiumOnlyLabel'                 => __( 'Premium only', 'writetext-ai' ),
 						'pendingAnalysisLabel'             => __( 'Pending analysis', 'writetext-ai' ),
 						'currentLanguage'                  => $current_language,
+						'cannibalizationNoticeHtml'        => $cannibalization_notice_html,
 					)
 				);
 				wp_enqueue_script( 'wtai-admin-feedback', WTAI_DIR_URL . 'assets/js/admin-feedback.js', array( 'jquery' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
@@ -691,6 +698,9 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		);
 
 		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_generate_text' ) && ! wtai_is_token_expired() && wtai_has_api_base_url() ) {
+			// Hide notices.
+			do_action( 'wtai_hide_notices' );
+
 			add_submenu_page(
 				'write-text-ai',
 				__( 'WriteText.ai - Products', 'writetext-ai' ),
@@ -731,7 +741,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					display: none!important;
 				}
 			</style>
-			<div class="wtai-update-notice notice notice-error" >
+			<div class="wtai-update-notice notice wtai-notice notice-error" >
 				<p><?php echo wp_kses( $latest_version_message, wtai_kses_allowed_html() ); ?></p>
 			</div>
 			<?php
@@ -746,7 +756,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					display: none!important;
 				}
 			</style>
-			<div class="wtai-terms-notice-message-notice notice notice-error" >
+			<div class="wtai-terms-notice-message-notice notice wtai-notice notice-error" >
 				<p><?php echo wp_kses( WTAI_CREDIT_ACCOUNT_DETAILS['accepted_terms_notice'], wtai_kses_allowed_html() ); ?></p>
 			</div>
 			<?php
@@ -755,15 +765,22 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		}
 
 		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) ) {
-			if ( ! class_exists( 'WTAI_Product_List_Table' ) ) {
-				require_once WTAI_ABSPATH . 'includes/class-wtai-product-list-table.php';
+			$current_user_id = get_current_user_id();
+			$wtai_slugs      = isset( $_GET['wtai_slugs'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_slugs'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+
+			if ( $current_user_id && ! empty( $wtai_slugs ) ) {
+				// Display a splash screen with a message.
+				include_once WTAI_ABSPATH . 'templates/admin/keyword-cannibalization-splash.php';
+			} else {
+				if ( ! class_exists( 'WTAI_Product_List_Table' ) ) {
+					require_once WTAI_ABSPATH . 'includes/class-wtai-product-list-table.php';
+				}
+
+				$wtai_product_list_table = new WTAI_Product_List_Table();
+				$wtai_product_list_table->prepare_items();
+
+				include_once WTAI_ABSPATH . 'templates/admin/dashboard.php';
 			}
-
-			$wtai_product_list_table = new WTAI_Product_List_Table();
-			$wtai_product_list_table->prepare_items();
-
-			include_once WTAI_ABSPATH . 'templates/admin/dashboard.php';
-
 		} else {
 			do_action( 'wtai_installation_render' );
 		}
@@ -1169,7 +1186,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 						<div class="wtai-loading-wtai-header-wrapper">
 							<div class="wtai-loading-header-details">
 								<span class="wtai-notif-label" >
-									<?php echo wp_kses_post( __( 'Text generation completed', 'writetext-ai' ) ); ?>
+									<?php echo wp_kses_post( __( 'Text generation completed.', 'writetext-ai' ) ); ?>
 								</span>
 
 								<div class="wtai-notif-error-wrap wtai-error-message-container" >
@@ -1301,7 +1318,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					<div class="wtai-loading-wtai-header-wrapper">
 						<div class="wtai-loading-header-details">
 							<span class="wtai-notif-label" >
-								<?php echo wp_kses_post( __( 'Text generation completed', 'writetext-ai' ) ); ?>
+								<?php echo wp_kses_post( __( 'Text generation completed.', 'writetext-ai' ) ); ?>
 							</span>
 
 							<div class="wtai-notif-error-wrap wtai-error-message-container" >
@@ -3836,19 +3853,25 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				);
 			}
 
-			$default_locale = apply_filters( 'wtai_language_code', get_locale(), false );
+			$site_locale       = get_locale();
+			$site_locale_array = explode( '_', $site_locale );
+
+			$default_locale = apply_filters( 'wtai_language_code', $site_locale, false );
 
 			$default_locale_array = explode( '_', $default_locale );
-			$default_lang         = isset( $default_locale_array[0] ) ? $default_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
-			$default_country      = isset( $default_locale_array[1] ) ? $default_locale_array[1] : '';
+
+			$default_lang    = isset( $default_locale_array[0] ) ? $default_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
+			$default_country = isset( $default_locale_array[1] ) ? $default_locale_array[1] : '';
 
 			$is_localized_country_set = wtai_is_site_localized_countries_set( $default_lang );
 
-			$shown_class = '';
-			$allow_close = true;
-			if ( ! $default_country && ! $is_localized_country_set ) {
-				$shown_class = ' wtai-shown ';
-				$allow_close = false;
+			$shown_class  = '';
+			$allow_close  = true;
+			$do_auto_save = true;
+			if ( count( $site_locale_array ) <= 1 && ! $is_localized_country_set && 'all' !== $default_lang ) {
+				$shown_class  = ' wtai-shown ';
+				$allow_close  = false;
+				$do_auto_save = false;
 			}
 
 			if ( ! wtai_current_user_can( 'writeai_select_localized_country' ) || ! wtai_current_user_can( 'writeai_generate_text' ) ) {
@@ -3858,7 +3881,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 			// Autosave default country.
 			$suggested_default_country = '';
-			if ( $default_country ) {
+			if ( $default_country && $do_auto_save ) {
 				wtai_set_country_per_language( $default_lang, $default_country );
 				wtai_set_localized_country_enabled(); // Set localized country custom selection.
 
@@ -3963,6 +3986,10 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			wtai_set_country_per_language( $lang, $country );
 
 			wtai_set_localized_country_enabled(); // Set localized country custom selection.
+
+			$web_token = apply_filters( 'wtai_web_token', '' );
+
+			apply_filters( 'wtai_register_site_domains', array(), array(), $web_token );
 
 			$success = 1;
 		} else {
@@ -4507,16 +4534,24 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 	public function freemium_popup_close() {
 		define( 'WTAI_DOING_AJAX', true );
 
-		$message     = '';
-		$success     = 0;
-		$api_results = array();
+		$message                      = '';
+		$success                      = 0;
+		$success_2                    = 0;
+		$api_results                  = array();
+		$unlocked_premium_api_results = array();
 
 		if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-freemium-popup-nonce' ) ) {
 			// Do API call to close the popup.
 			$api_results = apply_filters( 'wtai_record_freemium_seen_api', array() );
 
 			if ( 200 === intval( $api_results['http_header'] ) ) {
+				$unlocked_premium_api_results = apply_filters( 'wtai_set_free_to_premium_flag', array() );
+
 				$success = 1;
+
+				if ( 200 === intval( $unlocked_premium_api_results['http_header'] ) ) {
+					$success_2 = 1;
+				}
 
 				// Refresh the credit account details transient.
 				if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) ) {
@@ -4531,9 +4566,11 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 		echo wp_json_encode(
 			array(
-				'success'     => $success,
-				'message'     => $message,
-				'api_results' => $api_results,
+				'success'                      => $success,
+				'message'                      => $message,
+				'api_results'                  => $api_results,
+				'success_2'                    => $success_2,
+				'unlocked_premium_api_results' => $unlocked_premium_api_results,
 			)
 		);
 		exit;
@@ -6888,7 +6925,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				$free_to_premium_flag = apply_filters( 'wtai_get_free_to_premium_flag', false );
 				$v2_new_install_flag  = get_option( 'wtai_v2_new_install_flag', '0' );
 
-				if ( $free_to_premium_flag && 0 === intval( $v2_new_install_flag ) ) {
+				if ( $free_to_premium_flag ) {
 					ob_start();
 					require WTAI_ABSPATH . 'templates/admin/v2-banners/free-to-premium.php';
 					$v2_popup_banner_html = ob_get_clean();
@@ -6934,6 +6971,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 
 			if ( 'welcome-v2' === $banner_type ) {
 				update_option( 'wtai_welcome_v2_seen', '1' );
+				update_option( 'wtai_plugin_updated_flag', '1' );
 
 				$success = 1;
 			} elseif ( 'free-to-premium' === $banner_type ) {
@@ -7069,6 +7107,426 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		}
 
 		return $post;
+	}
+
+	/**
+	 * Check keyword cannibalization urls.
+	 */
+	public function check_keyword_cannibalization_urls() {
+		define( 'WTAI_DOING_AJAX', true );
+
+		$wtai_slugs   = array();
+		$redirect_url = '';
+
+		$success = 0;
+
+		if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-check-keyword-cannibalization-urls' ) ) {
+			$urls       = isset( $_REQUEST['urls'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['urls'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			$wtai_slugs = explode( ',', $urls );
+
+			$site_url = site_url();
+			$site_url = trailingslashit( $site_url );
+
+			$all_network_domains = wtai_get_all_network_domains();
+
+			$products_ids        = array();
+			$categories_ids      = array();
+			$cms_links           = array();
+			$matched_slugs_array = array();
+			foreach ( $wtai_slugs as $wtai_original_slug ) {
+				// Check if the slug is a complete url.
+				if ( filter_var( $wtai_original_slug, FILTER_VALIDATE_URL ) ) {
+					$wtai_slug_url = $wtai_original_slug;
+					$wtai_slug_url = trailingslashit( $wtai_slug_url );
+				} else {
+					// remove leading and trailing slashes from wtai_slug.
+					$wtai_slug = trim( $wtai_original_slug, '/' );
+
+					$wtai_slug_url = $site_url . $wtai_slug;
+					$wtai_slug_url = trailingslashit( $wtai_slug_url );
+				}
+
+				foreach ( $all_network_domains as $network_domain ) {
+					$network_domain_url = $network_domain['url'];
+
+					// Skip if the site url is not in the network domain url.
+					if ( strpos( $network_domain_url, $site_url ) === false ) {
+						continue;
+					}
+
+					// Match the url with the network domains.
+					$matched_domain          = false;
+					$is_sub_domain           = false;
+					$sub_domain_id           = 0;
+					$matched_domain_type     = '';
+					$matched_domain_language = '';
+					if ( strpos( $wtai_slug_url, $network_domain_url ) !== false ) {
+						$matched_domain          = $network_domain_url;
+						$matched_domain_type     = $network_domain['type'];
+						$matched_domain_language = $network_domain['lang'];
+
+						if ( get_current_blog_id() !== $network_domain['site_id'] ) {
+							$is_sub_domain = true;
+							$sub_domain_id = $network_domain['site_id'];
+						}
+					}
+
+					if ( $matched_domain ) {
+						if ( $is_sub_domain ) {
+							switch_to_blog( $sub_domain_id );
+						}
+
+						// Get post id from url.
+						$post_id = url_to_postid( $wtai_slug_url );
+
+						if ( ! $post_id ) {
+							if ( 'wpml' === $matched_domain_type ) {
+								global $sitepress;
+
+								$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $matched_domain_language );
+
+								$post_id = url_to_postid( $wtai_slug_url );
+
+								$switch_lang->restore_lang();
+
+								// Check if `url_to_postid` returned a valid post ID.
+								if ( 0 === $post_id ) {
+									// Extract slug from the URL similar to WPML.
+									$url_path = wp_parse_url( $wtai_slug_url, PHP_URL_PATH );
+									$slug     = basename( $url_path );
+
+									// Query based on slug and language.
+									$args = array(
+										'name'        => $slug,
+										'post_type'   => 'product', // Or appropriate post type.
+										'numberposts' => -1,
+									);
+									$post = get_posts( $args );
+
+									if ( $post ) {
+										foreach ( $post as $post_item ) {
+											$post_id_found = $post_item->ID;
+
+											// Get the language of the post in wpml.
+											$post_found_language_code = apply_filters(
+												'wpml_element_language_code',
+												null,
+												array(
+													'element_id'   => $post_id_found,
+													'element_type' => 'post',
+												)
+											);
+
+											if ( $post_found_language_code === $matched_domain_language ) {
+												$post_id = $post_id_found;
+												break;
+											}
+										}
+									} else {
+										$post_id = 0;
+									}
+								}
+							} elseif ( 'polylang' === $matched_domain_type ) {
+								// Extract slug from the URL similar to WPML.
+								$url_path = wp_parse_url( $wtai_slug_url, PHP_URL_PATH );
+								$slug     = basename( $url_path );
+
+								// Query based on slug and language.
+								$args = array(
+									'name'        => $slug,
+									'post_type'   => 'product', // Or appropriate post type.
+									'numberposts' => 1,
+									'lang'        => $matched_domain_language, // Polylang function for language.
+								);
+								$post = get_posts( $args );
+
+								if ( $post ) {
+									$post_id = $post[0]->ID;
+
+									// Translate to the current language.
+									$post_id = pll_get_post( $post_id, $matched_domain_language );
+								} else {
+									$post_id = 0;
+								}
+							} elseif ( $is_sub_domain ) {
+								// Extract slug from the URL similar to WPML.
+								$url_path = wp_parse_url( $wtai_slug_url, PHP_URL_PATH );
+								$slug     = basename( $url_path );
+
+								// Query based on slug and language.
+								$args = array(
+									'name'        => $slug,
+									'post_type'   => 'product', // Or appropriate post type.
+									'numberposts' => 1,
+								);
+								$post = get_posts( $args );
+
+								if ( $post ) {
+									$post_id = $post[0]->ID;
+								} else {
+									$post_id = 0;
+								}
+							}
+						}
+
+						// Check if post id is type of product.
+						$post = null;
+						if ( $post_id ) {
+							if ( 'wpml' === $matched_domain_type ) {
+								global $sitepress;
+
+								$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $matched_domain_language );
+
+								$post = get_post( $post_id );
+
+								$switch_lang->restore_lang();
+							} else {
+								$post = get_post( $post_id );
+							}
+						}
+
+						if ( $post && 'product' === $post->post_type ) {
+							if ( 'wpml' === $matched_domain_type ) {
+								global $sitepress;
+
+								$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $matched_domain_language );
+
+								$product_found_url = get_permalink( $post_id );
+
+								$switch_lang->restore_lang();
+							} else {
+								$product_found_url = get_permalink( $post_id );
+							}
+
+							// Parse the URL into its components.
+							$url_parts = wp_parse_url( $product_found_url );
+
+							// Rebuild the URL without any query parameters.
+							$product_found_url = $url_parts['scheme'] . '://' . $url_parts['host'] . $url_parts['path'];
+
+							if ( $product_found_url === $wtai_slug_url ) {
+								$products_ids[ $matched_domain ][] = $post_id;
+
+								if ( ! in_array( $wtai_original_slug, $matched_slugs_array, true ) ) {
+									$matched_slugs_array[] = $wtai_original_slug;
+								}
+							} elseif ( $is_sub_domain ) {
+								$products_ids[ $matched_domain ][] = $post_id;
+
+								if ( ! in_array( $wtai_original_slug, $matched_slugs_array, true ) ) {
+									$matched_slugs_array[] = $wtai_original_slug;
+								}
+							}
+						} else {
+							// Extract slug from the URL similar to WPML.
+							$url_path = wp_parse_url( $wtai_slug_url, PHP_URL_PATH );
+							$slug     = basename( $url_path );
+
+							$slug_base_url = '';
+
+							// Parse the URL to extract components.
+							$url_parts = wp_parse_url( $wtai_slug_url );
+
+							// Initialize base URL with scheme and host.
+							$slug_base_url = $url_parts['scheme'] . '://' . $url_parts['host'] . '/';
+
+							// Check if there is an additional path component.
+							if ( ! empty( $url_parts['path'] ) ) {
+								$path_parts = explode( '/', trim( $url_parts['path'], '/' ) );
+
+								// Append first path component if it exists.
+								if ( ! empty( $path_parts[0] ) ) {
+									$slug_base_url .= $path_parts[0] . '/';
+								}
+							}
+
+							// Get category id from url slug.
+							$category = get_term_by( 'slug', $slug, 'product_cat' );
+
+							// Switch to the matched language in polylang to get the category id.
+							if ( 'polylang' === $matched_domain_type ) {
+								$original_language = pll_current_language();
+
+								wtai_switch_polylang_language( $matched_domain_language );
+
+								$category = get_term_by( 'slug', $slug, 'product_cat' );
+
+								wtai_switch_polylang_language( $original_language );
+							}
+
+							$category_found = false;
+							if ( $category && ! is_wp_error( $category ) ) {
+								$category_id = $category->term_id;
+
+								if ( 'wpml' === $matched_domain_type ) {
+									$category_id = apply_filters( 'wpml_object_id', $category_id, 'product_cat', true, $matched_domain_language );
+
+									global $sitepress;
+
+									$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $matched_domain_language );
+
+									$category_url = get_term_link( $category_id, 'product_cat' );
+
+									$switch_lang->restore_lang();
+
+									if ( strpos( $category_url, $slug_base_url ) === false ) {
+										$category_url = '';
+									}
+								} elseif ( 'polylang' === $matched_domain_type ) {
+									$category_id = pll_get_term( $category_id, $matched_domain_language );
+
+									$original_language = pll_current_language();
+
+									wtai_switch_polylang_language( $matched_domain_language );
+
+									$category_url = get_term_link( $category_id, 'product_cat' );
+
+									wtai_switch_polylang_language( $original_language );
+
+									if ( strpos( $category_url, $slug_base_url ) === false ) {
+										$category_url = '';
+									}
+								} else {
+									$category_url = get_term_link( $category_id, 'product_cat' );
+
+									// Parse the URL into its components.
+									$url_parts = wp_parse_url( $category_url );
+
+									// Rebuild the URL without any query parameters.
+									$category_url = $url_parts['scheme'] . '://' . $url_parts['host'] . $url_parts['path'];
+
+									$category_found_url = $category_url;
+									if ( $category_url !== $wtai_slug_url ) {
+										$category_url = '';
+									}
+
+									if ( $is_sub_domain ) {
+										// Check if the $slug is found in the category url.
+										if ( strpos( $category_found_url, $slug ) !== false ) {
+											$category_url = $wtai_slug_url;
+										}
+									}
+								}
+
+								if ( '' !== $category_url && $category_id ) {
+									// Add trailing slash to the category url if not present.
+									if ( ! is_wp_error( $category_url ) ) {
+										$category_url = trailingslashit( $category_url );
+									}
+
+									if ( $category_url ) {
+										$categories_ids[ $matched_domain ][] = $category_id;
+										$category_found                      = true;
+
+										if ( ! in_array( $wtai_original_slug, $matched_slugs_array, true ) ) {
+											$matched_slugs_array[] = $wtai_original_slug;
+										}
+									}
+								}
+							}
+
+							if ( ! $category_found ) {
+								if ( ! in_array( $wtai_original_slug, $cms_links, true ) ) {
+									$cms_links[] = $wtai_original_slug;
+								}
+							}
+						}
+
+						if ( $is_sub_domain ) {
+							restore_current_blog();
+						}
+					}
+				}
+			}
+
+			// Remove the matched slugs from the cms links.
+			if ( $cms_links && $matched_slugs_array ) {
+				$cms_links = array_diff( $cms_links, $matched_slugs_array );
+			}
+
+			// Determine the appropriate redirect URL.
+			$main_redirect_url_found = false;
+
+			$other_domain_products_ids = array();
+			if ( $products_ids ) {
+				foreach ( $products_ids as $matched_domain => $product_ids_per_domain_array ) {
+					$product_ids_per_domain_array = array_unique( $product_ids_per_domain_array );
+
+					if ( $matched_domain === $site_url ) {
+						$redirect_url            = admin_url( 'admin.php?page=write-text-ai&wtai_bulk_product_ids=' . implode( ',', $product_ids_per_domain_array ) );
+						$main_redirect_url_found = true;
+					}
+
+					$other_domain_products_ids[] = $matched_domain . ',' . implode( ',', $product_ids_per_domain_array );
+				}
+			}
+
+			$other_domain_categories_ids = array();
+			if ( $categories_ids ) {
+				foreach ( $categories_ids as $matched_domain => $category_ids_per_domain_array ) {
+					$category_ids_per_domain_array = array_unique( $category_ids_per_domain_array );
+
+					if ( $matched_domain === $site_url ) {
+						if ( '' === $redirect_url ) {
+							$redirect_url            = admin_url( 'admin.php?page=write-text-ai-category&wtai_bulk_category_ids=' . implode( ',', $category_ids_per_domain_array ) );
+							$main_redirect_url_found = true;
+						} else {
+							$redirect_url .= '&wtai_bulk_category_ids=' . implode( ',', $category_ids_per_domain_array );
+						}
+					}
+
+					$other_domain_categories_ids[] = $matched_domain . ',' . implode( ',', $category_ids_per_domain_array );
+				}
+			}
+
+			// Lets default to the product grid if no redirect url is found.
+			if ( ! $main_redirect_url_found ) {
+				$redirect_url            = admin_url( 'admin.php?page=write-text-ai&wtai_kc_empty=1' );
+				$main_redirect_url_found = true;
+
+				if ( $cms_links ) {
+					$redirect_url .= '&wtai_bulk_cms_links=' . implode( ',', $cms_links );
+				}
+			}
+
+			if ( $main_redirect_url_found ) {
+				if ( $other_domain_products_ids ) {
+					$redirect_url .= '&wtai_other_domain_product_ids=' . implode( '|', $other_domain_products_ids );
+				}
+
+				if ( $other_domain_categories_ids ) {
+					$redirect_url .= '&wtai_other_domain_category_ids=' . implode( '|', $other_domain_categories_ids );
+				}
+
+				if ( $cms_links ) {
+					$redirect_url .= '&wtai_bulk_cms_links=' . implode( ',', $cms_links );
+				}
+			}
+		}
+
+		// Add the language to the redirect url if the function exists.
+		if ( function_exists( 'pll_the_languages' ) ) {
+			$default_language = pll_default_language();
+			$redirect_url    .= '&lang=' . $default_language;
+		} elseif ( function_exists( 'icl_get_languages' ) ) {
+			$default_language = apply_filters( 'wpml_default_language', null );
+			$redirect_url    .= '&lang=' . $default_language;
+		}
+
+		wp_send_json(
+			array(
+				'success'            => 1,
+				'redirect_url'       => $redirect_url,
+				'wtai_slugs'         => $wtai_slugs,
+				'categories_ids'     => $categories_ids,
+				'products_ids'       => $products_ids,
+				'all_categories_ids' => $other_domain_categories_ids,
+				'all_products_ids'   => $other_domain_products_ids,
+				'cms_links'          => $cms_links,
+			)
+		);
+
+		exit;
 	}
 }
 global $wtai_product_dashboard;

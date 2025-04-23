@@ -22,8 +22,13 @@ if ( $get_current_step > 4 && ! $is_token_expired ) {
 	exit;
 }
 
-// Update v2 new install flag.
-update_option( 'wtai_v2_new_install_flag', '1' );
+if ( ! $is_token_expired ) {
+	// Update v2 new install flag.
+	update_option( 'wtai_v2_new_install_flag', '1' );
+
+	// Reset plugin updated flag since this is a new install.
+	update_option( 'wtai_plugin_updated_flag', '0' );
+}
 ?>
 
 <input type="hidden" id="wtai-install-nonce" value="<?php echo esc_attr( $installation_nonce ); ?>">
@@ -48,7 +53,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 				$message_seo_updated = __( "We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. Don't worry, all your content is saved and you will be redirected back to your dashboard after your administrator has set this up.", 'writetext-ai' );
 			}
 			?>
-			<div id="wtai-seo-need-update-message" class="updated error notice" style="margin-bottom: 20px;text-align: left;" >
+			<div id="wtai-seo-need-update-message" class="updated error notice wtai-notice" style="margin-bottom: 20px;text-align: left;" >
 				<p><?php echo wp_kses_post( $message_seo_updated ); ?></p>
 			</div>
 			<?php
@@ -60,7 +65,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 
 		if ( ! $is_allowed ) {
 			?>
-			<div id="wtai-seo-change-message" class="updated error notice is-dismissible">
+			<div id="wtai-seo-change-message" class="updated error notice wtai-notice is-dismissible">
 				<p><?php echo wp_kses( __( "We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. Don't worry, all your content is saved and you will be redirected back to your dashboard after your administrator has set this up.", 'writetext-ai' ), 'post' ); ?></p>
 			</div>
 			<?php
@@ -70,7 +75,7 @@ update_option( 'wtai_v2_new_install_flag', '1' );
 		if ( $is_token_expired ) {
 			$get_current_step = 1;
 			?>
-		<div class="wtai-token-expired-notice notice notice-error"><?php echo wp_kses_post( __( 'Your token is expired. Please log in again to extend your token.', 'writetext-ai' ) ); ?></div>
+		<div class="wtai-token-expired-notice notice wtai-notice notice-error"><?php echo wp_kses_post( __( 'Your token is expired. Please log in again to extend your token.', 'writetext-ai' ) ); ?></div>
 		<?php } ?>
 
 		<?php

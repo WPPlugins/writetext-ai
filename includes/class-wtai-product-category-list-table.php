@@ -193,6 +193,24 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			}
 		}
 
+		// Check if the URL parameter wtai_bulk_product_ids is set.
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai_bulk_category_ids'] ) ) {
+			// Sanitize and explode the parameter to get an array of product IDs.
+			$bulk_category_ids = explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_bulk_category_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			$bulk_category_ids = array_filter( $bulk_category_ids );
+
+			// Check if 'post__in' is already set in $args.
+			if ( $bulk_category_ids && is_array( $args['include'] ) ) {
+				$args['include'] = array_intersect( $args['include'], $bulk_category_ids );
+			} else {
+				// If 'post__in' is not set, assign the bulk product IDs directly.
+				$args['include'] = $bulk_category_ids;
+			}
+
+			$this->has_filter = true;
+		}
+
 		$this->items = $this->wtai_list_table_data( $args );
 
 		// Get all defined columns.
@@ -252,7 +270,8 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			return;
 		}
 
-		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $this->callback_args['orderby'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $this->callback_args['orderby'] ) && ! isset( $_GET['wtai_bulk_category_ids'] ) ) {
 			if ( ! empty( $this->callback_args['search'] ) ) {// Ignore children on searches.
 				$children = array();
 			} else {
@@ -925,7 +944,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 				$data .= ' data-text="' . htmlentities( $wtai_value_full, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 
-				if ( $this->ends_with_dots( $wtai_value ) ) {
+				if ( $this->ends_with_dots( $wtai_value ) && ! in_array( $column_name, $api_delayed_fields, true ) ) {
 					$add_tooltip_hover_class = true;
 				}
 			}
@@ -938,7 +957,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 				$data .= ' data-text="' . htmlentities( $wp_value_full, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 
-				if ( $this->ends_with_dots( $wp_value ) ) {
+				if ( $this->ends_with_dots( $wp_value ) && strpos( $column_name, 'wtai_' ) === false ) {
 					$add_tooltip_hover_class = true;
 				}
 			}

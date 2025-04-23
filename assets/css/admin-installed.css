@@ -4184,17 +4184,17 @@ input:focus, textarea:focus, select:focus {
 
 .wtai-highlight {
 	background-color: #96C3F3;
-	color: #303030
+	color: transparent
 }
 
 .wtai-highlight2 {
 	background-color: #E9E2F2;
-	color: #303030
+	color: transparent
 }
 
 .wtai-highlight3 {
 	background-color: #fccccc;
-	color: #303030
+	color: transparent
 }
 
 .wtai-highlight, .wtai-highlight2, .wtai-highlight3 {
@@ -7105,7 +7105,7 @@ tr.wtai-ko-processing .wtai_title .transfer a:focus{
 
 	.tablenav.top .wtai-tooltip .wtai-icon-tooltip,
 	.tablenav.top .wtai-tooltip img {
-		top: 0;
+		top: -4px;
 	}
 
 	.tablenav.top .wtai-show-comparison .wtai-tooltip .wtai-icon-tooltip {
@@ -7114,7 +7114,7 @@ tr.wtai-ko-processing .wtai_title .transfer a:focus{
 
 	.tablenav.top .bulkactions .wtai-tooltip .wtai-icon-tooltip,
 	.tablenav.top .bulkactions .wtai-tooltip img {
-		top: 7px;
+		top: 5px;
 		left: -3px;
 	}
 
@@ -14374,6 +14374,7 @@ input[type="text"].wtai-keyword-pipeline-snapshot-datepicker:focus,
 	overflow-x: auto;
 	overflow-y: hidden;
 	padding-bottom: 0;
+	min-height: 845px
 }
 
 .wtai-keyword-pipeline-cbp-container-right-wrap .wtai-cbp-custom-cluster-info-wrap,

@@ -35,7 +35,7 @@ jQuery(document).ready(function ($) {
 						$('.wtai-edit-product-line').find('#message').remove();
 					}
 					//display general error message during generation
-					$('<div id="message" class="wtai-nonce-error error notice is-dismissible"><p>' + res.message + ' </p></div>').insertAfter($('.wtai-edit-product-line').find('.wp-header-end'));
+					$('<div id="message" class="wtai-nonce-error error notice wtai-notice is-dismissible"><p>' + res.message + ' </p></div>').insertAfter($('.wtai-edit-product-line').find('.wp-header-end'));
 				}
 				else {
 					successCallback(res);

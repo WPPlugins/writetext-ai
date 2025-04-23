@@ -3,8 +3,8 @@ Contributors: writetextai
 Donate link: https://writetext.ai/
 Tags: ai, gpt, woocommerce, copywriting, product description
 Requires at least: 6.0
-Tested up to: 6.7
-Stable tag: 2.0.5
+Tested up to: 6.8
+Stable tag: 2.1.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -73,20 +73,20 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 == Installation ==
 = Minimum Requirements =
 
-- WordPress 6.0 or later. Tested up to 6.7.
+- WordPress 6.0 or later. Tested up to 6.8.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 9.4.1.
+- WooCommerce 7.0.0 or later. Tested up to 9.8.1.
 
 Any one of these SEO plugins
 
-- Yoast SEO 20.7 or later. Tested up to 23.4.
-- All in One SEO 4.3.9 or later. Tested up to 4.7.1.1.
-- Rank Math SEO 1.0.114 or later. Tested up to 1.0.227.1.
+- Yoast SEO 20.7 or later. Tested up to 24.9.
+- All in One SEO 4.3.9 or later. Tested up to 4.8.1.1.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.242.
 
 Any one of these language plugins 
 
-- Polylang 3.3.2 or later.
-- WPML Multilingual CMS 4.6.2 or later.
+- Polylang 3.3.2 or later. Tested up to 3.6.7.
+- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.7.2.
 
 = Setup =
 
@@ -165,6 +165,17 @@ By integrating these AI-driven features, WriteText.ai helps in making your produ
 
 == Changelog ==
 
+= 2.1.1 2025-04-23 =
+
+* Add - Keyword cannibalization filtered list for products and categories.
+* Add - Register the countries for the domains to be used in keyword cannibalization.
+* Update - Updated new version banner welcome screen.
+* Fix - Hide notice displays for WTA pages that does not belong to writetext.ai to prevent layout issues.
+* Fix - Fix free to premium banner not displaying for newly setup users.
+* Fix - Fix for some informal pronouns for other languages not highlighted.
+* Fix - Fix for preview not displaying in the grid if WP text is empty and after new text generation or transfer.
+* Fix - Fix for incorrect Generate label displaying in the single edit page after doing bulk rewrite.
+
 = 2.0.5 2025-04-10 =
 
 * Update - Declare WooCommerce HPOS compatibility.
@@ -175,16 +186,16 @@ By integrating these AI-driven features, WriteText.ai helps in making your produ
 
 = 2.0.3 2025-03-25 =
 
+* Update - WooCommerce marketplace compatibility.
 * Fix - Remove dependency to WordPress's heartbeat js to ensure that the product grid will still work even if heartbeat is purposely disabled.
 * Fix - Fix conflict with All in One SEO plugin filter for displaying seo fields when no source has been set yet.
 * Fix - Fix issue with Polylang not displaying correct writetext values in the field for other languages.
-* Update - WooCommerce marketplace compatibility.
 
 = 2.0.2 2025-03-13 =
 
+* Update - Displayed the terms and conditions notice on the initial page load in case it hasn't been accepted by the user yet, so they can see it right away before using WriteText.ai.
 * Fix - Resolved issue with All In One SEO not displaying the generated meta title, description, and OG description on the WC product edit page.
 * Fix - Fix issue with wtai_bulk_product_ids param from failed bulk email notification.
-* Update - Displayed the terms and conditions notice on the initial page load in case it hasn't been accepted by the user yet, so they can see it right away before using WriteText.ai.
 
 = 2.0.1 2025-03-05 =
 
@@ -416,6 +427,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 2.0.5 =
+= 2.1.1 =
 
 Please upgrade, to ensure all plugin features works as expected.

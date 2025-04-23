@@ -143,6 +143,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 		add_filter( 'wtai_get_free_to_premium_flag', array( $this, 'get_free_to_premium_flag' ), 10, 1 );
 		add_filter( 'wtai_set_free_to_premium_flag', array( $this, 'set_free_to_premium_flag' ), 10, 1 );
+		add_filter( 'wtai_register_site_domains', array( $this, 'register_site_domains' ), 10, 3 );
 	}
 
 	/**
@@ -993,7 +994,8 @@ class WTAI_API_Services extends WTAI_Init {
 				$global_style_and_tones = array();
 			}
 
-			$language                   = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+			$language = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+
 			$get_tsa_type               = $get_var_type . '_' . $language;
 			$option_ref_value           = get_option( 'wtai_filters_' . $get_tsa_type . '_etag', '' );
 			$option_ref_value_last_date = get_option( 'wtai_filters_' . $get_tsa_type . '_global_settings_last_date_checked', '' );
@@ -1054,10 +1056,15 @@ class WTAI_API_Services extends WTAI_Init {
 					$processed_text_filters = false;
 				} else {
 					$additioonal_url_params = '';
+
 					if ( 'FormalLanguages' === $api_type ) {
-						$formal_language        = wtai_get_language_code();
-						$formal_language        = str_replace( '_', '-', $formal_language );
-						$additioonal_url_params = '?language=' . $formal_language;
+						$formal_language = wtai_get_language_code();
+						$formal_language = str_replace( '_', '-', $formal_language );
+
+						$formal_language_array = explode( '-', $formal_language );
+						$formal_language_only  = $formal_language_array[0];
+
+						$additioonal_url_params = '?language=' . $formal_language_only;
 					}
 
 					$settings = array(
@@ -2304,11 +2311,15 @@ class WTAI_API_Services extends WTAI_Init {
 			return;
 		}
 
+		// Check if domains are registered.
+		$is_domains_registered = wtai_get_user_meta( $current_user_id, 'wtai_domains_registered', true );
+		$is_domains_registered = intval( $is_domains_registered );
+
 		$token_meta_key_name = $this->get_user_token_meta_name();
 
 		$wtai_api_token = get_user_meta( $current_user_id, $token_meta_key_name, true );
 
-		if ( $wtai_api_token ) {
+		if ( $wtai_api_token && 0 !== $is_domains_registered ) {
 			$time = get_user_meta( $current_user_id, $token_meta_key_name . '_time', true );
 
 			if ( $time && $time > strtotime( current_time( 'mysql' ) ) ) {
@@ -2355,6 +2366,9 @@ class WTAI_API_Services extends WTAI_Init {
 
 					update_user_meta( $current_user_id, $token_meta_key_name, $content['result']['access_token'] );
 					update_user_meta( $current_user_id, $token_meta_key_name . '_time', strtotime( current_time( 'mysql' ) ) + $content['result']['expires_in'] );
+
+					// Register site domains.
+					apply_filters( 'wtai_register_site_domains', array(), array(), $content['result']['access_token'] );
 
 					return $content['result']['access_token'];
 				}
@@ -6168,7 +6182,7 @@ class WTAI_API_Services extends WTAI_Init {
 		if ( 200 === intval( $api_results['http_header'] ) ) {
 			$api_results = json_decode( $api_results['result'], true );
 
-			if ( isset( $api_results['unlockedPremium'] ) && 1 === intval( $api_results['unlockedPremium'] ) ) {
+			if ( isset( $api_results['unlockedPremium'] ) && 1 === intval( $api_results['unlockedPremium'] ) && 1 !== intval( $api_results['freeCreditsAlreadyPremium'] ) ) {
 				$display_free_to_premium_banner = true;
 			}
 		}
@@ -6192,6 +6206,55 @@ class WTAI_API_Services extends WTAI_Init {
 		);
 
 		$api_results = $this->get_data_via_api( array(), $settings, $headers, 'POST', 'function: set_free_to_premium_flag' );
+
+		return $api_results;
+	}
+
+	/**
+	 * Register site domains.
+	 *
+	 * @param array  $api_results API results.
+	 * @param array  $domains Domains.
+	 * @param string $wtai_connect_token WTAI connect token.
+	 */
+	public function register_site_domains( $api_results = array(), $domains = array(), $wtai_connect_token = '' ) {
+		if ( '' === $wtai_connect_token ) {
+			return array();
+		}
+
+		$current_user_id = get_current_user_id();
+
+		$settings = array(
+			'remote_url' => 'https://' . $this->api_base_url . '/web/Domains/register',
+		);
+
+		if ( empty( $domains ) ) {
+			$domains = wtai_get_site_domains();
+		}
+
+		if ( empty( $domains ) ) {
+			// No domains to register.
+			wtai_update_user_meta( $current_user_id, 'wtai_domains_registered', 3 );
+			return array();
+		}
+
+		$headers = array(
+			'Cache-Control' => 'no-cache',
+			'Content-Type'  => 'application/json',
+			'Authorization' => 'Bearer ' . $wtai_connect_token,
+		);
+
+		$curl_params = array(
+			'domains' => $domains,
+		);
+
+		$api_results = $this->get_data_via_api( wp_json_encode( $curl_params ), $settings, $headers, 'POST', 'function: register_site_domains' );
+
+		if ( 200 === intval( $api_results['http_header'] ) ) {
+			wtai_update_user_meta( $current_user_id, 'wtai_domains_registered', 1 );
+		} else {
+			wtai_update_user_meta( $current_user_id, 'wtai_domains_registered', 2 );
+		}
 
 		return $api_results;
 	}

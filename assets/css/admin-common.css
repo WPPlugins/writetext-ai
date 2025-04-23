@@ -1997,6 +1997,10 @@ div.updated.wtai-popup-blocker-notice,
 	background-repeat: no-repeat;
 }
 
+.wtai-welcome-v2-popup-wrapper .wtai-v2-popup-image-banner {
+	background-image: url(../images/new-version-banner.png);
+}
+
 .wtai-v2-popup-content-header-wrapper {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	font-size: 23px;
@@ -2057,4 +2061,107 @@ div.updated.wtai-popup-blocker-notice,
 .wp-core-ui .button-primary:disabled,
 .wp-core-ui .button-primary[disabled] {
 	cursor: not-allowed;
+}
+
+.writetext-ai-splash {
+	max-width: 650px;
+	margin: 40px auto;
+	text-align: center;
+}
+
+.writetext-ai-splash-container {
+	background: #fff;
+	padding: 30px;
+	border-radius: 8px;
+	color: #2C3338;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif
+}
+
+.writetext-ai-splash-header {
+	margin-bottom: 20px;
+}
+
+.writetext-ai-splash-header h1{
+	font-style: normal;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 27px;
+    color: #1D2327;
+}
+
+.writetext-ai-logo {
+	max-width: 180px;
+	height: auto;
+	margin-bottom: 20px;
+}
+
+.writetext-ai-splash-content-inner{
+	display: flex;
+	align-items: center;
+    gap: 15px;
+}
+
+.writetext-ai-splash-content-text {
+	font-size: 14px;
+	line-height: 1.6;
+	color: #2C3338;
+	text-align: left;
+}
+
+.writetext-ai-splash-content-loader {
+	display: block;
+	align-self: flex-start;
+    padding-top: 5px;
+}
+
+.writetext-ai-splash-content-loader-icon {
+	display: block;
+	width: 20px;
+	height: 20px;
+	background-image: url(../images/spinner-1s-20px.gif);
+	background-size: auto;
+}
+
+.wtai-cannibalization-notice ul {
+    display: grid;
+    grid-auto-flow: column;      /* Makes items flow by column instead of row */
+    grid-template-rows: repeat(5, auto); /* Creates 5 rows */
+    /*grid-template-columns: repeat(2, 1fr);*/
+	grid-template-columns: 50% 50%;
+    margin: 0;
+    padding: 0;
+	gap: 0 5px;
+}
+
+.wtai-cannibalization-notice ul li {
+    padding: 0;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.wtai-cannibalization-notice ul li a {
+    display: block;              /* Makes the anchor tag take full width */
+    white-space: nowrap;         /* Prevents text from wrapping */
+    overflow: hidden;            /* Hides overflow content */
+    text-overflow: ellipsis;     /* Shows ellipsis for overflow text */
+    text-decoration: none;       /* Optional: removes underline */
+	padding-bottom: 3px;
+}
+
+.wtai-cannibalization-notice.notice{
+	padding-bottom: 10px;
+}
+
+@media screen and (max-width: 767px) {
+	.wtai-cannibalization-notice ul {
+        grid-auto-flow: row;                 /* Change flow to row */
+        grid-template-columns: 100%;         /* Single column */
+        grid-template-rows: auto;            /* Auto rows */
+		gap: 0
+    }
+
+    .wtai-cannibalization-notice ul li {
+        width: 100%;                        /* Full width list items */
+        padding: 0 0 5px 0;                 /* Adjust padding for single column */
+    }
 }

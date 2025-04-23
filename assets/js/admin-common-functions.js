@@ -160,10 +160,11 @@ function wtaiGetWordsArray(text = '' ){
 }
 
 // Note: Common function
-function wtaiGetWordsCaseInsensitiveArray(text){
-    text = text.replace(/'/g, ''); //lets remove all single quote
+function wtaiGetWordsCaseInsensitiveArray(text) {
+    text = text.replace(/'/g, ''); // Remove all single quotes
 
-    var words = text.match(/\b(?:\w+(?:[.-]\w+)*|\w+)\b/g);
+    // Match words with Unicode characters
+    var words = text.match(/\b[\p{L}\p{M}]+(?:[.-][\p{L}\p{M}]+)*|\p{L}+\b/gu);
     if (words === null) return [];
 
     return words;

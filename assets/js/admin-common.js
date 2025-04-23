@@ -1,7 +1,7 @@
 /* jshint -W065 */
 /* jshint -W117 */
 
-console.log('WriteText.ai - Version: [2.0.5] - 2025-04-10 - 1');
+console.log('WriteText.ai - Version: [2.1.1] - 2025-04-23 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
@@ -1229,5 +1229,12 @@ jQuery( document ).ready( function( $ ){
         e.stopImmediatePropagation();
 
         load_ko_non_premium_tooltip();
+    });
+
+    // Close cannibalization notice.
+    $(document).on('click', '.wtai-cannibalization-notice .notice-dismiss', function(){
+        $('.wtai-cannibalization-notice').remove();
+
+        $(window).trigger('resize');
     });
 });

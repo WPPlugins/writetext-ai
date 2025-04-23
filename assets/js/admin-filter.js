@@ -1036,7 +1036,7 @@ jQuery(document).ready(function( $ ){
                     }
 
                     //display general error message during generation
-                    $('<div id="message" class="wtai-nonce-error error notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                    $('<div id="message" class="wtai-nonce-error error notice wtai-notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
 
                     $('.wtai-slide-right-text-wrapper').animate({ scrollTop: 0 }, 'fast');
                 }
@@ -1141,6 +1141,10 @@ jQuery(document).ready(function( $ ){
             return;
         }    
 
+        if( $(this).hasClass('wtai-cta-bulk-generate-type') ){
+            return;
+        }
+        
         var cta_type = $(this).val();
 
         window.lastGenerationTypeSelected = cta_type;

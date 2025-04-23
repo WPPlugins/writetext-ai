@@ -64,10 +64,13 @@ class WTAI_Global_Settings extends WTAI_Init {
 			return;
 		}
 
+		// Hide notices.
+		do_action( 'wtai_hide_notices' );
+
 		if ( '1' === get_option( 'wtai_latest_version_outdated' ) ) {
 			$latest_version_message = get_option( 'wtai_latest_version_message' );
 			?>
-			<div class="wtai-update-notice notice notice-error is-dismissible" style="margin-left: -5px" >
+			<div class="wtai-update-notice notice wtai-notice notice-error is-dismissible" style="margin-left: -5px" >
 				<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
 			</div>
 			<?php
@@ -79,7 +82,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 		if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) && WTAI_CREDIT_ACCOUNT_DETAILS['not_accepted_terms'] ) {
 			?>
-			<div class="wtai-terms-notice-message-notice notice notice-error" >
+			<div class="wtai-terms-notice-message-notice wtai-notice notice notice-error" >
 				<p><?php echo wp_kses( WTAI_CREDIT_ACCOUNT_DETAILS['accepted_terms_notice'], wtai_kses_allowed_html() ); ?></p>
 			</div>
 			<?php

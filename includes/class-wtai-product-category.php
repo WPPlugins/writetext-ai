@@ -318,6 +318,9 @@ class WTAI_Product_Category extends WTAI_Init {
 				$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
 				$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
 
+				// Get html for the cannibalization notice.
+				$cannibalization_notice_html = wtai_get_cannibalization_notice_html();
+
 				wp_localize_script(
 					'wtai-admin-category',
 					'WTAI_OBJ',
@@ -380,6 +383,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						'premiumOnlyLabel'               => __( 'Premium only', 'writetext-ai' ),
 						'pendingAnalysisLabel'           => __( 'Pending analysis', 'writetext-ai' ),
 						'currentLanguage'                => $current_language,
+						'cannibalizationNoticeHtml'      => $cannibalization_notice_html,
 					)
 				);
 
@@ -439,6 +443,9 @@ class WTAI_Product_Category extends WTAI_Init {
 	 */
 	public function get_submenu_page() {
 		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_generate_text' ) && ! wtai_is_token_expired() && wtai_has_api_base_url() ) {
+			// Hide notices.
+			do_action( 'wtai_hide_notices' );
+
 			add_submenu_page(
 				'write-text-ai',
 				__( 'WriteText.ai - Categories', 'writetext-ai' ),
@@ -479,7 +486,7 @@ class WTAI_Product_Category extends WTAI_Init {
 					display: none!important;
 				}
 			</style>
-			<div class="wtai-update-notice notice notice-error" >
+			<div class="wtai-update-notice notice wtai-notice notice-error" >
 				<p><?php echo wp_kses( $latest_version_message, wtai_kses_allowed_html() ); ?></p>
 			</div>
 			<?php
@@ -494,7 +501,7 @@ class WTAI_Product_Category extends WTAI_Init {
 					display: none!important;
 				}
 			</style>
-			<div class="wtai-terms-notice-message-notice notice notice-error" >
+			<div class="wtai-terms-notice-message-notice notice wtai-notice notice-error" >
 				<p><?php echo wp_kses( WTAI_CREDIT_ACCOUNT_DETAILS['accepted_terms_notice'], wtai_kses_allowed_html() ); ?></p>
 			</div>
 			<?php

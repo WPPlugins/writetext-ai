@@ -1072,7 +1072,7 @@ jQuery(document).ready(function ($) {
                         }
 
                         //display general error message during generation
-                        $('<div id="message" class="wtai-generation-error error notice is-dismissible"><p>' + data.message + ' </p></div>').insertAfter($('.wtai-edit-product-line').find('.wp-header-end'));
+                        $('<div id="message" class="wtai-generation-error error notice wtai-notice is-dismissible"><p>' + data.message + ' </p></div>').insertAfter($('.wtai-edit-product-line').find('.wp-header-end'));
                     } else {
                         renderFailedKeywordProcessingStep1();
 
@@ -1290,7 +1290,7 @@ jQuery(document).ready(function ($) {
                         }
  
                         //display general error message during generation
-                        $('<div id="message" class="wtai-restart-keyword-analysis-error error notice is-dismissible"><p>' + data.message + ' </p></div>').insertAfter($('.wtai-edit-product-line').find('.wp-header-end'));
+                        $('<div id="message" class="wtai-restart-keyword-analysis-error error notice wtai-notice is-dismissible"><p>' + data.message + ' </p></div>').insertAfter($('.wtai-edit-product-line').find('.wp-header-end'));
  
                         $('.wtai-slide-right-text-wrapper .wtai-close').removeClass('disabled');
                         $('.wtai-slide-right-text-wrapper .wtai-button-prev').removeClass('disabled-nav');
@@ -1761,6 +1761,10 @@ jQuery(document).ready(function ($) {
         }
 
         if ($('.wtai-keyword-pipeline-cbp-pool-list-wrap').hasClass('wtai-kp-dragging-ongoing')) {
+            return;
+        }
+
+        if( targetItem === undefined ){
             return;
         }
 

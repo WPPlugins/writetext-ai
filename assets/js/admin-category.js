@@ -32,7 +32,7 @@ jQuery(document).ready(function( $ ){
                 if ( $('.wtai-table-list-wrapper' ).find('#outdated-message').length > 0  ){
                     $('.wtai-table-list-wrapper' ).find('#outdated-message').remove();
                 }
-                $('<div id="outdated-message" class="wtai-update-notice error notice is-dismissible"><p>'+versionOutdatedMessage+' </p></div>').insertAfter( $('.wtai-table-list-wrapper' ).find('.wtai-title-header') );
+                $('<div id="outdated-message" class="wtai-update-notice error notice wtai-notice is-dismissible"><p>'+versionOutdatedMessage+' </p></div>').insertAfter( $('.wtai-table-list-wrapper' ).find('.wtai-title-header') );
 
                 $(window).trigger('resize');
             }, 1000);
@@ -45,7 +45,7 @@ jQuery(document).ready(function( $ ){
                 if ( $('.wtai-table-list-wrapper' ).find('#wtai-language-translation-ongoing-notice').length > 0  ){
                     $('.wtai-table-list-wrapper' ).find('#wtai-language-translation-ongoing-notice').remove();
                 }
-                $('<div id="wtai-language-translation-ongoing-notice" class="wtai-language-translation-ongoing-notice error notice is-dismissible"><p>'+WTAI_OBJ.translationOngoingMessage+' </p></div>').insertAfter( $('.wtai-table-list-wrapper' ).find('.wtai-title-header') );
+                $('<div id="wtai-language-translation-ongoing-notice" class="wtai-language-translation-ongoing-notice wtai-notice error notice is-dismissible"><p>'+WTAI_OBJ.translationOngoingMessage+' </p></div>').insertAfter( $('.wtai-table-list-wrapper' ).find('.wtai-title-header') );
 
                 $(window).trigger('resize');
             }, 1000);
@@ -889,7 +889,7 @@ jQuery(document).ready(function( $ ){
                         visual : true,
                         selector: 'textarea',
                         content_css: false,
-                        content_style: 'body *{box-sizing: border-box;}.wtai-highlight{background-color: #96C3F3; color: #303030; } .wtai-highlight2{background-color: #E9E2F2;color: #303030;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: #303030;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: #303030;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width:5px; height:16px; display:inline-block; }@keyframes changed {from {rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.5;color:#1d2327;margin: 0 0 15px; padding:0; font-weight:600;}h1{font-size: 2em;}h2{font-size: 1.5em;}h3{font-size: 1.17em;}h4{font-size: 1em;}h5{font-size: 0.83em;}h6{font-size: 0.67em;}a{color: #2271b1;}b,strong{font-weight:600;}dd, li { margin-bottom: 6px;font-size:13px; line-height: 17px; color: #303030;}ul,ol{padding:0 0 0 30px;margin-block-start: 1em;margin-block-end: 1em;}ul,ul > li{ list-style: disc;}ol,ol > li{ list-style: decimal;}del { text-decoration: line-through;}',
+                        content_style: 'body *{box-sizing: border-box;}.wtai-highlight{background-color: #96C3F3; color: #303030; } .wtai-highlight2{background-color: #E9E2F2;color: #303030;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: transparent;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: #303030;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width:5px; height:16px; display:inline-block; }@keyframes changed {from {rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.5;color:#1d2327;margin: 0 0 15px; padding:0; font-weight:600;}h1{font-size: 2em;}h2{font-size: 1.5em;}h3{font-size: 1.17em;}h4{font-size: 1em;}h5{font-size: 0.83em;}h6{font-size: 0.67em;}a{color: #2271b1;}b,strong{font-weight:600;}dd, li { margin-bottom: 6px;font-size:13px; line-height: 17px; color: #303030;}ul,ol{padding:0 0 0 30px;margin-block-start: 1em;margin-block-end: 1em;}ul,ul > li{ list-style: disc;}ol,ol > li{ list-style: decimal;}del { text-decoration: line-through;}',
                         entity_encoding: 'raw'
                     },
                     quicktags: true
@@ -910,7 +910,7 @@ jQuery(document).ready(function( $ ){
                         visual : true,
                         selector: 'textarea',
                         content_css: false,
-                        content_style: 'body *{box-sizing: border-box;}.wtai-highlight{background-color: #96C3F3; color: transparent; } .wtai-highlight2{background-color: #E9E2F2;color: transparent;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: #303030;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: transparent;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width:5px; height:16px; display:inline-block; }@keyframes changed {from {rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.5;color:#1d2327;margin: 0 0 15px; padding:0; font-weight:600;}h1{font-size: 2em;}h2{font-size: 1.5em;}h3{font-size: 1.17em;}h4{font-size: 1em;}h5{font-size: 0.83em;}h6{font-size: 0.67em;}a{color: #2271b1;}strong{font-weight:600;}.wtai-highlight-invalid-check .wtai-highlight{background-color: transparent;} .wtai-highlight-invalid-check .wtai-highlight2{background-color: transparent;}dd, li { margin-bottom: 6px;font-size:13px; line-height: 17px; color: #303030;}ul,ol{padding:0 0 0 30px;margin-block-start: 1em;margin-block-end: 1em;}ul,ul > li{ list-style: disc;}ol,ol > li{ list-style: decimal;}del { text-decoration: line-through;}',
+                        content_style: 'body *{box-sizing: border-box;}.wtai-highlight{background-color: #96C3F3; color: transparent; } .wtai-highlight2{background-color: #E9E2F2;color: transparent;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: transparent;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: transparent;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width:5px; height:16px; display:inline-block; }@keyframes changed {from {rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.5;color:#1d2327;margin: 0 0 15px; padding:0; font-weight:600;}h1{font-size: 2em;}h2{font-size: 1.5em;}h3{font-size: 1.17em;}h4{font-size: 1em;}h5{font-size: 0.83em;}h6{font-size: 0.67em;}a{color: #2271b1;}strong{font-weight:600;}.wtai-highlight-invalid-check .wtai-highlight{background-color: transparent;} .wtai-highlight-invalid-check .wtai-highlight2{background-color: transparent;}dd, li { margin-bottom: 6px;font-size:13px; line-height: 17px; color: #303030;}ul,ol{padding:0 0 0 30px;margin-block-start: 1em;margin-block-end: 1em;}ul,ul > li{ list-style: disc;}ol,ol > li{ list-style: decimal;}del { text-decoration: line-through;}',
                         entity_encoding: 'raw'
                     },
                     quicktags: true
@@ -934,7 +934,7 @@ jQuery(document).ready(function( $ ){
                         paste_as_text: true,
                         selector: 'textarea',
                         content_css: false,
-                        content_style: '.wtai-highlight{background-color: #96C3F3; color: #303030;} .wtai-highlight2{background-color: #E9E2F2; color: #303030;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: #303030;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: #303030;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width: 5px; height:16px; display:inline-block;}@keyframes changed {from {background-color:rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.2;}',
+                        content_style: '.wtai-highlight{background-color: #96C3F3; color: #303030;} .wtai-highlight2{background-color: #E9E2F2; color: #303030;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: transparent;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: #303030;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width: 5px; height:16px; display:inline-block;}@keyframes changed {from {background-color:rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.2;}',
                         setup: function (editor) {
                             editor.on('keyup', function () {
                                 if ( $('.wtai-bulk-process').length == 0 ) {
@@ -971,7 +971,7 @@ jQuery(document).ready(function( $ ){
                         paste_as_text: true,
                         selector: 'textarea',
                         content_css: false,
-                        content_style: '.wtai-highlight{background-color: #96C3F3; color: transparent;} .wtai-highlight2{background-color: #E9E2F2; color: transparent;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: #303030;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: transparent;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width: 5px; height:16px; display:inline-block;}@keyframes changed {from {background-color:rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.2;} .wtai-highlight-invalid-check .wtai-highlight{background-color: transparent;} .wtai-highlight-invalid-check .wtai-highlight2{background-color: transparent;}',
+                        content_style: '.wtai-highlight{background-color: #96C3F3; color: transparent;} .wtai-highlight2{background-color: #E9E2F2; color: transparent;} .wtai-highlight .wtai-highlight2{background-color: transparent} .wtai-highlight3{background-color: #fccccc;color: transparent;} body { background-color:transparent;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; font-size: 13px; line-height: 17px; color: transparent;} .emoji { width:1em!important;height:1em!important; } p { margin:0 0 18px;} .typing-cursor { background: url(' + WTAI_OBJ.WTAI_DIR_URL + 'assets/images/loader_cursor.gif) 0 center no-repeat; width: 5px; height:16px; display:inline-block;}@keyframes changed {from {background-color:rgba(19, 94, 150, 0.125);}to {background-color: #fff;}}body.bgdone{animation-name: changed;animation-duration: 1.5s;animation-iteration-count: 1;animation-timing-function: ease-out;}blockquote{display: block;margin: 1em;}h1,h2,h3,h4,h5,h6{line-height:1.2;} .wtai-highlight-invalid-check .wtai-highlight{background-color: transparent;} .wtai-highlight-invalid-check .wtai-highlight2{background-color: transparent;}',
                         setup: function (editor) {
                             editor.on('keyup', function () {
                                 if ( $('.wtai-bulk-process').length == 0 ) {
@@ -1203,7 +1203,7 @@ jQuery(document).ready(function( $ ){
                     }
 
                     //display general error message during generation
-                    $('<div id="message" class="wtai-nonce-error error notice is-dismissible"><p>'+res.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                    $('<div id="message" class="wtai-nonce-error error notice wtai-notice is-dismissible"><p>'+res.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                 }
                 else{
                     $('.wtai-data-semantic-keywords-wrapper-list-wrapper').html('');
@@ -1393,7 +1393,7 @@ jQuery(document).ready(function( $ ){
                     }
 
                     //display general error message during generation
-                    $('<div id="message" class="wtai-nonce-error error notice is-dismissible"><p>'+res.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                    $('<div id="message" class="wtai-nonce-error error notice wtai-notice is-dismissible"><p>'+res.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                 }
                 else{
                     // Display ad banner.
@@ -2217,7 +2217,7 @@ jQuery(document).ready(function( $ ){
             //informal and formal pronouns
             if( pronouns.length ){
                 try{
-                    var pronounsRegex = new RegExp('(^|\\b)(' + pronouns.join('|') + ')(\\b|$)', 'g');
+                    var pronounsRegex = new RegExp("(\-*)\\b(" + pronouns.join('|') + ")\\b(?![\\w'-])", "gi");
 
                     for (var i = 0; i < contentLinesArray.length; i++){
                         var matchedWord = contentLinesArray[i];
@@ -2229,6 +2229,15 @@ jQuery(document).ready(function( $ ){
 
                     content = content.replace(pronounsRegex, function(match) {
                         return '<span class="wtai-highlight3">' + match + '</span>';
+                    });
+
+                    // Loop through each pronoun and replace it in the content
+                    pronouns.forEach(function(pronoun) {
+                        var regex = new RegExp("(?<!\\p{L})(-*)(" + pronoun + ")(?![\\p{L}'-])", "gu");
+
+                        content = content.replace(regex, function(match) {
+                            return '<span class="wtai-highlight3">' + match + '</span>';
+                        });
                     });
 
                     hasHighlight = true;
@@ -4100,7 +4109,7 @@ jQuery(document).ready(function( $ ){
                     if ( $('.wtai-edit-product-line' ).find('#message').length > 0  ){
                         $('.wtai-edit-product-line' ).find('#message').remove();
                     }
-                    $('<div id="message" class="error notice is-dismissible"><p>'+WTAI_OBJ.access_denied+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                    $('<div id="message" class="error notice wtai-notice is-dismissible"><p>'+WTAI_OBJ.access_denied+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                 }
             }
         });
@@ -4863,7 +4872,7 @@ jQuery(document).ready(function( $ ){
                                             }
 
                                             //display general error message during generation
-                                            $('<div id="message" class="wtai-generation-error error notice is-dismissible"><p>'+WTAI_OBJ.expire_token+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                                            $('<div id="message" class="wtai-generation-error error notice wtai-notice is-dismissible"><p>'+WTAI_OBJ.expire_token+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                                         }
                                         else{
                                             if ( $('.wtai-edit-product-line' ).find('#message').length > 0  ){
@@ -4871,7 +4880,7 @@ jQuery(document).ready(function( $ ){
                                             }
 
                                             //display general error message during generation
-                                            $('<div id="message" class="wtai-generation-error error notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                                            $('<div id="message" class="wtai-generation-error error notice wtai-notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                                             
                                             $('.wtai-metabox.wtai-bulk-process').each(function(){
                                                 if( $(this).hasClass('wtai-bulk-complete') ){
@@ -4994,7 +5003,7 @@ jQuery(document).ready(function( $ ){
                                     }
 
                                     //display general error message during generation
-                                    $('<div id="message" class="wtai-generation-error error notice is-dismissible"><p>'+WTAI_OBJ.access_denied+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                                    $('<div id="message" class="wtai-generation-error error notice wtai-notice is-dismissible"><p>'+WTAI_OBJ.access_denied+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                                 }
 
                                 $('.wtai-page-generate-all').removeClass('wtai-pre-process-image-done');
@@ -5541,7 +5550,7 @@ jQuery(document).ready(function( $ ){
                     }
 
                     //display general error message during generation
-                    $('<div id="message" class="wtai-nonce-error error notice is-dismissible"><p>'+res.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                    $('<div id="message" class="wtai-nonce-error error notice wtai-notice is-dismissible"><p>'+res.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                 }
                 else{
 
@@ -5739,7 +5748,7 @@ jQuery(document).ready(function( $ ){
                                 $('#wtai-table-list-' + category_id).find('.column-wtai_' + fieldName).attr('data-text', res.result[fieldName] );
                                 $('#wtai-table-list-' + category_id).find('.column-wtai_' + fieldName).html( res.result[fieldName + '_trimmed'] );
 
-                                if( $('.wtai-show-comparison #wtai-comparison-cb').is(':checked') ){
+                                /*if( $('.wtai-show-comparison #wtai-comparison-cb').is(':checked') ){
                                     if( res.result[fieldName + '_tooltip_enabled'] == '1' && wtaiRemoveHtmlTags( res.result[fieldName] ) != res.result[fieldName + '_trimmed'] ){
                                         if( $('#wtai-table-list-' + category_id).find('.wtai_'+fieldName).hasClass( 'tooltip_hover' ) == false ){
                                             $('#wtai-table-list-' + category_id).find('.wtai_'+fieldName).addClass('tooltip_hover');
@@ -5750,7 +5759,9 @@ jQuery(document).ready(function( $ ){
                                             $('#wtai-table-list-' + category_id).find('.column-'+fieldName).tooltipster(tooltipster_var);
                                         }
                                     }
-                                }
+                                }*/
+
+                                add_hover_preview_tooltip_in_grid(res.result[fieldName + '_trimmed'], 'column-wtai_' + fieldName, category_id);
                             }
                         }
                     );
@@ -5893,12 +5904,12 @@ jQuery(document).ready(function( $ ){
                             if ( $('.wtai-edit-product-line' ).find('#message').length > 0  ){
                                 $('.wtai-edit-product-line' ).find('#message').remove();
                             }
-                            $('<div id="message" class="error notice is-dismissible"><p>'+WTAI_OBJ.expire_token+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                            $('<div id="message" class="error notice wtai-notice is-dismissible"><p>'+WTAI_OBJ.expire_token+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                         } else {
                             if ( $('.wtai-edit-product-line' ).find('#message').length > 0  ){
                                 $('.wtai-edit-product-line' ).find('#message').remove();
                             }
-                            $('<div id="message" class="wtai-error-notice error notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                            $('<div id="message" class="wtai-error-notice error wtai-notice notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                         }
 
                         $('.wtai-slide-right-text-wrapper').animate({ scrollTop: 0 }, 'fast');
@@ -5997,8 +6008,11 @@ jQuery(document).ready(function( $ ){
                                             var nonwta = post_field;
                                         }
 
+                                        add_hover_preview_tooltip_in_grid( post_values['trim'], post_field, post_id );
+                                        add_hover_preview_tooltip_in_grid( post_values['trim'], 'wtai_' + post_field, post_id );
+
                                         //lets reenable tooltip
-                                        if( post_values['trim'] != post_values['text'] ){                                       
+                                        /*if( post_values['trim'] != post_values['text'] ){                                       
                                             table_row_object.find('.wtai_'+post_field).html(post_values['trim']);
                                             table_row_object.find('.wtai_'+post_field).attr('data-text', post_values['text']);
 
@@ -6015,7 +6029,7 @@ jQuery(document).ready(function( $ ){
                                                     table_row_object.find('.column-'+post_field).tooltipster(tooltipster_var);
                                                 }
                                             }
-                                        }
+                                        }*/
                                     }     
                                 });
                             });
@@ -6027,7 +6041,7 @@ jQuery(document).ready(function( $ ){
                     handle_density_premium_state( is_premium );
                 } else {
                     var message = '<p>'+WTAI_OBJ.access_denied+'</p>';    
-                    var class_name = 'error notice ';
+                    var class_name = 'error notice wtai-notice ';
                     if ( message ){
                         $('<div id="message" class="'+class_name+' is-dismissible">'+message+'</div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                     }
@@ -6262,12 +6276,12 @@ jQuery(document).ready(function( $ ){
                                 if ( $('.wtai-edit-product-line' ).find('#message-text-type-error').length > 0  ){
                                     $('.wtai-edit-product-line' ).find('#message-text-type-error').remove();
                                 }
-                                $('<div id="message-text-type-error" class="error notice is-dismissible"><p>'+WTAI_OBJ.expire_token+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                                $('<div id="message-text-type-error" class="error notice wtai-notice is-dismissible"><p>'+WTAI_OBJ.expire_token+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                             } else {
                                 if ( $('.wtai-edit-product-line' ).find('#message-text-type-error').length > 0  ){
                                     $('.wtai-edit-product-line' ).find('#message-text-type-error').remove();
                                 }
-                                $('<div id="message-text-type-error" class="error notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                                $('<div id="message-text-type-error" class="error notice wtai-notice is-dismissible"><p>'+data.message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                             }
     
                             $('.wtai-slide-right-text-wrapper').animate({ scrollTop: 0 }, 'fast');
@@ -6395,8 +6409,11 @@ jQuery(document).ready(function( $ ){
     
                                                 table_row_object.find('.column-'+post_field).html(post_values['trim']);
                                                 table_row_object.find('.column-'+post_field).attr('data-text', post_values['text']);
+
+                                                add_hover_preview_tooltip_in_grid( post_values['trim'], post_field, post_id );
+                                                add_hover_preview_tooltip_in_grid( post_values['trim'], 'wtai_' + post_field, post_id );
     
-                                                if( post_values['trim'] != post_values['text'] ){
+                                                /*if( post_values['trim'] != post_values['text'] ){
                                                     if( $('.wtai-show-comparison #wtai-comparison-cb').is(':checked') ){
     
                                                         if( table_row_object.find('.wtai_'+post_field).hasClass( 'tooltip_hover' ) == false ){
@@ -6409,7 +6426,7 @@ jQuery(document).ready(function( $ ){
                                                             table_row_object.find('.column-'+post_field).tooltipster(tooltipster_var);
                                                         }
                                                     }
-                                                }
+                                                }*/
                                             }
                                         });
                                     });
@@ -6422,7 +6439,7 @@ jQuery(document).ready(function( $ ){
                             
                         } else {
                             var message = '<p>'+WTAI_OBJ.access_denied+'</p>';    
-                            var class_name = 'error notice ';
+                            var class_name = 'error notice wtai-notice ';
                             if ( message ){
                                 $('<div id="message-text-type-error" class="'+class_name+' is-dismissible">'+message+'</div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                             }
@@ -7391,7 +7408,7 @@ jQuery(document).ready(function( $ ){
                                 if ( $('.wtai-edit-product-line' ).find('#message').length > 0  ){
                                     $('.wtai-edit-product-line' ).find('#message').remove();
                                 }
-                                $('<div id="message" class="error-review-wrap error notice is-dismissible"><p>'+data.error_message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                                $('<div id="message" class="error-review-wrap error notice wtai-notice is-dismissible"><p>'+data.error_message+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                             }
                         } else {
                             $('.wtai-review-check').prop('checked', false );
@@ -7399,7 +7416,7 @@ jQuery(document).ready(function( $ ){
                             if ( $('.wtai-edit-product-line' ).find('#message').length > 0  ){
                                 $('.wtai-edit-product-line' ).find('#message').remove();
                             }
-                            $('<div id="message" class="error notice is-dismissible"><p>'+WTAI_OBJ.access_denied+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
+                            $('<div id="message" class="error notice wtai-notice is-dismissible"><p>'+WTAI_OBJ.access_denied+' </p></div>').insertAfter( $('.wtai-edit-product-line' ).find('.wp-header-end') );
                         }
 
                         $('.wtai-review-check').prop('disabled', false );
@@ -8007,7 +8024,7 @@ jQuery(document).ready(function( $ ){
             $('.wtai-list-table tbody tr td.wtai-delayed-text-load-content').text( WTAI_OBJ.loading + '...' );
         
             var wtai_nonce = get_wp_nonce();
-            var batchSize = 5;
+            var batchSize = 20;
             var currentIndex = 0;
             var check_ko_in_progress = 1;
     
@@ -8044,12 +8061,26 @@ jQuery(document).ready(function( $ ){
     
                                     $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' td.' + field_name).attr('data-text', field_value);
                                 } else {
+                                    var field_td_hover_class = '';
+                                    var hoverClassAdded = false;
                                     if( field_value.trim() == '' ){
                                         field_value = '&nbsp;';
+                                    } else {
+                                        // Check if the field value has ... or &hellip;
+                                        if( field_value.indexOf('...') > -1 || field_value.indexOf('&hellip;') > -1 ){
+                                            field_td_hover_class = 'tooltip_hover';
+                                            hoverClassAdded = true;
+                                        }
                                     }
 
                                     $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' td.' + field_name).html(field_value);
                                     $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' td.' + field_name).removeClass('wtai-delayed-text-load-content');
+
+                                    if( hoverClassAdded ){
+                                        console.log('hoverClassAdded: ' + field_name + ' ' + field_value);
+                                        $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' td.' + field_name).addClass(field_td_hover_class);
+                                        $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' td.' + field_name).tooltipster(tooltipster_var);
+                                    }
                                 }
                             });
                         });
@@ -8290,4 +8321,35 @@ jQuery(document).ready(function( $ ){
 
         addHighlightKeywords();
     });
+
+    // Display cannibalization notice.
+    display_cannibalization_notice();
+    function display_cannibalization_notice() {
+        if (WTAI_OBJ.cannibalizationNoticeHtml) {
+            setTimeout(() => {
+                if ($('.wtai-table-list-wrapper').find('#wtai-cannibalization-notice').length > 0) {
+                    $('.wtai-table-list-wrapper').find('#wtai-cannibalization-notice').remove();
+                }
+                $(WTAI_OBJ.cannibalizationNoticeHtml).insertAfter($('.wtai-table-list-wrapper').find('.wtai-title-header'));
+
+                $(window).trigger('resize');
+            }, 1000);
+        }
+    }
+
+    function add_hover_preview_tooltip_in_grid( field_value, field_name, product_id ){
+        var field_td_hover_class = '';
+        var hoverClassAdded = false;
+
+        // Check if the field value has ... or &hellip;
+        if( field_value.indexOf('...') > -1 || field_value.indexOf('&hellip;') > -1 ){
+            field_td_hover_class = 'tooltip_hover';
+            hoverClassAdded = true;
+        }
+
+        if( hoverClassAdded ){
+            $('.wtai-list-table tbody tr#wtai-table-list-' + product_id + ' td.' + field_name).addClass(field_td_hover_class);
+            $('.wtai-list-table tbody tr#wtai-table-list-' + product_id + ' td.' + field_name).tooltipster(tooltipster_var);
+        }
+    }
 });
