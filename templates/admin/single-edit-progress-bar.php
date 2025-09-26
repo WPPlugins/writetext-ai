@@ -19,7 +19,7 @@ $current_page_type = wtai_get_current_page_type();
 			</div>
 			<div class="wtai-single-edit-progress-bar-text-wrap">
 				<div class="wtai-single-edit-progress-bar-text">
-					<?php echo wp_kses_post( __( 'Preparing images for generation. Please do not reload or close this page.', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Preparing images for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>' ); ?>
 				</div>
 
 				<div class="wtai-loading-loader-wrapper" data-progress="0" data-max-progress="0" >
@@ -47,7 +47,7 @@ $current_page_type = wtai_get_current_page_type();
 							if ( 'category' === $current_page_type ) {
 								echo wp_kses_post( __( 'Keyword analysis can take 3-10 minutes due to the detailed processing required.', 'writetext-ai' ) );
 							} else {
-								echo wp_kses_post( __( 'Keyword analysis can take 3-10 minutes due to the detailed processing required. <strong>For a more efficient workflow, select multiple products in the grid view and do Bulk Keyword Analysis.</strong> This lets you handle other tasks while the analysis runs in the background. Once complete, you can review and adjust keywords, then generate text. You can also choose bulk generation so text is created right after analysis.', 'writetext-ai' ) );
+								echo wp_kses_post( __( 'Keyword analysis can take 3-10 minutes due to the detailed processing required. <strong>For a more efficient workflow, select multiple products in the grid view and do bulk keyword analysis.</strong> This lets you handle other tasks while the analysis runs in the background. Once complete, you can review and adjust keywords, then generate text. You can also choose full automation so text is generated and optionally transferred right after analysis.', 'writetext-ai' ) );
 							}
 							?>
 						</div>
@@ -60,6 +60,6 @@ $current_page_type = wtai_get_current_page_type();
 					<a href="#" target="_blank" class="wtai-progress-ko-sub-text-btn wtai-progress-ko-sub-text-btn-hidden" data-hide-text="<?php echo wp_kses_post( __( 'Hide', 'writetext-ai' ) ); ?>" data-show-text="<?php echo wp_kses_post( __( 'Show', 'writetext-ai' ) ); ?>" class="wtai-progress-ko-sub-text-inner-right-wrap-link" ><?php echo wp_kses_post( __( 'Hide', 'writetext-ai' ) ); ?></a>
 				</div>
 			</div>
-		</div>
+		</div>		
 	</div>
 </div>

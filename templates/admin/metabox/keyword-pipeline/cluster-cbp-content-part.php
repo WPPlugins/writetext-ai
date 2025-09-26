@@ -25,6 +25,7 @@ $cbp_keyword_volume           = $template_data['cbp_keyword_volume'];
 $max_keyword_character_length = $template_data['max_keyword_character_length'];
 $cbp_keywords                 = $template_data['cbp_keywords'];
 $global_rule_fields           = $template_data['global_rule_fields'];
+$primary_keyword              = $template_data['primary_keyword'];
 
 $cbp_keyword_data   = $cbp_keywords[ $cbp_level_key ];
 $actual_level_label = $cbp_keyword_data['actual_level_label'];
@@ -34,6 +35,7 @@ $current_level_key  = $cbp_keyword_data['current_level_key'];
 $keyword_data = $cbp_keyword_data['keyword_data'];
 $difficulty   = $keyword_data['difficulty'];
 $is_active    = $keyword_data['is_active'];
+$position     = intval( $keyword_data['position'] );
 
 $current_state       = $cbp_keyword_data['current_state'];
 $current_state_label = $cbp_keyword_data['current_state_label'];
@@ -63,6 +65,21 @@ if ( $is_keyword_disabled && '' === $cbp_level_keyword && 'custom_new' !== $clus
 		?>
 		<div class="wtai-cbp-keyword-info-wrap" data-index="<?php echo esc_attr( $cbp_item_index ); ?>" data-state="hidden" >
 			<div class="wtai-cbp-keyword" >
+				<?php
+				if ( $primary_keyword === $cbp_level_keyword ) {
+					?>
+					<div class="wtai-cbp-keyword-primary-badge" >
+						<?php echo wp_kses_post( __( 'PRIMARY', 'writetext-ai' ) ); ?>
+					</div>
+					<?php
+				}
+
+				if ( $position > 0 ) {
+					?>
+					<div class="wtai-cbp-keyword-star-badge" ></div>
+					<?php
+				}
+				?>
 				<div class="wtai-cbp-keyword-text" 
 					data-original-text="<?php echo esc_attr( $cbp_level_keyword ); ?>" 
 					data-current-level="<?php echo esc_attr( $cbp_level_key ); ?>"

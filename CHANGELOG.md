@@ -9,6 +9,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [3.5.8] - 2025-09-26
+
+* Add – Template builder for creating structured layouts with sections such as intros, features, FAQs, and image blocks.  
+* Add – Custom prompts for individual template sections, giving more control over brand voice and messaging.  
+* Add – Full automation flow from keyword analysis to generation and auto-transfer into WooCommerce.  
+* Add – Negative keyword support to exclude irrelevant or low-quality terms across products and stores.  
+* Add – Email notifications for completed keyword analysis and automated content updates.  
+* Add – Product research option to enrich limited product data using AI image analysis and online sources.  
+* Update – Improved layout and styling options, with CSS classes applied to each section for easier customization.  
+* Update – Enhanced Answer Engine Optimization (AEO) support by structuring content with headings, lists, FAQs, and Q&A blocks.  
+* Update – Refined keyword analysis pipeline with broader attribute coverage and improved seed keyword extraction.  
+* Fix – General performance improvements and minor UI/UX fixes across product and bulk generation. 
+
+### Added
+
+– Template builder for creating structured layouts with sections such as intros, features, FAQs, and image blocks.  
+– Custom prompts for individual template sections, giving more control over brand voice and messaging.  
+– Full automation flow from keyword analysis to generation and auto-transfer into WooCommerce.  
+– Negative keyword support to exclude irrelevant or low-quality terms across products and stores.  
+– Email notifications for completed keyword analysis and automated content updates.  
+– Product research option to enrich limited product data using AI image analysis and online sources.  
+
+### Changed
+
+– Improved layout and styling options, with CSS classes applied to each section for easier customization.  
+– Enhanced Answer Engine Optimization (AEO) support by structuring content with headings, lists, FAQs, and Q&A blocks.  
+– Refined keyword analysis pipeline with broader attribute coverage and improved seed keyword extraction.  
+
+### Fixed
+
+– General performance improvements and minor UI/UX fixes across product and bulk generation. 
+
 ## [2.1.1] - 2025-04-23
 
 ### Added

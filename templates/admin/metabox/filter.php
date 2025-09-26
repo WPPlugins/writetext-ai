@@ -98,9 +98,11 @@ if ( 'product' === wtai_get_current_page_type() ) {
 			</div>
 		</div>
 		</div>
-		<div class="wtai-postbox-process-mid">
+
+		<!-- <div class="wtai-postbox-process-mid">
 			<div class="wtai-or-label"><?php echo wp_kses_post( __( 'OR', 'writetext-ai' ) ); ?></div>
-		</div>
+		</div> -->
+
 		<div class="wtai-postbox-process-right">
 			<div class="wtai-reference-product-postbox-process-wrapper wtai-postbox-process-wrapper wtai-ref-product-form-postbox-wrapper wtai-reference-product-filter">
 				<label class="wtai-reference-product-label-wrapper <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature'; ?>" for="wtai-custom-style-ref-prod">
@@ -131,6 +133,42 @@ if ( 'product' === wtai_get_current_page_type() ) {
 					</div>
 				</div>
 			</div>
+
+			<div class="wtai-generate-wrapper wtai-postbox-process-wrapper wtai-flex-item">
+				<?php
+				$generate_type_selected = 'generate';
+				?>
+
+				<div class="wtai-generate-cta-radio-wrap" >
+					<div class="wtai-step-5-container-wrap wtai-step-generate-container-wrap" >
+						<span class="wtai-step-guideline wtai-step-guideline-5" ><?php echo wp_kses_post( $filter_cta_step_number_label ); ?></span>
+					</div>
+					<div class="wtai-cta-radio-container-wrap" >
+						<div class="wtai-cta-radio-option-wrap" >
+							<label class="wtai-cta-radio-label" >
+								<input type="radio" <?php echo checked( $generate_type_selected, 'generate' ); ?> id="wtai-cta-generate-type-generate" name="wtai_cta_generate_type" value="generate" class="wtai-cta-radio wtai-cta-generate-type" /> <?php echo wp_kses_post( __( 'Generate new text', 'writetext-ai' ) ); ?>
+							</label>
+
+							<div class="wtai-generating-cta-overlay wtai-generating-cta-overlay-generate" title="<?php echo wp_kses_post( __( 'Generation ongoing', 'writetext-ai' ) ); ?>" ></div>
+						</div>
+						<div class="wtai-cta-radio-option-wrap" >
+							<label class="wtai-cta-radio-label-rewrite wtai-cta-radio-label wtai-cta-radio-option-label <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature wtai-disable-premium-feature-beige'; ?>" >
+								<input type="radio" <?php echo checked( $generate_type_selected, 'rewrite' ); ?> id="wtai-cta-generate-type-rewrite" name="wtai_cta_generate_type" value="rewrite" class="wtai-cta-radio wtai-cta-generate-type" /> <?php echo wp_kses_post( __( 'Rewrite existing', 'writetext-ai' ) ); ?>
+
+								<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-rewrite' ); ?>
+							</label>
+
+							<div class="wtai-generating-cta-overlay wtai-generating-cta-overlay-rewrite" title="<?php echo wp_kses_post( __( 'Generation ongoing', 'writetext-ai' ) ); ?>" ></div>
+						</div>				
+					</div>
+				</div>
+				
+				<div class="wtai-generate-cta-wrap" >
+					<div class="wtai-toggle-wrapper">
+						<a type="button" class="button button-primary wtai-page-generate-all disabled" data-rewrite="0" ><?php echo '<span class="wtai-cta-type-label" >' . wp_kses_post( __( 'Generate selected', 'writetext-ai' ) ) . '</span><span class="wtai-credit-cost-wrap" style="display: none;" > (<span class="wtai-credvalue">0</span> <span class="wtai-cred-label" >' . wp_kses_post( __( 'credits', 'writetext-ai' ) ) . '</span>)'; ?></span></a>
+					</div>
+				</div>
+			</div>
 		</div>		
 	</div>
 </div>
@@ -148,56 +186,5 @@ if ( 'product' === wtai_get_current_page_type() ) {
 				<a href="#"  class="wtai-select-all-checkbox-expand"><?php echo wp_kses_post( __( 'Collapse', 'writetext-ai' ) ); ?>/<?php echo wp_kses_post( __( 'Expand all', 'writetext-ai' ) ); ?></a>
 			</li>
 		</ul>
-	</div>
-	
-	<div class="wtai-generate-wrapper wtai-postbox-process-wrapper wtai-flex-item">
-		<?php
-		$generate_type_selected = 'generate';
-		?>
-
-		<div class="wtai-generate-cta-radio-wrap" >
-			<div class="wtai-step-5-container-wrap" >
-				<span class="wtai-step-guideline wtai-step-guideline-5" ><?php echo wp_kses_post( $filter_cta_step_number_label ); ?></span>
-			</div>
-			<div class="wtai-cta-radio-container-wrap" >
-				<div class="wtai-cta-radio-option-wrap" >
-					<label class="wtai-cta-radio-label" >
-						<input type="radio" <?php echo checked( $generate_type_selected, 'generate' ); ?> id="wtai-cta-generate-type-generate" name="wtai_cta_generate_type" value="generate" class="wtai-cta-radio wtai-cta-generate-type" /> <?php echo wp_kses_post( __( 'Generate new text', 'writetext-ai' ) ); ?>
-					</label>
-
-					<div class="wtai-generating-cta-overlay wtai-generating-cta-overlay-generate" title="<?php echo wp_kses_post( __( 'Generation ongoing', 'writetext-ai' ) ); ?>" ></div>
-				</div>
-				<div class="wtai-cta-radio-option-wrap" >
-					<label class="wtai-cta-radio-label-rewrite wtai-cta-radio-label wtai-cta-radio-option-label <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature wtai-disable-premium-feature-beige'; ?>" >
-						<input type="radio" <?php echo checked( $generate_type_selected, 'rewrite' ); ?> id="wtai-cta-generate-type-rewrite" name="wtai_cta_generate_type" value="rewrite" class="wtai-cta-radio wtai-cta-generate-type" /> <?php echo wp_kses_post( __( 'Rewrite existing', 'writetext-ai' ) ); ?>
-
-						<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-rewrite' ); ?>
-					</label>
-
-					<div class="wtai-generating-cta-overlay wtai-generating-cta-overlay-rewrite" title="<?php echo wp_kses_post( __( 'Generation ongoing', 'writetext-ai' ) ); ?>" ></div>
-				</div>				
-			</div>
-		</div>
-		
-		<div class="wtai-generate-cta-wrap" >
-			<div class="wtai-toggle-wrapper">
-				<a type="button" class="button button-primary wtai-page-generate-all disabled" data-rewrite="0" ><?php echo '<span class="wtai-cta-type-label" >' . wp_kses_post( __( 'Generate selected', 'writetext-ai' ) ) . '</span><span class="wtai-credit-cost-wrap" style="display: none;" > (<span class="wtai-credvalue">0</span> <span class="wtai-cred-label" >' . wp_kses_post( __( 'credits', 'writetext-ai' ) ) . '</span>)'; ?></span></a>
-			</div>
-		
-			<div class="wtai-tooltip wtai-d-flex wtai-generate-tooltip">
-				<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-				<div class="wtai-tooltiptext">
-					<div class="wtai-tooltip-arrow"></div>
-					<?php
-					echo '<p class="wtai-heading">' . wp_kses_post( __( 'Generate new text', 'writetext-ai' ) ) . '</p>
-					<p>' . wp_kses_post( __( 'Generate text for your selected text types based on the settings on this page. ', 'writetext-ai' ) ) . '</p>
-					<p class="wtai-heading">' . wp_kses_post( __( 'Rewrite existing', 'writetext-ai' ) ) . '</p>
-					<p>' . wp_kses_post( __( 'If any of your settings (e.g., keywords, product attributes, tone, style, and audiences) have changed but you don’t necessarily want to generate completely new text, you can use the Rewrite feature to keep the existing structure of the text but rewrite it to reflect any changes. Note that for the image alt text, only the product name and keywords are considered in the rewrite.', 'writetext-ai' ) ) . '</p>
-					<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted into the existing text will not be included in the rewritten version. The language of the text you are rewriting will be the same language used in the output.', 'writetext-ai' ) ) . '</p>' .
-					'<p>' . wp_kses_post( __( 'The credit cost for rewriting text will depend on the length of the original text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how your credit cost is calculated</a>.', 'writetext-ai' ) ) . '</p>';
-					?>
-				</div>
-			</div>
-		</div>
 	</div>
 </div>

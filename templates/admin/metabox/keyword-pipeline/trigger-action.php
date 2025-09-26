@@ -32,7 +32,7 @@ $trigger_action_label = $cbp_data['trigger_action_label'];
 $trigger_action_index = $cbp_level . '-' . $cluster_no;
 ?>
 
-<div class="wtai-cbp-trigger-action-wrap wtai-cbp-trigger-action-wrap-<?php echo esc_attr( $keyword_index ); ?>" data-index="<?php echo esc_attr( $keyword_index ); ?>" >
+<div class="wtai-cbp-trigger-action-wrap wtai-cbp-trigger-action-wrap-<?php echo esc_attr( $cbp_level ); ?> wtai-cbp-trigger-action-wrap-<?php echo esc_attr( $keyword_index ); ?>" data-index="<?php echo esc_attr( $keyword_index ); ?>" >
 	<div class="wtai-cbp-trigger-action-select" data-value="<?php echo esc_attr( $cbp_trigger_action ); ?>" >
 		<div class="wtai-cbp-trigger-action-select-label" data-state='hidden' data-index="<?php echo esc_attr( $keyword_index ); ?>" >
 			<?php echo wp_kses_post( $trigger_action_label ); ?>

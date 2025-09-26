@@ -15,6 +15,7 @@ $max_keyword_length = isset( $global_rule_fields['maxKeywords'] ) ? $global_rule
 $single_search_intents         = wtai_get_search_intents();
 $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 
+$page_record_type = wtai_get_current_page_type();
 ?>
 <div id="wtai-keywords-list" class="postbox">	
 	<div class="postbox-header">
@@ -22,7 +23,7 @@ $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 			<div class="wtai-mb-headline-flex-wrap">
 				<span class="wtai-mb-headline wtai-mb-headline-has-featured-badge" >
 					<span class="wtai-step-guideline wtai-step-guideline-1" ><?php echo wp_kses_post( __( 'Step 1', 'writetext-ai' ) ); ?></span>
-					<span class="wtai-mb-headline-span-title" ><?php echo wp_kses_post( __( 'Keyword optimization pipeline', 'writetext-ai' ) ); ?></span>					
+					<span class="wtai-mb-headline-span-title" ><?php echo wp_kses_post( __( 'Target keywords', 'writetext-ai' ) ); ?></span>					
 				</span>
 				
 				<?php
@@ -36,17 +37,55 @@ $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 			<div class="wtai-tooltiptext wtai-single-edit-tooltip-text">
 				<div class="wtai-tooltip-arrow"></div>
 				<?php
-				echo '<p>' . wp_kses_post( __( '<a href="https://writetext.ai/guide-mastering-keyword-optimization" target="_blank">Read the complete guide here.</a>', 'writetext-ai' ) ) . '</p>';
-				echo '<p>' . wp_kses_post( __( 'The keyword optimization pipeline is an AI-powered keyword analysis tool that focuses on gradual, targeted keyword optimization. Click Start AI-powered keyword analysis to get keyword ideas and have them automatically organized into cluster-based pipelines that start with low-difficulty keywords and gradually move up to higher-difficulty and higher-volume keywords.', 'writetext-ai' ) ) . '</p>';
-				echo '<p>' . wp_kses_post( __( 'Optionally, you can add "seed" or starting keywords. Adding a keyword as a seed does not guarantee that they will be automatically included in the cluster-based pipelines. You have the option to manually add your target keywords or create custom pipelines if you want to set specific keywords to target or optimize for.', 'writetext-ai' ) ) . '</p>';
-				echo '<p>' . wp_kses_post( __( 'Due to the complex nature of this process, starting AI-powered keyword analysis may take some time. You can click on "Automatically generate/rewrite text when keyword analysis is done" to streamline the process. Make sure to select the text types you want to generate before starting AI-powered keyword analysis.', 'writetext-ai' ) ) . '</p>';
+				echo '<p><strong>' . wp_kses_post( __( 'Target keywords', 'writetext-ai' ) ) . '</strong></p>';
+				echo '<p>' . wp_kses_post( __( 'Target keywords allow you to guide the AI toward optimizing your content for specific search terms. How you can use them depends on your plan.', 'writetext-ai' ) ) . '</p>';
+				echo '<p><strong>' . wp_kses_post( __( 'Starter Plan', 'writetext-ai' ) ) . '</strong></p>';
+				echo '<p>' . wp_kses_post( __( 'In the Starter plan, you can manually add target keywords before generating content. This is ideal if you already know which keywords you want to focus on. However, the full keyword optimization pipeline—including keyword analysis, ranking insights, clustering, and automation—is only available in the Pro plan.', 'writetext-ai' ) ) . '</p>';
+				echo '<p><strong>' . wp_kses_post( __( 'Pro Plan', 'writetext-ai' ) ) . '</strong></p>';
+				echo '<p>' . wp_kses_post( __( 'Pro unlocks the full keyword optimization pipeline (<a href="https://writetext.ai/guide-keyword-optimization" target="_blank" >read the complete guide here</a>): an AI-powered keyword analysis tool that uses the keyword ladder strategy to help you gradually improve your category page rankings.', 'writetext-ai' ) ) . '</p>';
+
+				if ( 'category' === $page_record_type ) {
+					echo '<p>' . wp_kses_post( __( "Before starting, you can optionally add seed keywords—these help guide the AI during analysis, but aren’t guaranteed to be used if they don't match the category context.", 'writetext-ai' ) ) . '</p>';
+				} else {
+					echo '<p>' . wp_kses_post( __( "Before starting, you can optionally add seed keywords—these help guide the AI during analysis, but aren't guaranteed to be used if they don't match the product context.", 'writetext-ai' ) ) . '</p>';
+				}
+
+				echo '<p>' . wp_kses_post( __( 'Once you click "Start AI-powered keyword analysis", the system will:', 'writetext-ai' ) ) . '</p>';
+
+				echo '<ul>';
+				if ( 'category' === $page_record_type ) {
+					echo '<li>' . wp_kses_post( __( 'Discover keywords your category pages already rank for', 'writetext-ai' ) ) . '</li>';
+					echo '<li>' . wp_kses_post( __( 'Suggest new keyword ideas using category data, image analysis, and online research', 'writetext-ai' ) ) . '</li>';
+				} else {
+					echo '<li>' . wp_kses_post( __( 'Discover keywords your product pages already rank for', 'writetext-ai' ) ) . '</li>';
+					echo '<li>' . wp_kses_post( __( 'Suggest new keyword ideas using product data, image analysis, and online research', 'writetext-ai' ) ) . '</li>';
+				}
+
+					echo '<li>' . wp_kses_post( __( 'Automatically organize keyword suggestions into cluster-based pipelines, starting with low-difficulty terms and progressing to higher-volume, more competitive ones', 'writetext-ai' ) ) . '</li>';
+					echo '<li>' . wp_kses_post( __( 'Allow you to create your own custom pipelines to set specific keywords and stages for targeting', 'writetext-ai' ) ) . '</li>';
+					echo '<li>' . wp_kses_post( __( 'Provide keyword insights such as search volume, competition level, and search intent', 'writetext-ai' ) ) . '</li>';
+				echo '</ul>';
+				echo '<p>' . wp_kses_post( __( "You can continue to manually add target keywords as needed to further refine the AI's output.", 'writetext-ai' ) ) . '</p>';
+
+				if ( 'category' === $page_record_type ) {
+					echo '<p>' . wp_kses_post( __( 'Due to the complex nature of this process, starting AI-powered keyword analysis may take some time. You can click on "Automatically generate text when keyword analysis is done" to streamline the process. Make sure to select the text types you want to generate before starting AI-powered keyword analysis.', 'writetext-ai' ) ) . '</p>';
+				} else {
+					echo '<p>' . wp_kses_post( __( 'Due to the complex nature of this process, starting AI-powered keyword analysis may take some time. You can click on "Automatically generate text when keyword analysis is done" or enable Full Automation in bulk to streamline the process. Make sure to select the text types you want to generate before starting AI-powered keyword analysis.', 'writetext-ai' ) ) . '</p>';
+				}
+
 				echo '<p><strong>' . wp_kses_post( __( 'How the keyword optimization pipeline works', 'writetext-ai' ) ) . '</strong></p>';
 				echo '<p><i>' . wp_kses_post( __( 'Starting with low-difficulty keywords:', 'writetext-ai' ) ) . '</i><br>';
 				echo wp_kses_post( __( 'The pipeline identifies keywords with lower competition but good search potential.', 'writetext-ai' ) ) . '</p>';
 				echo '<p><i>' . wp_kses_post( __( 'Progressive optimization:', 'writetext-ai' ) ) . '</i><br>';
-				echo wp_kses_post( __( 'As your product page starts to rank for low-difficulty keywords, the pipeline gradually recommends optimizing for higher-difficulty keywords.', 'writetext-ai' ) ) . '</p>';
+
+				if ( 'category' === $page_record_type ) {
+					echo wp_kses_post( __( 'As your category page starts to rank for low-difficulty keywords, the pipeline gradually recommends optimizing for higher-difficulty keywords.', 'writetext-ai' ) ) . '</p>';
+				} else {
+					echo wp_kses_post( __( 'As your product page starts to rank for low-difficulty keywords, the pipeline gradually recommends optimizing for higher-difficulty keywords.', 'writetext-ai' ) ) . '</p>';
+				}
+
 				echo '<p><i>' . wp_kses_post( __( 'Automation and notifications:', 'writetext-ai' ) ) . '</i><br>';
-				echo wp_kses_post( __( 'WriteText.ai automates much of this process, analyzing keyword trends and notifying you when pages are ready for the next optimization step. Depending on your preferences, it can automatically rewrite content or prompt you to check and initiate the rewriting yourself.', 'writetext-ai' ) ) . '</p>';
+				echo wp_kses_post( __( 'WriteText.ai automates much of this process, analyzing keyword trends and notifying you when pages are ready for the next optimization step. Depending on your preferences, it can fully automate regenerating text with updated keywords and transferring to WooCommerce, just regenerate and notify you for review, or prompt you to check and initiate regenerating text yourself.', 'writetext-ai' ) ) . '</p>';
 				echo '<p><i>' . wp_kses_post( __( 'Iterative content refinement:', 'writetext-ai' ) ) . '</i><br>';
 				echo wp_kses_post( __( 'At every stage, the pipeline ensures your content is updated and optimized for current keyword trends, helping you maintain relevance and visibility.', 'writetext-ai' ) ) . '</p>';
 				?>
@@ -69,16 +108,32 @@ $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 					<div class="wtai-keyword-optimization-keyword-input-form-wrap wtai-ko-step1 wtai-ko-input-form-field-wrap" >
 						<div class="wtai-keyword-optimization-keyword-input-label-wrap" >
 							<div class="wtai-keyword-optimization-keyword-input-label" >
-								<span class="wtai-ko-label" ><?php echo wp_kses_post( __( 'Add keywords', 'writetext-ai' ) ); ?></span>
-								<span class="wtai-ko-counter-wrap">(<span class="wtai-ko-counter-current">0</span>/<span class="wtai-ko-counter-max"><?php echo wp_kses_post( $max_keyword_length ); ?></span>)</span>
-								<span class="wtai-ko-optional"> <?php echo wp_kses_post( __( '(optional)', 'writetext-ai' ) ); ?></span>
+								<div class="wtai-keyword-optimization-keyword-input-label-text" >
+									<span class="wtai-ko-label" ><?php echo wp_kses_post( __( 'Add keywords', 'writetext-ai' ) ); ?></span>
+									<span class="wtai-ko-counter-wrap">(<span class="wtai-ko-counter-current">0</span>/<span class="wtai-ko-counter-max"><?php echo wp_kses_post( $max_keyword_length ); ?></span>)</span>
+									<span class="wtai-ko-optional"> <?php echo wp_kses_post( __( '(optional)', 'writetext-ai' ) ); ?></span>
 
-								<div class="wtai-keyword-optimization-keyword-input-label-tooltip wtai-tooltip">
-									<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-									<div class="wtai-tooltiptext">
-										<div class="wtai-tooltip-arrow"></div>
-										<?php echo wp_kses_post( __( "(Optional) Enter seed keyword/s that relate to your product. These will be used to kickstart the AI-powered keyword analysis process. Seed keywords are the foundation of effective optimization, acting as the starting point for identifying high-potential keywords tailored to your content. If you don't enter any keywords here, WriteText.ai will automatically supply seed keywords based on your product name and AI image analysis.", 'writetext-ai' ) ); ?>
-									</div>	
+									<div class="wtai-keyword-optimization-keyword-input-label-tooltip wtai-tooltip">
+										<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+										<div class="wtai-tooltiptext">
+											<div class="wtai-tooltip-arrow"></div>
+											<?php
+											echo '<p>' . wp_kses_post( __( '<strong>(Optional)</strong> In the Starter plan, you can manually add target keywords to guide content generation.', 'writetext-ai' ) ) . '</p>';
+
+											if ( 'category' === $page_record_type ) {
+												echo '<p>' . wp_kses_post( __( 'In the Pro plan, this field is used to enter optional seed keywords that help kickstart AI-powered keyword analysis. These keywords serve as starting points for identifying high-potential terms, but may not always be included in the final pipeline. If you don’t enter any, WriteText.ai will automatically generate seed keywords based on your category name, representative products, online research, and image analysis. Pro users can also create custom pipelines after analysis to directly target specific keywords they want to optimize for.', 'writetext-ai' ) ) . '</p>';
+											} else {
+												echo '<p>' . wp_kses_post( __( 'In the Pro plan, this field is used to enter optional seed keywords that help kickstart AI-powered keyword analysis. These keywords serve as starting points for identifying high-potential terms, but may not always be included in the final pipeline. If you don’t enter any, WriteText.ai will automatically generate seed keywords based on your product name, attributes, online research, and image analysis. Pro users can also create custom pipelines after analysis to directly target specific keywords they want to optimize for.', 'writetext-ai' ) ) . '</p>';
+											}
+											?>
+										</div>	
+									</div>
+								</div>
+
+								<div class="wtai-negative-keywod-link-wrap" >
+									<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-negative-keywords' ); ?>
+
+									<a class="<?php echo WTAI_PREMIUM ? '' : 'wtai-disabled'; ?>" href="<?php echo esc_url( 'https://platform.writetext.ai/keyword/negative-keywords' ); ?>" target="_blank" ><?php echo wp_kses_post( __( 'Review negative keywords', 'writetext-ai' ) ); ?></a>
 								</div>
 							</div>
 						</div>
@@ -112,14 +167,22 @@ $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 					<!-- Start: keyword items -->
 					<div class="wtai-keyword-optimization-keyword-items-wrap wtai-ko-step2" >
 						<div class="wtai-keyword-optimization-keyword-input-label" >
-							<span class="wtai-ko-label" ><?php echo wp_kses_post( __( 'Currently optimized for:', 'writetext-ai' ) ); ?></span>
+							<div class="wtai-keyword-optimization-keyword-input-label-text" >
+								<span class="wtai-ko-label" ><?php echo wp_kses_post( __( 'Currently optimized for:', 'writetext-ai' ) ); ?></span>
 
-							<div class="wtai-keyword-optimization-keyword-input-label-tooltip wtai-tooltip">
-								<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-								<div class="wtai-tooltiptext">
-									<div class="wtai-tooltip-arrow"></div>
-									<?php echo wp_kses_post( __( 'These are the keywords currently applied in the text, either used exactly as is or integrated in a semantically relevant way.', 'writetext-ai' ) ); ?>
-								</div>	
+								<div class="wtai-keyword-optimization-keyword-input-label-tooltip wtai-tooltip">
+									<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+									<div class="wtai-tooltiptext">
+										<div class="wtai-tooltip-arrow"></div>
+										<?php echo wp_kses_post( __( 'These are the keywords currently applied in the text, either used exactly as is or integrated in a semantically relevant way.', 'writetext-ai' ) ); ?>
+									</div>	
+								</div>
+							</div>
+
+							<div class="wtai-negative-keywod-link-wrap" >
+								<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-negative-keywords' ); ?>
+
+								<a class="<?php echo WTAI_PREMIUM ? '' : 'wtai-disabled'; ?>" href="<?php echo esc_url( 'https://platform.writetext.ai/keyword/negative-keywords' ); ?>" target="_blank" ><?php echo wp_kses_post( __( 'Review negative keywords', 'writetext-ai' ) ); ?></a>
 							</div>
 						</div>
 
@@ -154,9 +217,21 @@ $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 											$single_selected_search_intent       = 'checked';
 											$single_selected_search_intent_class = 'wtai-active';
 										}
+
+										$intent_tooltip_title = '';
+										$intent_tooltip_class = '';
+										if ( 'navigational' === $single_search_intent_key ) {
+											$intent_tooltip_title = __( 'Users have a specific website or web page in mind and are using search engines to navigate there directly.', 'writetext-ai' );
+											$intent_tooltip_class = 'wtai-intent-has-message-tooltip';
+										} elseif ( 'informational' === $single_search_intent_key ) {
+											$intent_tooltip_title = __( 'Users seek information on a specific topic, intending to learn something.', 'writetext-ai' );
+											$intent_tooltip_class = 'wtai-intent-has-message-tooltip';
+										}
 										?>
-										<div class="wtai-single-keyword-search-intent-option-item wtai-keyword-search-intent-option-item wtai-keyword-search-intent-option-item-<?php echo esc_attr( $single_search_intent_key ); ?> <?php echo esc_attr( $single_selected_search_intent_class ); ?> <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>" 
-											data-id="<?php echo esc_attr( $single_search_intent_key ); ?>" >
+										<div class="wtai-single-keyword-search-intent-option-item <?php echo esc_attr( $intent_tooltip_class ); ?> wtai-keyword-search-intent-option-item wtai-keyword-search-intent-option-item-<?php echo esc_attr( $single_search_intent_key ); ?> <?php echo esc_attr( $single_selected_search_intent_class ); ?> <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>" 
+											data-id="<?php echo esc_attr( $single_search_intent_key ); ?>" 
+											title="<?php echo esc_attr( $intent_tooltip_title ); ?>" 
+											>
 											<input type="checkbox" id="wtai-keyword-search-intent-<?php echo esc_attr( $single_search_intent_key ); ?>" 
 												class="wtai-single-keyword-search-intent-cb wtai-keyword-search-intent-cb" 
 												value="<?php echo esc_attr( $single_search_intent_key ); ?>" 
@@ -203,11 +278,16 @@ $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 					</div>
 
 					<div  class="wtai-keyword-optimization-footer-wrap">
-					<div class="wtai-ko-step2" >
-						<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-inprogress" >
-							<div class="wtai-keyword-optimization-status-inprogress" ><span class="wtai-inprogress-ico" ></span> <?php echo wp_kses_post( __( 'Keyword optimization currently in progress', 'writetext-ai' ) ); ?></div>
+						<div class="wtai-ko-step2" >
+							<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-inprogress" >
+								<div class="wtai-keyword-optimization-status-inprogress" ><span class="wtai-inprogress-ico" ></span> <?php echo wp_kses_post( __( 'Keyword optimization currently in progress', 'writetext-ai' ) ); ?></div>
+							</div>
+
+							<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-refresh-inprogress" >
+								<div class="wtai-keyword-optimization-status-refresh-inprogress" ><span class="wtai-inprogress-ico" ></span> <?php echo wp_kses_post( __( 'Keyword optimization currently refreshing', 'writetext-ai' ) ); ?></div>
+							</div>
 						</div>
-					</div>
+
 						<!-- END: Keyword optimization CTA -->
 						<div class="wtai-ko-auto-generate-wrap wtai-ko-step1" >
 							<label for="wtai-keyword-auto-generate-cb" class="wtai-keyword-auto-generate-label wtai-loading-data <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature'; ?>"

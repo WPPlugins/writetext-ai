@@ -22,12 +22,25 @@ if ( $get_current_step > 4 && ! $is_token_expired ) {
 	exit;
 }
 
-if ( ! $is_token_expired ) {
+$installation_source_updated = get_option( 'wtai_installation_source_updated' );
+
+if ( ! $is_token_expired && 1 !== intval( $installation_source_updated ) ) {
 	// Update v2 new install flag.
 	update_option( 'wtai_v2_new_install_flag', '1' );
 
 	// Reset plugin updated flag since this is a new install.
 	update_option( 'wtai_plugin_updated_flag', '0' );
+
+	$current_version = wtai_get_version( true );
+	// Remove the last character from the current version.
+	$current_version      = substr( $current_version, 0, -2 );
+	$current_version_slug = str_replace( '.', '_', $current_version );
+
+	// Update succeeding versions new install flag.
+	update_option( 'wtai_plugin_new_install_flag_' . $current_version_slug, '1' );
+
+	// Reset plugin updated flag since this is a new install.
+	update_option( 'wtai_plugin_updated_flag_' . $current_version_slug, '0' );
 }
 ?>
 
@@ -47,7 +60,7 @@ if ( ! $is_token_expired ) {
 			$is_allowed = true;
 		}
 
-		if ( 1 === intval( get_option( 'wtai_installation_source_updated' ) ) ) {
+		if ( 1 === intval( $installation_source_updated ) ) {
 			$message_seo_updated = __( 'You have been redirected here because we detected a change in the SEO plugin that you use. You will need to set an SEO plugin so WriteText.ai can have a place to transfer your SEO text to. Don\'t worry, all your content are saved and you will be redirected back to your dashboard after setting this up.', 'writetext-ai' );
 			if ( ! $is_allowed ) {
 				$message_seo_updated = __( "We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. Don't worry, all your content is saved and you will be redirected back to your dashboard after your administrator has set this up.", 'writetext-ai' );
@@ -75,7 +88,7 @@ if ( ! $is_token_expired ) {
 		if ( $is_token_expired ) {
 			$get_current_step = 1;
 			?>
-		<div class="wtai-token-expired-notice notice wtai-notice notice-error"><?php echo wp_kses_post( __( 'Your token is expired. Please log in again to extend your token.', 'writetext-ai' ) ); ?></div>
+			<div class="wtai-token-expired-notice notice wtai-notice notice-error"><?php echo wp_kses_post( __( 'Your token is expired. Please log in again to extend your token.', 'writetext-ai' ) ); ?></div>
 		<?php } ?>
 
 		<?php
@@ -83,7 +96,7 @@ if ( ! $is_token_expired ) {
 		if ( ! wtai_has_api_base_url() && wtai_is_token_active() ) {
 			$get_current_step = 1;
 			?>
-		<div class="wtai-token-expired-notice notice notice-error">
+		<div class="wtai-token-expired-notice notice wtai-notice notice-error">
 			<?php echo wp_kses_post( __( 'Please log in again to set up your API region correctly in order to fetch data faster.', 'writetext-ai' ) ); ?>
 		</div>
 		<?php } ?>
@@ -105,10 +118,20 @@ if ( ! $is_token_expired ) {
 				</div>
 				<div class="wtai-card wtai-card-details-wrapper">
 					<div class="wtai-step"><?php echo wp_kses_post( __( 'Step 1', 'writetext-ai' ) ); ?> </div>
-					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Connect to your WriteText.ai account', 'writetext-ai' ) ); ?> </div>
+					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Connect your WriteText.ai account', 'writetext-ai' ) ); ?> </div>
 					<div class="wtai-step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="wtai-content">
-						<p><?php echo wp_kses_post( __( 'Log in or register on our backend in order to link this site to your WriteText.ai account. This is where you can manage billing, see reports, and check or purchase credits. If you have more than one ecommerce site, you can link it to the same WriteText.ai account.', 'writetext-ai' ) ); ?></p>
+
+						<p><?php echo wp_kses_post( __( 'Link this site to your WriteText.ai account to start generating and publishing texts.', 'writetext-ai' ) ); ?></p>
+						
+						<div class="wtai-connect-account-info-wrapper">
+							<ul>
+								<li><?php echo wp_kses_post( __( '<strong>Safe and secure:</strong> We only access your product and category details—never customer data.', 'writetext-ai' ) ); ?></li>
+								<li><?php echo wp_kses_post( __( '<strong>One account, many shops:</strong> Manage multiple ecommerce sites from a single dashboard.', 'writetext-ai' ) ); ?></li>
+								<li><?php echo wp_kses_post( __( '<strong>Full control:</strong> You can disconnect anytime.', 'writetext-ai' ) ); ?></li>
+							</ul>
+						</div>
+
 						<?php if ( ! $domain_validate || $is_token_expired || ! wtai_has_api_base_url() ) : ?>
 							<div class="wtai-validate-url-wrapper">
 								<div class="wtai-validate-domain">
@@ -224,27 +247,61 @@ if ( ! $is_token_expired ) {
 				</div>
 				<div class="wtai-card wtai-card-details-wrapper">
 					<div class="wtai-step"><?php echo wp_kses_post( __( 'Step 3', 'writetext-ai' ) ); ?> </div>
-					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Configure global settings', 'writetext-ai' ) ); ?> </div>
+					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Configure global settings and preferences', 'writetext-ai' ) ); ?> </div>
 					<div class="wtai-step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="wtai-content">
-					<p><?php echo wp_kses_post( __( 'Almost done! Before you begin generating text, choose the default global settings for the plugin. You can always change these settings later in WriteText.ai > Settings.', 'writetext-ai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( 'Almost done! Before you begin generating text, configure global settings and assign a template to your store. You can always change settings later in WriteText.ai > Settings; for templates, you can assign or unassign templates to this store via your platform.writetext.ai account.', 'writetext-ai' ) ); ?></p>
 					
 					<div class="wtai-field-form-wrap">
 						<?php echo wp_kses( $tone_and_styles, wtai_kses_allowed_html() ); ?>
 					</div>
 					
 					<div class="wtai-field-form-wrap wtai-product-attribute-wrapper">
-						<label for="wtai-select-text-tone" class="wtai-global-setting-section-headline" ><?php echo wp_kses_post( __( 'Set default product attributes', 'writetext-ai' ) ); ?></label>
+						<label for="wtai-select-text-tone" class="wtai-global-setting-section-headline" ><?php echo wp_kses_post( __( 'Set default product data', 'writetext-ai' ) ); ?></label>
+						
+						<p><?php echo wp_kses_post( __( 'Choose the default product data that will be considered in generating your product text. This includes Attributes, Custom Fields, your main Product Image, and optional Product Research. Make sure your selected image accurately represents the product (not a placeholder or generic shop image). While product data helps guide the AI, there is no guarantee that every detail will appear in the final text. Each product can use up to 50 product data fields at no extra cost, with 1 credit added per product for every 100 additional fields. Empty or unused fields are ignored.', 'writetext-ai' ) ); ?></p>
 						<?php echo wp_kses( $product_attributes, wtai_kses_allowed_html() ); ?>
 					</div>
+
+					<div class="wtai-field-form-wrap wtai-template-assign-main-wrapper">
+						<label class="wtai-global-setting-section-headline" >
+							<?php echo wp_kses_post( __( 'Assign templates', 'writetext-ai' ) ); ?>
+						</label>
+
+						<div class="wtai-assign-template-info-wrapper" >
+							<p><?php echo wp_kses_post( __( '(OPTIONAL) Assign or create templates for this store through your WriteText.ai backend. Templates allow for better configuration of your product and category text and ensure consistent styling across your store.', 'writetext-ai' ) ); ?></p>
+							
+							<div class="wtai-assign-template-info-list-wrap">
+								<ul>
+									<li><?php echo wp_kses_post( __( '<strong>Optional step.</strong> You may skip this and continue generating text without templates.', 'writetext-ai' ) ); ?></li>
+									<li><?php echo wp_kses_post( __( '<strong>If you create or assign a template</strong>, please note that you will not be redirected back to the setup wizard. You’ll need to manually return here to complete your setup.', 'writetext-ai' ) ); ?></li>
+									<li><?php echo wp_kses_post( __( '<strong>Highly recommended.</strong> Setting up templates provides better control and optimization for your product and category texts.', 'writetext-ai' ) ); ?></li>
+								</ul>
+							</div>
+							
+							<p class="wtai-assign-template-info-link" >
+								<a href="<?php echo esc_url( WTAI_BACKEND_LINK ); ?>" target="_blank"><?php echo wp_kses_post( __( 'Go to templates →', 'writetext-ai' ) ); ?></a>
+							</p>
+						</div>
+					</div>
+
 					<?php
 					$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 					$min_output_words   = isset( $global_rule_fields['minOutputWords'] ) ? $global_rule_fields['minOutputWords'] : 0;
 					$max_output_words   = isset( $global_rule_fields['maxOutputWords'] ) ? $global_rule_fields['maxOutputWords'] : 0;
 					?>
 					<div class="wtai-product-length-main-wrap" >
-						<label for="wtai-select-text-tone" class="wtai-global-setting-section-headline"><?php echo wp_kses_post( __( 'Set default description length', 'writetext-ai' ) ); ?></label>
-
+						<label for="wtai-select-text-tone" class="wtai-global-setting-section-headline"><?php echo wp_kses_post( __( 'Set default target length', 'writetext-ai' ) ); ?></label>
+						
+						<div id="wtai-template-target-length-notice" class="wtai-template-target-length-notice-install wtai-template-target-length-notice notice notice-warning wtai-notice" >
+							<p>
+							<?php
+							/* translators: %s: backend login link */
+							echo wp_kses_post( sprintf( __( 'Target length is not considered when you use a template. To set up and assign templates to this webshop, go to your <a href="%s" target="_blank" >platform.writetext.ai</a> account.', 'writetext-ai' ), WTAI_BACKEND_LINK ) );
+							?>
+							</p>
+						</div>
+						
 						<div class="wtai-field-form-wrap wtai-text-length wtai-product-description-text-length">
 							<div class="wtai-button-text-length">
 								<label>
@@ -329,7 +386,7 @@ if ( ! $is_token_expired ) {
 								</span>
 							</div>
 						</div>
-					</div>
+					</div>					
 
 					<!-- Start: Keyword optimization -->
 					<div class="wtai-setup-keyword-optimization-wrap" >
@@ -337,8 +394,16 @@ if ( ! $is_token_expired ) {
 						require WTAI_ABSPATH . 'templates/admin/metabox/keyword-optimization-settings.php';
 						?>
 					</div>
-					
-					<!-- End: Keyword optimization -->
+					<!-- End: Keyword optimization -->		
+					 
+					<!-- Start: Time transfer -->
+					<div class="wtai-setup-time-transfer-wrap" >
+						<?php
+						require WTAI_ABSPATH . 'templates/admin/metabox/time-transfer-settings.php';
+						?>
+					</div>
+					<!-- End: Time transfer -->
+
 					<a href="#" class="wtai-next" data-step="3"><span><?php echo wp_kses_post( __( 'Finalize setup', 'writetext-ai' ) ); ?></span></a>
 
 					</div>

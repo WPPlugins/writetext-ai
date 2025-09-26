@@ -8,9 +8,14 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
+
+$wtai_history_class = ' wtai-history-single ';
+if ( isset( $wtai_is_keyword_pipeline ) && $wtai_is_keyword_pipeline ) {
+	$wtai_history_class .= ' wtai-history-keyword-pipeline ';
+}
 ?>
 
-<div class="wtai-history wtai-history-single">
+<div class="wtai-history <?php echo esc_attr( $wtai_history_class ); ?>" >
 	<div class="wtai-d-inner-wrapper">
 		<div class="wtai-history-header"><?php echo wp_kses_post( __( 'History log', 'writetext-ai' ) ); ?></div>
 		<div class="wtai-history-filter">
@@ -34,3 +39,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="wtai-history-content"></div>
 	</div>
 </div>
+<?php if ( isset( $wtai_is_keyword_pipeline ) && $wtai_is_keyword_pipeline ) { ?>
+	<div class="wtai-history-keyword-pipeline-overlay"></div>
+<?php } ?>

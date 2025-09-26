@@ -60,7 +60,7 @@ class WTAI_Product_Single extends WTAI_Init {
 			$i                = 1;
 			foreach ( $formal_languages as $formal_language_id => $formal_language_value ) {
 				$selected      = $formal_language_value['default'] ? 'checked' : '';
-				$filter_field .= '<span class="lang-col-' . $i . '"><input type="radio" class="formal_language_selection" name="FormalLanguage" value="' . $formal_language_id . '" ' . $selected . ' /> <span class="format_language_label">' . $formal_language_value['name'] . '</span></span>';
+				$filter_field .= '<span class="lang-col-' . $i . '"><input type="radio" class="formal_language_selection" name="FormalLanguage" value="' . esc_attr( $formal_language_id ) . '" ' . esc_attr( $selected ) . ' /> <span class="format_language_label">' . $formal_language_value['name'] . '</span></span>';
 				++$i;
 			}
 		}
@@ -95,7 +95,7 @@ class WTAI_Product_Single extends WTAI_Init {
 			$style_and_tones_count += count( $tones );
 		}
 
-		if ( isset( $tones_user_pref ) && '' !== $tones_user_pref[0] ) {
+		if ( isset( $tones_user_pref ) && isset( $tones_user_pref[0] ) && '' !== $tones_user_pref[0] ) {
 			$style_and_tones_count = count( $tones_user_pref );
 		} elseif ( isset( $custom_tones_cb ) && '' !== $custom_tones_cb && '' !== $custom_tones_text ) {
 			$style_and_tones_count = 1;
@@ -120,7 +120,7 @@ class WTAI_Product_Single extends WTAI_Init {
 	 * Get popin history
 	 */
 	public function get_popin_history() {
-		include_once WTAI_ABSPATH . 'templates/admin/metabox/popin-history.php';
+		include WTAI_ABSPATH . 'templates/admin/metabox/popin-history.php';
 	}
 
 	/**

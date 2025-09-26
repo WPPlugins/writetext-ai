@@ -354,7 +354,7 @@ jQuery(document).ready(function( $ ){
                                     }
 
                                     if( streamIndex == 0 ){
-                                        //console.log('START ========================== ' + streamFieldTypeID );
+                                        //console.log('START **************** ' + streamFieldTypeID );
 
                                         $(document).trigger('wtaGenerateTextStart', eventInfo, messageEntry);
                                     }
@@ -446,6 +446,7 @@ jQuery(document).ready(function( $ ){
 
                                         if( $('.wtai-global-loader').hasClass('wtai-is-active') == false ){
                                             $('.wtai-global-loader').addClass('wtai-is-active');
+                                            $('.wtai-ai-logo').addClass('wtai-hide');
                                         }
 
                                         if( doWrite ){
@@ -559,6 +560,7 @@ jQuery(document).ready(function( $ ){
 
                                             if( $('.wtai-global-loader').hasClass('wtai-is-active') == false ){
                                                 $('.wtai-global-loader').addClass('wtai-is-active');
+                                                $('.wtai-ai-logo').addClass('wtai-hide');
                                             }
 
                                             if( doWrite ){
@@ -617,21 +619,74 @@ jQuery(document).ready(function( $ ){
                         //console.log( messageEntry );
                     }
 
-                    var requestID = messageEntry.encodedMsg.id;                    
+                    var requestID = messageEntry.encodedMsg.id;    
+
+                    var requestStatus = messageEntry.encodedMsg.status;    
+                    var completed = messageEntry.encodedMsg.completed;    
+                    
+                    var is_doing_single_generate = false;
+                    if( $('#wtai-edit-post-id').length > 0 && $('#wtai-edit-post-id').val() != '' ){
+                        is_doing_single_generate = true;
+                    }
 
                     console.log( 'start bulk generate text ' + requestID + ' > streamSubType: ' + streamSubType + ' > current_record_type: ' + current_record_type + ' > streamGenerationType: ' + streamRecordType );
                     console.log( messageEntry );
+                    
+                    // Check if the requestID has "KeywordOptimizationRefresh", then bypass the bulk generate counts.
+                    if( requestID.includes('KeywordOptimizationRefresh') ){
+                        console.log('skipped, doing refresh KO');
+                        if( is_doing_single_generate && requestStatus == 'Completed' ){   
+                            $(document).trigger('wtaSingleRefreshKOSingleText', { recordId: $('#wtai-edit-post-id').val(), recordType: $('#wtai-record-type').val() });
 
-                    if( current_record_type == streamRecordType && ( streamSubType == '0' || streamSubType == '1' || streamSubType == '2' ) ){
-                        if( messageEntry.encodedMsg.userName == currentUserEmail ){
-                            setBulkGenerateCountsForCurrentUser( messageEntry, streamSubType );
                         }
-                        else{
-                            setBulkGenerateCountsForOtherUser( messageEntry, streamSubType );
+                    } else {
+                        if( current_record_type == streamRecordType && ( streamSubType == '0' || streamSubType == '1' || streamSubType == '2' ) ){
+                            if( messageEntry.encodedMsg.userName == currentUserEmail ){
+                                if( ! is_doing_single_generate ){
+                                    setBulkGenerateCountsForCurrentUser( messageEntry, streamSubType );
+                                } else {
+                                    console.log('skipped, doing single generate');
+                                }
+                            }
+                            else{
+                                if( ! is_doing_single_generate ){
+                                    setBulkGenerateCountsForOtherUser( messageEntry, streamSubType );
+                                } else {
+                                    console.log('skipped, doing single generate');
+                                }
+                            }
                         }
+                    }     
+                    
+                    if( requestStatus == 'Completed' || requestStatus == 'Cancelled' || requestStatus == 'Failed' || parseInt( completed ) > 0 ){
+                        // Call reloader.
+                        $(document).trigger('wtaRefreshBulkLoader', messageEntry);
+                    }
+
+                    // Fallback for alt text.
+                    if( requestStatus == 'Completed' && $('.wtai-alt-loading-metabox').length > 0 && is_doing_single_generate ){
+                        var altTextMessageEntry = messageEntry;
+                        altTextMessageEntry.encodedMsg.status = requestStatus;
+
+                        var altImageIds = [];
+                        $('.wtai-image-alt-metabox').each(function () {
+                            var meta_object = $(this);
+                            var image_id = meta_object.attr('data-id');
+        
+                            if (meta_object.find('.wtai-checkboxes-alt').is(':checked')) {
+                                altImageIds.push(image_id);
+                            }
+                        });
+                        
+                        if( altImageIds.length > 0 ){
+                            altTextMessageEntry.encodedMsg.recordId = altImageIds.join(',');
+
+                            $(document).trigger('wtaSingleGenerateImageAltText', altTextMessageEntry);
+                        }                        
                     }
                 }
                 else if( streamType == '2' ){
+                    console.log( 'stream type 2', messageEntry );
                     if( current_record_type == streamGenerationTypeParsed ){                    
                         console.log( 'single generate result status: TYPE 2 ' + streamFieldTypeID + ' >> ' + current_record_type + ' >> ' + streamGenerationTypeParsed );
                         console.log( messageEntry );
@@ -652,6 +707,8 @@ jQuery(document).ready(function( $ ){
                                 eventInfo.messageEntry = messageEntry;
         
                                 $(document).trigger('wtaSingleGenerateStatusUpdate', eventInfo);
+                            } else {
+                                // TODO: Handle refresh from rewrite KO.
                             }
                         }    
                     }   
@@ -678,6 +735,9 @@ jQuery(document).ready(function( $ ){
                         $(document).trigger('wtaiProcessKeywordRefreshNow', messageEntry);
                     }
                 } else if( streamType == '6' ){
+                    console.log( 'display keyword drawer ? > ' + streamType + ' >> ' + current_record_type + ' >> ' + streamRecordType );
+                    console.log( messageEntry );
+
                     if( current_record_type == streamRecordType ){
                         // Start keyword streaming version 2. The much better version!
                         console.log( 'display keyword drawer' );
@@ -798,6 +858,9 @@ jQuery(document).ready(function( $ ){
                 var bulk_failed = messageEntry.encodedMsg.failed;
                 var bulk_total = messageEntry.encodedMsg.total;
                 var bulk_percentage = parseInt( bulk_completed ) / parseInt( bulk_total ) * 100;
+                var bulk_success = parseInt( bulk_completed ) - parseInt( bulk_failed );
+
+                //console.log('messageEntry.encodedMsg', messageEntry.encodedMsg);
 
                 var remaining_items = bulk_total - bulk_completed;
 
@@ -814,21 +877,28 @@ jQuery(document).ready(function( $ ){
                     return;
                 }
                 
-                parentContainer.find('.wtai-loading-header-number-start').text(bulk_completed);
                 parentContainer.find('.wtai-main-loading').css('width', bulk_percentage + '%');
 
+                if( bulk_failed > 0 ){
+                    var processed_label = WTAI_STREAMING_OBJ.processedText.replace('%1$d', bulk_completed);
+                    processed_label = processed_label.replace('%2$d', bulk_total);
+
+                    parentContainer.find('.wtai-loading-header-number-start').html(processed_label);
+
+                    var completed_label = WTAI_STREAMING_OBJ.completedText.replace('%s', bulk_success);
+
+                    parentContainer.find('.wtai-loading-header-number-end').html(completed_label);
+
+                    var failed_label = WTAI_STREAMING_OBJ.failedText.replace('%s', bulk_failed);
+                    parentContainer.find('.wtai-loading-header-number-failed').html(failed_label);
+                } else {
+                    parentContainer.find('.wtai-loading-header-number-start .wtai-bulk-ko-processed-count').text(bulk_completed);
+                    parentContainer.find('.wtai-loading-header-number-start .wtai-bulk-ko-total-count').text(bulk_total);
+                    parentContainer.find('.wtai-loading-header-number-end .wtai-bulk-ko-completed-count').text(bulk_success);
+                }
+               
                 if( remaining_items <= 2 ){
                     parentContainer.find('.bulk-generate-cancel').addClass('disabled');
-                }
-
-                if( parseInt( bulk_failed ) > 0 ){                
-                    var failedText = WTAI_STREAMING_OBJ.failedText;
-                    // Replace %s with the number of failed items.
-                    failedText = failedText.replace( '%s', bulk_failed );
-
-                    var bulk_failed_html = ', <span class="wtai-bulk-ko-failed-count">' + failedText + '</span>';
-
-                    parentContainer.find('.wtai-loading-header-number-failed').html(bulk_failed_html);
                 }
 
                 var type = 'generate';
@@ -838,6 +908,10 @@ jQuery(document).ready(function( $ ){
 
                 // Set generating or KO label.
                 setBulkGenerateLabel( type );
+
+                if( is_done ){
+                    $(document).trigger('wtaRefreshBulkLoader', messageEntry);
+                }
 
                 $(document).trigger('wtaEnableWTAUserList', messageEntry);
             } else {
@@ -850,7 +924,8 @@ jQuery(document).ready(function( $ ){
             var bulk_failed = parseInt( messageEntry.encodedMsg.failed );
             var bulk_total = parseInt( messageEntry.encodedMsg.total );
             var bulk_percentage = parseInt( bulk_completed ) / parseInt( bulk_total ) * 100;
-            var remaining_items = bulk_total - bulk_completed;
+            var remaining_items = parseInt( bulk_total ) - parseInt( bulk_completed );
+            var bulk_success = parseInt( bulk_completed ) - parseInt( bulk_failed );
 
             var userName = messageEntry.encodedMsg.userName;
             var parentContainer = null;
@@ -879,18 +954,25 @@ jQuery(document).ready(function( $ ){
                 if( remaining_items <= 2 ){
                     parentContainer.find('.bulk-generate-cancel').addClass('disabled');
                 }
-
-                parentContainer.find('.wtai-loading-header-number-start').text(bulk_completed);
+                
                 parentContainer.find('.wtai-main-loading').css('width', bulk_percentage + '%');
 
-                if( parseInt( bulk_failed ) > 0 ){                
-                    var failedText = WTAI_STREAMING_OBJ.failedText;
-                    // Replace %s with the number of failed items.
-                    failedText = failedText.replace( '%s', bulk_failed );
+                if( bulk_failed > 0 ){
+                    var processed_label = WTAI_STREAMING_OBJ.processedText.replace('%1$d', bulk_completed);
+                    processed_label = processed_label.replace('%2$d', bulk_total);
 
-                    var bulk_failed_html = ', <span class="wtai-bulk-ko-failed-count">' + failedText + '</span>';
+                    parentContainer.find('.wtai-loading-header-number-start').html(processed_label);
 
-                    parentContainer.find('.wtai-loading-header-number-failed').html(bulk_failed_html);
+                    var completed_label = WTAI_STREAMING_OBJ.completedText.replace('%s', bulk_success);
+
+                    parentContainer.find('.wtai-loading-header-number-end').html(completed_label);
+
+                    var failed_label = WTAI_STREAMING_OBJ.failedText.replace('%s', bulk_failed);
+                    parentContainer.find('.wtai-loading-header-number-failed').html(failed_label);
+                } else {
+                    parentContainer.find('.wtai-loading-header-number-start .wtai-bulk-ko-processed-count').text(bulk_completed);
+                    parentContainer.find('.wtai-loading-header-number-start .wtai-bulk-ko-total-count').text(bulk_total);
+                    parentContainer.find('.wtai-loading-header-number-end .wtai-bulk-ko-completed-count').text(bulk_success);
                 }
 
                 var type = 'generate';
@@ -930,4 +1012,25 @@ jQuery(document).ready(function( $ ){
     window.onmousemove=function() {
         wtaStream.maybeReconnect();
     };
+
+    function cleanupWindowObjects() {
+        const windowObjects = [
+            'WTAStreamConnected',
+            'wtaStreamData',
+            'wtaStreamQueueData',
+        ];
+
+        windowObjects.forEach(object => {
+            if (typeof window[object] !== 'undefined') {
+                window[object] = null;
+                delete window[object];
+            }
+        });
+    }
+
+    function destroyWTAI() {
+        cleanupWindowObjects();
+    }
+
+    $(window).on('beforeunload', destroyWTAI);
 });

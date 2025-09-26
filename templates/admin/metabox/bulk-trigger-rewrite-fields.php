@@ -1,0 +1,58 @@
+<?php
+/**
+ * Bulk trigger actions rewrite fields template
+ *
+ * @package WriteText
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
+$product_text_fields          = wtai_get_product_text_fields( false );
+$ko_product_text_fields_value = apply_filters( 'wtai_global_settings', 'wtai_ko_product_text_fields' );
+
+$name_suffix = '_' . $bulk_popup_type;
+$id_suffix   = '-' . $bulk_popup_type;
+
+?>
+<!-- Start: Product Fields -->
+<div class="wtai-bulk-keyword-sub-item-wrap wtai-bulk-keyword-rewrite-fields-wrap wtai-keyword-optimization-main-sub-content wtai-ko-product-fields-wrap">
+	<div class="wtai-keyword-optimization-label">
+		<?php echo wp_kses_post( __( 'Automatically generate with updated keywords', 'writetext-ai' ) ); ?>
+	</div>
+
+	<?php
+	$check_all_product_fields = ( $ko_product_text_fields_value && count( $ko_product_text_fields_value ) === count( $product_text_fields ) ) ? 'checked' : '';
+	?>
+	<div class="wtai-keyword-options-wrap wtai-product-text-field-options-wrap wtai-flex-column-options <?php echo esc_attr( $trigger_disabled_class ); ?>" >
+		<div class="wtai-keyword-option-item-wrap wtai-select-all-wrap" >
+			<label for="wtai-product-text-field-option-cb-all<?php echo esc_attr( $id_suffix ); ?>" >
+				<input type="checkbox" id="wtai-product-text-field-option-cb-all<?php echo esc_attr( $id_suffix ); ?>" 
+					class="wtai-product-cb wtai-product-text-field-option-cb-all" 
+					<?php echo esc_attr( $check_all_product_fields ); ?> 
+					<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
+					value="all" /> <?php echo wp_kses_post( __( 'Select all', 'writetext-ai' ) ); ?> 
+			</label>
+		</div>
+
+		<?php
+		foreach ( $product_text_fields as $option_key => $option_text ) {
+			$selected_product = ( $ko_product_text_fields_value && in_array( $option_key, $ko_product_text_fields_value, true ) ) ? 'checked' : '';
+			?>
+			<div class="wtai-keyword-option-item-wrap" >
+				<label for="wtai-product-text-field-option-cb-<?php echo esc_attr( $option_key ); ?><?php echo esc_attr( $id_suffix ); ?>" >
+					<input type="checkbox" id="wtai-product-text-field-option-cb-<?php echo esc_attr( $option_key ); ?><?php echo esc_attr( $id_suffix ); ?>" 
+						name="wtai_ko_product_text_fields<?php echo esc_attr( $name_suffix ); ?>[]" 
+						<?php echo esc_attr( $selected_product ); ?> 
+						<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
+						class="wtai-product-cb wtai-product-text-field-option-cb" 
+						value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>
+				</label>
+			</div>
+			<?php
+		}
+		?>
+	</div>
+</div>
+<!-- End: Product Fields -->

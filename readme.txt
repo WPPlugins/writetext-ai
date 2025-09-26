@@ -1,85 +1,89 @@
 === WriteText.ai ===
 Contributors: writetextai
-Donate link: https://writetext.ai/
-Tags: ai, gpt, woocommerce, copywriting, product description
+Tags: ai, woocommerce, product description, seo, aeo
 Requires at least: 6.0
-Tested up to: 6.8
-Stable tag: 2.1.1
+Tested up to: 6.8.2
+Stable tag: 3.5.8
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 WC requires at least: 7.0.0
 
-Copyright © 1902 Software
-WriteText.ai automates SEO-friendly product descriptions, keyword optimization, and dynamic updates—no import-export needed.
+Ecommerce AI plugin for SEO & AEO. Create and auto-update product content with custom prompts, headings, FAQs, and optimized layouts.
 
 == Description ==
 
-[youtube https://youtu.be/eKDtjbyeiIE] 
+WriteText.ai is an AI-powered plugin for WooCommerce that automates product and category descriptions, meta tags, Open Graph content, and image alt text. Unlike simple text generators, it is built for both **SEO and AEO (Answer Engine Optimization)**—helping your store rank in **Google, Bing, and AI-driven answers from chatbots and voice assistants.**
 
-With WriteText.ai, experience AI-powered copywriting directly inside WordPress/WooCommerce, now enhanced with a structured keyword optimization pipeline for smarter SEO.
+With structured templates, reusable blocks, and keyword pipelines, WriteText.ai makes your content easier for **customers, search engines, and AI engines** to understand. The result? Higher rankings, more visibility, and product pages designed to appear in **featured snippets and AI-generated answers.**
 
-WriteText.ai analyzes product attributes and images to generate SEO-optimized meta titles, meta descriptions, product descriptions, and Open Graph text—no prompts needed. Version 2.0 introduces automated keyword advancements, dynamic content updates, and competitor-driven insights.
+=== Key Features ===
 
-## WriteText.ai Single
+= SEO & AEO optimization =
 
-This mode allows users to define tone, style, and target audience while conducting detailed keyword analysis. It now leverages competitor insights and search intent detection to refine content for maximum SEO impact. Content is generated in ~50 seconds, ready for review and customization.
+* Keyword optimization pipeline – Progress from easy-to-rank keywords to competitive ones, ensuring steady SEO growth.
+* Negative keywords – Exclude irrelevant or harmful terms across one or multiple stores to keep your catalog focused.
+* Competitor insights & search intent detection – Refine content strategy with data-driven insights.
+* Structured content for AEO – Use FAQs, Q&A, and clear sectioning to increase chances of being quoted in AI chatbots and search snippets.
 
-## WriteText.ai Bulk
+= Automation at scale =
 
-For large-scale needs, Bulk Mode enables batch text generation with automatic keyword prioritization. Products progress through an SEO-driven pipeline, ensuring content remains optimized over time with minimal manual input.
+* Full automation flow – Detect new products, run keyword analysis, generate content, and publish directly to your store.
+* Single & bulk modes – Generate texts for individual products with precision or handle multiple at once for efficiency.
+* Automatic updates – Refresh product descriptions, meta tags, and Open Graph text based on ranking changes or scheduled intervals.
 
-## Languages Supported 
+= Customization & layout control =
 
-WriteText.ai supports multiple languages, including Danish, Swedish, Norwegian, German, French, Portuguese, Spanish, Catalan, Dutch, and Italian. Content automatically aligns with your WooCommerce store’s language, defaulting to English if unavailable.
+* Reusable templates – Create structured layouts with introductions, features, specs, FAQs, and image blocks.
+* Custom prompts & section instructions – Tailor voice, tone, and focus for each section to match campaigns or brand rules.
+* CSS styling & page builder mapping – Apply your own classes or map sections to theme elements for on-brand designs.
+* Product research & AI image analysis – Enrich content by analyzing product data, images, and online references.
 
-## Features Include
+= Multilingual & collaboration =
 
-- AI-driven keyword optimization pipeline.
-- Automated content updates based on ranking triggers.
-- Advanced competitor insights and search intent detection.
-- Bulk keyword analysis and rewriting for large catalogs.
-- Free automatic image alt-text generation.
-- Traffic potential insights and product grid optimization.
-- Seamless WooCommerce integration with direct publishing.
-- Chrome extension for content tagging and review.
-- Connection to an unlimited number of ecommerce sites and user accounts.
-- Selection of product attributes, tone, and style.
-- Customizable content length, target audience, and user roles.
-- Advanced image analysis particularly for products with limited data
-- AI suggestions for target markets.
-- Reference product, ensuring that the tone, style and layout follows and an existing product. 
-- Multi-store support.
+* 25+ languages supported – With automatic detection and cultural adaptation for localized markets.
+* Role-based permissions – Manage team access and streamline collaboration.
+* Readability scoring & retries – Auto-checks clarity and regenerates if standards aren’t met.
+* Chrome extension – Review, tag, and request rewrites directly on product pages.
+
+== Why Choose WriteText.ai? ==
+
+WriteText.ai combines **SEO, AEO, and ecommerce automation** in one plugin. Whether you’re running a small shop or managing a multi-store catalog, it ensures your product pages are:
+
+* **Search-optimized** for visibility on Google & Bing
+* **Answer-ready** for AI engines, chatbots, and voice assistants
+* **Fully customizable** for brand consistency and layout control
+* **Scalable** for single products or entire catalogs
+
 
 = Other Details =
 
 WriteText.ai relies on third-party services to fulfill different functions in the plugin. Our own proprietary API ([https://writetext.ai/](https://writetext.ai/)) is used for:
 
 - Connecting to the appropriate regional server to ensure performance
-- Validating the user’s premium status or subscription and monitoring credit balance
+- Validating the user’s pro status or subscription and monitoring credit balance
 - Calculating the credit cost for certain actions
 - Getting up-to-date keyword data
-- Generating semantic keywords
+- Conducting real-time web research
 - Generating text
 - Fetching history log
 
 The user must have a valid account at [https://platform.writetext.ai](https://platform.writetext.ai) in order to connect to this service. This connection is done upon installation through a setup wizard. You can read the [Terms of Service](https://platform.writetext.ai/terms) and the [Privacy Notice](https://platform.writetext.ai/privacy) in our website.
 
-SignalR is a third-party JS file that is used to send asynchronous notifications. In WriteText.ai, this is in the form of streaming text to the user as soon as the generation starts while the rest of the text is still being processed and received.
-This is used to improve the user experience by providing a visual signal that progress is being made (i.e., via streaming the text) while text generation is not yet fully finished and to display notifications for certain bulk actions.
+SignalR is a third-party JS file used in WriteText.ai to provide asynchronous notifications and retrieve the current status of ongoing processes. It improves the user experience by keeping users informed with real-time updates during bulk actions and other operations.
 
 The user only needs their WriteText.ai account at [https://platform.writetext.ai](https://platform.writetext.ai) in order to connect to this service. [raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE](https://raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE) points to the license text for SignalR and is required to be included in the plugin as part of the license conditions.
 
 == Installation ==
 = Minimum Requirements =
 
-- WordPress 6.0 or later. Tested up to 6.8.
+- WordPress 6.7 or later. Tested up to 6.8.2.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 9.8.1.
+- WooCommerce 7.0.0 or later. Tested up to 10.1.1.
 
 Any one of these SEO plugins
 
-- Yoast SEO 20.7 or later. Tested up to 24.9.
+- Yoast SEO 20.7 or later. Tested up to 25.7.
 - All in One SEO 4.3.9 or later. Tested up to 4.8.1.1.
 - Rank Math SEO 1.0.114 or later. Tested up to 1.0.242.
 
@@ -88,82 +92,81 @@ Any one of these language plugins
 - Polylang 3.3.2 or later. Tested up to 3.6.7.
 - WPML Multilingual CMS 4.6.2 or later. Tested up to 4.7.2.
 
-= Setup =
-
-You can also view this guide with screenshots in our page: [https://writetext.ai/how-to-install-woocommerce](https://writetext.ai/how-to-install-woocommerce).
-
-### How to install WriteText.ai in a WordPress single site
-
-1. Log in to your backend
-2. In your left sidebar, search for Plugins > Add New.
-3. Click the “Upload Plugin” button beside Add Plugins.
-4. Upload the .zip file you have downloaded and click “Install Now”.
-5. Once the plugin has finished installing, click “Activate Plugin”.
-6. You will be redirected to the WriteText.ai plugin setup guide. Follow the instructions in the wizard and you will be ready to generate product text in no time.
-
-### How to install WriteText.ai in a WordPress Multisite
-
-1. Log in to your backend
-2. In your top left menu, go to My Sites > Network Admin > Plugins.
-3. Click the “Add New” button beside Plugins.
-4. Click the “Upload Plugin” button beside Add Plugins.
-5. Upload the .zip file you have downloaded and click “Install Now”.
-6. Once the plugin has finished installing, click “Network Activate”.
-7. You will be redirected to the WriteText.ai plugin setup guide. Follow the instructions in the wizard and you will be ready to generate product text in no time.
-
 == Frequently Asked Questions ==
 
 = What basis does WriteText.ai use to generate product texts? =
 
-Out of the box, WriteText.ai takes your product name and, if available, featured image and product attributes, and uses all this information to generate text. Aside from this, you have the ability to set the tone, style, and target audience in order to influence how the text will be written.
+WriteText.ai combines your store’s product data with AI image analysis, real-time product research, and your own inputs to create search-optimized, brand-aligned content. The AI prioritizes inputs in this order:
+1. Prompts, special instructions, or other product details you provide
+2. Product data, image analysis, and target keywords
+3. Product research results (if enabled)
 
-With premium features, you can also set target keywords and do AI-powered keyword analysis, add other product details, and write your own custom tone, style, and audience. WriteText.ai will take them into consideration when generating your product text.
+If you only click “Generate,” WriteText.ai will still produce text based on the product name, but the more inputs you provide, the more accurate and tailored the result.
+
+= What inputs are used in generation? =
+
+Core inputs include:
+* **Product name (required)** – The minimum input needed for generation.
+* **Product data (optional but recommended)** – Details such as color, size, material, and specs.
+* **Featured image (optional but recommended)** – Analyzed with AI image recognition to add visual context and fill missing details.
+* **Other product details (optional)** – Extra facts you provide for single product generation.
+* **Keywords (optional but recommended)** – Enter manually (Starter) or generate via AI keyword analysis (Pro). Keywords are naturally integrated into the content.
+
+Optional enrichment (credit-based):
+* **Product research** – Searches the web for credible, up-to-date details when store data is incomplete.
+* **AI-powered keyword analysis (Pro)** – Finds high-potential keywords and expands coverage.
+
+= How does WriteText.ai help with SEO and AEO? =
+
+For SEO, WriteText.ai uses keyword analysis, competitor insights, negative keywords, and intent detection to ensure strong rankings. For AEO (Answer Engine Optimization), it generates structured layouts with headings, bullet points, FAQs, and Q&A sections, making your product pages easier to surface in AI chatbots, voice assistants, and search engine answer boxes.
+
+= Can I customize the look and feel of the generated content? =
+
+Yes. WriteText.ai lets you build reusable templates with structured sections such as introductions, features, specs, usage tips, FAQs, and image blocks. Each section is wrapped in a CSS class, so you can apply your own styling or map sections to page builder elements. This ensures generated text aligns with your brand’s visual identity.
 
 = How accurate is the AI-generated text? =
 
-The more information available for your product (i.e., featured image, attributes, target keywords, other product details), the more accurate WriteText.ai can be when generating your product text. If you generate text with only the product name as the available information, WriteText.ai will still generate text but it may not be as accurate as when you have more complete product information.
+The more product data, keywords, and images you provide, the more accurate the output. Product research and AI image analysis further improve accuracy when attributes are incomplete. WriteText.ai balances creativity with factual grounding for high-quality content.
 
-= Can I be sure that the text generated is 100% unique? =
+= Can WriteText.ai automatically update my product texts? =
 
-We cannot assure 100% text uniqueness as it's generated by artificial intelligence. However, given that the AI is guided by your featured image, keywords (from your keyword analysis), and chosen product attribute(s), there's a high likelihood of producing unique text. The "Other product details" feature enables you to provide more context to the AI, enhancing text uniqueness even further.
+Yes. With automation enabled, WriteText.ai can detect new products, generate SEO- and AEO-ready text, and transfer it directly to WooCommerce. Content can also be automatically refreshed based on ranking changes or time-based triggers, keeping your catalog optimized without manual rewriting.
 
-We recommend reviewing the text prior to publishing to ensure it aligns with your standards and desired uniqueness.
+= Does WriteText.ai support multiple languages? =
 
-= How can I ensure the quality of the generated text? =
+Yes. WriteText.ai supports 25+ languages, with automatic detection based on your WooCommerce store’s language. If a language is not supported, it defaults to English.
 
-In general, the more information that you provide about your product (e.g., featured image, keywords, product attributes, other product details), the higher quality the text that WriteText.ai will generate for you, especially if you have a longer target length.
+= Can I use WriteText.ai on multiple stores? =
 
-If you encounter nonsensical phrases in the generated text, try the following:
-
-- Provide more context by doing AI-powered keyword analysis or manually adding target keywords.
-- Ensure that the product attributes are properly set.
-- Add more information in the "Other product details" field.
-- Set a shorter maximum length for product descriptions.
-
-= How can I ensure that the generated product text is SEO friendly? =
-
-Your product text is automatically optimized for SEO through the Keyword Optimization Pipeline*, a structured system that prioritizes and refines keywords to improve search rankings. The tool analyzes your product name and featured image and identifies the most effective keywords, starting with low-difficulty terms that help your page gain visibility quickly. As your rankings improve, WriteText.ai gradually integrates more competitive keywords to maximize your SEO potential. By leveraging competitor analysis, it scans top-ranking pages to extract high-performing keywords, ensuring your content remains competitive in search results.
-
-In addition to keyword optimization, the system provides automatic content updates, dynamically rewriting product and category descriptions, meta tags, Open Graph text, and image alt text based on ranking improvements or set time intervals. To give you full control, you can choose between fully automated updates or manual review before changes go live.
-
-By integrating these AI-driven features, WriteText.ai helps in making your product text evolve with search trends, remain competitive, and drive more organic traffic, all without requiring constant manual adjustments.
-
-*Keyword Optimization Pipeline is a premium feature.
+Yes. You can connect and manage multiple WooCommerce shops under one WriteText.ai account, making it suitable for agencies, brands with multiple sites, or multi-store setups.
 
 == Screenshots ==
 
 1. Get an overview of your products and their corresponding texts.
-2. Set the tone, style, audience, and length for bulk generation.
-3. Do bulk AI-powered keyword analysis.
-4. Edit individual products for better customization.
-5. Smart keyword optimization pipeline for strategic SEO.
-6. Choose from predefined tones and styles or write your own.
-7. Select your audience or get AI-suggested target markets.
-8. Generate SEO-optimized image alt text.
-9. Get an overview of your categories.
-10. Select representative products to generate contextually relevant category text.
+2. Build reusable templates with structured sections such as intros, features, specs and FAQs.  
+3. Apply custom prompts and insert image blocks to create richer, more tailored templates.  
+4. Configure bulk generation with shared tone, style, audience, and special instructions.
+5. Edit single products with options for additional prompts, product details, and keyword settings.
+6. Run AI-powered keyword analysis to discover and apply high-potential keywords.
+7. Configure the keyword optimization pipeline to plan how your products scale in SEO.
+8. Get notified by email when keyword analysis or automated content updates are complete.
+9. Enable full automation to go from keyword analysis to content generation and transfer into WooCommerce.
+10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 3.5.8 2025-09-26 =
+
+* Add – Template builder for creating structured layouts with sections such as intros, features, FAQs, and image blocks.  
+* Add – Custom prompts for individual template sections, giving more control over brand voice and messaging.  
+* Add – Full automation flow from keyword analysis to generation and auto-transfer into WooCommerce.  
+* Add – Negative keyword support to exclude irrelevant or low-quality terms across products and stores.  
+* Add – Email notifications for completed keyword analysis and automated content updates.  
+* Add – Product research option to enrich limited product data using AI image analysis and online sources.  
+* Update – Improved layout and styling options, with CSS classes applied to each section for easier customization.  
+* Update – Enhanced Answer Engine Optimization (AEO) support by structuring content with headings, lists, FAQs, and Q&A blocks.  
+* Update – Refined keyword analysis pipeline with broader attribute coverage and improved seed keyword extraction.  
+* Fix – General performance improvements and minor UI/UX fixes across product and bulk generation.  
 
 = 2.1.1 2025-04-23 =
 
@@ -427,6 +430,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 2.1.1 =
+= 3.5.8 =
 
 Please upgrade, to ensure all plugin features works as expected.

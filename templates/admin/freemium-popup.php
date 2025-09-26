@@ -36,7 +36,7 @@ if ( $free_credits_already_premium ) {
 	return;
 }
 
-$wtai_nonce = wp_create_nonce( 'wtai-freemium-popup-nonce' );
+$wtai_nonce = wp_create_nonce( 'wtai-banner-popup-nonce' );
 ?>
 <div class="wtai-freemium-popup-wrap <?php echo esc_attr( $freemium_type ); ?>" data-nonce="<?php echo esc_attr( $wtai_nonce ); ?>" >
 	<div class="wtai-freemium-popup-content-wrap" >

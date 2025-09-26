@@ -10,10 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $bulk_tabs_array = array(
-	'tone-style-audience'  => __( 'Tones, Style, Audiences', 'writetext-ai' ),
-	'attributes'           => __( 'Attributes', 'writetext-ai' ),
-	'text-length'          => __( 'Text length', 'writetext-ai' ),
-	'keyword-optimization' => __( 'Keyword analysis (optional)', 'writetext-ai' ),
+	'templates'           => __( 'Templates', 'writetext-ai' ),
+	'tone-style-audience' => __( 'Tones, Style, Audiences', 'writetext-ai' ),
+	'attributes'          => __( 'Product data', 'writetext-ai' ),
+	'text-length'         => __( 'Text length', 'writetext-ai' ),
 );
 
 $bulk_search_intents = wtai_get_search_intents();
@@ -32,12 +32,17 @@ $automatic_text_options = wtai_keyword_automatic_text_options();
 $global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 $max_cbp_count      = isset( $global_rule_fields['maxKeywords'] ) ? intval( $global_rule_fields['maxKeywords'] ) - 1 : WTAI_MAX_CBP_COUNT;
 
-$bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'] ) ? $bulk_user_preference['reference_product_id'] : 0;
+$bulk_reference_product_id = 0;
+
+$field_types_with_templates = wtai_get_all_field_types_with_templates();
+$fields_text_types          = apply_filters( 'wtai_fields', array() );
+
+$user_text_fields = wtai_get_bulk_generate_text_fields_user_preference();
 ?>
 
 <div id="wtai-bulk-generate-modal" class="wtai-bulk-generate-modal wtai-bulk-generate-modal-generate" style="display:none;">
 	<div class="wtai-header-modal"></div>
-	<div class="wtai-product-fields-wrapper">
+	<div class="wtai-product-fields-wrapper wtai-bulk-generate-main-contents wtai-bulk-generate-main-contents-generate">
 		<div class="wtai-product-container wtai-product-textfields-container">
 			<div class="wtai-product-wrap wtai-product-all-trigger wtai-product-textfield-wrap">
 				<span class="wtai-product-label-text"><?php echo wp_kses_post( __( 'Generate', 'writetext-ai' ) ); ?></span>
@@ -67,9 +72,59 @@ $bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'
 				</div>
 			</div>
 			<div class="wtai-bulk-generate-tab-content-wrapper" >
-				<!-- Start: Tones, styles and audiences -->
-				<div class="wtai-bulk-generate-tab-content wtai-bulk-generate-tab-content-tone-style-audience wtai-active-tab" >
+				<!-- Start: Templates -->
+				<div class="wtai-bulk-generate-tab-content wtai-bulk-generate-tab-content-templates wtai-active-tab" >
 					<div class="wtai-bulk-generate-tab-content-inner" >
+						<div class="wtai-tab-content-mobile-header" >
+							<?php echo wp_kses_post( $bulk_tabs_array['templates'] ); ?>
+						</div>
+
+						<div class="wtai-bulk-template-description-wrap" >
+							<?php
+							/* translators: %s: link to the backend */
+							echo wp_kses_post( sprintf( __( "Don’t see any templates? You can create and assign them in <a href='https://platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a> Assigned templates will appear here.", 'writetext-ai' ), WTAI_BACKEND_LINK . 'templates' ) );
+							?>
+						</div>
+
+						<div class="wtai-field-template-selection-bulk-wrapper wtai-field-template-selection-bulk-wrapper-generate" >
+							<?php
+							foreach ( $fields_text_types as $field_text_type_id => $field_text_type_name ) {
+								if ( in_array( $field_text_type_id, $field_types_with_templates, true ) ) {
+									$disabled_template_selection = '';
+									if ( $user_preference_type && ! in_array( $field_text_type_id, $user_text_fields, true ) ) {
+										$disabled_template_selection = 'disabled';
+									}
+									?>
+									<div class="wtai-field-template-selection-bulk-item-wrapper" >
+										<label for="wtai-field-template-selection-bulk-generate-<?php echo esc_attr( $field_text_type_id ); ?>" >
+											<?php echo wp_kses_post( $field_text_type_name ); ?>
+										</label>
+										<div class="wtai-field-template-select-field-wrapper" >
+											<select id="wtai-field-template-selection-bulk-generate-<?php echo esc_attr( $field_text_type_id ); ?>" 
+												<?php echo esc_attr( $disabled_template_selection ); ?> 
+												data-type="<?php echo esc_attr( $field_text_type_id ); ?>" 
+												class="wtai-field-template-selection-bulk wtai-field-template-selection-bulk-<?php echo esc_attr( $field_text_type_id ); ?>" >
+												
+												<option value="0" ><?php echo wp_kses_post( __( 'No template', 'writetext-ai' ) ); ?></option>
+											</select>
+										</div>
+									</div>
+									<?php
+								}
+							}
+							?>
+						</div>
+					</div>
+				</div>
+				<!-- END: Templates -->
+
+				<!-- Start: Tones, styles and audiences -->
+				<div class="wtai-bulk-generate-tab-content wtai-bulk-generate-tab-content-tone-style-audience" >
+					<div class="wtai-bulk-generate-tab-content-inner" >
+						<div class="wtai-tab-content-mobile-header" >
+							<?php echo wp_kses_post( $bulk_tabs_array['tone-style-audience'] ); ?>
+						</div>
+
 						<?php echo wp_kses( $style_and_tones, wtai_kses_allowed_html() ); ?>
 					</div>
 					<?php
@@ -106,8 +161,17 @@ $bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'
 				<!-- Start: Attributes -->
 				<div class="wtai-bulk-generate-tab-content wtai-bulk-generate-tab-content-attributes" >
 					<div class="wtai-bulk-generate-tab-content-inner" >
+						<div class="wtai-tab-content-mobile-header" >
+							<?php echo wp_kses_post( $bulk_tabs_array['attributes'] ); ?>
+						</div>
+
 						<div class="wtai-product-container wtai-product-attributes-container wtai-product-all-trigger wtai-bulk-prod-attribute-wrapper">
-							<span class="wtai-product-attr-title"><?php echo wp_kses_post( __( 'Product attributes', 'writetext-ai' ) ); ?></span>
+							<span class="wtai-product-attr-title"><?php echo wp_kses_post( __( 'Product data', 'writetext-ai' ) ); ?></span>
+
+							<div class="wtai-product-attr-description" >
+								<?php echo wp_kses_post( __( 'Product data includes Attributes, Custom Fields, your product image, and optional Product Research (up to 50 data fields per product at no extra cost).', 'writetext-ai' ) ); ?>
+							</div>
+							
 							<div class="wtai-label-select-all-wrap">
 								<label for="wtai-select-all-attr">
 									<input type="checkbox" name="wtai_select_all_attr" id="wtai-select-all-attr" class="wtai-product-cb-all" />
@@ -122,7 +186,7 @@ $bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'
 					<div class="wtai-bulk-other-details-wrap wtai-char-count-bulk-parent-wrap" >
 						<label for="wtai-bulk-other-details" >
 							<span><?php echo wp_kses_post( __( 'Special instructions', 'writetext-ai' ) ); ?></span>
-							<div class="wtai-special-sintruction-tooltip wtai-tooltip">
+							<div class="wtai-special-sintruction-tooltip wtai-tooltip wtai-tooltip-bottom">
 								<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 								<div class="wtai-tooltiptext">
 									<div class="wtai-tooltip-arrow"></div>
@@ -132,6 +196,7 @@ $bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'
 								</div>	
 							</div>
 						</label>
+						
 						<textarea id="wtai-bulk-other-details" class="wtai-max-length-field wtai-bulk-other-details" maxlength="<?php echo esc_attr( $max_other_details_length ); ?>" ><?php echo wp_kses_post( $bulk_user_preference['special_instructions'] ); ?></textarea>
 						
 						<div class="wtai-bulk-other-details-bottom-wrap" >
@@ -147,6 +212,18 @@ $bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'
 				<!-- Start: Text lengths -->
 				<div class="wtai-bulk-generate-tab-content wtai-bulk-generate-tab-content-text-length" >
 					<div class="wtai-bulk-generate-tab-content-inner" >
+						<div class="wtai-tab-content-mobile-header" >
+							<?php echo wp_kses_post( $bulk_tabs_array['text-length'] ); ?>
+						</div>
+
+						<div id="wtai-template-target-length-notice" class="wtai-template-target-length-notice wtai-custom-notice notice-warning wtai-notice" style="margin-bottom: 20px;text-align: left;" >
+							<p>
+							<?php
+							/* translators: %s: backend login link */
+							echo wp_kses_post( sprintf( __( 'Target length is not considered when you use a template. To set up and assign templates to this webshop, go to your <a href="%s" target="_blank" >platform.writetext.ai</a> account.', 'writetext-ai' ), WTAI_BACKEND_LINK ) );
+							?>
+							</p>
+						</div>
 						<?php
 						$min_output_words = $global_rule_fields['minOutputWords'];
 						$max_output_words = $global_rule_fields['maxOutputWords'];
@@ -222,135 +299,12 @@ $bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'
 						</div>
 					</div>
 				</div>
-				<!-- END: Text lengths -->
-
-				<!-- Start: Keyword optimization -->
-				<?php
-				$bulk_keyword_optimization_class             = ' wtai-bulk-generate-tab-content-keyword-optimization-disabled ';
-				$bulk_automatic_keyword_optimization_checked = '';
-				if ( $bulk_automatic_keyword_optimization ) {
-					$bulk_keyword_optimization_class             = '';
-					$bulk_automatic_keyword_optimization_checked = ' checked ';
-				}
-				?>
-				<div class="wtai-bulk-generate-tab-content wtai-bulk-generate-tab-content-keyword-optimization <?php echo esc_attr( $bulk_keyword_optimization_class ); ?>"  >
-					<div class="wtai-bulk-generate-tab-content-inner" >
-						<div class="wtai-bulk-keyword-item-wrap wtai-bulk-keyword-item-keyword-optimize-wrap" >
-							<label class="wtai-bulk-keyword-auto-optimize-label" for="wtai-bulk-keyword-auto-optimize-cb" >
-								<div class="wtai-bulk-keyword-auto-optimize-cb-wrap" >
-									<input type="checkbox" id="wtai-bulk-keyword-auto-optimize-cb" value="1" class="wtai-bulk-keyword-auto-optimize-cb" 
-									<?php echo esc_attr( $bulk_automatic_keyword_optimization_checked ); ?> />
-								</div>
-
-								<div class="wtai-bulk-keyword-auto-optimize-label-text-wrap" >
-									<div><?php echo wp_kses_post( __( 'Automatically optimize for AI-suggested SEO keywords', 'writetext-ai' ) ); ?></div>
-									<div class="wtai-bulk-ko-sub-txt" ><?php echo wp_kses_post( __( 'AI-powered keyword analysis will be automatically started for selected products with no keyword optimization pipeline yet. For selected products that already have a pipeline, existing keywords will be used for text generation.', 'writetext-ai' ) ); ?></div>
-								</div>
-							</label>
-						</div>
-
-						<div class="wtai-bulk-keyword-item-wrap wtai-bulk-keyword-sub-item-wrap" >
-							<div class="wtai-bulk-keyword-item-search-intent-wrap" >
-								<label class="wtai-bulk-keyword-search-intent-label" >
-									<span><?php echo wp_kses_post( __( 'Search intent', 'writetext-ai' ) ); ?></span>
-									<div class="wtai-bulk-search-intent-tooltip wtai-tooltip">
-										<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-										<div class="wtai-tooltiptext">
-											<div class="wtai-tooltip-arrow"></div>
-											<?php
-											require WTAI_ABSPATH . 'templates/admin/intent-tooltip.php';
-											?>
-										</div>	
-									</div>
-								</label>
-
-								<div class="wtai-bulk-keyword-search-intent-option-list wtai-keyword-search-intent-option-list" >
-									<?php
-									foreach ( $bulk_search_intents as $bulk_search_intent_key => $bulk_search_intent_value ) {
-										$bulk_selected_search_intent       = '';
-										$bulk_selected_search_intent_class = '';
-										if ( $bulk_search_intent_selected && in_array( $bulk_search_intent_key, $bulk_search_intent_selected, true ) ) {
-											$bulk_selected_search_intent       = 'checked';
-											$bulk_selected_search_intent_class = 'wtai-active';
-										}
-										?>
-										<div class="wtai-bulk-keyword-search-intent-option-item wtai-keyword-search-intent-option-item wtai-keyword-search-intent-option-item-<?php echo esc_attr( $bulk_search_intent_key ); ?> <?php echo esc_attr( $bulk_selected_search_intent_class ); ?>" 
-											data-id="<?php echo esc_attr( $bulk_search_intent_key ); ?>" >
-											<input type="checkbox" id="wtai-keyword-search-intent-<?php echo esc_attr( $bulk_search_intent_key ); ?>" 
-												class="wtai-bulk-keyword-search-intent-cb wtai-keyword-search-intent-cb" 
-												value="<?php echo esc_attr( $bulk_search_intent_key ); ?>" 
-												<?php echo esc_attr( $bulk_selected_search_intent ); ?> />
-											<span class="wtai-keyword-search-intent-item-label" ><?php echo esc_html( $bulk_search_intent_value ); ?></span>
-										</div>
-										<?php
-									}
-									?>
-								</div>
-							</div>
-
-							<div class="wtai-bulk-keyword-item-no-keywords-clusters-wrap wtai-button-text-length">
-								<label>
-									<div class="wtai-keyword-optimization-label">
-										<?php echo wp_kses_post( __( 'No. of target keywords per product <i>(cluster-based pipelines)</i>', 'writetext-ai' ) ); ?>
-									</div>
-								</label>
-								<div class="wtai-target-length-input-field-wrap" >
-									<span>
-										<span class="wtai-input-group">
-											<input type="number" id="wtai-no-cluster-based-pipeline-input" 
-												name="wtai_no_of_cluster_based_pipeline" 
-												class="wtai-specs-input wtai-max-text" 
-												value="<?php echo wp_kses_post( $no_of_cluster_based_pipeline_value ); ?>" 
-												data-original-value="<?php echo esc_attr( $no_of_cluster_based_pipeline_value ); ?>" 
-												data-mintext="1" 
-												data-maxtext="<?php echo esc_attr( $max_cbp_count ); ?>" >
-											<span class="wtai-plus-minus-wrapper">
-												<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-												<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-											</span>
-										</span>
-									</span>
-								</div>
-							</div>
-						</div>
-						
-						<!-- Start: Automatic text optimization -->
-						<div class="wtai-bulk-keyword-sub-item-wrap wtai-bulk-keyword-item-automatic-text-optimization-wrap">
-							<div class="wtai-keyword-optimization-label">
-								<?php echo wp_kses_post( __( 'Automatic text optimization in the pipeline', 'writetext-ai' ) ); ?>
-
-								<div class="wtai-keyword-optimization-subtext-label" ><?php echo wp_kses_post( __( 'When trigger action is met in the pipeline...', 'writetext-ai' ) ); ?></div>
-							</div>
-
-							<div class="wtai-keyword-options-wrap wtai-automatic-text-optimization-options-wrap <?php echo esc_attr( $trigger_disabled_class ); ?>" 
-								title="<?php echo esc_attr( __( 'This option is disabled when trigger action selected is "None".', 'writetext-ai' ) ); ?>" >
-								<?php
-								foreach ( $automatic_text_options as $option_key => $option_text ) {
-									?>
-									<div class="wtai-keyword-option-item-wrap" >
-										<label for="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>" >
-											<input type="radio" id="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>" 
-												name="wtai_automatic_text_optimization_bulk" 
-												class="wtai-product-cb wtai-automatic-text-optimization-option-cb" 
-												<?php checked( $option_key, $bulk_automatic_text_optimization_option_value ); ?> 
-												<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
-												value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>
-										</label>
-									</div>
-									<?php
-								}
-								?>
-							</div>										
-						</div>
-						<!-- End: Automatic text optimization -->
-					</div>
-				</div>
-				<!-- End: Keyword optimization -->
+				<!-- END: Text lengths -->				
 			</div>
 		</div>
 	</div>
 	
-	<div class="wtai-footer-modal wtai-d-flex" >
+	<div class="wtai-footer-modal wtai-footer-modal-generate wtai-d-flex" >
 		<div class="wtai-bulk-footer-left-wrap" >
 			<a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" ><?php echo wp_kses_post( __( 'How is credit cost calculated?', 'writetext-ai' ) ); ?></a>
 		</div>
@@ -376,12 +330,14 @@ $bulk_reference_product_id = isset( $bulk_user_preference['reference_product_id'
 				</div>
 			</div>
 
-			<a class="button button-primary wtai-generate-bulk-btn" id="wtai-generate-bulk-btn" data-rewrite-proceed="0" 
+			<a class="button button-primary wtai-generate-bulk-btn wtai-generate-only-bulk-btn" id="wtai-generate-bulk-btn" data-rewrite-proceed="0" 
 				onClick="wtaiBulkGenerate(this, event)" >
 				<span class="wtai-generate-bulk-txt-btn" >
 					<?php echo wp_kses_post( __( 'Generate selected', 'writetext-ai' ) ) . ' '; ?>
 				</span>
 			</a>
+
+			<input type="hidden" class="wtai-generate-bulk-type-identifier" value="bulk_generate" />
 		</div>
 	</div>
 </div>

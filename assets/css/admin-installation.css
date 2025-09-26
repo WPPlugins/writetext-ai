@@ -22,29 +22,29 @@
 	padding: 10px 15px;
 	text-align: left;
 }
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 	.wtai-cart-install-wrapper .wtai-site-title {
 		margin-left: 38px;
 	}
 
 }
-@media (min-width: 360px) {
+@media screen and (min-width: 360px) {
 	.wtai-cart-install-wrapper .wtai-site-title {
 		margin-left: 60px;
 	}
 }
-@media (min-width: 375px) {
+@media screen and (min-width: 375px) {
 	.wtai-cart-install-wrapper .wtai-site-title {
 		margin-left: 62px;
 	}
 }
-@media (min-width: 640px) {
+@media screen and(min-width: 640px) {
 	.wtai-cart-install-wrapper .wtai-site-title {
 		margin-left: 76px;
 	}
 
 }
-@media (max-width: 782px) {
+@media screen and (max-width: 782px) {
 	.wtai-woocommerce-layout-header {
 		width: auto !important;
 		margin-left: -10px !important;
@@ -79,7 +79,7 @@
 	position: relative;
 }
 
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 	.wtai-card-wrapper .wtai-card-step-number-wrapper {
 		margin-right: 10px;
 		width: 36px;
@@ -96,7 +96,7 @@
 		padding: 0 16px 40px 6px;
 	}
 }
-@media (min-width: 360px) {
+@media screen and (min-width: 360px) {
 	.wtai-card-wrapper .wtai-card-step-number-wrapper {
 		margin-right: 20px;
 		width: 42px;
@@ -108,7 +108,7 @@
 	}
 
 }
-@media (min-width: 375px) {
+@media screen and (min-width: 375px) {
 	.wtai-card-wrapper .wtai-card-step-number-wrapper {
 		margin-right: 20px;
 		width: 46px;
@@ -120,7 +120,7 @@
 	}
 
 }
-@media (min-width: 639px) {
+@media screen and (min-width: 639px) {
 	.wtai-card-wrapper .wtai-card-step-number-wrapper .wtai-step-number {
 		width: 50px;
 		height: 50px;
@@ -198,7 +198,7 @@
 	box-sizing: border-box;
 }
 
-@media (min-width:0px) {
+@media screen and (min-width:0px) {
 
 	.wtai-card-wrapper .wtai-card,
 	.wtai-cart-install-wrapper.wtai-settings-setup .wtai-card-wrapper .wtai-card {
@@ -206,31 +206,31 @@
 	}
 
 }
-@media (min-width: 768px) {
+@media screen and (min-width: 768px) {
 	.wtai-cart-install-wrapper .wtai-card-wrapper .wtai-card,
 	.wtai-cart-install-wrapper .wtai-card-wrapper.wtai-completed .wtai-card,
 	.wtai-cart-install-wrapper.wtai-settings-setup .wtai-card-wrapper .wtai-card {
 		padding: 30px;
 	}
 }
-@media (max-width: 767px) {
+@media screen and (max-width: 767px) {
 	.wtai-cart-install-wrapper.wtai-settings-setup {
 		padding: 0 10px 0 0;
 		max-width: 600px;
 	}
 }
-@media (max-width:414px) {
+@media screen and (max-width:414px) {
 
 	.wtai-card-container-wrapper.wtai-setting .wtai-card {
 		padding:20px !important;
 	}
 }
-@media (max-width:360px) {
+@media screen and (max-width:360px) {
 	.wtai-cart-install-wrapper.wtai-settings-setup {
 		padding: 0 5px 40px 0;
 	}
 }
-@media(max-width:330px) {
+@media screen and (max-width:330px) {
 	.wtai-card-container-wrapper.wtai-setting .wtai-card {
 		padding:16px !important;
 	}
@@ -265,8 +265,10 @@
 }
 
 .wtai-cart-install-wrapper .wtai-setup-keyword-optimization-wrap,
+.wtai-cart-install-wrapper .wtai-setup-time-transfer-wrap,
 .wtai-cart-install-wrapper .wtai-product-length-main-wrap,
 .wtai-cart-install-wrapper .wtai-product-attribute-wrapper,
+.wtai-cart-install-wrapper .wtai-template-assign-main-wrapper,
 .wtai-field-form-wrap  .wtai-product-tonestyles-container > div {
 	margin-bottom: 15px;
     padding-bottom: 5px;
@@ -275,7 +277,7 @@
 	border-radius: 4px;
 }
 
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 
 	.wtai-product-attr-wrap .wtai-product-attr-item,
 	.wtai-product-tonestyles-container > div > div {
@@ -283,7 +285,7 @@
 	}
 }
 
-@media (min-width: 568px) {
+@media screen and (min-width: 568px) {
 
 	.wtai-product-tonestyles-container > div > .wtai-product-label-text  {
 		width: 100%;
@@ -293,7 +295,7 @@
 		width: calc( 50% - 10px );
 	}
 }
-@media (min-width: 1200px) {
+@media screen and (min-width: 1200px) {
 
 }
 
@@ -328,7 +330,7 @@
 	}
 }
 
-@media (max-width: 639px) {
+@media screen and (max-width: 639px) {
 
 	.writetext-ai_page_write-text-ai-settings .wtai-site-title {
 		margin-bottom: 0;
@@ -365,20 +367,21 @@
 	color: #1D2327;
 }
 
+.wtai-card-details-wrapper .wtai-setup-time-transfer-wrap .wtai-step-title,
 .wtai-card-details-wrapper .wtai-setup-keyword-optimization-wrap .wtai-step-title {
 	font-size: 16px;
 	font-weight: 600;
 	margin-bottom: 15px!important;
 }
 
-@media (min-width:0px) {
+@media screen and (min-width:0px) {
 	.wtai-card-wrapper.wtai-completed .wtai-card-details-wrapper .wtai-step-title,
 	.wtai-card-wrapper.wtai-active .wtai-card-details-wrapper .wtai-step-title {
 		margin-bottom: 16px;
 	}
 
 }
-@media (min-width: 768px) {
+@media screen and (min-width: 768px) {
 	.wtai-card-wrapper.wtai-active .wtai-card-details-wrapper .wtai-step-title,
 	.wtai-card-wrapper.wtai-completed .wtai-card-details-wrapper .wtai-step-title {
 		margin-bottom: 20px;
@@ -407,7 +410,7 @@
 .wtai-cart-install-wrapper.wtai-settings-setup .wtai-card-details-wrapper .wtai-content{
 	height:auto;
 }
-@media (max-width: 414px) {
+@media screen and (max-width: 414px) {
 	.wtai-settings-setup .wtai-button-text-length input {
 		width: 45px;
 	}
@@ -418,7 +421,7 @@
 		width: 1.5625rem;
 	}
 }
-@media (max-width: 360px) {
+@media screen and (max-width: 360px) {
 	.wtai-settings-setup .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-button-text-length label,
 	.wtai-cart-install-wrapper.wtai-settings-setup .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-button-text-length label {
 		width: 100%;
@@ -448,7 +451,7 @@
 	margin-bottom: 0;
 	border-bottom: 1px solid #F0F0F0;
 }
-@media (min-width:0px) and (max-width: 567px) {
+@media screen and (min-width:0px) and (max-width: 567px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li {
 		flex-direction: column;
 	}
@@ -464,7 +467,7 @@
 		margin-left: 0!important;
 	}	
 }
-@media (min-width:0px) and (max-width: 639px) {
+@media screen and (min-width:0px) and (max-width: 639px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content a.wtai-next {
 		width: 100%;
 	}
@@ -480,7 +483,7 @@
 	min-width: 92px;
 	text-align: center;
 }
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li {
 		padding: 10px 0;
 	}
@@ -488,7 +491,7 @@
 		margin-top: 1px !important;
 	}
 }
-@media (min-width: 0px) and (max-width: 479px) {
+@media screen and (min-width: 0px) and (max-width: 479px) {
 	.wtai-card-wrapper.wtai-step-1-wrapper .wtai-card-details-wrapper .wtai-content .button-status {
 		width: 100%;
 		display: block;
@@ -500,7 +503,7 @@
 	}
 }
 
-@media (min-width: 0px) and (max-width: 639px) {
+@media screen and (min-width: 0px) and (max-width: 639px) {
 
 	.wtai-card-wrapper.wtai-completed .wtai-card-details-wrapper .wtai-step-completed {
 		display: block;
@@ -511,7 +514,7 @@
 	}
 }
 
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li {
 		display: flex;
@@ -523,7 +526,7 @@
 	}
 }
 
-@media (min-width: 640px) {
+@media screen and (min-width: 640px) {
 	.wtai-card-wrapper.wtai-completed .wtai-card-details-wrapper .wtai-step-title {
 		padding-right: 180px;
 	}
@@ -540,7 +543,7 @@
 	}
 }
 
-@media (min-width: 800px) {
+@media screen and (min-width: 800px) {
 	.wtai-card-wrapper.wtai-completed .wtai-card-details-wrapper .wtai-step-title {
 		padding-right: 150px;
 	}
@@ -562,7 +565,7 @@
 	min-width: 140px;
 	min-height: 36px;
 }
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 	.wtai-card-wrapper.wtai-step-2-wrapper .wtai-card-details-wrapper .wtai-content .button-status {
 		min-width: 140px;
 	}
@@ -571,7 +574,7 @@
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-validate-domain {
 	display: flex;
 	align-items: center;
-	margin-bottom: 0;
+	margin-bottom: 5px;
 }
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-validate-domain a {
 	margin-right: 10px;
@@ -610,7 +613,7 @@
 	min-height: 36px;
 }
 
-@media (min-width:0px) {
+@media screen and (min-width:0px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-field-form-wrap.wtai-text-length {
 		padding: 10px 0;
 		border-bottom: 1px solid #E3E3E3
@@ -633,13 +636,13 @@
 		margin-bottom: 0;
 	}
 }
-@media (min-width: 640px) {
+@media screen and (min-width: 640px) {
 	.wtai-card-wrapper.wtai-completed .wtai-card-details-wrapper .wtai-step-completed {
 		margin-top:-10px;
 	}
 }
 
-@media (min-width: 0px) and (max-width: 639px) {
+@media screen and (min-width: 0px) and (max-width: 639px) {
 
 	.wtai-site-title {
 		align-items: flex-start;
@@ -648,12 +651,12 @@
 	}
 
 }
-@media (min-width: 640px) {
+@media screen and (min-width: 640px) {
 	.wtai-plugin-setup-guide {
 		margin-left: auto;
 	}
 }
-@media (min-width: 768px) {
+@media screen and (min-width: 768px) {
 
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content a.wtai-next {
 		margin-top: 10px;
@@ -698,7 +701,7 @@
 	width:calc( 50% - 10px );
 	margin-bottom:13px;
 }
-@media (max-width: 567px) {
+@media screen and (max-width: 567px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-field-form-wrap label,
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-field-form-wrap.wtai-product-attribute-wrapper .wtai-product-attr-container .wtai-product-attr-item {
 		width: 100%;
@@ -721,13 +724,13 @@
 	flex-wrap: wrap;
 }
 
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-validate-url-wrapper{
 		padding: 15px 10px;
 	}
 }
 
-@media (max-width: 599px) {
+@media screen and (max-width: 599px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-validate-url-wrapper {
 		flex-direction: column;
 	}
@@ -746,7 +749,7 @@
 		flex-direction: column;
 	}
 }
-@media (max-width: 479px) {
+@media screen and (max-width: 479px) {
 
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-validate-url-wrapper > * {
 		flex-direction: column;
@@ -755,7 +758,7 @@
 		width: auto;
 	}
 }
-@media (min-width: 531px) {
+@media screen and (min-width: 531px) {
 	.wtai-validate-domain-button {
 		margin-left: auto;
 		margin-left: auto;
@@ -766,7 +769,7 @@
 		justify-content: flex-end;
 	}
 }
-@media (min-width: 640px) {
+@media screen and (min-width: 640px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-validate-url-wrapper{
 		padding: 14px 20px;
 	}
@@ -831,7 +834,7 @@
 	max-width: 100%;
 	padding: 0;
 }
-@media (max-width: 767px) {
+@media screen and (max-width: 767px) {
 	.wtai-settings-setup .wtai-button-set,
 	.wtai-settings-setup .wtai-card-title-wrapper .wtai-site-title {
 		padding: 0px !important;
@@ -849,7 +852,7 @@
 	background: #fff;
 	box-sizing: border-box;
 }
-@media (max-width: 639px) {
+@media screen and (max-width: 639px) {
 	.wtai-site-title img {
 		max-width: 160px;
 		height: auto;
@@ -859,7 +862,7 @@
 		line-height: 19px;
 	}
 }
-@media (min-width: 768px) {
+@media screen and (min-width: 768px) {
 	.wtai-settings-setup .wtai-card-title-wrapper .wtai-card-container-wrapper {
 		width: 100%;
 		display: flex;
@@ -871,18 +874,24 @@
 		margin-top: 0;
 	}
 }
-@media (min-width: 768px) and (max-width: 1199px) {
+@media screen and (min-width: 768px) and (max-width: 1199px) {
 	.wtai-settings-setup .wtai-product-tonestyles-container > div,
 	.wtai-settings-setup .wtai-product-attr-container .wtai-product-attr-wrap,
 	.wtai-settings-setup .wtai-product-tonestyles-container {
-		flex-direction: column;
+		/*flex-direction: column;*/
 		display: flex;
 	}
-	.wtai-settings-setup .wtai-product-tonestyles-container > div > div,
+
+	.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap{
+		flex-direction: initial!important;
+	}
+
+	/*.wtai-settings-setup .wtai-product-tonestyles-container > div > div,
 	.wtai-settings-setup .wtai-product-attr-container .wtai-product-attr-wrap > div,
 	.wtai-settings-setup .wtai-product-tonestyles-container > div {
 		width: 100% !important;
-	}
+	}*/
+
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-button-text-length {
 		display: flex;
 		flex-wrap: wrap;
@@ -912,7 +921,7 @@
 .wtai-card-container-wrapper.wtai-setting.wtai-last .wtai-card {
 	padding-bottom: 20px;
 }
-@media (min-width: 0px) {
+@media screen and (min-width: 0px) {
 	.wtai-settings-setup .wtai-button-set > label {
 		padding-left: 35px;
 	}
@@ -923,7 +932,7 @@
 		left: 0;
 	}
 }
-@media (min-width: 568px) {
+@media screen and (min-width: 568px) {
 	.wtai-settings-setup .wtai-button-set {
 		justify-content: space-between;
 		align-items: center;
@@ -931,7 +940,7 @@
 		margin-bottom: 20px;
 	}
 }
-@media (min-width: 783px) {
+@media screen and (min-width: 783px) {
 	.wtai-settings-setup .wtai-button-set > label {
 		padding-left: 25px;
 	}
@@ -939,7 +948,7 @@
 		top: 4px;
 	}
 }
-@media (max-width: 567px) {
+@media screen and (max-width: 567px) {
 	.wtai-settings-setup .wtai-button-set {
 		flex-direction: column;
 	}
@@ -949,7 +958,7 @@
 	}
 }
 
-@media (min-width: 768px) {
+@media screen and (min-width: 768px) {
 
 	.wtai-card-container-wrapper.wtai-setting .wtai-card {
 		margin: 10px;
@@ -981,6 +990,7 @@
 	font-size: 16px
 }
 
+.wtai-template-assign-main-wrapper .wtai-global-setting-section-headline,
 .wtai-product-length-main-wrap .wtai-global-setting-section-headline,
 .wtai-product-attribute-wrapper label.wtai-global-setting-section-headline{
 	font-size: 16px;
@@ -989,11 +999,15 @@
 	display: block;
 }
 
+.wtai-template-assign-main-wrapper .wtai-global-setting-section-headline{
+	padding-bottom:15px;
+}
+
 .wtai-product-tonestyles-container .wtai-product-wrap .wtai-product-item,
 .wtai-cart-install-wrapper.wtai-settings-setup .wtai-card-details-wrapper .wtai-content .wtai-product-attr-wrap .wtai-product-attr-item {
 	margin-bottom:13px;
 }
-@media (min-width: 783px) {
+@media screen and (min-width: 783px) {
 	.wtai-product-tonestyles-container .wtai-product-wrap .wtai-product-item,
 	.wtai-cart-install-wrapper.wtai-settings-setup .wtai-card-details-wrapper .wtai-content .wtai-product-attr-wrap .wtai-product-attr-item {
 		margin-bottom:10px;
@@ -1029,7 +1043,7 @@
 	display: inline-block;
 }
 
-@media (max-width: 782px) {
+@media screen and (max-width: 782px) {
 
 	.wtai-product-attr-wrap .wtai-product-attr-item,
 	.wtai-product-tonestyles-container .wtai-product-wrap:not(.wtai-product-styles-wrap) .wtai-product-item {
@@ -1056,7 +1070,7 @@
 	margin: 0 0 20px;
 }
 
-@media (min-width:783px) {
+@media screen and (min-width:783px) {
 	.wtai-cart-install-wrapper .wtai-product-styles-wrap .wtai-product-item label input {
 		margin-right: 8px;
 		margin-top: -2px;
@@ -1082,17 +1096,19 @@
 }
 
 .tooltipster-base .tooltipster-content{
-	background-color: #fff;
+	background-color: #333;
 	display:flex;
-	color:#2C3338;
+	color:#fff;
 	border-color: rgba(0, 0, 0, 0.12);
 	border-radius: 4px;
 	padding: 10px;
 	box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.12);
+	font-size: 12px;
+    line-height: 1.2;
 }
 
 .tooltipster-sidetip .tooltipster-arrow-border {
-	border-top-color: #fff !important;
+	border-top-color: #333 !important;
 	border-left-color: transparent !important;
 	border-right-color: transparent !important;
 	border-bottom-color: transparent !important;
@@ -1100,7 +1116,7 @@
 }
 
 .tooltipster-sidetip .tooltipster-arrow-background {
-	border-top-color:#fff !important;
+	border-top-color:#333 !important;
 	border-left-color: transparent !important;
 	border-right-color: transparent !important;
 	border-bottom-color: transparent !important;
@@ -1116,7 +1132,7 @@
 }
 
 .tooltipster-sidetip.tooltipster-bottom .tooltipster-arrow-background {
-	border-bottom-color: #fff !important;
+	border-bottom-color: #333 !important;
 	border-left-color: transparent !important;
 	border-right-color: transparent !important;
 	border-top-color: transparent !important;
@@ -1141,7 +1157,11 @@
 	display: flex;
 	gap: 30px;
 	position: relative;
-	padding-top: 140px;
+	padding-top: 190px;
+}
+
+.wtai-global-settings-content-wrap.wtai-last-item-selected{
+	padding-bottom: 300px;
 }
 
 .wtai-cart-install-wrapper.wtai-settings-setup.wtai-has-popup-blocker-notice .wtai-global-settings-content-wrap{
@@ -1316,6 +1336,20 @@
 .wtai-keyword-optimization-main-wrap .wtai-keyword-optimization-section.wtai-no-keywords-clusters{
 	align-items: center;
 	padding: 0;
+	flex-wrap: wrap;
+}
+
+.wtai-keyword-optimization-main-wrap .wtai-keyword-optimization-section.wtai-no-keywords-clusters .wtai-cbp-counter-item-wrap{
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+    padding: 10px 0 10px 10px;
+    align-items: center;
+}
+
+.wtai-keyword-optimization-main-wrap .wtai-keyword-optimization-section.wtai-no-keywords-clusters .wtai-cbp-counter-item-wrap label .wtai-keyword-optimization-label{
+	margin-bottom: 0!important;
 }
 
 .wtai-keyword-optimization-main-wrap .wtai-monitor-my-keywords .wtai-keyword-optimization-main-content{
@@ -1676,7 +1710,7 @@
 }
 
 .wtai-card-container-wrapper.wtai-setting .wtai-label-select-all-wrap label{
-	padding-top: 2px;
+	padding-top: 0;
 }
 
 @media screen and ( max-width: 767px ){
@@ -1711,4 +1745,224 @@
 	font-weight: 400;
 	line-height: 14.63px;
 	text-align: left;
+}
+
+.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap{
+	background-color: #F6F6F6;
+	padding: 10px;
+	margin-bottom: 20px;
+}
+
+.wtai-install-setup .wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap{
+	padding: 10px 0;
+	margin-bottom: 0;
+}
+
+.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap:last-child{
+	margin-bottom: 10px;
+}
+
+.wtai-setup-time-transfer-wrap .wtai-time-transfer-wrapper{
+	padding: 0 0 10px 0;
+}
+
+.wtai-time-transfer-content-wrap{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	justify-content: space-between;
+}
+
+.wtai-time-transfer-content-wrap .wtai-time-transfer-input-field-wrap{
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.wtai-time-transfer-label{
+	font-style: normal;
+	font-weight: 600;
+	font-size: 14px;
+	line-height: 1.2;
+	color: #1D2327;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+.wtai-install-setup .wtai-keyword-optimization-main-wrap .wtai-keyword-optimization-section.wtai-no-keywords-clusters .wtai-cbp-counter-item-wrap{
+	padding-bottom: 0;
+	padding-left: 0;
+}
+
+.wtai-install-setup .wtai-keyword-optimization-main-wrap .wtai-keyword-optimization-section.wtai-no-keywords-clusters .wtai-cbp-counter-item-wrap:first-child{
+	padding-top: 0;
+}
+
+.wtai-cart-install-wrapper .wtai-card-wrapper .wtai-setup-time-transfer-wrap .wtai-card{
+	max-width: 100%;
+    box-sizing: border-box;
+    width: 100%;
+	padding: 0;
+	margin-top: 0;
+	background: transparent;
+    box-shadow: none;
+}
+
+select.wtai-auto-transfer-time{
+	max-width: 72px;
+}
+
+.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content select.wtai-auto-transfer-user{
+	width: 200px;
+}
+
+@media screen and ( max-width: 767px ){
+	.wtai-time-transfer-content-wrap{
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+	}	
+}
+
+.wtai-time-transfer-input-field-wrap.wtai-disabled .wtai-auto-transfer-user,
+.wtai-time-transfer-input-field-wrap.wtai-disabled .wtai-auto-transfer-time{
+	opacity: 0.7;
+	cursor: not-allowed;
+	border-color: #8C8F94;
+	background-color: #FFFFFF
+}
+
+.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap{
+	background-color: transparent;
+	color: #DC3232;
+}
+
+.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label{
+	padding-left: 30px;
+	position: relative;
+	padding-top: 0;
+}
+.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label:before{
+	content: '';
+    background-image: url(../images/warning-icon.svg);
+    background-size: 20px;
+    background-repeat: no-repeat;
+    background-position: left center;
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    top: 4px;
+    left: 0;
+}
+
+.wtai-template-target-length-notice-install{
+	margin: 10px 0!important;
+}
+
+.wtai-template-target-length-notice-install p{
+	margin: .5em 0!important;
+    padding: 2px!important;
+}
+
+.wtai-cart-install-wrapper .wtai-product-attr-container{
+	padding-top: 30px;
+	position: relative;
+}
+
+.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap{
+	max-height: 420px;
+    overflow-y: auto;
+    overflow-x: hidden;
+	padding-left: 1px;
+    padding-right: 1px;
+}
+
+.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap .wtai-label-select-all-wrap{
+	position: absolute!important;
+	top: 0;
+	left: 0;
+}
+
+.wtai-assign-template-info-list-wrap li,
+.wtai-assign-template-info-list-wrap ul{
+	list-style: disc;
+}
+
+.wtai-assign-template-info-list-wrap ul{
+	padding-left: 30px;
+}
+
+.wtai-assign-template-info-wrapper .wtai-assign-template-info-link{
+	text-align: right;
+}
+
+@media screen and ( max-width: 1200px ){
+	.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap{
+		max-height: 100%!important;
+	}
+
+	.wtai-global-settings-content-wrap .wtai-global-settings-content-left-wrap{
+        display: none;
+    }
+
+	.wtai-global-settings-content-wrap .wtai-global-settings-content-right-wrap{
+        width: auto;
+    }
+
+	.wtai-global-settings-header-wrap{
+		position: relative
+	}
+
+	.wtai-global-settings-content-wrap{
+		padding-top: 0px
+	}
+}
+
+@media screen and ( max-width: 767px ){
+	.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap{
+		max-height: 100%;
+	}
+}
+
+@media screen and ( max-width: 767px ){
+	body.wtai-iPad .wtai-global-settings-content-right-wrap .wtai-target-length-input-field-wrap, 
+	body.wtai-iPad .wtai-keyword-optimization-main-wrap .wtai-target-length-input-field-wrap,
+	body.wtai-tablet .wtai-keyword-optimization-main-wrap .wtai-target-length-input-field-wrap{
+		text-align: right;
+		justify-content: flex-end;
+		padding-bottom: 0;
+	}
+
+	body.wtai-iPad .wtai-tbc-desc-length-content .wtai-button-text-length{
+		display: flex;
+	}
+
+	body.wtai-iPad .wtai-global-settings-content-right-wrap .wtai-button-text-length > label{
+		width: 45%
+	}
+
+	body.wtai-iPad .wtai-time-transfer-content-wrap{
+		align-items: center;
+		justify-content: space-between;
+		align-items: center;
+		flex-direction: row;
+	}
+
+	select.wtai-auto-transfer-time{
+		max-width: 90px
+	}
+}
+
+/* Hide product attributes in global settings and wizard */
+.wtai-installation-main-wrap .wtai-field-form-wrap.wtai-product-attribute-wrapper,
+.wtai-card-container-wrapper.wtai-tbc-content.wtai-tbc-product-attributes-content,
+.wtai-table-of-contents-list-item.wtai-table-of-contents-list-item-wtai-tbc-product-attributes{
+	display: none!important
+}
+
+.wtai-time-transfer-ul-wrap ul,
+.wtai-connect-account-info-wrapper ul{
+	list-style: disc;
+	padding-left: 30px;
+	margin-bottom: 20px;
+	margin-top: 0;
 }

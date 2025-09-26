@@ -49,9 +49,15 @@ if ( $trigger_action_text_types ) {
 if ( $trigger_automatic_text_action ) {
 	$automatic_text_optimization_option_value = $trigger_automatic_text_action;
 }
+
+$cron_status                        = wtai_get_wp_cron_status();
+$auto_transfer_publish_option_class = '';
+if ( ! $cron_status ) {
+	$auto_transfer_publish_option_class = 'wtai-show-warning';
+}
 ?>
 
-<div class="wtai-cbp-trigger-action-select-options wtai-cbp-trigger-action-select-options-<?php echo esc_attr( $keyword_index ); ?>" 
+<div class="wtai-cbp-trigger-action-select-options wtai-cbp-trigger-action-select-options-<?php echo esc_attr( $cbp_level ); ?> wtai-cbp-trigger-action-select-options-<?php echo esc_attr( $keyword_index ); ?>" 
 	data-index="<?php echo esc_attr( $keyword_index ); ?>" >
 
 	<div class="wtai-cbp-trigger-action-select-options-inner">
@@ -61,6 +67,10 @@ if ( $trigger_automatic_text_action ) {
 				<div class="wtai-keyword-optimization-label wtai-keyword-optimization-label-flex" >
 					<div class="wtai-keyword-optimization-label-left" >
 						<?php echo wp_kses_post( __( 'Trigger', 'writetext-ai' ) ); ?>
+
+						<div class="wtai-keyword-optimization-subtext-label" >
+							<?php echo wp_kses_post( __( 'Monitoring for this trigger will only start once you transfer the text optimized with the keyword.', 'writetext-ai' ) ); ?>
+						</div>
 					</div>
 				</div>
 
@@ -110,7 +120,7 @@ if ( $trigger_automatic_text_action ) {
 				<div class="wtai-keyword-optimization-label">
 					<?php echo wp_kses_post( __( 'Automatic text optimization in the pipeline', 'writetext-ai' ) ); ?>
 
-					<div class="wtai-keyword-optimization-subtext-label" ><?php echo wp_kses_post( __( 'When trigger action is met in the pipeline...', 'writetext-ai' ) ); ?></div>
+					<div class="wtai-keyword-optimization-subtext-label" ><?php echo wp_kses_post( __( 'When trigger is met in the pipeline...', 'writetext-ai' ) ); ?></div>
 				</div>
 
 				<div class="wtai-keyword-options-wrap wtai-automatic-text-optimization-options-wrap <?php echo esc_attr( $trigger_disabled_class ); ?>" 
@@ -119,13 +129,21 @@ if ( $trigger_automatic_text_action ) {
 					foreach ( $automatic_text_options as $option_key => $option_text ) {
 						?>
 						<div class="wtai-keyword-option-item-wrap" >
-							<label for="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $trigger_action_index ); ?>-<?php echo esc_attr( $option_key ); ?>" >
+							<label class="wtai-automatic-text-optimization-option-cb-label wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>-label" for="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $trigger_action_index ); ?>-<?php echo esc_attr( $option_key ); ?>" >
 								<input type="radio" id="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $trigger_action_index ); ?>-<?php echo esc_attr( $option_key ); ?>" 
 									name="wtai_automatic_text_optimization_<?php echo esc_attr( $trigger_action_index ); ?>" 
 									class="wtai-product-cb wtai-automatic-text-optimization-option-cb wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>" 
 									<?php checked( $option_key, $automatic_text_optimization_option_value ); ?> 
 									<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
 									value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>
+
+									<?php
+									if ( 'for_transfer' === $option_key ) {
+										?>
+										<div class="wtai-auto-text-optimization-warning <?php echo esc_attr( $auto_transfer_publish_option_class ); ?>" title="<?php echo esc_attr( '<span class="wtai-auto-text-optimization-warning-tooltip" >' . __( 'Website cron jobs are currently disabled. The auto-transfer option requires a cron job to function properly. You can still view pages with re-generated text and queued for transfer by filtering them in the grid. Please enable cron jobs to ensure proper operation. You may need to contact your hosting provider or developer for assistance.', 'writetext-ai' ) . '</span>' ); ?>" ></div>
+										<?php
+									}
+									?>
 							</label>
 						</div>
 						<?php
@@ -140,7 +158,7 @@ if ( $trigger_automatic_text_action ) {
 			<!-- Start: Rewrite Fields -->
 			<div class="wtai-keyword-optimization-main-sub-content">
 				<div class="wtai-keyword-optimization-label">
-					<?php echo wp_kses_post( __( 'Rewrite...', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Automatically generate with updated keywords', 'writetext-ai' ) ); ?>
 				</div>
 
 				<?php
@@ -152,7 +170,7 @@ if ( $trigger_automatic_text_action ) {
 				$check_all_rewrite_fields = ( $rewrite_text_fields_value && count( $rewrite_text_fields_value ) === $all_fields_count ) ? 'checked' : '';
 				?>
 				<div class="wtai-keyword-options-wrap wtai-rewrite-text-field-options-wrap wtai-flex-column-options <?php echo esc_attr( $trigger_disabled_rewrite_class ); ?>" 
-					title="<?php echo esc_attr( __( 'This section is only enabled if automatic rewriting is selected.', 'writetext-ai' ) ); ?>" >
+					title="<?php echo esc_attr( __( 'This section is only enabled if any of the auto regenerate options is selected.', 'writetext-ai' ) ); ?>" >
 					<div class="wtai-keyword-option-item-wrap wtai-select-all-wrap" >
 						<label for="wtai-rewrite-text-field-option-cb-all-<?php echo esc_attr( $trigger_action_index ); ?>" >
 							<input type="checkbox" id="wtai-rewrite-text-field-option-cb-all-<?php echo esc_attr( $trigger_action_index ); ?>" 

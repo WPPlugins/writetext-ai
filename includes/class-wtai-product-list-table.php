@@ -81,6 +81,20 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	public $is_load_api_values_in_grid_set = false;
 
 	/**
+	 * Bulk product ids filter result.
+	 *
+	 * @var array
+	 */
+	public $bulk_product_ids_filter_result = array();
+
+	/**
+	 * Check bulk request id found.
+	 *
+	 * @var int
+	 */
+	public $bulk_request_id_found = 0;
+
+	/**
 	 * Get load API values in grid.
 	 */
 	public function get_load_api_values_in_grid() {
@@ -322,7 +336,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		}
 
 		if ( isset( $search_term['wtai_writetext_status'] ) && 'text_status' === $search_term['wtai_filter_type'] ) {
-			$filter_date_from = $search_term['filter_date_from'];
+			$filter_date_from = isset( $search_term['filter_date_from'] ) ? $search_term['filter_date_from'] : '';
 			if ( isset( $search_term['filter_date_to'] ) && $search_term['filter_date_to'] ) {
 				$filter_date_to = $search_term['filter_date_to'];
 			}
@@ -333,6 +347,17 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$wpml_active_languages = apply_filters( 'wpml_active_languages', null );
 				if ( isset( $wpml_active_languages[ $my_current_lang ]['default_locale'] ) ) {
 					$language_code = trim( $wpml_active_languages[ $my_current_lang ]['default_locale'] );
+					$language_code = str_replace( '_', '-', $language_code );
+
+					if ( false === strpos( $language_code, '-' ) ) {
+						$countries = wtai_get_country_per_language( $language_code );
+						if ( $countries ) {
+							foreach ( $countries as $country ) {
+								$language_code = $language_code . '-' . $country['country'];
+								break;
+							}
+						}
+					}
 				}
 			}
 
@@ -340,30 +365,56 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				case 'not_generated':
 					$wtai_fields = isset( $search_term['wtai_writetext_fields'] ) && is_array( $search_term['wtai_writetext_fields'] ) ? $search_term['wtai_writetext_fields'] : array();
 
+					if ( ! $wtai_fields ) {
+						$wtai_fields   = apply_filters( 'wtai_fields', array() );
+						$wtai_fields   = array_keys( $wtai_fields );
+						$wtai_fields[] = 'alt_text';
+					}
+
 					if ( count( $wtai_fields ) > 0 ) {
 						$product_ids = array();
 						foreach ( $wtai_fields as $key => $field ) {
 							$wtai_field = apply_filters( 'wtai_field_conversion', $field, 'product' );
 
-							$api_params = array(
-								'fields' => array( $wtai_field ),
-							);
+							if ( 'alt_text' === $wtai_field ) {
+								$api_params = array();
 
-							if ( $language_code ) {
-								$api_params['language'] = $language_code;
+								if ( $language_code ) {
+									$api_params['language'] = $language_code;
+								}
+
+								if ( $filter_date_from ) {
+									$api_params['startDate'] = $filter_date_from;
+								}
+
+								if ( $filter_date_to ) {
+									$api_params['endDate'] = $filter_date_to;
+								}
+
+								$image_ids = apply_filters( 'wtai_get_alt_text_image_status', array(), $api_params );
+
+								$product_api_ids_init = $this->get_products_by_image_ids( $image_ids );
+							} else {
+								$api_params = array(
+									'fields' => array( $wtai_field ),
+								);
+
+								if ( $language_code ) {
+									$api_params['language'] = $language_code;
+								}
+
+								if ( $filter_date_from ) {
+									$api_params['startDate'] = $filter_date_from;
+								}
+
+								if ( $filter_date_to ) {
+									$api_params['endDate'] = $filter_date_to;
+								}
+
+								$product_api_ids_init = apply_filters( 'wtai_generate_product_status', array(), $api_params );
 							}
 
-							if ( $filter_date_from ) {
-								$api_params['startDate'] = $filter_date_from;
-							}
-
-							if ( $filter_date_to ) {
-								$api_params['endDate'] = $filter_date_to;
-							}
-
-							$product_api_ids = apply_filters( 'wtai_generate_product_status', array(), $api_params );
-
-							$product_ids = array_merge( $product_ids, $product_api_ids );
+							$product_ids = array_merge( $product_ids, $product_api_ids_init );
 						}
 
 						$product_ids = array_unique( $product_ids );
@@ -378,14 +429,21 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				case 'wtai_custom_status':
 					$wtai_fields = isset( $search_term['wtai_writetext_fields'] ) && is_array( $search_term['wtai_writetext_fields'] ) ? $search_term['wtai_writetext_fields'] : array();
 
+					if ( ! $wtai_fields ) {
+						$wtai_fields   = apply_filters( 'wtai_fields', array() );
+						$wtai_fields   = array_keys( $wtai_fields );
+						$wtai_fields[] = 'alt_text';
+					}
+
 					$wtai_fields_converted = array();
 					foreach ( $wtai_fields as $key => $field ) {
 						$wtai_fields_converted[] = apply_filters( 'wtai_field_conversion', $field, 'product' );
 					}
 
 					$wtai_writetext_custom_status = $search_term['wtai_writetext_custom_status'];
+
 					$has_reviewed_not_transferred = false;
-					if ( in_array( 'reviewed_not_transferred', $wtai_writetext_custom_status, true ) ) {
+					if ( is_array( $wtai_writetext_custom_status ) && in_array( 'reviewed_not_transferred', $wtai_writetext_custom_status, true ) ) {
 						$wtai_writetext_custom_status_updated = array();
 						foreach ( $wtai_writetext_custom_status as $wtai_custom_status ) {
 							if ( 'reviewed_not_transferred' !== $wtai_custom_status ) {
@@ -397,29 +455,58 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						$has_reviewed_not_transferred = true;
 					}
 
+					$has_alt_text_image_filter = false;
+					if ( in_array( 'alt_text', $wtai_fields_converted, true ) ) {
+						$has_alt_text_image_filter = true;
+					}
+
 					$product_api_ids = array();
 					if ( $wtai_writetext_custom_status ) {
 						foreach ( $wtai_writetext_custom_status as $wtai_status ) {
 							foreach ( $wtai_fields_converted as $field ) {
-								$api_params = array(
-									'status' => $wtai_status,
-									'fields' => array( $field ),
-								);
+								if ( 'alt_text' === $field ) {
+									$api_params = array(
+										'status' => $wtai_status,
+									);
 
-								if ( $filter_date_from ) {
-									$api_params['startDate'] = $filter_date_from;
+									if ( $language_code ) {
+										$api_params['language'] = $language_code;
+									}
+
+									if ( $filter_date_from ) {
+										$api_params['startDate'] = $filter_date_from;
+									}
+
+									if ( isset( $filter_date_to ) ) {
+										$api_params['endDate'] = $filter_date_to;
+									}
+
+									$image_ids = apply_filters( 'wtai_get_alt_text_image_status', array(), $api_params );
+
+									$product_image_api_ids = $this->get_products_by_image_ids( $image_ids );
+									$product_api_ids       = array_merge( $product_api_ids, $product_image_api_ids );
+								} else {
+									$api_params = array(
+										'status' => $wtai_status,
+										'fields' => array( $field ),
+									);
+
+									if ( $filter_date_from ) {
+										$api_params['startDate'] = $filter_date_from;
+									}
+
+									if ( isset( $filter_date_to ) ) {
+										$api_params['endDate'] = $filter_date_to;
+									}
+
+									if ( $language_code ) {
+										$api_params['language'] = $language_code;
+									}
+
+									$product_api_ids_init = apply_filters( 'wtai_generate_product_status', array(), $api_params );
+
+									$product_api_ids = array_merge( $product_api_ids, $product_api_ids_init );
 								}
-
-								if ( isset( $filter_date_to ) ) {
-									$api_params['endDate'] = $filter_date_to;
-								}
-
-								if ( $language_code ) {
-									$api_params['language'] = $language_code;
-								}
-
-								$product_api_ids_init = apply_filters( 'wtai_generate_product_status', array(), $api_params );
-								$product_api_ids      = array_merge( $product_api_ids, $product_api_ids_init );
 							}
 						}
 					}
@@ -431,7 +518,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						$transferred_product_ids = array();
 
 						$api_params = array(
-							'status' => 'transfered',
+							'status' => 'transferred',
 							'fields' => $wtai_fields_converted,
 						);
 
@@ -448,6 +535,32 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						}
 
 						$transferred_product_ids = apply_filters( 'wtai_generate_product_status', array(), $api_params );
+
+						// Check if we have alt_text filter.
+						if ( $has_alt_text_image_filter ) {
+							sleep( 1 );
+
+							$api_params = array(
+								'status' => 'transferred',
+							);
+
+							if ( $filter_date_from ) {
+								$api_params['startDate'] = $filter_date_from;
+							}
+
+							if ( isset( $filter_date_to ) ) {
+								$api_params['endDate'] = $filter_date_to;
+							}
+
+							if ( $language_code ) {
+								$api_params['language'] = $language_code;
+							}
+
+							$transferred_image_ids         = apply_filters( 'wtai_get_alt_text_image_status', array(), $api_params );
+							$transferred_product_image_ids = $this->get_products_by_image_ids( $transferred_image_ids );
+
+							$transferred_product_ids = array_merge( $transferred_product_ids, $transferred_product_image_ids );
+						}
 
 						// Get reviewed products.
 						sleep( 1 );
@@ -472,6 +585,37 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						}
 
 						$reviewed_product_ids = apply_filters( 'wtai_generate_product_status', array(), $api_params );
+
+						// Get reviewed products for alt text image ids.
+						// Check if we have alt_text filter.
+						if ( $has_alt_text_image_filter ) {
+							sleep( 1 );
+
+							$api_params = array(
+								'status' => 'reviewed',
+							);
+
+							if ( $filter_date_from ) {
+								$api_params['startDate'] = $filter_date_from;
+							}
+
+							if ( isset( $filter_date_to ) ) {
+								$api_params['endDate'] = $filter_date_to;
+							}
+
+							if ( $language_code ) {
+								$api_params['language'] = $language_code;
+							}
+
+							$image_ids = apply_filters( 'wtai_get_alt_text_image_status', array(), $api_params );
+
+							$reviewed_product_image_api_ids = $this->get_products_by_image_ids( $image_ids );
+							$reviewed_image_product_ids     = array_merge( $reviewed_product_image_api_ids, $reviewed_product_image_api_ids );
+
+							if ( $reviewed_image_product_ids ) {
+								$reviewed_product_ids = array_merge( $reviewed_product_ids, $reviewed_image_product_ids );
+							}
+						}
 
 						if ( $transferred_product_ids ) {
 							$final_reviewed_product_ids = array();
@@ -544,38 +688,53 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 					$wtai_fields = isset( $search_term['wtai_writetext_fields'] ) && is_array( $search_term['wtai_writetext_fields'] ) ? $search_term['wtai_writetext_fields'] : array();
 
-					$wtai_fields_converted = array();
-					foreach ( $wtai_fields as $key => $field ) {
-						$wtai_fields_converted[] = apply_filters( 'wtai_field_conversion', $field, 'product' );
+					if ( ! $wtai_fields ) {
+						$wtai_fields   = apply_filters( 'wtai_fields', array() );
+						$wtai_fields   = array_keys( $wtai_fields );
+						$wtai_fields[] = 'alt_text';
 					}
 
-					$extension_review_status = array();
-					if ( is_array( $writetext_custom_review_status ) ) {
-						if ( in_array( 'for_rewrite', $writetext_custom_review_status, true ) && in_array( 'for_fact_checking', $writetext_custom_review_status, true ) ) {
-							$extension_review_status[] = 'EditForRewriteAndCorrection';
-							$extension_review_status[] = 'EditForRewrite';
-							$extension_review_status[] = 'EditForCorrection';
-						} elseif ( in_array( 'for_rewrite', $writetext_custom_review_status, true ) ) {
-							$extension_review_status[] = 'EditForRewrite';
-							$extension_review_status[] = 'EditForRewriteAndCorrection';
-						} elseif ( in_array( 'for_fact_checking', $writetext_custom_review_status, true ) ) {
-							$extension_review_status[] = 'EditForCorrection';
-							$extension_review_status[] = 'EditForRewriteAndCorrection';
+					$has_alt_text_image_filter = false;
+					$wtai_fields_converted     = array();
+					foreach ( $wtai_fields as $key => $field ) {
+						if ( 'alt_text' !== $field ) {
+							$wtai_fields_converted[] = apply_filters( 'wtai_field_conversion', $field, 'product' );
+						} else {
+							$has_alt_text_image_filter = true;
 						}
 					}
 
-					$api_params = array(
-						'status' => $extension_review_status,
-						'fields' => $wtai_fields_converted,
-					);
+					if ( $wtai_fields_converted ) {
+						$extension_review_status = array();
+						if ( is_array( $writetext_custom_review_status ) ) {
+							if ( in_array( 'for_rewrite', $writetext_custom_review_status, true ) && in_array( 'for_fact_checking', $writetext_custom_review_status, true ) ) {
+								$extension_review_status[] = 'EditForRewriteAndCorrection';
+								$extension_review_status[] = 'EditForRewrite';
+								$extension_review_status[] = 'EditForCorrection';
+							} elseif ( in_array( 'for_rewrite', $writetext_custom_review_status, true ) ) {
+								$extension_review_status[] = 'EditForRewrite';
+								$extension_review_status[] = 'EditForRewriteAndCorrection';
+							} elseif ( in_array( 'for_fact_checking', $writetext_custom_review_status, true ) ) {
+								$extension_review_status[] = 'EditForCorrection';
+								$extension_review_status[] = 'EditForRewriteAndCorrection';
+							}
+						}
 
-					$extension_reviewed_product_ids = apply_filters( 'wtai_get_review_product_extension_status', array(), $api_params );
+						$api_params = array(
+							'status' => $extension_review_status,
+							'fields' => $wtai_fields_converted,
+						);
 
-					if ( $extension_reviewed_product_ids ) {
-						$extension_reviewed_product_ids = array_unique( $extension_reviewed_product_ids );
+						$extension_reviewed_product_ids = apply_filters( 'wtai_get_review_product_extension_status', array(), $api_params );
 
-						$args['post__in'] = $extension_reviewed_product_ids;
-					} else {
+						if ( $extension_reviewed_product_ids ) {
+							$extension_reviewed_product_ids = array_unique( $extension_reviewed_product_ids );
+
+							$args['post__in'] = $extension_reviewed_product_ids;
+						} else {
+							$args['post__in'] = array( 0 );
+						}
+					} elseif ( $has_alt_text_image_filter ) {
 						$args['post__in'] = array( 0 );
 					}
 
@@ -662,20 +821,12 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			}
 		}
 
-		// Check if the URL parameter wtai_bulk_product_ids is set.
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['wtai_bulk_product_ids'] ) ) {
-			// Sanitize and explode the parameter to get an array of product IDs.
-			$bulk_product_ids = explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_bulk_product_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-			$bulk_product_ids = wtai_filter_empty_values( $bulk_product_ids );
+		// Bypass the post__in filter if wtai_bulk_product_ids or wtai_request_id is set.
+		$filter_product_ids = $this->get_product_id_filter();
+		if ( $filter_product_ids ) {
+			$args['post__in'] = $filter_product_ids;
 
-			// Check if 'post__in' is already set in $args.
-			if ( $bulk_product_ids && is_array( $args['post__in'] ) ) {
-				$args['post__in'] = array_intersect( $args['post__in'], $bulk_product_ids );
-			} else {
-				// If 'post__in' is not set, assign the bulk product IDs directly.
-				$args['post__in'] = $bulk_product_ids;
-			}
+			$this->bulk_product_ids_filter_result = $filter_product_ids;
 		}
 
 		// Force empty results if wtai_kc_empty is set.
@@ -856,7 +1007,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					$target_keywords   = '<span class="wtai-target-keywords-wrap" >' . __( 'Loading', 'writetext-ai' ) . '...</span>';
 
 					if ( defined( 'WTAI_PREMIUM' ) && ! WTAI_PREMIUM ) {
-						$traffic_potential = __( 'Premium only', 'writetext-ai' );
+						$traffic_potential = __( 'Data available in Pro', 'writetext-ai' );
 					}
 				}
 
@@ -926,9 +1077,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					} else {
 						if ( in_array( $column_obj_key, array( 'product_description', 'product_excerpt' ), true ) ) {
 							// Handling product with password protect.
-							$prod                   = wc_get_product( $post_id );
-							$product_content        = $prod->get_description();
-							$product_excerpt        = $prod->get_short_description();
+							$prod            = wc_get_product( $post_id );
+							$product_content = wtai_render_template_text( $prod->get_description(), $column_obj_key );
+							$product_excerpt = wtai_render_template_text( $prod->get_short_description(), $column_obj_key );
+
+							// Maybe convert empty <p></p> to <br>.
 							$row[ $column_obj_key ] = ( 'product_description' === $column_obj_key ) ? $product_content : $product_excerpt;
 						} else {
 
@@ -986,19 +1139,19 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$wp_header_label   = '';
 			$wtai_header_label = '';
 			if ( 'page_title' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress meta title', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce meta title', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai meta title', 'writetext-ai' );
 			} elseif ( 'page_description' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress meta description', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce meta description', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai meta description', 'writetext-ai' );
 			} elseif ( 'product_description' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress product description', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce product description', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai product description', 'writetext-ai' );
 			} elseif ( 'product_excerpt' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress product short description', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce product short description', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai product short description', 'writetext-ai' );
 			} elseif ( 'open_graph' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress Open Graph text', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce Open Graph text', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai Open Graph text', 'writetext-ai' );
 			}
 
@@ -1011,7 +1164,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		}
 		$columns['wtai_language']      = __( 'Language', 'writetext-ai' );
 		$columns['wtai_generate_date'] = __( 'Last edited in WriteText.ai', 'writetext-ai' );
-		$columns['wtai_transfer_date'] = __( 'Last transferred to WordPress', 'writetext-ai' );
+		$columns['wtai_transfer_date'] = __( 'Last transferred to WooCommerce', 'writetext-ai' );
 		$columns['wtai_publish_date']  = __( 'Date', 'writetext-ai' );
 
 		return $columns;
@@ -1159,11 +1312,22 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		$actions = array();
 
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
-			$actions['wtai_bulk_generate'] = __( 'Bulk generate/rewrite & keyword analysis (optional)', 'writetext-ai' ) . '&nbsp;&nbsp;';
+			$bulk_full_automation_label = __( 'Full automation', 'writetext-ai' );
+			if ( ! WTAI_PREMIUM ) {
+				$bulk_full_automation_label = __( 'Full automation (PRO)', 'writetext-ai' );
+			}
+
+			$actions['wtai_bulk_full_automation'] = $bulk_full_automation_label;
 		}
 
 		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
-			$actions['wtai_bulk_keyword_analysis'] = __( 'Bulk keyword analysis', 'writetext-ai' );
+			$bulk_ko_label = __( 'Bulk keyword analysis', 'writetext-ai' );
+			if ( ! WTAI_PREMIUM ) {
+				$bulk_ko_label = __( 'Bulk keyword analysis (PRO)', 'writetext-ai' );
+			}
+
+			$actions['wtai_bulk_keyword_analysis'] = $bulk_ko_label;
+			$actions['wtai_bulk_generate']         = __( 'Bulk generate', 'writetext-ai' );
 		}
 
 		if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) {
@@ -1214,7 +1378,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		}
 
 		if ( ! in_array( $post_status, array( 'trash' ), true ) && wtai_current_user_can( 'writeai_transfer_generated_text' ) && WTAI_PREMIUM ) {
-			$action['transfer'] = '<a href="#" class="wtai-cwe-action-button wtai-cwe-action-button-transfer ' . $disable_bulk_class . '" data-action="transfer">' . __( 'Transfer to WordPress', 'writetext-ai' ) . '</a>';
+			$action['transfer'] = '<a href="#" class="wtai-cwe-action-button wtai-cwe-action-button-transfer ' . $disable_bulk_class . '" data-action="transfer">' . __( 'Transfer to WooCommerce', 'writetext-ai' ) . '</a>';
 		}
 
 		return $this->row_actions( $action );
@@ -1460,7 +1624,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					$stock_statuses       = wc_get_product_stock_status_options();
 
 					?>
-					<select name="wtai_stock_status" >
+					<select name="wtai_stock_status" class="wtai-stock-status" >
 						<option value=""><?php echo esc_html__( 'Filter by stock status', 'writetext-ai' ); ?></option>
 						<?php
 						foreach ( $stock_statuses as $status => $label ) {
@@ -1544,10 +1708,19 @@ class WTAI_Product_List_Table extends WP_List_Table {
 									<div class="wtai-tooltip-content-wrap-inner-right">
 										<div class="wtai-tooltip-content-wrap-inner-item">
 											<div class="wtai-tooltip-content-wrap-inner-item-title">
+												<?php echo wp_kses_post( __( 'Queued for transfer', 'writetext-ai' ) ); ?>
+											</div>
+											<div class="wtai-tooltip-content-wrap-inner-item-description">
+												<?php echo wp_kses_post( __( 'These products are queued for transfer to WooCommerce at the time set in your global settings. This means the content has either been newly generated through Full Automation or automatically rewritten after progressing through the keyword optimization pipeline—both cases are handled based on your configuration and are simply awaiting transfer.', 'writetext-ai' ) ); ?>
+											</div>
+										</div>
+
+										<div class="wtai-tooltip-content-wrap-inner-item">
+											<div class="wtai-tooltip-content-wrap-inner-item-title">
 												<?php echo wp_kses_post( __( 'Transferred', 'writetext-ai' ) ); ?>
 											</div>
 											<div class="wtai-tooltip-content-wrap-inner-item-description">
-												<?php echo wp_kses_post( __( 'You have transferred the text from WriteText.ai (whether edited by you or not) to WordPress. Transferred does not automatically mean published on your live site. If your product is still in draft, then transferring only saves text in the draft as well. If the product is already published, then transferring publishes the text changes.', 'writetext-ai' ) ); ?>
+												<?php echo wp_kses_post( __( 'You have transferred the text from WriteText.ai (whether edited by you or not) to WooCommerce. Transferred does not automatically mean published on your live site. If your product is still in draft, then transferring only saves text in the draft as well. If the product is already published, then transferring publishes the text changes.', 'writetext-ai' ) ); ?>
 											</div>
 										</div>
 
@@ -1556,7 +1729,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 												<?php echo wp_kses_post( __( 'Show products without activity', 'writetext-ai' ) ); ?>
 											</div>
 											<div class="wtai-tooltip-content-wrap-inner-item-description">
-												<?php echo wp_kses_post( __( 'Select this box to see products without any activity (i.e., generating text, editing, reviewing, and transferring to WordPress) for the past number of days as defined in the field.', 'writetext-ai' ) ); ?>
+												<?php echo wp_kses_post( __( 'Select this box to see products without any activity (i.e., generating text, editing, reviewing, and transferring to WooCommerce) for the past number of days as defined in the field.', 'writetext-ai' ) ); ?>
 											</div>
 										</div>
 									</div>
@@ -1612,10 +1785,10 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 									<div class="wtai-tooltip-content-wrap-inner-item">
 										<div class="wtai-tooltip-content-wrap-inner-item-title">
-											<?php echo wp_kses_post( __( '- Keyword/s applied in text and transferred to WordPress', 'writetext-ai' ) ); ?>
+											<?php echo wp_kses_post( __( '- Keyword/s applied in text and transferred to WooCommerce', 'writetext-ai' ) ); ?>
 										</div>
 										<div class="wtai-tooltip-content-wrap-inner-item-description">
-											<?php echo wp_kses_post( __( 'Products with keyword/s that are used in the text transferred to WordPress.', 'writetext-ai' ) ); ?>
+											<?php echo wp_kses_post( __( 'Products with keyword/s that are used in the text transferred to WooCommerce.', 'writetext-ai' ) ); ?>
 										</div>
 									</div>
 
@@ -1793,43 +1966,35 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$wtai_bulk_generate_ppopup = wtai_get_user_meta( get_current_user_id(), 'wtai_bulk_generate_popup', true );
 			?>
 			<div class="alignleft actions bulkactions wtai-bulkactions-wrap" data-disable-bulk-action="<?php echo esc_attr( $disable_bulk_generate ); ?>" >
-				<div class="wtai-bulk-action-option-wrap <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature'; ?>">
+				<div class="wtai-bulk-action-option-wrap <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-non-pro-options-wrap'; ?>">
 					<?php $this->bulk_actions( $which ); ?>
 				</div>
-
-				<?php
-				if ( wtai_current_user_can( 'writeai_generate_text' ) || wtai_current_user_can( 'writeai_transfer_generated_text' ) ) {
-					do_action( 'wtai_product_single_premium_badge', 'wtai-premium-bulk-options' );
-				}
-				?>
 				
 				<?php
 				if ( wtai_current_user_can( 'writeai_generate_text' ) || wtai_current_user_can( 'writeai_transfer_generated_text' ) ) {
 					?>
-					<div class="wtai-tooltip wtai-two-cols wtai-tooltip-bulk-generate-rewrite-keyword-analysis"><span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+					<div class="wtai-tooltip wtai-two-cols wtai-tooltip-bulk-generate-rewrite-keyword-analysis">
+						<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 						<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow wtai-noshadow"></div>
 						<?php
 						echo '
 						<div class="wtai-col wtai-col-1">
-						<p class="wtai-heading">' . wp_kses_post( __( 'Bulk generate/rewrite & keyword analysis (optional)', 'writetext-ai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Generate or rewrite multiple or all product text types (meta title, meta description, product description, product short description, and Open Graph text) at once for the products you have selected. Optionally, you can also automatically start AI-powered keyword analysis.', 'writetext-ai' ) ) . '</p>
-						<p class="wtai-heading">' . wp_kses_post( __( 'Bulk generate or rewrite pop-up settings', 'writetext-ai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'When you click bulk generate or rewrite, a settings screen will pop up for you to configure how you want your text to be generated. You can choose which text types to generate, what tones and style to use and audiences to target, which product attributes should be considered in generating text (including your product images), how long the product description should be (note that this affects your credit cost so make sure to set a reasonable target range), and if you want to automatically optimize for AI-suggested SEO keywords based on their search volume and how easy they are to rank for, as well as if you want to do automatic text optimization for your selected products.', 'writetext-ai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'If you select the featured image in Attributes, note that only the featured image per product will be used in generating text. You can check what image is used as the featured image in the individual product page. Make sure that the featured image set accurately represents the product (i.e., it is not some kind of placeholder or a generic image for your shop) in order for AI to generate relevant text.', 'writetext-ai' ) ) . '</p>
-						<p>&nbsp;</p>
-						<p>&nbsp;</p>
+							<p class="wtai-heading">' . wp_kses_post( __( 'Full automation', 'writetext-ai' ) ) . '</p>
+							<p>' . wp_kses_post( __( 'With full automation, you can streamline your entire content creation workflow for your selected products. Automatically run keyword analysis, generate your selected texts (meta title, meta description, product description, short description, Open Graph text, and image alt text), and transfer the content to WooCommerce—all in one go. Just configure your settings once, and let WriteText.ai handle the rest. Perfect for saving time and scaling content across large product catalogs.', 'writetext-ai' ) ) . '</p>
+							<p class="wtai-heading">' . wp_kses_post( __( 'Bulk keyword analysis', 'writetext-ai' ) ) . '</p>
+							<p>' . wp_kses_post( __( 'Start AI-powered keyword analysis for multiple products simultaneously. WriteText.ai will generate seed keywords based on product names, featured images, and online research, then analyze top competitors to extract keyword ideas. Results are shown in the keyword optimization pipeline.', 'writetext-ai' ) ) . '</p>
+							<p>&nbsp;</p>
+							<p>&nbsp;</p>
 						</div>
 						<div class="wtai-col wtai-col-2">
-						<p class="wtai-heading">' . wp_kses_post( __( 'Bulk transfer', 'writetext-ai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Transferring your text to WordPress will either save it as a draft or publish it on the website, depending on the current status of your product. For example, if the product is already published, the text you transfer from WriteText.ai will automatically be published live. If the product is still in draft, the text you transfer will also be saved as a draft, and you will need to publish the product first if you want to see the text live. ', 'writetext-ai' ) ) . '</p>						
-						<p>' . wp_kses_post( __( 'To see the current status of your product, click on Edit and look for the “Transfer to WordPress” box in the upper right corner of the page.', 'writetext-ai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WordPress text will be overwritten when you transfer from WriteText.ai.', 'writetext-ai' ) ) . '</p>
-						</p>
-						<p class="wtai-heading">' . wp_kses_post( __( 'Bulk keyword analysis', 'writetext-ai' ) ) . '</p>
-						<p>' . wp_kses_post( __( 'Start AI-powered keyword analysis for multiple products simultaneously. WriteText.ai will generate seed keywords based on product names, attributes, and featured images, then analyze top competitors to extract keyword ideas. Results are shown in the keyword optimization pipeline.', 'writetext-ai' ) ) . '</p>
+							<p class="wtai-heading">' . wp_kses_post( __( 'Bulk generate', 'writetext-ai' ) ) . '</p>
+							<p>' . wp_kses_post( __( 'Generate multiple or all product text types at once for the products you have selected.', 'writetext-ai' ) ) . '</p>
+							<p class="wtai-heading">' . wp_kses_post( __( 'Bulk transfer', 'writetext-ai' ) ) . '</p>
+							<p>' . wp_kses_post( __( 'Transfer content to WooCommerce. Transferring your text  will either save it as a draft or publish it on the website, depending on the current status of your product. For example, if the product is already published, the text you transfer from WriteText.ai will automatically be published live. If the product is still in draft, the text you transfer will also be saved as a draft, and you will need to publish the product first if you want to see the text live.', 'writetext-ai' ) ) . '</p>						
+							<p>' . wp_kses_post( __( 'To see the current status of your product, click on Edit and look for the "Transfer to WooCommerce" box in the upper right corner of the page.', 'writetext-ai' ) ) . '</p>
+							<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WooCommerce text will be overwritten when you transfer from WriteText.ai.', 'writetext-ai' ) ) . '</p>
 						</div>';
 						?>
-
 						</div>
 					</div>
 					<?php
@@ -1881,6 +2046,16 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			/>
 			</div>
 			<?php
+			// phpcs:ignore WordPress.Security.NonceVerification
+			if ( isset( $_GET['wtai_request_id'] ) && $this->bulk_product_ids_filter_result && 0 === $this->bulk_product_ids_filter_result[0] && 2 === $this->bulk_request_id_found ) {
+				?>
+				<div style="display: none;" >
+					<div class="wtai-notice notice notice-error wtai-request-id-filter-not-found-notice" id="wtai-request-id-filter-not-found-notice" >
+						<p><?php echo wp_kses_post( __( "The list of products you're trying to view cannot be retrieved. This may happen if the link has expired or if there's a typo in the URL. Please recheck the link. If the issue continues, the list no longer exists.", 'writetext-ai' ) ); ?></p>
+					</div>
+				</div>
+				<?php
+			}
 		endif;
 
 		$this->extra_tablenav( $which );
@@ -1953,7 +2128,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				case 'product_description':
 					if ( ! empty( $post->post_password ) && 'product_description' === $column_name ) {
 						$product_content = $prod->get_description();
-						$data           .= ' data-text="' . htmlentities( $product_content, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
+
+						$data .= ' data-text="' . htmlentities( $product_content, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 					}
 					// No break.
 				case 'product_excerpt': // No break.
@@ -1963,12 +2139,13 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					}
 					// No break.
 				case 'open_graph':
-					if ( ( isset( $item[ 'wtai_' . $column_class ] ) && strpos( $item[ 'wtai_' . $column_class ], '&hellip;' ) !== false ) ||
-						( isset( $item[ $column_class ] ) && strpos( $item[ $column_class ], '&hellip;' ) !== false ) ) {
-						$classes .= ' tooltip_hover';
-					}
 					$data .= ' data-colgrp="' . $column_class . '"';
 					break;
+			}
+
+			if ( ( isset( $item[ 'wtai_' . $column_class ] ) && wtai_ends_with_ellipsis( $item[ 'wtai_' . $column_class ] ) ) ||
+				( isset( $item[ $column_class ] ) && wtai_ends_with_ellipsis( $item[ $column_class ] ) ) ) {
+				$classes .= ' tooltip_hover';
 			}
 
 			// Check if the column name has string 'wtai_' in it.
@@ -2020,11 +2197,101 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 		// Get image alt ids.
 		$product_id    = $item['wtai_id'];
-		$alt_image_ids = wtai_get_product_image( $product_id );
+		$alt_image_ids = wtai_get_product_image( $product_id, true );
 
-		echo '<tr id="wtai-table-list-' . esc_attr( $item['wtai_id'] ) . '" data-id="' . esc_attr( $item['wtai_id'] ) . '" data-image-ids="' . esc_attr( implode( ',', $alt_image_ids ) ) . '" 
+		$featured_image_id = get_post_thumbnail_id( $product_id );
+
+		echo '<tr id="wtai-table-list-' . esc_attr( $item['wtai_id'] ) . '" 
+				data-id="' . esc_attr( $item['wtai_id'] ) . '" 
+				data-image-id="' . esc_attr( $featured_image_id ) . '" 
+				data-image-ids="' . esc_attr( implode( ',', $alt_image_ids ) ) . '" 
 				data-values=\'' . esc_attr( $item['wtai_data'] ) . '\' class="' . esc_attr( $class ) . '">';
 				$this->single_row_columns( $item );
 		echo '</tr>';
+	}
+
+	/**
+	 * Get product IDs filter
+	 *
+	 * @return array Array of product IDs.
+	 */
+	public function get_product_id_filter() {
+		$has_filter_data    = false;
+		$filter_product_ids = array();
+
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai_bulk_product_ids'] ) ) {
+			// Sanitize and explode the parameter to get an array of product IDs.
+			$filter_product_ids = explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_bulk_product_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			$filter_product_ids = wtai_filter_empty_values( $filter_product_ids );
+
+			// Make filter_product_ids is array of integers.
+			$filter_product_ids = array_map( 'intval', $filter_product_ids );
+
+			$has_filter_data = true;
+		} elseif ( isset( $_GET['wtai_request_id'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$request_id = sanitize_text_field( wp_unslash( $_GET['wtai_request_id'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+
+			$request_data = apply_filters( 'wtai_generate_product_bulk', array(), $request_id );
+
+			if ( $request_data ) {
+				$generate_status = isset( $_GET['wtai_generate_status'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_generate_status'] ) ) : 'success'; // phpcs:ignore WordPress.Security.NonceVerification
+
+				$completed_ids = $request_data['completedIds'] ? $request_data['completedIds'] : array();
+				$failed_ids    = $request_data['failedIds'] ? $request_data['failedIds'] : array();
+				$queued_ids    = $request_data['queuedIds'] ? $request_data['queuedIds'] : array();
+				$running_ids   = $request_data['runningIds'] ? $request_data['runningIds'] : array();
+				$bulk_status   = $request_data['status'] ? $request_data['status'] : '';
+
+				if ( 'success' === $generate_status ) {
+					$filter_product_ids = $completed_ids;
+
+					// Remove failed ids from filter product ids.
+					if ( $failed_ids ) {
+						$filter_product_ids = array_diff( $filter_product_ids, $failed_ids );
+					}
+				} elseif ( 'failed' === $generate_status ) {
+					if ( 'Pending' === $bulk_status || 'Running' === $bulk_status || 'Cancelling' === $bulk_status || 'Cancelled' === $bulk_status ) {
+						$filter_product_ids = $failed_ids;
+					} elseif ( 'Completed' === $bulk_status || 'Failed' === $bulk_status || 'TimedOut' === $bulk_status ) {
+						if ( $failed_ids ) {
+							$filter_product_ids = array_merge( $filter_product_ids, $failed_ids );
+						}
+						if ( $queued_ids ) {
+							$filter_product_ids = array_merge( $filter_product_ids, $queued_ids );
+						}
+						if ( $running_ids ) {
+							$filter_product_ids = array_merge( $filter_product_ids, $running_ids );
+						}
+					}
+				}
+
+				if ( 404 === intval( $request_data['http_header'] ) ) {
+					$this->bulk_request_id_found = 2;
+				} else {
+					$this->bulk_request_id_found = 1;
+				}
+			} else {
+				$this->bulk_request_id_found = 2;
+			}
+
+			$has_filter_data = true;
+		}
+
+		if ( $has_filter_data && ! $filter_product_ids ) {
+			$filter_product_ids = array( 0 );
+		}
+
+		return $filter_product_ids;
+	}
+
+	/**
+	 * Get product IDs that have specific images either as thumbnail or in gallery
+	 *
+	 * @param array $image_ids Array of image IDs to search for.
+	 * @return array Array of product IDs.
+	 */
+	private function get_products_by_image_ids( $image_ids = array() ) {
+		return wtai_get_products_by_image_ids( $image_ids );
 	}
 }

@@ -184,6 +184,15 @@ class WTAI_Installation extends WTAI_Init {
 
 						$select_product_attr = isset( $_POST['select_product_attr'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['select_product_attr'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 						if ( is_array( $select_product_attr ) ) {
+							if ( in_array( 'wtai-product-research-enabled', $select_product_attr, true ) ) {
+								update_option( 'wtai_enable_product_research', 'yes' );
+							} else {
+								update_option( 'wtai_enable_product_research', 'no' );
+							}
+
+							// Remove product research from the value.
+							$select_product_attr = array_diff( $select_product_attr, array( 'wtai-product-research-enabled' ) );
+
 							update_option( 'wtai_installation_product_attr', $select_product_attr );
 						}
 
@@ -193,19 +202,22 @@ class WTAI_Installation extends WTAI_Init {
 						$category_text_fields         = wtai_get_category_text_fields();
 						$default_category_text_fields = array_keys( $category_text_fields );
 
-						$product_description_min         = isset( $_POST['product_description_min'] ) ? sanitize_text_field( wp_unslash( $_POST['product_description_min'] ) ) : 75; // phpcs:ignore WordPress.Security.NonceVerification
-						$product_description_max         = isset( $_POST['product_description_max'] ) ? sanitize_text_field( wp_unslash( $_POST['product_description_max'] ) ) : 150; // phpcs:ignore WordPress.Security.NonceVerification
-						$product_excerpt_min             = isset( $_POST['product_excerpt_min'] ) ? sanitize_text_field( wp_unslash( $_POST['product_excerpt_min'] ) ) : 25; // phpcs:ignore WordPress.Security.NonceVerification
-						$product_excerpt_max             = isset( $_POST['product_excerpt_max'] ) ? sanitize_text_field( wp_unslash( $_POST['product_excerpt_max'] ) ) : 50; // phpcs:ignore WordPress.Security.NonceVerification
-						$category_description_min        = isset( $_POST['category_description_min'] ) ? sanitize_text_field( wp_unslash( $_POST['category_description_min'] ) ) : 75; // phpcs:ignore WordPress.Security.NonceVerification
-						$category_description_max        = isset( $_POST['category_description_max'] ) ? sanitize_text_field( wp_unslash( $_POST['category_description_max'] ) ) : 150; // phpcs:ignore WordPress.Security.NonceVerification
-						$no_of_cluster_based_pipeline    = isset( $_POST['no_of_cluster_based_pipeline'] ) ? sanitize_text_field( wp_unslash( $_POST['no_of_cluster_based_pipeline'] ) ) : 4; // phpcs:ignore WordPress.Security.NonceVerification
-						$trigger_action                  = isset( $_POST['trigger_action'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action'] ) ) : 'ranking_position'; // phpcs:ignore WordPress.Security.NonceVerification
-						$trigger_action_days             = isset( $_POST['trigger_action_days'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action_days'] ) ) : 30; // phpcs:ignore WordPress.Security.NonceVerification
-						$trigger_action_ranking_position = isset( $_POST['trigger_action_ranking_position'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action_ranking_position'] ) ) : 10; // phpcs:ignore WordPress.Security.NonceVerification
-						$automatic_text_optimization     = isset( $_POST['automatic_text_optimization'] ) ? sanitize_text_field( wp_unslash( $_POST['automatic_text_optimization'] ) ) : 'queue_for_rewrite'; // phpcs:ignore WordPress.Security.NonceVerification
-						$ko_product_fields               = isset( $_POST['ko_product_fields'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['ko_product_fields'] ) ) ) : $default_product_text_fields; // phpcs:ignore WordPress.Security.NonceVerification
-						$ko_category_fields              = isset( $_POST['ko_category_fields'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['ko_category_fields'] ) ) ) : $default_category_text_fields; // phpcs:ignore WordPress.Security.NonceVerification
+						$product_description_min               = isset( $_POST['product_description_min'] ) ? sanitize_text_field( wp_unslash( $_POST['product_description_min'] ) ) : 200; // phpcs:ignore WordPress.Security.NonceVerification
+						$product_description_max               = isset( $_POST['product_description_max'] ) ? sanitize_text_field( wp_unslash( $_POST['product_description_max'] ) ) : 250; // phpcs:ignore WordPress.Security.NonceVerification
+						$product_excerpt_min                   = isset( $_POST['product_excerpt_min'] ) ? sanitize_text_field( wp_unslash( $_POST['product_excerpt_min'] ) ) : 100; // phpcs:ignore WordPress.Security.NonceVerification
+						$product_excerpt_max                   = isset( $_POST['product_excerpt_max'] ) ? sanitize_text_field( wp_unslash( $_POST['product_excerpt_max'] ) ) : 150; // phpcs:ignore WordPress.Security.NonceVerification
+						$category_description_min              = isset( $_POST['category_description_min'] ) ? sanitize_text_field( wp_unslash( $_POST['category_description_min'] ) ) : 250; // phpcs:ignore WordPress.Security.NonceVerification
+						$category_description_max              = isset( $_POST['category_description_max'] ) ? sanitize_text_field( wp_unslash( $_POST['category_description_max'] ) ) : 300; // phpcs:ignore WordPress.Security.NonceVerification
+						$no_of_cluster_based_pipeline          = isset( $_POST['no_of_cluster_based_pipeline'] ) ? sanitize_text_field( wp_unslash( $_POST['no_of_cluster_based_pipeline'] ) ) : 2; // phpcs:ignore WordPress.Security.NonceVerification
+						$no_of_cluster_based_pipeline_category = isset( $_POST['no_of_cluster_based_pipeline_category'] ) ? sanitize_text_field( wp_unslash( $_POST['no_of_cluster_based_pipeline_category'] ) ) : 4; // phpcs:ignore WordPress.Security.NonceVerification
+						$trigger_action                        = isset( $_POST['trigger_action'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action'] ) ) : 'ranking_position'; // phpcs:ignore WordPress.Security.NonceVerification
+						$trigger_action_days                   = isset( $_POST['trigger_action_days'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action_days'] ) ) : 30; // phpcs:ignore WordPress.Security.NonceVerification
+						$trigger_action_ranking_position       = isset( $_POST['trigger_action_ranking_position'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action_ranking_position'] ) ) : 10; // phpcs:ignore WordPress.Security.NonceVerification
+						$automatic_text_optimization           = isset( $_POST['automatic_text_optimization'] ) ? sanitize_text_field( wp_unslash( $_POST['automatic_text_optimization'] ) ) : 'queue_for_rewrite'; // phpcs:ignore WordPress.Security.NonceVerification
+						$ko_product_fields                     = isset( $_POST['ko_product_fields'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['ko_product_fields'] ) ) ) : $default_product_text_fields; // phpcs:ignore WordPress.Security.NonceVerification
+						$ko_category_fields                    = isset( $_POST['ko_category_fields'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['ko_category_fields'] ) ) ) : $default_category_text_fields; // phpcs:ignore WordPress.Security.NonceVerification
+						$auto_transfer_time                    = isset( $_POST['auto_transfer_time'] ) ? sanitize_text_field( wp_unslash( $_POST['auto_transfer_time'] ) ) : '00:00'; // phpcs:ignore WordPress.Security.NonceVerification
+						$auto_transfer_user                    = isset( $_POST['auto_transfer_user'] ) ? sanitize_text_field( wp_unslash( $_POST['auto_transfer_user'] ) ) : '0'; // phpcs:ignore WordPress.Security.NonceVerification
 
 						update_option( 'wtai_installation_product_description_min', $product_description_min );
 						update_option( 'wtai_installation_product_description_max', $product_description_max );
@@ -213,9 +225,12 @@ class WTAI_Installation extends WTAI_Init {
 						update_option( 'wtai_installation_product_excerpt_max', $product_excerpt_max );
 						update_option( 'wtai_installation_category_description_min', $category_description_min );
 						update_option( 'wtai_installation_category_description_max', $category_description_max );
+						update_option( 'wtai_auto_transfer_time', $auto_transfer_time );
+						update_option( 'wtai_auto_transfer_user', $auto_transfer_user );
 
 						if ( $is_premium ) {
 							update_option( 'wtai_no_of_cluster_based_pipeline', $no_of_cluster_based_pipeline );
+							update_option( 'wtai_no_of_cluster_based_pipeline_category', $no_of_cluster_based_pipeline_category );
 
 							$trigger_action_levels = wtai_get_trigger_action_levels();
 							foreach ( $trigger_action_levels as $ta_level_key => $ta_level ) {
@@ -251,6 +266,9 @@ class WTAI_Installation extends WTAI_Init {
 						wtai_delete_user_meta( $current_user_id, 'wtai_preselected_category_types' );
 						wtai_update_user_meta( $current_user_id, 'wtai_preselected_category_types', $selected_types_category );
 
+						// Send cron ping time to API.
+						$auto_transfer_time_api_saved = wtai_send_cron_ping_time_to_api();
+
 						$step = 4;
 
 						break;
@@ -277,15 +295,28 @@ class WTAI_Installation extends WTAI_Init {
 
 			$source = get_option( 'wtai_installation_source', '' );
 
+			$unknown_source_error = false;
+			if ( '' === $source && ( 2 === $step || 3 === $step ) ) {
+				$unknown_source_error = true;
+				$message              = __( "Can't download the plugin. Please try again or contact your site's administrator.", 'writetext-ai' ) . ' ';
+				$status               = 0;
+				$step                 = 2;
+			}
+
 			echo wp_json_encode(
 				array(
-					'step'    => intval( $step ),
-					'status'  => intval( $status ),
-					'message' => esc_html( $message ),
-					'source'  => esc_html( $source ),
+					'step'                 => intval( $step ),
+					'status'               => intval( $status ),
+					'message'              => esc_html( $message ),
+					'source'               => esc_html( $source ),
+					'unknown_source_error' => $unknown_source_error,
 				)
 			);
-			exit;
+
+			// Clean up and properly terminate.
+			wtai_cleanup_memory_after_ajax();
+
+			wp_die(); // Better than exit.
 		}
 	}
 
@@ -732,7 +763,11 @@ class WTAI_Installation extends WTAI_Init {
 					'fremmium_badge_html' => $fremmium_badge_html,
 				)
 			);
-			exit;
+
+			// Clean up and properly terminate.
+			wtai_cleanup_memory_after_ajax();
+
+			wp_die(); // Better than exit.
 		}
 	}
 }

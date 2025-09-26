@@ -9,12 +9,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
-?>
+$wtai_is_single = true;
 
+$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
+
+$global_rule_fields       = apply_filters( 'wtai_global_rule_fields', array() );
+$max_other_product_length = isset( $global_rule_fields['maxOtherDetailsLength'] ) ? $global_rule_fields['maxOtherDetailsLength'] : 0;
+
+$field_types_with_templates = wtai_get_all_field_types_with_templates();
+?>
 <form method="post" id="wtai-edit-product-line-form" data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" >
 <div class="wrap wtai-edit-product-line">
-	<div class="wtai-header-wrapper">
+	<?php require WTAI_ABSPATH . 'templates/admin/submit-review.php'; ?>
+
+	<div class="wtai-header-wrapper">	
 		<div class="wtai-header-title">
 			<h1 class="wp-heading-inline wtai-post-title wtai-post-data-json" data-postfield="post_title"></h1>
 			<p class="wtai-product-sku wtai-post-data-json" data-postfield="product_sku"></p>
@@ -58,18 +66,18 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 						<div id="wtai-submitdiv" class="postbox wtai-metabox">
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle" >
-									<span class="wtai-mb-headline" >
+									<span class="wtai-mb-headline wtai-transfer-to-wc-headline-wrap" >
 										<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
-										<?php echo wp_kses_post( __( 'Transfer to WordPress', 'writetext-ai' ) ); ?>
+										<span class="wtai-transfer-to-wc-headline" ><?php echo wp_kses_post( __( 'Transfer to WooCommerce', 'writetext-ai' ) ); ?></span>
 									</span>
 								</h2>
 								<div class="wtai-tooltip">
 									<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span><div class="wtai-tooltiptext">
 									<div class="wtai-tooltip-arrow"></div>
 									<?php
-									echo '<p>' . wp_kses_post( __( "When you're done generating and/or editing text, you have the option to save the draft inside WriteText.ai or transfer the text to WordPress. Transferring your text to WordPress will either save it as a draft or publish it on the website, depending on the current status of your product.", 'writetext-ai' ) ) . '</p>
+									echo '<p>' . wp_kses_post( __( "When you're done generating and/or editing text, you have the option to save the draft inside WriteText.ai or transfer the text to WooCommerce. Transferring your text to WooCommerce will either save it as a draft or publish it on the website, depending on the current status of your product.", 'writetext-ai' ) ) . '</p>
 									<p>' . wp_kses_post( __( 'For example, if the product is already published, the text you transfer from WriteText.ai will automatically be published live. If the product is still in draft, the text you transfer will also be saved as a draft and you will need to publish the product first if you want to see the text live. You can see the status of the product in this box.', 'writetext-ai' ) ) . '</p>
-									<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WordPress text will be overwritten when you transfer from WriteText.ai.', 'writetext-ai' ) ) . '</p>';
+									<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WooCommerce text will be overwritten when you transfer from WriteText.ai.', 'writetext-ai' ) ) . '</p>';
 									?>
 									</div></div>
 								<div class="handle-actions hide-if-no-js"><a type="button" class="handlediv" aria-expanded="false"><span class="toggle-indicator" aria-hidden="true"></span></a></div>
@@ -107,7 +115,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 										<div id="major-publishing-actions">
 											<div id="publishing-action">
 												<a class="button button-primary button-large  wtai-button-interchange wtai-bulk-button-text disabled" data-typesave="bulk_transfer" >
-													<?php echo wp_kses_post( __( 'Transfer selected to WordPress', 'writetext-ai' ) ); ?>
+													<?php echo wp_kses_post( __( 'Transfer selected to WooCommerce', 'writetext-ai' ) ); ?>
 												</a>												
 											</div>											
 
@@ -120,24 +128,21 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 
 						<?php do_action( 'wtai_ads_placeholder' ); ?>
 						
-						<div id="wtai-woocommerce-product-attributes" class="postbox wtai-metabox">
+						<div id="wtai-woocommerce-product-attributes" class="postbox wtai-metabox wtai-woocommerce-product-attributes">
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle">
-									<span class="wtai-mb-headline" >
+									<span class="wtai-mb-headline wtai-attribute-headline-wrap" >
 										<span class="wtai-step-guideline wtai-step-guideline-3" ><?php echo wp_kses_post( __( 'Step 2', 'writetext-ai' ) ); ?></span>
-										<?php echo wp_kses_post( __( 'Product attributes', 'writetext-ai' ) ); ?>
+										<?php echo wp_kses_post( __( 'Product data', 'writetext-ai' ) ); ?>
 									</span>
 								</h2>
 								<div class="wtai-tooltip">
 									<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 									<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow"></div>
 									<?php
-									echo '<p>' . wp_kses_post( __( 'Check the product attributes that you want to be considered in generating text. You can also select your main product image here and AI will analyze it in order to generate more accurate and relevant text. Please make sure that the image accurately represents the product (i.e., it is not some kind of placeholder or a generic image for your shop).', 'writetext-ai' ) ) . '</p>
-									<p>' . wp_kses_post( __( 'There is no guarantee that a selected product attribute will always appear in the text, but it will help guide WriteText.ai in generating more relevant text.', 'writetext-ai' ) ) . '</p>
-									<p>' . wp_kses_post( __( 'If you want to add more information about the product, you can enter them in the “Other product details” section. For example, you can write: ', 'writetext-ai' ) ) . '</p>
-									<p><em>' . wp_kses_post( __( '“The shirt comes in a reusable shirt bag that can be used for traveling.”', 'writetext-ai' ) ) . '</em><br/><br/>' .
-									wp_kses_post( __( 'WriteText.ai will then attempt to include the text or its meaning in the generated product text, e.g.:', 'writetext-ai' ) ) . '<br/><br/>
-									<em>' . wp_kses_post( __( '“...Plus, its reusable bag makes it perfect for travel or to keep in storage when not in use!”', 'writetext-ai' ) ) . '</em></p>';
+									echo '<p>' . wp_kses_post( __( 'Product Data includes Attributes, Custom Fields, your main Product Image, and optional Product Research. Select the data you want WriteText.ai to consider when generating text.', 'writetext-ai' ) ) . '</p>
+									<p>' . wp_kses_post( __( "Details help guide the AI, but there's no guarantee every item will appear in the final output.", 'writetext-ai' ) ) . '</p>
+									<p>' . wp_kses_post( __( "Each product can use up to 50 data fields (attributes and custom fields) at no extra cost. If more apply, an additional 1 credit per product is charged for every 100 extra data fields. Fields without values aren't counted or sent.", 'writetext-ai' ) ) . '</p>';
 									?>
 									</div>
 								</div>
@@ -145,19 +150,20 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 								
 							</div>
 							<?php if ( wtai_current_user_can( 'writeai_change_product_attr' ) ) : ?>
-									<div class="postbox-content inside" post > 
+									<div class="postbox-content inside" > 
 
 										<div class="wtai-product-attr-image-wrap" ></div>
 
+										<div class="wtai-product-attr-product-research-wrap" ></div>
+
 										<ul class="wtai-post-data" data-postfield="product_attr">
 											<?php if ( wtai_current_user_can( 'writeai_orderproduct_details' ) ) : ?>
-												<li class="text wtai-char-count-parent-wrap wtai-other-product-details-main-wrap <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature'; ?>">
+												<li class="text wtai-char-count-parent-wrap wtai-other-product-details-main-wrap">
 													<input type="checkbox"  id="wtai-other-product-details" class="wtai-attr-checkboxes wtai-post-data" data-postfield="otherproductdetails_checked" data-apiname="otherproductdetails" value="1" />
 													
 													<label class="wtai-details">
 														<strong><?php echo wp_kses_post( __( 'Other product details', 'writetext-ai' ) ); ?></strong>
-														<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-other-product-details' ); ?>
-														<div class="wtai-details"><?php echo wp_kses_post( __( 'Use a comma to separate details.', 'writetext-ai' ) ); ?></div>
+														<div class="wtai-details-subtext"><?php echo wp_kses_post( __( 'Use a comma to separate details.', 'writetext-ai' ) ); ?></div>
 													</label>
 
 													<div class="wtai-otherproddetails-container" >
@@ -169,6 +175,41 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 									</div>
 							<?php endif; ?>
 						</div>
+
+						<!-- Start: Additional prompt field -->
+						<div id="wtai-additional-prompt-metabox" class="postbox wtai-metabox">
+							<div class="postbox-header">
+								<h2 class="hndle ui-sortable-handle">
+									<span class="wtai-mb-headline" >
+										<?php echo wp_kses_post( __( 'Additional prompt', 'writetext-ai' ) ); ?>
+									</span>
+								</h2>
+								<div class="wtai-tooltip">
+									<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+									<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow"></div>
+									<?php
+									echo '<p>' . wp_kses_post( __( 'Enter any additional instructions for the AI to follow when generating text. These instructions will be added to the prompt that the AI uses to generate text.', 'writetext-ai' ) ) . '</p>';
+									?>
+									</div>
+								</div>
+								<div class="handle-actions hide-if-no-js"><a type="button" class="handlediv" aria-expanded="false"><span class="toggle-indicator" aria-hidden="true"></span></a></div>
+							</div>
+							<div class="postbox-content inside" >
+								<div class="wtai-additional-prompt-wrap" >
+									<textarea id="wtai-additional-prompt-field" class="wtai-max-length-field wtai-additional-prompt-field" maxlength="<?php echo esc_attr( $max_other_product_length ); ?>" ></textarea>
+							
+									<div class="wtai-additional-prompt-bottom-wrap" >
+										
+										<p class="wtai-sub-desc" ><?php echo wp_kses_post( __( 'Use a comma to separate details.', 'writetext-ai' ) ); ?></p>
+										
+										<div class="wtai-char-count-wrap">
+											<span class="wtai-additional-prompt-count">0</span>/<span class="wtai-max-count"><?php echo esc_attr( $max_other_product_length ); ?></span> <?php echo wp_kses_post( __( ' Char', 'writetext-ai' ) ); ?>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<!-- END: Additional prompt field -->
 					</div>
 				</div>
 				<div id="postbox-container-2" class="postbox-container">
@@ -178,7 +219,8 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 						<?php
 							// TODO: Update PO files.
 							/* translators: %s: max meta title limit */
-							$page_title_tooltip = '<p>' . sprintf( __( 'WriteText.ai aims to generate a title with around %s characters, based on current SEO best practices. The current meta title saved for the product is displayed in the box on the right for your reference only.', 'writetext-ai' ), WTAI_PAGE_TITLE_TEXT_LIMIT ) . '</p>';
+							$page_title_tooltip  = '<p>' . sprintf( __( 'WriteText.ai aims to generate a title with around %s characters, based on current SEO best practices. The current meta title saved for the product is displayed in the box on the right for your reference only.', 'writetext-ai' ), WTAI_PAGE_TITLE_TEXT_LIMIT ) . '</p>';
+							$page_title_tooltip .= '<p>' . __( 'To customize how titles are structured or written, you can set up a template for meta titles in the backend under Templates. If you have not set up or assigned any templates, WriteText.ai will generate a title based on its default approach using your product data.', 'writetext-ai' ) . '</p>';
 
 							// TODO: Update PO files.
 							/* translators: %s: max meta description limit */
@@ -187,11 +229,15 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 							// TODO: Update PO files.
 							$product_description_tooltip  = '<p>' . __( 'Please check your website to see if you are using the product description or the product short description field (or both) to ensure that you are generating the correct text. The current product description saved for the product is displayed in the box on the right for your reference only.', 'writetext-ai' ) . '</p>';
 							$product_description_tooltip .= '<p>' . __( 'Target length<br/>', 'writetext-ai' ); // TODO: Update PO files.
-							$product_description_tooltip .= __( 'Indicate your target length by setting a minimum and maximum word count. WriteText.ai will aim to generate text within the number you set, but it may give you more or less words than expected from time to time. Note that your credit cost will depend on the target length you set so make sure to set a reasonable target range.', 'writetext-ai' );
+							$product_description_tooltip .= __( "Indicate your target length by setting a minimum and maximum word count. WriteText.ai will aim to generate text within the number you set, but it may give you more or less words than expected from time to time. Note that your credit cost will depend on the target length you set so make sure to set a reasonable target range. This target length is only considered when you don't have a template selected.", 'writetext-ai' );
+							$product_description_tooltip .= '<p>' . __( 'Templates<br/>', 'writetext-ai' ); // TODO: Update PO files.
+							$product_description_tooltip .= __( 'To better customize how descriptions are structured or written, you can set up a template for product descriptions in the backend under Templates. If you haven’t set or assigned a template, WriteText.ai will generate the text based on its default approach using your product data and the target length you define. When a template is used, the target length setting is ignored and content is generated based on the structure of the template. An estimated credit cost is shown in the preview panel based on the content sections included.', 'writetext-ai' ); // TODO: Update PO files.
 
 							$product_excerpt_tooltip  = '<p>' . __( 'Please check your website to see if you are using the product description or the product short description field (or both) to ensure that you are generating the correct text. The current product short description saved for the product is displayed in the box on the right for your reference only.', 'writetext-ai' ) . '</p>';
 							$product_excerpt_tooltip .= '<p>' . __( 'Target length<br/>', 'writetext-ai' ); // TODO: Update PO files.
-							$product_excerpt_tooltip .= __( 'Indicate your target length by setting a minimum and maximum word count. WriteText.ai will aim to generate text within the number you set, but it may give you more or less words than expected from time to time. Note that your credit cost will depend on the target length you set so make sure to set a reasonable target range.', 'writetext-ai' ) . '</p>';
+							$product_excerpt_tooltip .= __( "Indicate your target length by setting a minimum and maximum word count. WriteText.ai will aim to generate text within the number you set, but it may give you more or less words than expected from time to time. Note that your credit cost will depend on the target length you set so make sure to set a reasonable target range. This target length is only considered when you don't have a template selected.", 'writetext-ai' ) . '</p>';
+							$product_excerpt_tooltip .= '<p>' . __( 'Templates<br/>', 'writetext-ai' ); // TODO: Update PO files.
+							$product_excerpt_tooltip .= __( 'To better customize how descriptions are structured or written, you can set up a template for product short descriptions in the backend under Templates. If you haven’t set or assigned a template, WriteText.ai will generate the text based on its default approach using your product data and the target length you define. When a template is used, the target length setting is ignored and content is generated based on the structure of the template. An estimated credit cost is shown in the preview panel based on the content sections included.', 'writetext-ai' ); // TODO: Update PO files.
 
 							// TODO: Update PO files.
 							/* translators: %s: max open graph limit */
@@ -205,7 +251,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 								'open_graph'          => $open_graph_tooltip,
 							);
 
-							foreach ( $columns as $column_key => $column_label ) :
+							foreach ( $columns as $column_key => $column_label ) {
 								$column_label    = $column_label;
 								$text_length_min = apply_filters( 'wtai_global_settings', 'wtai_installation_' . $column_key . '_min' );
 								$text_length_max = apply_filters( 'wtai_global_settings', 'wtai_installation_' . $column_key . '_max' );
@@ -215,116 +261,164 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 									$column_cb_is_checked = 'checked';
 								}
 								?>
-							<div id="wtai-product-details-<?php echo esc_attr( $column_key ); ?>" class="postbox wtai-metabox wtai-loading-metabox wtai-metabox-<?php echo esc_attr( $column_key ); ?>"  data-type="<?php echo esc_attr( $column_key ); ?>">
-								
-								<div class="postbox-header">
-									<input data-checked="<?php echo esc_attr( $column_cb_is_checked ); ?>" class="wtai-checkboxes disabled wtai-init-fields" <?php echo esc_attr( $column_cb_is_checked ); ?> type="checkbox"  data-type="<?php echo esc_attr( $column_key ); ?>" disabled />
+								<div id="wtai-product-details-<?php echo esc_attr( $column_key ); ?>" class="postbox wtai-metabox wtai-loading-metabox wtai-metabox-<?php echo esc_attr( $column_key ); ?>"  data-type="<?php echo esc_attr( $column_key ); ?>">
+									<div class="postbox-header">
+										<input data-checked="<?php echo esc_attr( $column_cb_is_checked ); ?>" class="wtai-checkboxes disabled wtai-init-fields" <?php echo esc_attr( $column_cb_is_checked ); ?> type="checkbox"  data-type="<?php echo esc_attr( $column_key ); ?>" disabled />
 
-									<h2 class="hndle ui-sortable-handle"><span><?php echo wp_kses_post( $column_label ); ?></span></h2>
-									
-									<div class="wtai-status-postheader">
-										<span class="wtai-rewrite-checking-label wtai-status-label wtai-status-label-rewrite hidden">
-											<span class="wtai-extension-review-label" ></span>
-											<span class="wtai-extension-review-comment-form" ></span>
-										</span>
-									</div>
-
-									<div class="wtai-tooltip">
-										<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-										<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow"></div>
-											<?php echo wp_kses( $tooltiptext_array[ $column_key ], wtai_kses_allowed_html() ); ?>
+										<h2 class="hndle ui-sortable-handle"><span><?php echo wp_kses_post( $column_label ); ?></span></h2>
+										
+										<div class="wtai-status-postheader">
+											<span class="wtai-rewrite-checking-label wtai-status-label wtai-status-label-rewrite hidden">
+												<span class="wtai-extension-review-label" ></span>
+												<span class="wtai-extension-review-comment-form" ></span>
+											</span>
 										</div>
+
+										<div class="wtai-tooltip">
+											<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+											<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow"></div>
+												<?php echo wp_kses( $tooltiptext_array[ $column_key ], wtai_kses_allowed_html() ); ?>
+											</div>
+										</div>
+										<div class="handle-actions hide-if-no-js"><a type="button" class="handlediv" aria-expanded="false"><span class="toggle-indicator" aria-hidden="true"></span></a></div>
+										<?php do_action( 'wtai_product_generate_cancel_popup' ); ?>
 									</div>
-									<div class="handle-actions hide-if-no-js"><a type="button" class="handlediv" aria-expanded="false"><span class="toggle-indicator" aria-hidden="true"></span></a></div>
-									<?php do_action( 'wtai_product_generate_cancel_popup' ); ?>
-								</div>
-								
-								<div class="inside">
 									
-									<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) : ?>
+									<div class="inside">
 										<?php
-										$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
-										$min_output_words   = $global_rule_fields['minOutputWords'];
-										$max_output_words   = $global_rule_fields['maxOutputWords'];
+										$top_content_row_class = '';
+										if ( ( $text_length_min && $text_length_max ) || in_array( $column_key, $field_types_with_templates, true ) ) {
+											$top_content_row_class .= ' wtai-col-row-top-content-wrapper-has-data ';
+										}
 										?>
-										<div class="wtai-button-spin-wrapper <?php echo ( $text_length_min && $text_length_max ) ? 'with_text_length' : 'wtai-with-no-text-length'; ?>">
-											<?php // Move the class and other required data in wtai-button-left-wrapper from the button. ?>
-											<div class="wtai-button-left-wrapper wtai-generate-text wtai-generate-text-single-<?php echo esc_attr( $column_key ); ?>" data-type="<?php echo esc_attr( $column_key ); ?>">
-												
-												<?php if ( $text_length_min && $text_length_max ) : ?>
-													<div class="wtai-button-text-length wtai-tooltip-single-length-set" >
-														<label><?php echo wp_kses_post( __( 'Target length (in words)', 'writetext-ai' ) ); ?></label>
-														<span class="wtai-min">
-															<span><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
-															<span class="wtai-input-group">
-																<input type="number" id="<?php echo esc_attr( $column_key ) . '_length_min'; ?>" class="wtai-specs-input wtai-min-text" value="<?php echo esc_attr( wp_unslash( $text_length_min ) ); ?>" data-original-value="<?php echo esc_attr( $text_length_min ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
-																<span class="wtai-plus-minus-wrapper">
-																	<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-																	<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-																</span>
-															</span>
-														</span>
-														<span>
-															<span class="wtai-text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
-															<span class="wtai-input-group">
-																<input type="number" class="wtai-single-product-max-length wtai-specs-input wtai-max-text" data-type="<?php echo esc_attr( $column_key ); ?>" id="<?php echo esc_attr( $column_key ) . '_length_max'; ?>" value="<?php echo esc_attr( wp_unslash( $text_length_max ) ); ?>" data-original-value="<?php echo esc_attr( $text_length_max ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
-																<span class="wtai-plus-minus-wrapper">
-																	<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-																	<span class="dashicons dashicons-minus wtai-txt-minus"></span>
-																</span>
-															</span>
-														</span>
+										<div class="wtai-col-row-top-content-wrapper <?php echo esc_attr( $top_content_row_class ); ?>" >
+											<?php
+											// If template is enabled, display notice.
+											if ( $text_length_min && $text_length_max && in_array( $column_key, $field_types_with_templates, true ) ) {
+												?>
+												<div id="wtai-template-target-length-notice" class="wtai-template-target-length-notice-single wtai-template-target-length-notice wtai-custom-notice notice-warning wtai-notice" style="" >
+													<p>
+													<?php
+													/* translators: %s: backend login link */
+													echo wp_kses_post( sprintf( __( 'Target length is not considered when you use a template. To set up and assign templates to this webshop, go to your <a href="%s" target="_blank" >platform.writetext.ai</a> account.', 'writetext-ai' ), WTAI_BACKEND_LINK ) );
+													?>
+													</p>
+												</div>
+												<?php
+											}
+											?>
+
+											<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) { ?>
+												<?php
+												$min_output_words = $global_rule_fields['minOutputWords'];
+												$max_output_words = $global_rule_fields['maxOutputWords'];
+
+												$custom_template_wrapper_class = '';
+												if ( $text_length_min && $text_length_max ) {
+													$custom_template_wrapper_class = 'wtai-with-text-length';
+												}
+
+												if ( ( $text_length_min && $text_length_max ) || in_array( $column_key, $field_types_with_templates, true ) ) {
+													$custom_template_wrapper_class .= ' wtai-template-selection-wrapper-has-data ';
+												}
+												?>
+												<div class="wtai-field-template-selection-main-wrapper <?php echo esc_attr( $custom_template_wrapper_class ); ?>" >
+													<div class="wtai-field-template-selection-wrapper" >
 														<?php
-														echo wp_kses(
-															render_generate_feedback(
-																$column_key,
-																array(
-																	'field_type' => $column_key,
-																)
-															),
-															wtai_kses_allowed_html()
-														);
+														if ( in_array( $column_key, $field_types_with_templates, true ) ) {
+															?>
+															<div class="wtai-field-template-selection-inner-wrapper" >
+																<label for="wtai-field-template-selection-<?php echo esc_attr( $column_key ); ?>" ><?php echo wp_kses_post( __( 'Template', 'writetext-ai' ) ); ?></label>
+																<select id="wtai-field-template-selection-<?php echo esc_attr( $column_key ); ?>" 
+																	class="wtai-field-template-selection wtai-field-template-selection-<?php echo esc_attr( $column_key ); ?>" 
+																	data-type="<?php echo esc_attr( $column_key ); ?>" >
+																	<option value="0" ><?php echo wp_kses_post( __( 'No template', 'writetext-ai' ) ); ?></option>
+																</select>
+																<div class="wtai-tooltip wtai-field-template-selection-tooltip">
+																	<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+																	<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow"></div>
+																		<?php echo wp_kses( __( "Don’t see any templates? You can create and assign them in <a href='https://platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a> Assigned templates will appear here.", 'writetext-ai' ), wtai_kses_allowed_html() ); ?>
+																	</div>
+																</div>
+															</div>
+															<?php
+														}
 														?>
+																													
 													</div>
+													<div class="wtai-field-template-selection-length-wrapper" >
+														<div class="wtai-button-spin-wrapper wtai-field-length-wrapper <?php echo ( $text_length_min && $text_length_max ) ? 'with_text_length' : 'wtai-with-no-text-length'; ?>">
+															
+															<?php // Move the class and other required data in wtai-button-left-wrapper from the button. ?>
+															<div class="wtai-button-left-wrapper wtai-generate-text wtai-generate-text-single-<?php echo esc_attr( $column_key ); ?>" data-type="<?php echo esc_attr( $column_key ); ?>">
+																
+																<?php if ( $text_length_min && $text_length_max ) { ?>													
+																	<div class="wtai-button-text-length wtai-tooltip-single-length-set" >
+																		<label><?php echo wp_kses_post( __( 'Target length (in words)', 'writetext-ai' ) ); ?></label>
+																		<span class="wtai-min">
+																			<span><?php echo wp_kses_post( __( 'Min', 'writetext-ai' ) ); ?></span>
+																			<span class="wtai-input-group">
+																				<input type="number" id="<?php echo esc_attr( $column_key ) . '_length_min'; ?>" class="wtai-specs-input wtai-min-text" value="<?php echo esc_attr( wp_unslash( $text_length_min ) ); ?>" data-original-value="<?php echo esc_attr( $text_length_min ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
+																				<span class="wtai-plus-minus-wrapper">
+																					<span class="dashicons dashicons-plus wtai-txt-plus"></span>
+																					<span class="dashicons dashicons-minus wtai-txt-minus"></span>
+																				</span>
+																			</span>
+																		</span>
+																		<span>
+																			<span class="wtai-text-input-label"><?php echo wp_kses_post( __( 'Max', 'writetext-ai' ) ); ?></span>
+																			<span class="wtai-input-group">
+																				<input type="number" class="wtai-single-product-max-length wtai-specs-input wtai-max-text" data-type="<?php echo esc_attr( $column_key ); ?>" id="<?php echo esc_attr( $column_key ) . '_length_max'; ?>" value="<?php echo esc_attr( wp_unslash( $text_length_max ) ); ?>" data-original-value="<?php echo esc_attr( $text_length_max ); ?>" data-mintext="<?php echo esc_attr( $min_output_words ); ?>" data-maxtext="<?php echo esc_attr( $max_output_words ); ?>" />
+																				<span class="wtai-plus-minus-wrapper">
+																					<span class="dashicons dashicons-plus wtai-txt-plus"></span>
+																					<span class="dashicons dashicons-minus wtai-txt-minus"></span>
+																				</span>
+																			</span>
+																		</span>
+																	</div>
+																<?php } // End if. ?>
+															</div>
+														</div>
+													</div>
+												</div>
+											<?php } // End if. ?>
+										</div>
+
+										<div class="wtai-col-row-wrapper">
+											<div class="wtai-columns-3 wtai-col-row wtai-generate-value-wrapper">
+												<?php
+												$column_label_formatted = strtolower( $column_label );
+												if ( 'open_graph' === $column_key ) {
+													$column_label_formatted = __( 'Open Graph text', 'writetext-ai' );
+												}
+
+												echo wp_kses( wtai_get_field_template( 0, $column_key, $column_label_formatted ), wtai_kses_allowed_html() );
+												?>
+											</div>
+
+											<div class="columns-2 wtai-col-row wtai-single-transfer-btn-wrapper">
+												<?php if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) : ?>
+												<button type="button" class="button wtai-single-transfer-btn wtai-disabled-button" 
+													data-type="<?php echo esc_attr( $column_key ); ?>" 
+												><span class="dashicons dashicons-arrow-right-alt2"></span></button>
 												<?php endif; ?>
 											</div>
-											<div class="wtai-button-right-wrapper">&nbsp;</div>
-										</div>
-									<?php endif; ?>
-									<div class="wtai-col-row-wrapper">
-										
-										<div class="wtai-columns-3 wtai-col-row wtai-generate-value-wrapper">
-											<?php
-											$column_label_formatted = strtolower( $column_label );
-											if ( 'open_graph' === $column_key ) {
-												$column_label_formatted = __( 'Open Graph text', 'writetext-ai' );
-											}
 
-											echo wp_kses( wtai_get_field_template( 0, $column_key, $column_label_formatted ), wtai_kses_allowed_html() );
-											?>
-										</div>
-
-										<div class="columns-2 wtai-col-row wtai-single-transfer-btn-wrapper">
-											<?php if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) : ?>
-											<button type="button" class="button wtai-single-transfer-btn wtai-disabled-button" 
-												data-type="<?php echo esc_attr( $column_key ); ?>" 
-											><span class="dashicons dashicons-arrow-right-alt2"></span></button>
-											<?php endif; ?>
-										</div>
-
-										<div class="wtai-columns-1 wtai-col-row wtai-current-value-wrapper" >
-											<?php echo wp_kses( wtai_get_field_template_current( 0, $column_key, $column_label_formatted ), wtai_kses_allowed_html() ); ?>
-										</div>
-									</div>									
+											<div class="wtai-columns-1 wtai-col-row wtai-current-value-wrapper" >
+												<?php echo wp_kses( wtai_get_field_template_current( 0, $column_key, $column_label_formatted ), wtai_kses_allowed_html() ); ?>
+											</div>
+										</div>									
+									</div>
 								</div>
-							</div>
-						<?php endforeach; ?>
+						<?php } // End foreach. ?>
 
 						<?php
+							$max_image_alt_text_per_request = $global_rule_fields['maxImageAltTextPerRequest'];
+
 							$column_label = __( 'Image alt text', 'writetext-ai' );
 							$column_key   = 'image_alt_text';
 							/* translators: %s: max open graph limit */
-							$image_alt_text_tooltip = '<p>' . sprintf( __( "Analyze your product image and automatically generate an alt image text (incorporating your product name and keywords) to help improve your website's accessibility and the way that search engines understand your content. WriteText.ai aims to generate an alt text with around %s characters based on current best practices. Note: We only allow up to 10 images here, including the product featured image. If you have more than 10 images uploaded to your product, only the first 10 images in your listing will be included.", 'writetext-ai' ), WTAI_MAX_IMAGE_ALT_TEXT_LIMIT ) . '</p>';
+							$image_alt_text_tooltip = '<p>' . sprintf( __( "Analyze your product image and automatically generate an alt image text (incorporating your product name and keywords) to help improve your website's accessibility and the way that search engines understand your content. WriteText.ai aims to generate an alt text with around %1\$s characters based on current best practices. Note: We only allow up to %2\$s images here, including the featured product image. If you have more than %3\$s images uploaded to your product, only the first %4\$s images in your listing will be included.", 'writetext-ai' ), WTAI_MAX_IMAGE_ALT_TEXT_LIMIT, $max_image_alt_text_per_request, $max_image_alt_text_per_request, $max_image_alt_text_per_request ) . '</p>';
 						?>
 							
 						<div id="wtai-product-details-<?php echo esc_attr( $column_key ); ?>" 
@@ -364,6 +458,8 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 
 	<input type="hidden" class="wtai-keyword-analysis-view" id="wtai-keyword-analysis-view" value="0" />
 	<input type="hidden" class="wtai-record-type" id="wtai-record-type" value="product" />
+	<input type="hidden" class="wtai-record-featured-image-id" id="wtai-record-featured-image-id" value="" />
+	<input type="hidden" class="wtai-record-gallery-image-ids" id="wtai-record-gallery-image-ids" value="" />
 
 	<input type="hidden" class="wtai-feedback-nonce" value="<?php echo esc_attr( wp_create_nonce( 'wtai_feedback_nonce' ) ); ?>" />
 </form>

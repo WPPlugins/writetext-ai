@@ -6,6 +6,12 @@ body {
 	font-size: 14px;
 }
 
+#wpwrap,
+body {
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
 @media screen and (orientation: portrait) {
 	body {
 		font-size: 14px;
@@ -512,6 +518,10 @@ input[type="text"]:focus {
 	/* top: 0; */
 }
 
+.wtai-tb-window-modal-generate .wtai-label-select-all-wrap input{
+	top: 2px;
+}
+
 .wtai-global-settings-content-right-wrap .wtai-label-select-all-wrap input {
 	/* top: 0; */
 	top: 7px !important;
@@ -768,17 +778,23 @@ input[type="text"]:focus {
 	max-width: 500px;
 	left: 50%;
 	transform: translate(-50%, 0);
-	z-index: 999999;
+	z-index: 9999;
 	display: none;
 	padding: 0;
 	overflow-x: unset;
 	overflow-y: unset;
+	margin-left: 80px;
+}
+
+body.folded #wtai-form-settings .wtai-country-selection-popup-wrap.wtai-loader-generate,
+body.folded .wtai-country-selection-popup-wrap.wtai-loader-generate{
+	margin-left: 18px;
 }
 
 .wtai-country-selection-popup-overlay {
 	background-color: rgba(0, 0, 0, .5);
 	position: fixed;
-	z-index: 999998;
+	z-index: 9998;
 	width: 100%;
 	height: 100%;
 	left: 0;
@@ -1008,6 +1024,7 @@ input[type="text"]:focus {
 	color: #303030;
 }
 
+.wtai-product-attribute-sub-text,
 .wtai-featured-image-sub {
 	font-size: 11px;
 	line-height: 1.5;
@@ -1031,12 +1048,17 @@ input[type="text"]:focus {
 	cursor: not-allowed;
 }
 
+.wtai-install-setup .wtai-auto-transfer-time-content.wtai-disable-premium-feature::after,
+.wtai-install-setup .wtai-ko-optimization-content.wtai-disable-premium-feature::after {
+	background: #F6F6F6;
+	opacity: 0.5;
+}
 
 .wtai-premium-wrap {
 	display: inline-flex;
 	align-items: center;
 	height: 21px;
-	padding: 2px 4px;
+	padding: 2px 6px;
 	text-align: center;
 	border-radius: 3px;
 	background: var(--Premium, linear-gradient(94deg, #00376D 0%, #06C 100%));
@@ -1111,7 +1133,7 @@ input[type="text"]:focus {
 	top: 40px;
 	z-index: 999;
 	display: none;
-	width: 520px;
+	width: 550px;
 	max-height: 90%;
 	left: 50%;
 	transform: translate(-50%, 0);
@@ -1119,6 +1141,11 @@ input[type="text"]:focus {
 	z-index: 999999;
 	overflow-y: auto;
 	overflow-x: hidden;
+	margin-left: 80px;
+}
+
+body.folded .wtai-premium-modal-wrap {
+	margin-left: 18px;
 }
 
 .wtai-premium-modal-wrap.wtai-shown {
@@ -1126,7 +1153,7 @@ input[type="text"]:focus {
 }
 
 .wtai-premium-modal-wrap .wtai-premium-modal-header-wrap {
-	padding: 30px 20px;
+	padding: 30px;
 	background: var(--Premium, linear-gradient(94deg, #00376D 0%, #06C 100%));
 	position: relative
 }
@@ -1173,7 +1200,7 @@ input[type="text"]:focus {
 }
 
 .wtai-premium-modal-wrap .wtai-premium-modal-body-wrap {
-	padding: 20px;
+	padding: 30px;
 }
 
 .wtai-premium-wrap.wtai-premium-featured-image-single,
@@ -1225,6 +1252,7 @@ input[type="text"]:focus {
 	display: flex;
 	align-items: flex-end;
 	justify-content: flex-end;
+	gap: 10px
 }
 
 .wtai-pm-cta-wrap .wtai-pm-cta-ico {
@@ -1274,7 +1302,7 @@ input[type="text"]:focus {
 .wtai-product-attr-image-wrap #wtai-product-main-image:disabled,
 .wtai-checkboxes-alt-text-all:disabled,
 #wtai-featured-product-image:disabled {
-	border-color: gray !important;
+	border-color: rgba(220,220,222,.75) !important;
 	cursor: not-allowed !important;
 }
 
@@ -1282,12 +1310,17 @@ body.wtai-premium-badge-displayed .wtai-checkboxes-alt-text-all:disabled {
 	border-color: #ccc !important;
 }
 
+.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-field-form-wrap.wtai-product-attribute-wrapper .wtai-product-attr-container .wtai-product-attr-item.wtai-product-attr-item-product-research-enabled,
+.wtai-card-container-wrapper .wtai-product-attr-item-product-research-enabled,
+.writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-product-research-enabled,
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-field-form-wrap.wtai-product-attribute-wrapper .wtai-product-attr-container .wtai-product-attr-item.wtai-product-attr-item-featured-image,
 .wtai-card-container-wrapper .wtai-product-attr-item-featured-image,
 .writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-featured-image {
 	width: 100%;
 }
 
+.wtai-card-container-wrapper .wtai-product-attr-item-product-research-enabled .wtai-product-attribute-sub-text,
+.writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-product-research-enabled .wtai-product-attribute-sub-text,
 .wtai-card-container-wrapper .wtai-product-attr-item-featured-image .wtai-featured-image-sub,
 .writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-featured-image .wtai-featured-image-sub {
 	display: inline-block;
@@ -1502,25 +1535,52 @@ body.wtai-premium-badge-displayed .wtai-checkboxes-alt-text-all:disabled {
 	}
 }
 
+
+.wtai-footer-credit-tooltip.wtai-tooltip.hover:before{
+	content: '';
+	position: absolute;
+	top: 100%;
+	left: calc(50% - 2px);
+	transform: translateX(-50%);
+	border-width: 6px;
+	border-style: solid;
+	border-color: transparent transparent #333 transparent; /* Up arrow */
+}
+
+.wtai-footer-credit-tooltip.wtai-tooltip.wtai-tooltip-bottom.hover:before {
+	content: '';
+	position: absolute;
+	top: -10px;           /* Push above the tooltip box */
+	left: 50%;
+	transform: translateX(-50%);
+	border-width: 6px;
+	border-style: solid;
+	border-color: #333 transparent transparent transparent; /* Down arrow */
+  }
+
 .wtai-footer-credit-tooltip.wtai-tooltip .wtai-tooltiptext {
 	visibility: hidden;
 	border-color: rgba(0, 0, 0, 0.12);
-	background: #FFFFFF;
+	background: #333;
 	box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.12);
 	border-radius: 4px;
-	color: #2C3338;
+	color: #fff;
 	font-size: 12px;
 	line-height: 18px;
 	padding: 20px;
 	position: absolute;
 	z-index: 99999;
-	opacity: 0;
+	/*opacity: 0;
 	filter: alpha(opacity=0);
 	-webkit-transition: all .5s ease-in;
 	-moz-transition: all .5s ease-in;
 	-ms-transition: all .5s ease-in;
 	-o-transition: all .5s ease-in;
-	transition: all .5s ease-in;
+	transition: all .5s ease-in;*/
+}
+
+.wtai-footer-credit-tooltip.wtai-tooltip .wtai-tooltiptext a{
+	color: #fff
 }
 
 .wtai-footer-credit-tooltip.wtai-tooltip {
@@ -1537,15 +1597,19 @@ body.wtai-premium-badge-displayed .wtai-checkboxes-alt-text-all:disabled {
 	cursor: pointer;
 }
 
+.wtai-footer-credit-tooltip.wtai-tooltip .wtai-icon-tooltip{
+	font-size: 16px;
+}
+
 .wtai-footer-credit-tooltip.wtai-tooltip {
 	margin-right: 0 !important;
 }
 
 .wtai-footer-credit-tooltip.wtai-tooltip .wtai-tooltiptext {
 	right: auto;
-	top: -50px;
+	top: -48px;
 	width: 200px !important;
-	left: auto;
+	left: -10px;
 	padding: 10px;
 }
 
@@ -1794,6 +1858,10 @@ div.updated.wtai-popup-blocker-notice,
 	cursor: pointer;
 }
 
+.wtai-tb-window-modal-generate .wtai-tab-main-wrapper .wtai-tab-link-wrapper .wtai-tab-link-list-wrapper .wtai-tab-link-item {
+	color: #1D2327
+}
+
 .wtai-tab-main-wrapper .wtai-tab-link-wrapper .wtai-tab-link-list-wrapper .wtai-tab-link-item.wtai-active-tab {
 	color: #1D2327;
 	background: #fff;
@@ -1831,7 +1899,7 @@ div.updated.wtai-popup-blocker-notice,
 
 .wtai-tab-content-wrapper .wtai-tab-content-inner {
 	padding: 20px;
-	background: #FFFFFF
+	background: transparent
 }
 
 .wtai-tab-footer-wrapper .wtai-tab-footer-inner-wrapper {
@@ -1963,7 +2031,7 @@ div.updated.wtai-popup-blocker-notice,
 
 .wtai-v2-popup-wrapper {
 	display: none;
-	width: 640px;
+	width: 650px;
 	min-height: 300px;
 	background-color: #fff;
 	position: fixed;
@@ -1972,6 +2040,16 @@ div.updated.wtai-popup-blocker-notice,
 	z-index: 999992;
 	transform: translate(-50%, -50%);
 	border-radius: 5px;
+	overflow: hidden;
+	margin-left: 80px;
+}
+
+body.folded .wtai-v2-popup-wrapper {
+	margin-left: 18px;
+}
+
+.wtai-v2-popup-content-wrapper{
+	background-color: #fff;
 }
 
 .wtai-v2-popup-content-inner-wrapper {
@@ -1981,11 +2059,12 @@ div.updated.wtai-popup-blocker-notice,
 
 .wtai-v2-popup-content-inner-wrapper-left {
 	width: 240px;
+	position: relative;
 }
 
 .wtai-v2-popup-content-inner-wrapper-right {
 	flex: 1;
-	padding: 30px 20px;
+	padding: 30px;
 }
 
 .wtai-v2-popup-image-banner {
@@ -1998,14 +2077,46 @@ div.updated.wtai-popup-blocker-notice,
 }
 
 .wtai-welcome-v2-popup-wrapper .wtai-v2-popup-image-banner {
-	background-image: url(../images/new-version-banner.png);
+	
+	background: var(--Premium, linear-gradient(94deg, #00376D 0%, #06C 100%));
+}
+
+.wtai-v2-popup-background-image {
+    width: 100%;
+    height: 100%;
+    background-image: url(../images/v2-banner-stars.svg);
+    background-size: 180px;
+    background-position: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 9;
+    background-repeat: no-repeat;
+}
+
+.wtai-v2-popup-background-image.wtai-popper-image-bg {
+	background-image: url(../images/banner-img-popper.png);
+	background-blend-mode: luminosity;
+	mix-blend-mode: luminosity;
+}
+
+.wtai-v2-popup-background-image.wtai-feature-lock-image-bg {
+	background-image: url(../images/banner-img-lock.png);
+	background-blend-mode: luminosity;
+	mix-blend-mode: luminosity;
+}
+
+.wtai-v2-popup-background-image.wtai-box-image-bg {
+	background-image: url(../images/banner-img-box.png);
+	background-blend-mode: luminosity;
+	mix-blend-mode: luminosity;
 }
 
 .wtai-v2-popup-content-header-wrapper {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	font-size: 23px;
 	font-weight: 600;
-	line-height: 28px;
+	line-height: 1.2;
 	text-align: left;
 	color: #303030;
 }
@@ -2035,11 +2146,25 @@ div.updated.wtai-popup-blocker-notice,
 
 .wtai-v2-popup-content-close-btn {
 	position: absolute;
-	top: 20px;
-	right: 20px;
+	top: 15px;
+	right: 15px;
 	cursor: pointer;
 	width: 16px;
 	height: 16px;
+}
+
+.wtai-v2-popup-content-button-wrapper {
+	text-align: right;
+	margin-top: 80px;
+}
+
+.wtai-main-welcome-v2-popup-wrapper .wtai-v2-popup-content-button-wrapper,
+.wtai-new-tier-unlocked-banner-wrapper .wtai-v2-popup-content-button-wrapper {
+	margin-top: 30px;
+}
+
+.wtai-v2-popup-content-button-wrapper .wtai-v2-popup-content-button.button{
+	min-height: 32px
 }
 
 @media screen and (max-width: 767px) {
@@ -2061,6 +2186,44 @@ div.updated.wtai-popup-blocker-notice,
 .wp-core-ui .button-primary:disabled,
 .wp-core-ui .button-primary[disabled] {
 	cursor: not-allowed;
+}
+
+.wtai-automatic-text-optimization-option-cb-label{
+	position: relative;
+	display: inline-block;
+	padding-right: 25px;
+}
+
+.wtai-auto-text-optimization-warning,
+.wtai-full-automation-actions-item-transfer.wtai-disabled .wtai-full-automation-transfer-icon-wrap{
+	background-image: url(../images/warning-icon.svg);
+    background-size: 16px;
+    background-repeat: no-repeat;
+    background-position: left center;
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 0;
+    right: 0;
+	cursor: pointer;
+	display: block
+}
+
+.wtai-auto-text-optimization-warning{
+	display: none;
+}
+
+.wtai-auto-text-optimization-warning.wtai-show-warning {
+	display: block;
+	cursor: pointer;
+	top: 1px;
+}
+
+.wtai-auto-text-optimization-warning-tooltip,
+.wtai-full-automation-transfer-icon-wrap-tooltip{
+	max-width: 300px;
+	font-size: 12px;
+	line-height: 18px;
 }
 
 .writetext-ai-splash {
@@ -2152,6 +2315,35 @@ div.updated.wtai-popup-blocker-notice,
 	padding-bottom: 10px;
 }
 
+.wtai-send-review-notice{
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-left-width: 4px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+	margin: 10px 0 15px!important;
+	padding: 1px 12px;
+}
+
+.wtai-send-review-notice.is-dismissible {
+    padding-right: 38px;
+    position: relative;
+}
+
+.wtai-send-review-notice.notice-info{
+	border-left-color: #72aee6;
+}
+
+.wtai-send-review-notice p{
+	margin: .5em 0;
+    padding: 2px;
+}
+
+@media screen and (max-width: 782px) {
+	.wtai-send-review-notice .notice-dismiss{
+		padding: 10px 13px!important
+	}
+}
+
 @media screen and (max-width: 767px) {
 	.wtai-cannibalization-notice ul {
         grid-auto-flow: row;                 /* Change flow to row */
@@ -2163,5 +2355,183 @@ div.updated.wtai-popup-blocker-notice,
     .wtai-cannibalization-notice ul li {
         width: 100%;                        /* Full width list items */
         padding: 0 0 5px 0;                 /* Adjust padding for single column */
-    }
+    }	
+}
+
+.tooltipster-sidetip.tooltipster-bottom .tooltipster-arrow{
+	margin-top: 4px!important
+}
+
+.wtai-disable-premium-feature-tooltip.tooltipster-sidetip.tooltipster-bottom .tooltipster-arrow{
+	margin-top: 0!important
+}
+
+body.wtai-installtion-setup-page .tooltipster-sidetip.tooltipster-bottom .tooltipster-arrow{
+	margin-top: 1px!important
+}
+
+.tooltipster-sidetip.tooltipster-top .tooltipster-arrow{
+	margin-bottom: 3px!important;
+}
+
+body.wtai-installtion-setup-page .tooltipster-sidetip.tooltipster-top .tooltipster-arrow{
+	margin-bottom: 1px!important;
+}
+
+.tooltipster-sidetip.tooltipster-right .tooltipster-arrow,
+.tooltipster-sidetip.tooltipster-left .tooltipster-arrow{
+	display: none!important
+}
+
+/* Search intent popover warning */
+
+.wtai-intent-popover{
+	display: none;
+	position: absolute;
+	z-index: 9999999;
+	margin-top: -30px;
+}
+
+.wtai-intent-popover-inner{
+	background: #333; 
+	max-width: 350px; 
+	min-width: 350px; 
+	padding: 20px; 
+	border-radius: 4px; 
+	box-shadow: 0px 4px 12px 0px rgba(0, 0, 0, 0.12);
+	position: relative;
+	font-size: 12px; 
+	line-height: 1.2; 
+}
+
+.wtai-intent-popover-inner::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px; /* Adjust to match gap */
+    transform: translateX(-50%);
+    border-width: 6px 6px 0 6px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+    /* Optional: add a border for the arrow */
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.08));
+}
+
+.wtai-intent-popover-message{
+	margin-bottom: 16px;
+	color: #fff;
+}
+
+.wtai-intent-popover-message p{
+	margin: 0;
+	font-size: 12px; 
+	line-height: 1.5; 
+	color: #fff;
+}
+
+.wtai-intent-popover-confirm-btn{
+	display: block;
+}
+
+.wtai-intent-popover-actions{
+	text-align: right;
+}
+
+.wtai-intent-popover-arrow {
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 10px;
+    pointer-events: none;
+}
+
+.wtai-checked-list {
+	list-style: none;
+	padding-left: 0;
+	margin-left: 0;
+}
+
+.wtai-checked-list li {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.wtai-checked-list li .wtai-checked-list-icon {
+	width: 20px;
+	height: 20px;
+	background-image: url(../images/icon-park-solid_check-one.svg);
+	background-repeat: no-repeat;
+	background-size: contain;
+	display: block;
+}
+
+.wtai-checked-list li .wtai-checked-list-text {
+	width: calc(100% - 20px);
+	line-height: 1.5;
+}
+
+.wtai-v2-popup-content-main-header-text{
+	margin-top: 5px;
+	line-height: 1.3
+}
+
+.wtai-v2-popup-content-sub-header-text{
+	font-weight: 400;
+    font-size: 18px;
+    margin-top: 10px;
+}
+
+.wtai-custom-notice{
+	background: #fff;
+    border: 1px solid #c3c4c7;
+    border-left-width: 4px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+    padding: 1px 12px;
+	margin: 5px 0 15px;
+}
+
+.wtai-custom-notice.notice-warning {
+    border-left-color: #dba617;
+}
+
+.wtai-custom-notice p {
+    margin: .5em 0;
+    padding: 2px;
+}
+
+.mce-i-alignnone:before {
+    content: "\f134"!important;  /* This is the WordPress dashicon code for align-none */
+    font-family: dashicons!important;
+}
+
+@media screen and (max-width: 960px){
+	#wtai-form-settings .wtai-country-selection-popup-wrap.wtai-loader-generate,
+	.wtai-country-selection-popup-wrap.wtai-loader-generate,
+	body.folded #wtai-form-settings .wtai-country-selection-popup-wrap.wtai-loader-generate,
+	body.folded .wtai-country-selection-popup-wrap.wtai-loader-generate {
+		margin-left: 0;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	body.folded .wtai-v2-popup-wrapper,
+	.wtai-v2-popup-wrapper {
+		margin-left: 0;
+	}
+
+	#wtai-form-settings .wtai-country-selection-popup-wrap.wtai-loader-generate,
+	.wtai-country-selection-popup-wrap.wtai-loader-generate,
+	body.folded #wtai-form-settings .wtai-country-selection-popup-wrap.wtai-loader-generate,
+	body.folded .wtai-country-selection-popup-wrap.wtai-loader-generate,
+	.wtai-premium-modal-wrap,
+	body.folded .wtai-premium-modal-wrap {
+		margin-left: 0;
+	}
+}
+
+.wtai-product-attr-container .wtai-product-attr-item label{
+	word-break: break-word;
 }

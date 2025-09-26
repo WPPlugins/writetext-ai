@@ -144,7 +144,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 		if ( ! empty( $orderby ) ) {
 			if ( 'wtai_generate_date' === $orderby || 'wtai_transfer_date' === $orderby ) {
-				$parsed_orderby = str_replace( 'wta', 'wtai', trim( wp_unslash( $orderby ) ) );
+				$parsed_orderby = trim( wp_unslash( $orderby ) );
 
 				$sorted_term_ids = $this->get_sorted_term_ids( $parsed_orderby, $order );
 
@@ -193,20 +193,14 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			}
 		}
 
-		// Check if the URL parameter wtai_bulk_product_ids is set.
+		// Check if the URL parameter wtai_bulk_category_ids is set, if yes, force the result to be filtered by the category IDs.
 		// phpcs:ignore WordPress.Security.NonceVerification
 		if ( isset( $_GET['wtai_bulk_category_ids'] ) ) {
-			// Sanitize and explode the parameter to get an array of product IDs.
+			// Sanitize and explode the parameter to get an array of category IDs.
 			$bulk_category_ids = explode( ',', sanitize_text_field( wp_unslash( $_GET['wtai_bulk_category_ids'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
 			$bulk_category_ids = array_filter( $bulk_category_ids );
 
-			// Check if 'post__in' is already set in $args.
-			if ( $bulk_category_ids && is_array( $args['include'] ) ) {
-				$args['include'] = array_intersect( $args['include'], $bulk_category_ids );
-			} else {
-				// If 'post__in' is not set, assign the bulk product IDs directly.
-				$args['include'] = $bulk_category_ids;
-			}
+			$args['include'] = $bulk_category_ids;
 
 			$this->has_filter = true;
 		}
@@ -393,7 +387,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			$target_keywords   = '<span class="wtai-target-keywords-wrap" >' . __( 'Loading', 'writetext-ai' ) . '...</span>';
 
 			if ( defined( 'WTAI_PREMIUM' ) && ! WTAI_PREMIUM ) {
-				$traffic_potential = __( 'Premium only', 'writetext-ai' );
+				$traffic_potential = __( 'Data available in Pro', 'writetext-ai' );
 			}
 		}
 
@@ -404,7 +398,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			'wtai_title'             => '<a href="' . $category_link . '" target="_blank" class="wtai-cwe-action-title" >' . $category_name . '</a>' . $after_title_html,
 			'wtai_traffic_potential' => $traffic_potential,
 			'wtai_target_keywords'   => $target_keywords,
-			'wtai_language'          => apply_filters( 'wtai_column_language', get_locale(), $post ),
+			'wtai_language'          => apply_filters( 'wtai_column_language', get_locale(), $term ),
 			'wtai_generate_date'     => get_term_meta( $category_id, 'wtai_generate_date', true ),
 			'wtai_transfer_date'     => get_term_meta( $category_id, 'wtai_transfer_date', true ),
 		);
@@ -421,8 +415,8 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 			$platform_value = $seo_values[ $column_name ]; // To be fetched from the database.
 
-			$platform_value = wpautop( nl2br( $platform_value ) );
-			$api_content    = wpautop( nl2br( $api_content ) );
+			$platform_value = wtai_render_template_text( $platform_value, $column_obj_key );
+			$api_content    = wtai_render_template_text( $api_content, $column_obj_key );
 
 			if ( ! $this->get_load_api_values_in_grid() ) {
 				$api_content = __( 'Loading', 'writetext-ai' ) . '...';
@@ -462,16 +456,16 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			$wp_header_label   = '';
 			$wtai_header_label = '';
 			if ( 'page_title' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress meta title', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce meta title', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai meta title', 'writetext-ai' );
 			} elseif ( 'page_description' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress meta description', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce meta description', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai meta description', 'writetext-ai' );
 			} elseif ( 'category_description' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress category description', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce category description', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai category description', 'writetext-ai' );
 			} elseif ( 'open_graph' === $column_obj_key ) {
-				$wp_header_label   = __( 'WordPress Open Graph text', 'writetext-ai' );
+				$wp_header_label   = __( 'WooCommerce Open Graph text', 'writetext-ai' );
 				$wtai_header_label = __( 'WriteText.ai Open Graph text', 'writetext-ai' );
 			}
 
@@ -484,7 +478,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 		}
 		$columns['wtai_language']      = __( 'Language', 'writetext-ai' );
 		$columns['wtai_generate_date'] = __( 'Last edited in WriteText.ai', 'writetext-ai' );
-		$columns['wtai_transfer_date'] = __( 'Last transferred to WordPress', 'writetext-ai' );
+		$columns['wtai_transfer_date'] = __( 'Last transferred to WooCommerce', 'writetext-ai' );
 
 		return $columns;
 	}
@@ -711,10 +705,19 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 										<div class="wtai-tooltip-content-wrap-inner-right">
 											<div class="wtai-tooltip-content-wrap-inner-item">
 												<div class="wtai-tooltip-content-wrap-inner-item-title">
+													<?php echo wp_kses_post( __( 'Queued for transfer', 'writetext-ai' ) ); ?>
+												</div>
+												<div class="wtai-tooltip-content-wrap-inner-item-description">
+													<?php echo wp_kses_post( __( 'These categories are queued for transfer to WooCommerce at the time set in your global settings. This means the content has been automatically rewritten after progressing through the keyword optimization pipeline—handled based on your configuration and is simply awaiting transfer.', 'writetext-ai' ) ); ?>
+												</div>
+											</div>
+											
+											<div class="wtai-tooltip-content-wrap-inner-item">
+												<div class="wtai-tooltip-content-wrap-inner-item-title">
 													<?php echo wp_kses_post( __( 'Transferred', 'writetext-ai' ) ); ?>
 												</div>
 												<div class="wtai-tooltip-content-wrap-inner-item-description">
-													<?php echo wp_kses_post( __( 'You have transferred the text from WriteText.ai (whether edited by you or not) to WordPress.', 'writetext-ai' ) ); ?>
+													<?php echo wp_kses_post( __( 'You have transferred the text from WriteText.ai (whether edited by you or not) to WooCommerce.', 'writetext-ai' ) ); ?>
 												</div>
 											</div>
 
@@ -778,10 +781,10 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 										<div class="wtai-tooltip-content-wrap-inner-item">
 											<div class="wtai-tooltip-content-wrap-inner-item-title">
-												<?php echo wp_kses_post( __( '- Keyword/s applied in text and transferred to WordPress', 'writetext-ai' ) ); ?>
+												<?php echo wp_kses_post( __( '- Keyword/s applied in text and transferred to WooCommerce', 'writetext-ai' ) ); ?>
 											</div>
 											<div class="wtai-tooltip-content-wrap-inner-item-description">
-												<?php echo wp_kses_post( __( 'Categories with keyword/s that are used in the text transferred to WordPress.', 'writetext-ai' ) ); ?>
+												<?php echo wp_kses_post( __( 'Categories with keyword/s that are used in the text transferred to WooCommerce.', 'writetext-ai' ) ); ?>
 											</div>
 										</div>
 
@@ -939,8 +942,8 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 			$data = 'data-colname="' . esc_attr( wp_strip_all_tags( $column_display_name ) ) . '"';
 			if ( strpos( $column_name, 'wtai_' ) !== false ) {
-				$wtai_value_full = $item[ $column_name . '_full' ];
-				$wtai_value      = $item[ $column_name ];
+				$wtai_value_full = isset( $item[ $column_name . '_full' ] ) ? $item[ $column_name . '_full' ] : '';
+				$wtai_value      = isset( $item[ $column_name ] ) ? $item[ $column_name ] : '';
 
 				$data .= ' data-text="' . htmlentities( $wtai_value_full, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401, 'UTF-8' ) . '"';
 
@@ -1044,8 +1047,10 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 		$category_ids[] = $item['wtai_id'];
 
+		$wtai_data = isset( $item['wtai_data'] ) ? $item['wtai_data'] : '';
+
 		echo '<tr id="wtai-table-list-' . esc_attr( $item['wtai_id'] ) . '" data-id="' . esc_attr( $item['wtai_id'] ) . '" 
-				data-values=\'' . esc_attr( $item['wtai_data'] ) . '\' class="' . esc_attr( $class ) . '">';
+				data-values=\'' . esc_attr( $wtai_data ) . '\' class="' . esc_attr( $class ) . '">';
 				$this->single_row_columns( $item );
 		echo '</tr>';
 	}
@@ -1132,7 +1137,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 	 */
 	private function ends_with_dots( $text ) {
 		// Check if the last three characters are '...'.
-		return substr( $text, -3 ) === '...';
+		return wtai_ends_with_ellipsis( $text );
 	}
 
 	/**
@@ -1228,7 +1233,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 					$transferred_category_ids = array();
 
 					$api_params = array(
-						'status' => 'transfered',
+						'status' => 'transferred',
 						'fields' => $wtai_fields_converted,
 					);
 

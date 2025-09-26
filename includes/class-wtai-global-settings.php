@@ -125,16 +125,19 @@ class WTAI_Global_Settings extends WTAI_Init {
 				'wtai_installation_category_description_min',
 				'wtai_installation_category_description_max',
 				'wtai_no_of_cluster_based_pipeline',
+				'wtai_no_of_cluster_based_pipeline_category',
 				'wtai_trigger_action',
 				'wtai_trigger_action_ranking_position',
 				'wtai_trigger_action_days',
 				'wtai_automatic_text_optimization',
 				'wtai_ko_product_text_fields',
 				'wtai_ko_category_text_fields',
+				'wtai_auto_transfer_time',
+				'wtai_auto_transfer_user',
 			);
 
 			if ( ! $is_premium ) {
-				$fields = array_diff( $fields, array( 'wtai_no_of_cluster_based_pipeline', 'wtai_trigger_action', 'wtai_trigger_action_ranking_position', 'wtai_trigger_action_days', 'wtai_automatic_text_optimization', 'wtai_ko_product_text_fields', 'wtai_ko_category_text_fields' ) );
+				$fields = array_diff( $fields, array( 'wtai_no_of_cluster_based_pipeline', 'wtai_no_of_cluster_based_pipeline_category', 'wtai_trigger_action', 'wtai_trigger_action_ranking_position', 'wtai_trigger_action_days', 'wtai_automatic_text_optimization', 'wtai_ko_product_text_fields', 'wtai_ko_category_text_fields' ) );
 			}
 
 			// phpcs:ignore WordPress.Security.NonceVerification
@@ -150,6 +153,18 @@ class WTAI_Global_Settings extends WTAI_Init {
 						} else {
 							$value = isset( $_POST[ $field ] ) && ! empty( $_POST[ $field ] ) ? wp_kses_post( wp_unslash( $_POST[ $field ] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 						}
+					}
+
+					// Check if product research is enabled.
+					if ( is_array( $value ) && in_array( 'wtai-product-research-enabled', $value, true ) ) {
+						update_option( 'wtai_enable_product_research', 'yes' );
+					} else {
+						update_option( 'wtai_enable_product_research', 'no' );
+					}
+
+					// Remove product research from the value.
+					if ( is_array( $value ) ) {
+						$value = array_diff( $value, array( 'wtai-product-research-enabled' ) );
 					}
 				} elseif ( is_array( $_POST[ $field ] ) ) {
 						$value = map_deep( wp_unslash( $_POST[ $field ] ), 'wp_kses_post' ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -187,13 +202,43 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 					if ( 'ranking_position' === $trigger_action ) {
 						update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, $trigger_action_ranking_position );
+
+						// Reset the trigger action days.
+						update_option( 'wtai_trigger_action_days_' . $ta_level_key, 30 );
 					}
 
 					if ( 'days' === $trigger_action ) {
 						update_option( 'wtai_trigger_action_days_' . $ta_level_key, $trigger_action_days );
+
+						// Reset the trigger action ranking position.
+						update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, 10 );
 					}
 				}
 			}
+
+			// Reschedule auto transfer process.
+			// Get the timestamp of the next scheduled event for the hook.
+			$auto_transfer_ts = wp_next_scheduled( 'wtai_daily_auto_transfer_process_sync' );
+
+			// If the event is scheduled, unschedule it.
+			if ( $auto_transfer_ts ) {
+				wp_unschedule_event( $auto_transfer_ts, 'wtai_daily_auto_transfer_process_sync' );
+
+				// Schedule the event again.
+				do_action( 'wtai_daily_auto_transfer_process_schedule' );
+			}
+
+			$new_products_tagging_ts = wp_next_scheduled( 'wtai_daily_new_products_tagging_process_sync' );
+
+			// If the event is scheduled, unschedule it.
+			if ( $new_products_tagging_ts ) {
+				wp_unschedule_event( $new_products_tagging_ts, 'wtai_daily_new_products_tagging_process_sync' );
+
+				// Schedule the event for new products tagging.
+				do_action( 'wtai_daily_new_products_tagging_process_schedule' );
+			}
+
+			wtai_send_cron_ping_time_to_api();
 
 			wp_safe_redirect( admin_url( 'admin.php?page=write-text-ai-settings' ) );
 		}
@@ -221,12 +266,16 @@ class WTAI_Global_Settings extends WTAI_Init {
 			'wtai_installation_category_description_min' => 0,
 			'wtai_installation_category_description_max' => 0,
 			'wtai_no_of_cluster_based_pipeline'          => 0,
+			'wtai_no_of_cluster_based_pipeline_category' => 0,
 			'wtai_trigger_action'                        => '',
 			'wtai_trigger_action_ranking_position'       => '',
 			'wtai_trigger_action_days'                   => '',
 			'wtai_automatic_text_optimization'           => '',
 			'wtai_ko_product_text_fields'                => array(),
 			'wtai_ko_category_text_fields'               => array(),
+			'wtai_auto_transfer_time'                    => '00:00',
+			'wtai_auto_transfer_user'                    => 0,
+			'wtai_enable_product_research'               => 'yes',
 		);
 
 		// Add trigger action levels in the setting options.
@@ -246,25 +295,28 @@ class WTAI_Global_Settings extends WTAI_Init {
 		if ( ! $value ) {
 			switch ( $key_settings ) {
 				case 'wtai_installation_product_description_min':
-					$value = 75;
+					$value = 200;
 					break;
 				case 'wtai_installation_product_excerpt_min':
-					$value = 25;
+					$value = 100;
 					break;
 				case 'wtai_installation_product_description_max':
-					$value = 150;
+					$value = 250;
 					break;
 				case 'wtai_installation_product_excerpt_max':
-					$value = 50;
+					$value = 150;
 					break;
 				case 'wtai_installation_category_description_min':
-					$value = 75;
+					$value = 250;
 					break;
 				case 'wtai_installation_category_description_max':
-					$value = 150;
+					$value = 300;
 					break;
 				case 'wtai_no_of_cluster_based_pipeline':
 					$value = 2;
+					break;
+				case 'wtai_no_of_cluster_based_pipeline_category':
+					$value = 4;
 					break;
 				case 'wtai_trigger_action':
 					$value = 'ranking_position';
@@ -288,6 +340,24 @@ class WTAI_Global_Settings extends WTAI_Init {
 				case 'wtai_ko_category_text_fields':
 					$category_text_fields = wtai_get_category_text_fields();
 					$value                = array_keys( $category_text_fields );
+					break;
+				case 'wtai_auto_transfer_time':
+					$cron_ping_time = apply_filters( 'wtai_get_cron_ping_time', '00:00' );
+					$value          = $cron_ping_time;
+
+					if ( ! $value ) {
+						$value = '00:00';
+					}
+					break;
+				case 'wtai_auto_transfer_user':
+					$admin_email = get_option( 'admin_email' );
+
+					// Get user ID by email.
+					$user  = get_user_by( 'email', $admin_email );
+					$value = $user ? $user->ID : 0;
+					break;
+				case 'wtai_enable_product_research':
+					$value = 'yes';
 					break;
 			}
 
@@ -343,7 +413,11 @@ class WTAI_Global_Settings extends WTAI_Init {
 							'error'   => 1,
 						)
 					);
-					exit;
+
+					// Clean up and properly terminate.
+					wtai_cleanup_memory_after_ajax();
+
+					wp_die(); // Better than exit.
 				}
 
 				$triggers = array();
@@ -445,7 +519,11 @@ class WTAI_Global_Settings extends WTAI_Init {
 			);
 
 			echo wp_json_encode( $output );
-			exit;
+
+			// Clean up and properly terminate.
+			wtai_cleanup_memory_after_ajax();
+
+			wp_die(); // Better than exit.
 		}
 	}
 }

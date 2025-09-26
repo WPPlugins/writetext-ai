@@ -1,6 +1,6 @@
 <?php
 /**
- * Ads metabox template
+ * Translation ongoing metabox template
  *
  * @package WriteText
  */

@@ -108,10 +108,12 @@ global $wtai_product_dashboard;
 
 add_thickbox();
 
-$product_attribute   = $wtai_product_dashboard->get_product_attribute( true );
-$product_fields      = $wtai_product_dashboard->get_product_fields( true, 'transfer' );
-$style_and_tones     = $wtai_product_dashboard->get_product_text_style_tone_audiences( '', '', array(), true );
-$product_text_fields = $wtai_product_dashboard->get_product_fields( true, 'generate' );
+$product_attribute                   = $wtai_product_dashboard->get_product_attribute( true );
+$product_fields                      = $wtai_product_dashboard->get_product_fields( true, 'transfer' );
+$style_and_tones                     = $wtai_product_dashboard->get_product_text_style_tone_audiences( '', '', array(), true, '' );
+$style_and_tones_full_automation     = $wtai_product_dashboard->get_product_text_style_tone_audiences( '', '', array(), true, 'full_automation' );
+$product_text_fields                 = $wtai_product_dashboard->get_product_fields( true, 'generate' );
+$product_text_fields_full_automation = $wtai_product_dashboard->get_product_fields( true, 'generate', 'full_automation' );
 
 $product_description_length = array(
 	'min' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_description_min' ),
@@ -147,6 +149,7 @@ $max_other_details_length = isset( $global_rule_fields['maxOtherDetailsLength'] 
 <!-- Start: Keyword optimization -->
 <?php
 require WTAI_ABSPATH . 'templates/admin/bulk-generate-modal.php';
+require WTAI_ABSPATH . 'templates/admin/bulk-full-automation-modal.php';
 require WTAI_ABSPATH . 'templates/admin/bulk-keyword-analysis-modal.php';
 ?>
 <!-- End: Keyword optimization -->

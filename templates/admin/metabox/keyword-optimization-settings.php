@@ -22,11 +22,12 @@ $product_text_fields = wtai_get_product_text_fields( false );
 $category_text_fields = wtai_get_category_text_fields();
 
 // Keyword optimization setting values.
-$no_of_cluster_based_pipeline_value       = apply_filters( 'wtai_global_settings', 'wtai_no_of_cluster_based_pipeline' );
-$trigger_action_option_value              = apply_filters( 'wtai_global_settings', 'wtai_trigger_action' );
-$automatic_text_optimization_option_value = apply_filters( 'wtai_global_settings', 'wtai_automatic_text_optimization' );
-$ko_product_text_fields_value             = apply_filters( 'wtai_global_settings', 'wtai_ko_product_text_fields' );
-$ko_category_text_fields_value            = apply_filters( 'wtai_global_settings', 'wtai_ko_category_text_fields' );
+$no_of_cluster_based_pipeline_value          = apply_filters( 'wtai_global_settings', 'wtai_no_of_cluster_based_pipeline' );
+$no_of_cluster_based_pipeline_category_value = apply_filters( 'wtai_global_settings', 'wtai_no_of_cluster_based_pipeline_category' );
+$trigger_action_option_value                 = apply_filters( 'wtai_global_settings', 'wtai_trigger_action' );
+$automatic_text_optimization_option_value    = apply_filters( 'wtai_global_settings', 'wtai_automatic_text_optimization' );
+$ko_product_text_fields_value                = apply_filters( 'wtai_global_settings', 'wtai_ko_product_text_fields' );
+$ko_category_text_fields_value               = apply_filters( 'wtai_global_settings', 'wtai_ko_category_text_fields' );
 
 $card_class_wrapper     = 'wtai-setting';
 $card_sub_class_wrapper = 'wtai-card wtai-card-details-wrapper';
@@ -47,7 +48,13 @@ $source = get_option( 'wtai_installation_source', '' );
 
 $tooltip_ko_content_text = '';
 if ( ! WTAI_PREMIUM ) {
-	$tooltip_ko_content_text = esc_attr( __( 'These settings are enabled for Premium accounts only.', 'writetext-ai' ) );
+	$tooltip_ko_content_text = esc_attr( __( 'These settings are enabled for Professional and Enterprise accounts only.', 'writetext-ai' ) );
+}
+
+$cron_status                        = wtai_get_wp_cron_status();
+$auto_transfer_publish_option_class = '';
+if ( ! $cron_status ) {
+	$auto_transfer_publish_option_class = 'wtai-show-warning';
 }
 ?>
 <!-- Start: Keyword optimization -->
@@ -69,27 +76,53 @@ if ( ! WTAI_PREMIUM ) {
 
 			<!-- Start: No of CBP -->
 			<div class="wtai-keyword-optimization-section wtai-button-text-length wtai-no-keywords-clusters">
-				<label>
-					<div class="wtai-keyword-optimization-label">
-						<?php echo wp_kses_post( __( 'No. of target keywords per product and category <i>(cluster-based pipelines)</i>', 'writetext-ai' ) ); ?>
-					</div>
-				</label>
-				<div class="wtai-target-length-input-field-wrap" >
-					<span>
-						<span class="wtai-input-group">
-							<input type="number" id="wtai-no-cluster-based-pipeline-input" 
-								name="wtai_no_of_cluster_based_pipeline" 
-								class="wtai-specs-input wtai-max-text" 
-								value="<?php echo wp_kses_post( $no_of_cluster_based_pipeline_value ); ?>" 
-								data-original-value="<?php echo esc_attr( $no_of_cluster_based_pipeline_value ); ?>" 
-								data-mintext="1" 
-								data-maxtext="<?php echo esc_attr( $max_cbp_count ); ?>" >
-							<span class="wtai-plus-minus-wrapper">
-								<span class="dashicons dashicons-plus wtai-txt-plus"></span>
-								<span class="dashicons dashicons-minus wtai-txt-minus"></span>
+				<div class="wtai-cbp-counter-item-wrap" >
+					<label>
+						<div class="wtai-keyword-optimization-label">
+							<?php echo wp_kses_post( __( 'No. of target keywords per product <i>(cluster-based pipelines)</i>', 'writetext-ai' ) ); ?>
+						</div>
+					</label>
+					<div class="wtai-target-length-input-field-wrap" >
+						<span>
+							<span class="wtai-input-group">
+								<input type="number" id="wtai-no-cluster-based-pipeline-input" 
+									name="wtai_no_of_cluster_based_pipeline" 
+									class="wtai-specs-input wtai-max-text" 
+									value="<?php echo wp_kses_post( $no_of_cluster_based_pipeline_value ); ?>" 
+									data-original-value="<?php echo esc_attr( $no_of_cluster_based_pipeline_value ); ?>" 
+									data-mintext="1" 
+									data-maxtext="<?php echo esc_attr( $max_cbp_count ); ?>" >
+								<span class="wtai-plus-minus-wrapper">
+									<span class="dashicons dashicons-plus wtai-txt-plus"></span>
+									<span class="dashicons dashicons-minus wtai-txt-minus"></span>
+								</span>
 							</span>
 						</span>
-					</span>
+					</div>
+				</div>
+				<div class="wtai-cbp-counter-item-wrap" >
+					<label>
+						<div class="wtai-keyword-optimization-label">
+							<?php echo wp_kses_post( __( 'No. of target keywords per category <i>(cluster-based pipelines)</i>', 'writetext-ai' ) ); ?>
+						</div>
+					</label>
+					<div class="wtai-target-length-input-field-wrap" >
+						<span>
+							<span class="wtai-input-group">
+								<input type="number" id="wtai-no-cluster-based-pipeline-category-input" 
+									name="wtai_no_of_cluster_based_pipeline_category" 
+									class="wtai-specs-input wtai-max-text" 
+									value="<?php echo wp_kses_post( $no_of_cluster_based_pipeline_category_value ); ?>" 
+									data-original-value="<?php echo esc_attr( $no_of_cluster_based_pipeline_category_value ); ?>" 
+									data-mintext="1" 
+									data-maxtext="<?php echo esc_attr( $max_cbp_count ); ?>" >
+								<span class="wtai-plus-minus-wrapper">
+									<span class="dashicons dashicons-plus wtai-txt-plus"></span>
+									<span class="dashicons dashicons-minus wtai-txt-minus"></span>
+								</span>
+							</span>
+						</span>
+					</div>
 				</div>
 			</div>
 			<!-- End: No of CBP -->
@@ -114,6 +147,10 @@ if ( ! WTAI_PREMIUM ) {
 							<div class="wtai-keyword-optimization-label wtai-keyword-optimization-label-flex" >
 								<div class="wtai-keyword-optimization-label-left" >
 									<?php echo wp_kses_post( __( 'Trigger', 'writetext-ai' ) ); ?>
+
+									<div class="wtai-keyword-optimization-subtext-label" >
+										<?php echo wp_kses_post( __( 'Monitoring for this trigger will only start once you transfer the text optimized with the keyword.', 'writetext-ai' ) ); ?>
+									</div>
 								</div>
 							</div>
 
@@ -161,6 +198,10 @@ if ( ! WTAI_PREMIUM ) {
 
 								<div class="wtai-tab-content-mobile-header" >
 									<?php echo wp_kses_post( __( 'Trigger', 'writetext-ai' ) ); ?>
+
+									<div class="wtai-keyword-optimization-subtext-label" >
+										<?php echo wp_kses_post( __( 'Monitoring for this trigger will only start once you transfer the text optimized with the keyword.', 'writetext-ai' ) ); ?>
+									</div>
 								</div>
 
 								<div class="wtai-tab-content-wrapper" >
@@ -179,6 +220,10 @@ if ( ! WTAI_PREMIUM ) {
 												<div class="wtai-keyword-optimization-label wtai-keyword-optimization-label-flex" >
 													<div class="wtai-keyword-optimization-label-left" >
 														<?php echo wp_kses_post( __( 'Trigger', 'writetext-ai' ) ); ?>
+
+														<div class="wtai-keyword-optimization-subtext-label" >
+															<?php echo wp_kses_post( __( 'Monitoring for this trigger will only start once you transfer the text optimized with the keyword.', 'writetext-ai' ) ); ?>
+														</div>
 													</div>
 												</div>
 
@@ -234,7 +279,9 @@ if ( ! WTAI_PREMIUM ) {
 						<div class="wtai-keyword-optimization-label">
 							<?php echo wp_kses_post( __( 'Automatic text optimization in the pipeline', 'writetext-ai' ) ); ?>
 
-							<div class="wtai-keyword-optimization-subtext-label" ><?php echo wp_kses_post( __( 'When trigger action is met in the pipeline...', 'writetext-ai' ) ); ?></div>
+							<div class="wtai-keyword-optimization-subtext-label" >
+								<?php echo wp_kses_post( __( 'When trigger is met in the pipeline...', 'writetext-ai' ) ); ?>
+							</div>
 						</div>
 
 						<div class="wtai-keyword-options-wrap wtai-automatic-text-optimization-options-wrap <?php echo esc_attr( $trigger_disabled_class ); ?>" >
@@ -242,13 +289,21 @@ if ( ! WTAI_PREMIUM ) {
 							foreach ( $automatic_text_options as $option_key => $option_text ) {
 								?>
 								<div class="wtai-keyword-option-item-wrap" >
-									<label for="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>" >
+									<label class="wtai-automatic-text-optimization-option-cb-label wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>-label" for="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>" >
 										<input type="radio" id="wtai-automatic-text-optimization-option-cb-<?php echo esc_attr( $option_key ); ?>" 
 											name="wtai_automatic_text_optimization" 
 											class="wtai-product-cb wtai-automatic-text-optimization-option-cb" 
 											<?php checked( $option_key, $automatic_text_optimization_option_value ); ?> 
 											<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
 											value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>
+
+											<?php
+											if ( 'for_transfer' === $option_key ) {
+												?>
+												<div class="wtai-auto-text-optimization-warning <?php echo esc_attr( $auto_transfer_publish_option_class ); ?>" title="<?php echo esc_attr( '<span class="wtai-auto-text-optimization-warning-tooltip" >' . __( 'Website cron jobs are currently disabled. The auto-transfer option requires a cron job to function properly. You can still view pages with re-generated text and queued for transfer by filtering them in the grid. Please enable cron jobs to ensure proper operation. You may need to contact your hosting provider or developer for assistance.', 'writetext-ai' ) . '</span>' ); ?>" ></div>
+												<?php
+											}
+											?>
 									</label>
 								</div>
 								<?php

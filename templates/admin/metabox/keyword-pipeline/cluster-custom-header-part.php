@@ -39,9 +39,20 @@ if ( 'custom_new' === $cluster_index_id ) {
 
 	<div class="wtai-cbp-edit-overlay" ></div>
 
-	<div class="wtai-cbp-top-actions-wrap <?php echo esc_attr( $top_actions_class ); ?>" >
-		<button type="button" class="wtai-cbp-action-btn wtai-cbp-trash-btn" data-cluster="<?php echo esc_attr( $cluster_index_id ); ?>" data-type="custom" data-pipeline-id="<?php echo esc_attr( $pipeline_id ); ?>" data-state="initial" ><span class="wtai-cbp-trash-ico" ></span></button>
-		<button type="button" class="wtai-cbp-action-btn wtai-cbp-edit-btn" data-cluster="<?php echo esc_attr( $cluster_index_id ); ?>" data-type="custom" data-pipeline-id="<?php echo esc_attr( $pipeline_id ); ?>" ><span class="wtai-cbp-edit-ico" ></span></button>
+	<div class="wtai-cbp-top-actions-wrap wtai-cbp-cluster-main-actions-wrap <?php echo esc_attr( $top_actions_class ); ?>" >	
+		<button type="button" class="wtai-cbp-action-btn wtai-cbp-trash-btn wtai-cbp-action-group-1-btn" 
+			data-cluster="<?php echo esc_attr( $cluster_index_id ); ?>" 
+			data-type="custom" data-pipeline-id="<?php echo esc_attr( $pipeline_id ); ?>" 
+			data-state="initial" >
+			<span class="wtai-cbp-trash-ico" ></span>
+		</button>
+
+		<button type="button" class="wtai-cbp-action-btn wtai-cbp-edit-btn wtai-cbp-action-group-1-btn" 
+			data-cluster="<?php echo esc_attr( $cluster_index_id ); ?>" 
+			data-type="custom" 
+			data-pipeline-id="<?php echo esc_attr( $pipeline_id ); ?>" >
+			<span class="wtai-cbp-edit-ico" ></span>
+		</button>
 	</div>
 
 	<div class="wtai-cbp-top-edit-actions-wrap wtai-ko-pipeline-edit-actions-wrap" >

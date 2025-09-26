@@ -50,17 +50,13 @@ jQuery(document).ready(function ($) {
 
 		var fieldFeedback = $this.closest('.wtai-generate-feedback');
 		var isRated = fieldFeedback.hasClass('wtai-feedback-rated');
-		var popup = $this.siblings('.wtai-generate-feedback-popup');
 
-		var form = popup.find('.wtai-generate-feedback-popup-form');
-
-		popup.find(`textarea[name="wtai_comment"]`).val('').trigger('input');
+		var form = $this.siblings('.wtai-generate-feedback-popup-form');
 
 		var value = '';
 		if ($this.hasClass('active')) {
 			value = '';
 			form.find(`input[name="wtai_comment"]`).val('').trigger('input');
-			popup.removeClass('active');
 			$this.removeClass('active');
 			$this.siblings('.wtai-generate-feedback-btn').removeClass('active');
 		} else {
@@ -68,7 +64,6 @@ jQuery(document).ready(function ($) {
 
 			$this.siblings('.wtai-generate-feedback-btn').removeClass('active');
 			$this.addClass('active');
-			popup.removeClass('wtai-thumbs-up').removeClass('wtai-thumbs-down').addClass('active').addClass('wtai-' + value);
 		}
 
 		form.find(`input[name="wtai_rating"]`).val(value).trigger('input');

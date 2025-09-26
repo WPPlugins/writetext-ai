@@ -30,7 +30,7 @@ $all_pipeline_keywords_array = $ko_details['all_pipeline_keywords'];
 					<?php echo wp_kses_post( __( 'Keyword Pool', 'writetext-ai' ) ); ?>
 				</div>
 				<div class="wtai-keyword-pipeline-cbp-pool-subheadline" >
-					<?php echo wp_kses_post( __( 'Choose a keyword from the pool and drag it to your custom or empty pipeline above. The keywords here are sorted by search volume.', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Drag and drop keywords in your desired pipeline. Keywords are sorted by search volume, with seed keywords listed first.', 'writetext-ai' ) ); ?>
 				</div>
 			</div>
 			<div class="wtai-keyword-pipeline-cbp-pool-header-right-wrap" >
@@ -123,7 +123,7 @@ $all_pipeline_keywords_array = $ko_details['all_pipeline_keywords'];
 								continue;
 							}
 
-							$keyword_index = sanitize_title( $keyword );
+							$keyword_index = wtai_sanitize_title( $keyword );
 
 							// Check in pool if manual keyword has data.
 							$keyword_data = array();
@@ -139,6 +139,7 @@ $all_pipeline_keywords_array = $ko_details['all_pipeline_keywords'];
 
 							$pool_difficulty     = '';
 							$pool_difficulty_int = 0;
+							$pool_position       = 0;
 							$pool_volume         = '';
 							$addtl_class         = ' wtai-kp-no-data ';
 							if ( $keyword_data ) {
@@ -152,8 +153,14 @@ $all_pipeline_keywords_array = $ko_details['all_pipeline_keywords'];
 								$pool_difficulty     = $keyword_data['level'];
 								$pool_difficulty_int = $keyword_data['difficulty'];
 								$pool_volume         = $keyword_data['volume'];
+								$pool_position       = $keyword_data['position'];
 
 								$addtl_class = ' wtai-kp-has-data ';
+							}
+
+							$pool_item_text_class = '';
+							if ( $pool_position > 0 ) {
+								$pool_item_text_class = ' wtai-cbp-keyword-has-star-badge ';
 							}
 
 							?>
@@ -162,8 +169,10 @@ $all_pipeline_keywords_array = $ko_details['all_pipeline_keywords'];
 								data-volume="<?php echo esc_attr( $pool_volume ); ?>" 
 								data-difficulty="<?php echo esc_attr( $pool_difficulty ); ?>"
 								data-difficulty-int="<?php echo esc_attr( $pool_difficulty_int ); ?>" >
-								<div class="wtai-keyword-pipeline-cbp-pool-list-item-text" >
-									<?php echo wp_kses_post( esc_html( $keyword ) ); ?>
+								<div class="wtai-keyword-pipeline-cbp-pool-list-item-text <?php echo esc_attr( $pool_item_text_class ); ?>" >
+									<?php
+									echo wp_kses_post( esc_html( $keyword ) );
+									?>
 								</div>
 							</div>
 							<?php
@@ -182,7 +191,7 @@ $all_pipeline_keywords_array = $ko_details['all_pipeline_keywords'];
 								continue;
 							}
 
-							$keyword_index = sanitize_title( $keyword );
+							$keyword_index = wtai_sanitize_title( $keyword );
 
 							$keyword_data['is_manual'] = false;
 
@@ -196,16 +205,24 @@ $all_pipeline_keywords_array = $ko_details['all_pipeline_keywords'];
 							$pool_difficulty     = $keyword_data['level'];
 							$pool_difficulty_int = $keyword_data['difficulty'];
 							$pool_volume         = $keyword_data['volume'];
+							$pool_position       = $keyword_data['position'];
 
 							$pool_item_class = ( $kp_ctr >= WTAI_KEYWORD_POOL_PER_PAGE ) ? 'wtai-keyword-pipeline-cbp-pool-list-item-hidden' : '';
+
+							$pool_item_text_class = '';
+							if ( $pool_position > 0 ) {
+								$pool_item_text_class = ' wtai-cbp-keyword-has-star-badge ';
+							}
 							?>
 							<div class="wtai-keyword-pipeline-cbp-pool-list-item wtai-kp-has-data <?php echo esc_attr( $pool_item_class ); ?> wtai-keyword-pipeline-cbp-pool-list-item-<?php echo esc_attr( $keyword_index ); ?>"
 								data-index="<?php echo esc_attr( $keyword_index ); ?>" 
 								data-volume="<?php echo esc_attr( $pool_volume ); ?>" 
 								data-difficulty="<?php echo esc_attr( $pool_difficulty ); ?>"
 								data-difficulty-int="<?php echo esc_attr( $pool_difficulty_int ); ?>" >
-								<div class="wtai-keyword-pipeline-cbp-pool-list-item-text" >
-									<?php echo wp_kses_post( esc_html( $keyword ) ); ?>
+								<div class="wtai-keyword-pipeline-cbp-pool-list-item-text <?php echo esc_attr( $pool_item_text_class ); ?>" >
+									<?php
+									echo wp_kses_post( esc_html( $keyword ) );
+									?>
 								</div>
 							</div>
 							<?php

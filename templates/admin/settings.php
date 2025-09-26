@@ -76,24 +76,48 @@ $table_of_contents = array(
 		'id'    => 'wtai-tbc-audiences',
 	),
 	'product_attributes'   => array(
-		'title' => __( 'Set default product attributes', 'writetext-ai' ),
+		'title' => __( 'Set default product data', 'writetext-ai' ),
 		'id'    => 'wtai-tbc-product-attributes',
 	),
 	'desc_length'          => array(
-		'title' => __( 'Set default description length', 'writetext-ai' ),
+		'title' => __( 'Set default target length', 'writetext-ai' ),
 		'id'    => 'wtai-tbc-desc-length',
 	),
 	'keyword_optimization' => array(
 		'title' => __( 'Keyword optimization', 'writetext-ai' ),
 		'id'    => 'wtai-tbc-keyword-optimization',
 	),
+	'auto_transfer_time'   => array(
+		'title' => __( 'Set time for auto text transfer and new product detection', 'writetext-ai' ),
+		'id'    => 'wtai-tbc-auto-transfer-time',
+	),
 );
 
-$wrapper_class = '';
+$wrapper_class      = '';
+$has_notice_message = false;
 if ( ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) || ( '1' === get_option( 'wtai_latest_version_outdated' ) && '1' === get_option( 'wtai_force_version_update' ) ) ) {
-	$wrapper_class = 'wtai-has-notice-message';
+	$has_notice_message = true;
 }
 
+$transfer_times = wtai_get_24_hour_time_options();
+
+$auto_transfer_time = apply_filters( 'wtai_global_settings', 'wtai_auto_transfer_time' );
+
+$user_id                        = get_current_user_id();
+$submit_review_notice_dismissed = wtai_get_user_meta( $user_id, 'wtai_submit_review_notice_dismissed' );
+if ( 1 !== intval( $submit_review_notice_dismissed ) ) {
+	$wrapper_class     .= ' wtai-has-submit-review-notice-message';
+	$has_notice_message = true;
+}
+
+if ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) {
+	$wrapper_class     .= ' wtai-has-translation-ongoing-notice-message';
+	$has_notice_message = true;
+}
+
+if ( $has_notice_message ) {
+	$wrapper_class .= ' wtai-has-notice-message';
+}
 ?>
 
 <input type="hidden" value="<?php echo esc_attr( wp_unslash( $types_orig_values ) ); ?>" name="wtai_types_orig_values" id="wtai-types-orig-values" />
@@ -114,8 +138,9 @@ if ( ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) || ( '1' === 
 		</div>
 	</div>
 	<div class="wrap wtai-cart-install-wrapper wtai-settings-setup <?php echo esc_attr( $wrapper_class ); ?>" >
-		
 		<div class="wtai-global-settings-header-wrap" >
+			<?php require WTAI_ABSPATH . 'templates/admin/submit-review.php'; ?>
+			
 			<?php require WTAI_ABSPATH . 'templates/admin/translation-ongoing.php'; ?>
 			
 			<div class="wtai-card-title-wrapper">
@@ -196,9 +221,9 @@ if ( ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) || ( '1' === 
 				<!-- Start: Default product attributes -->
 				<div class="wtai-card-container-wrapper wtai-setting wtai-tbc-content  wtai-tbc-product-attributes-content" data-nav-link="wtai-tbc-product-attributes" >
 					<div class="wtai-card wtai-card-details-wrapper wtai-checkbox-list">
-						<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Set default product attributes', 'writetext-ai' ) ); ?></div>
+						<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Set default product data', 'writetext-ai' ) ); ?></div>
 						<div class="wtai-content" data-origvalue="<?php echo esc_attr( $attributes_orig_values ); ?>">
-							<p><?php echo wp_kses_post( __( 'Choose the default product attributes that will be considered in generating your product text. You can also select your main product image here and AI will analyze it in order to generate more accurate and relevant text. Please make sure that the image accurately represents the product (i.e., it is not some kind of placeholder or a generic image for your shop). Note that selecting a product attribute is not a guarantee that it will appear in the text itself, but it does influence how the text will be written.', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( 'Choose the default product data that will be considered in generating your product text. This includes Attributes, Custom Fields, your main Product Image, and optional Product Research. Make sure your selected image accurately represents the product (not a placeholder or generic shop image). While product data helps guide the AI, there is no guarantee that every detail will appear in the final text. Each product can use up to 50 product data fields at no extra cost, with 1 credit added per product for every 100 additional fields. Empty or unused fields are ignored.', 'writetext-ai' ) ); ?></p>
 							<div class="wtai-attribute">
 								<?php echo wp_kses( $attributes, wtai_kses_allowed_html() ); ?>
 							</div>
@@ -208,14 +233,23 @@ if ( ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) || ( '1' === 
 				<!-- End: Default product attributes -->
 
 				<!-- Start: Default desc length -->
-				<div class="wtai-card-container-wrapper wtai-setting wtai-tbc-content wtai-tbc-desc-length-content" data-nav-link="wtai-tbc-desc-length" >
+				<div class="wtai-card-container-wrapper wtai-setting wtai-tbc-content wtai-tbc-desc-length-content" data-nav-link="wtai-tbc-desc-length" >				
 					<!-- Start: Default desc length -->
 					<div class="wtai-card wtai-card-details-wrapper wtai-target-length">
-						<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Set default description length', 'writetext-ai' ) ); ?></div>
+						<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Set default target length', 'writetext-ai' ) ); ?></div>
 						<div class="wtai-content">
 							<p>
 								<?php echo wp_kses_post( __( 'Indicate your target length by setting a minimum and maximum word count for your product descriptions and category descriptions. WriteText.ai will aim to generate text within the number you have set, but it may give you more words than expected from time to time. Note that your credit cost will depend on the target length you set so make sure to set a reasonable target range.', 'writetext-ai' ) ); ?>
 							</p>
+
+							<div id="wtai-template-target-length-notice" class="wtai-template-target-length-notice notice notice-warning wtai-notice" style="margin-bottom: 20px;text-align: left;" >
+								<p>
+								<?php
+								/* translators: %s: backend login link */
+								echo wp_kses_post( sprintf( __( 'Target length is not considered when you use a template. To set up and assign templates to this webshop, go to your <a href="%s" target="_blank" >platform.writetext.ai</a> account.', 'writetext-ai' ), WTAI_BACKEND_LINK ) );
+								?>
+								</p>
+							</div>
 							
 							<!-- Start: Default product desc length -->
 							<div class="wtai-button-text-length wtai-prod-desc">
@@ -331,7 +365,13 @@ if ( ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) || ( '1' === 
 				<?php
 				require WTAI_ABSPATH . 'templates/admin/metabox/keyword-optimization-settings.php';
 				?>
-				<!-- End: Keyword optimization -->
+				<!-- End: Keyword optimization -->		
+				 
+				<!-- Start: Time transfer -->
+				<?php
+				require WTAI_ABSPATH . 'templates/admin/metabox/time-transfer-settings.php';
+				?>
+				<!-- End: Time transfer -->
 			</div>
 		</div>
 	</div>

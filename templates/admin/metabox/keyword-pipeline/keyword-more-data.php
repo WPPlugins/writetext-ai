@@ -24,6 +24,7 @@ $trigger_action_index = $cbp_level . '-' . $cluster_no;
 $keyword           = $keyword_data['keyword'];
 $keyword_status    = $keyword_data['status'];
 $position          = $keyword_data['position'];
+$position_display  = $keyword_data['position_display'];
 $level             = $keyword_data['level'];
 $volume            = $keyword_data['volume'];
 $traffic_potential = $keyword_data['traffic_potential'];
@@ -65,7 +66,7 @@ $serp_date = $keyword_data['serp_date'];
 				<div class="wtai-cbp-more-data-keyword-details-cell wtai-cbp-more-data-keyword-details-cell-label" >
 					<?php echo wp_kses_post( __( 'Status', 'writetext-ai' ) ); ?>
 				</div>
-				<div class="wtai-cbp-more-data-keyword-details-cell wtai-cbp-more-data-keyword-details-cell-value" >
+				<div class="wtai-cbp-more-data-keyword-details-cell wtai-cbp-more-data-keyword-details-cell-value wtai-cbp-more-data-keyword-details-cell-value-status" >
 					<?php echo wp_kses_post( $keyword_status ); ?>
 				</div>
 			</div>
@@ -75,7 +76,7 @@ $serp_date = $keyword_data['serp_date'];
 				</div>
 				<div class="wtai-cbp-more-data-keyword-details-cell wtai-cbp-more-data-keyword-details-cell-value" >
 					<div class="wtai-cbp-more-data-position-wrap" >
-						<span><?php echo wp_kses_post( $position ); ?></span>
+						<span><?php echo wp_kses_post( $position_display ); ?></span>
 
 						<div class="wtai-cbp-keyword-plus-minus" >
 							<?php

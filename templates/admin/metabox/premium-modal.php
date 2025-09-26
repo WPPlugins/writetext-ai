@@ -22,10 +22,10 @@ if ( ! wtai_current_user_can( 'writeai_generate_text' ) ) {
 			<div class="wtai-pm-header" >
 				<h2>
 					<span class="wtai-premium-wrap-ico"></span>
-					<span><?php echo wp_kses_post( __( 'Unlock Premium', 'writetext-ai' ) ); ?></span>
+					<span><?php echo wp_kses_post( __( 'Unlock Pro Features', 'writetext-ai' ) ); ?></span>
 				</h2>
 				<div class="wtai-pm-description" >
-					<?php echo wp_kses_post( __( 'Unlock Premium features by purchasing credits with our pay-as-you-go solution, or by subscribing to a monthly or annual plan. With Premium, you\'ll be able to:', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Want to automate your workflow, optimize for search, and save hours on content? Pro gives you access to:', 'writetext-ai' ) ); ?>
 				</div>
 			</div>
 			<span class="wtai-pm-close-ico" ></span>
@@ -36,48 +36,38 @@ if ( ! wtai_current_user_can( 'writeai_generate_text' ) ) {
 				<ul>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Bulk generate, rewrite, and transfer text', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( '<strong>Full Automation</strong> - generate, analyze, and publish in one go', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Do AI-powered keyword research and analysis', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( '<strong>Keyword Insights</strong> - find what your pages already rank for', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Monitor keyword progression and automatically rewrite content as rankings improve', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( '<strong>Bulk Keyword Analysis</strong> - optimize across your entire catalog', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Set a reference product for generating text', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( '<strong>API Access</strong> - for deeper integrations', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Rewrite existing text', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Discounted credit bundles', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Write your own custom tone and style', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Perfect for stores with growing catalogs or teams managing content at scale', 'writetext-ai' ) ); ?></span>
 					</li>
 					<li>
 						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Get specific target market suggestions', 'writetext-ai' ) ); ?></span>
-					</li>
-					<li>
-						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Write your own target market', 'writetext-ai' ) ); ?></span>
-					</li>
-					<li>
-						<span class="wtai-pm-features-check-ico" ></span>
-						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Add other product details on top of existing product attributes to improve the quality and relevance of the text', 'writetext-ai' ) ); ?></span>
+						<span class="wtai-pm-features-label" ><?php echo wp_kses_post( __( 'Custom prompts and image blocks for Templates', 'writetext-ai' ) ); ?></span>
 					</li>
 				</ul>
 			</div>
 
 			<div class="wtai-pm-cta-wrap" >
-				<a class="wtai-pm-cta-link" href="<?php echo esc_url( WTAI_PREMIUM_SUBSCRIPTION_LINK ); ?>" target="_blank" >
-					<span class="wtai-pm-cta-label" ><?php echo wp_kses_post( __( 'Unlock Premium', 'writetext-ai' ) ); ?></span>
-					<span class="wtai-pm-cta-ico"></span>
-				</a>
+				<a class="button button-secondary" href="<?php echo esc_url( 'https://writetext.ai/features' ); ?>" target="_blank" ><?php echo wp_kses_post( __( 'See all Pro features', 'writetext-ai' ) ); ?></a>
+				<a class="button button-primary" href="<?php echo esc_url( WTAI_PREMIUM_SUBSCRIPTION_LINK ); ?>" target="_blank" ><?php echo wp_kses_post( __( 'Upgrade now', 'writetext-ai' ) ); ?></a>
 			</div>
 		</div>
 	</div>

@@ -28,6 +28,8 @@ $reset_filter_url = '';
 if ( 'product' === $record_type ) {
 	$meta_keys        = apply_filters( 'wtai_fields', array() );
 	$reset_filter_url = admin_url( 'admin.php?page=write-text-ai' );
+	// Lets add alt text in the field list.
+	$meta_keys['alt_text'] = __( 'Image alt text', 'writetext-ai' );
 } else {
 	$meta_keys        = apply_filters( 'wtai_category_fields', array() );
 	$reset_filter_url = admin_url( 'admin.php?page=write-text-ai-category' );
@@ -59,6 +61,8 @@ if ( 'product' === $record_type ) {
 		<div class="wtai-d-flex">
 			<div class="wtai-col wtai-col-1 wtai-text-status-options-wrap <?php echo esc_attr( $text_status_wrap_class ); ?>">
 			<?php
+			$wtai_writetext_custom_status_selected = isset( $_GET['writetext_custom_review_status'] ) ? map_deep( wp_unslash( $_GET['writetext_custom_review_status'] ), 'wp_kses_post' ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+
 			foreach ( $meta_keys  as $meta_key => $meta_label ) :
 				$checked = '';
                 // phpcs:ignore WordPress.Security.NonceVerification
@@ -67,9 +71,16 @@ if ( 'product' === $record_type ) {
 				} elseif ( ! empty( $wtai_fields ) && in_array( $meta_key, $wtai_fields, true ) ) {
 					$checked = 'checked';
 				}
+
+				$disabled_field_state       = '';
+				$disabled_field_state_class = '';
+				if ( 'alt_text' === $meta_key && $wtai_writetext_custom_status_selected ) {
+					$disabled_field_state       = 'disabled';
+					$disabled_field_state_class = 'wtai-disabled';
+				}
 				?>
-					<label>
-						<input type="checkbox" name="wtai_writetext_fields[]" value="<?php echo esc_attr( wp_unslash( $meta_key ) ); ?>" <?php echo esc_attr( $checked ); ?> />
+					<label class="<?php echo esc_attr( $disabled_field_state_class ); ?>">
+						<input type="checkbox" <?php echo esc_attr( $disabled_field_state ); ?> class="wtai-text-fields-filter-cb wtai-text-fields-filter-cb-<?php echo esc_attr( $meta_key ); ?>" name="wtai_writetext_fields[]" value="<?php echo esc_attr( wp_unslash( $meta_key ) ); ?>" <?php echo esc_attr( $checked ); ?> />
 					<?php echo wp_kses_post( $meta_label ); ?>
 					</label>
 				<?php endforeach; ?>
@@ -107,7 +118,11 @@ if ( 'product' === $record_type ) {
 						<span><?php echo wp_kses_post( __( 'Reviewed', 'writetext-ai' ) ); ?></span>
 					</label>
 					<label class="wtai-custom-status-label <?php echo esc_attr( $wtai_label_status_disabled ); ?>">
-						<input type="checkbox" class="wtai-custom-status-cb" <?php echo esc_attr( $wtai_status_disabled ); ?> name="wtai_writetext_custom_status[]" value="transfered" <?php echo in_array( 'transfered', $wtai_writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
+						<input type="checkbox" class="wtai-custom-status-cb" <?php echo esc_attr( $wtai_status_disabled ); ?> name="wtai_writetext_custom_status[]" value="for_transferring" <?php echo in_array( 'for_transferring', $wtai_writetext_custom_status_selected, true ) ? 'checked' : ''; ?> />
+						<span><?php echo wp_kses_post( __( 'Queued for transfer', 'writetext-ai' ) ); ?></span>
+					</label>
+					<label class="wtai-custom-status-label <?php echo esc_attr( $wtai_label_status_disabled ); ?>">
+						<input type="checkbox" class="wtai-custom-status-cb" <?php echo esc_attr( $wtai_status_disabled ); ?> name="wtai_writetext_custom_status[]" value="transferred" <?php echo ( in_array( 'transferred', $wtai_writetext_custom_status_selected, true ) || in_array( 'transfered', $wtai_writetext_custom_status_selected, true ) ) ? 'checked' : ''; ?> />
 						<span><?php echo wp_kses_post( __( 'Transferred', 'writetext-ai' ) ); ?></span>
 					</label>
 				</div>
@@ -214,7 +229,7 @@ if ( 'product' === $record_type ) {
 					</label>
 					<label class="wtai-keyword-opt-state-rd-label">
 						<input type="checkbox" class="wtai-keyword-opt-state-rd" name="wtai_writetext_keyword_opt_state[]" <?php echo in_array( 'published', $keyword_opt_states, true ) ? 'checked' : ''; ?> value="published"  />
-						<span><?php echo wp_kses_post( __( 'Keyword/s applied in text and transferred to WordPress', 'writetext-ai' ) ); ?></span>
+						<span><?php echo wp_kses_post( __( 'Keyword/s applied in text and transferred to WooCommerce', 'writetext-ai' ) ); ?></span>
 					</label>
 				</div>
 

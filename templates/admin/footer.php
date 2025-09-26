@@ -57,7 +57,7 @@ if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option(
 						</a>
 					</div>
 					<div class="wtai-credit-info-links-wrap" >
-						<div class="wtai-footer-credit-tooltip wtai-tooltip">
+						<div class="wtai-footer-credit-tooltip wtai-tooltip wtai-tooltip-bottom">
 							<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 							<div class="wtai-tooltiptext">
 								<div class="wtai-tooltip-arrow"></div>

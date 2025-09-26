@@ -57,6 +57,16 @@ class WTAI_Init {
 		add_action( 'init', array( $this, 'admin_maybe_redirect' ), 20 );
 
 		add_action( 'wtai_hide_notices', array( $this, 'hide_notices' ) );
+
+		add_filter( 'wtai_language_code_by_category', array( $this, 'get_product_cat_term_locale' ), 10, 2 );
+
+		// Archive generation for record.
+		add_action( 'wp_trash_post', array( $this, 'archive_generate_record_product' ), 10, 1 );
+		add_action( 'before_delete_post', array( $this, 'archive_generate_record_product' ), 10, 1 );
+		add_action( 'delete_term', array( $this, 'archive_generate_record_category' ), 10, 3 );
+
+		// When attachment is deleted.
+		add_action( 'delete_attachment', array( $this, 'archive_generate_record_image' ), 10, 1 );
 	}
 
 	/**
@@ -599,6 +609,17 @@ class WTAI_Init {
 			}
 
 			update_option( 'wtai_transient_wc_custom_pa', $custom_pa );
+
+			// Clear custom product fields transient.
+			$current_language = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+			$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
+			$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
+
+			$current_language_code = wtai_get_language_code_from_locale( $current_language );
+
+			$transient_key = 'wtai_custom_product_fields_' . $current_language_code;
+
+			delete_option( $transient_key );
 		}
 	}
 
@@ -626,11 +647,16 @@ class WTAI_Init {
 	public function get_product_settings_attribute() {
 		$product_attr          = wtai_get_product_attr();
 		$product_attr_settings = apply_filters( 'wtai_global_settings', 'wtai_installation_product_attr' );
-		$product_info          = $product_attr;
+
+		$product_info = $product_attr;
 		unset( $product_info['attributes'] );
 		$product_attr = array_merge( $product_info, $product_attr['attributes'] );
-		$html         = '<div class="wtai-product-attr-container"><div class="wtai-product-attr-wrap wtai-product-all-trigger">';
-		$html        .= '<div class="wtai-label-select-all-wrap">
+
+		// Sort product attr by value but keep the key.
+		asort( $product_attr );
+
+		$html  = '<div class="wtai-product-attr-container"><div class="wtai-product-attr-wrap wtai-product-all-trigger">';
+		$html .= '<div class="wtai-label-select-all-wrap">
 					<label for="wtai-select-all-attr"><input type="checkbox" name="wtai-select-all-attr" id="wtai-select-all-attr" class="wtai-product-cb-all" />' . __( 'Select all', 'writetext-ai' ) . '</label>
 				  </div>';
 
@@ -650,7 +676,17 @@ class WTAI_Init {
 		$premium_badge  = '';
 
 		$html .= '<div class="wtai-product-attr-item wtai-product-attr-item-featured-image ' . $fi_extra_class . ' ">';
-		$html .= '<label for="' . $feature_image_id . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="' . $feature_image_id . '" class="wtai-product-attr-cb" value="' . $feature_image_id . '" ' . $selected_featured_image . ' />' . wc_clean( wp_unslash( __( 'Featured Image', 'writetext-ai' ) ) ) . ' <span class="wtai-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetext-ai' ) . '</span></label>' . $premium_badge;
+		$html .= '<label for="' . esc_attr( $feature_image_id ) . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="' . esc_attr( $feature_image_id ) . '" class="wtai-product-attr-cb" value="' . esc_attr( $feature_image_id ) . '" ' . esc_attr( $selected_featured_image ) . ' />' . wc_clean( wp_unslash( __( 'Product image', 'writetext-ai' ) ) ) . ' <span class="wtai-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetext-ai' ) . '</span></label>' . $premium_badge;
+		$html .= '</div>';
+
+		// Product research.
+		$product_research_enabled = apply_filters( 'wtai_global_settings', 'wtai_enable_product_research' );
+		$product_research_checked = 'yes' === $product_research_enabled ? 'checked' : '';
+
+		$product_research_id = 'wtai-product-research-enabled';
+
+		$html .= '<div class="wtai-product-attr-item wtai-product-attr-item-product-research-enabled ' . $fi_extra_class . ' ">';
+		$html .= '<label for="' . esc_attr( $product_research_id ) . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="' . esc_attr( $product_research_id ) . '" class="wtai-product-attr-cb wtai-product-research-enabled-bulk" value="' . esc_attr( $product_research_id ) . '" ' . $product_research_checked . ' />' . wc_clean( wp_unslash( __( 'Product research', 'writetext-ai' ) ) ) . ' <span class="wtai-product-attribute-sub-text" >' . __( '(AI-powered research to improve writing accuracy)', 'writetext-ai' ) . '</span></label>';
 		$html .= '</div>';
 
 		$total = count( $product_attr );
@@ -661,11 +697,26 @@ class WTAI_Init {
 			// Empty is not included.
 			if ( '' !== $attr ) {
 				$html .= '<div class="wtai-product-attr-item">';
-				$html .= '<label for="wtai-product-attr-cb-' . $id . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="wtai-product-attr-cb-' . $id . '" class="wtai-product-attr-cb" value="' . $id . '" ' . $selected . ' />' . wc_clean( wp_unslash( $attr ) ) . '</label>';
+				$html .= '<label for="wtai-product-attr-cb-' . esc_attr( $id ) . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="wtai-product-attr-cb-' . esc_attr( $id ) . '" class="wtai-product-attr-cb" value="' . esc_attr( $id ) . '" ' . esc_attr( $selected ) . ' />' . wc_clean( wp_unslash( $attr ) ) . '</label>';
 				$html .= '</div>';
 			}
 		}
+
+		// Get custom product fields.
+		$custom_fields = wtai_get_product_custom_fields();
+		if ( ! empty( $custom_fields ) ) {
+			// Loop through custom fields.
+			foreach ( $custom_fields as $custom_field ) {
+				$selected = ( is_array( $product_attr_settings ) && ! empty( $product_attr_settings ) && in_array( $custom_field, $product_attr_settings, true ) ) ? 'checked' : '';
+
+				$html .= '<div class="wtai-product-attr-item">';
+				$html .= '<label for="wtai-product-attr-cb-custom-fields-' . esc_attr( $custom_field ) . '"><input type="checkbox" name="wtai_installation_product_attr[]" id="wtai-product-attr-cb-custom-fields-' . esc_attr( $custom_field ) . '" class="wtai-product-attr-cb" value="' . esc_attr( $custom_field ) . '" ' . esc_attr( $selected ) . ' />' . wc_clean( wp_unslash( $custom_field ) ) . '</label>';
+				$html .= '</div>';
+			}
+		}
+
 		$html .= '</div></div>';
+
 		return $html;
 	}
 
@@ -676,8 +727,9 @@ class WTAI_Init {
 	 * @param string $form Form.
 	 * @param array  $fields Text fields.
 	 * @param bool   $is_bulk_popup Is for bulk popup div.
+	 * @param string $form_suffix Form suffix.
 	 */
-	public function get_product_text_style_tone_audiences( $product_id = '', $form = '', $fields = array(), $is_bulk_popup = false ) {
+	public function get_product_text_style_tone_audiences( $product_id = '', $form = '', $fields = array(), $is_bulk_popup = false, $form_suffix = '' ) {
 		$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 
 		$texts = array(
@@ -747,12 +799,14 @@ class WTAI_Init {
 			$lists = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( $type ), $force_check_type );
 
 			$product_values = apply_filters( 'wtai_global_settings', 'wtai_installation_' . strtolower( $type ) );
+
 			if ( $form && 'tones' === $type ) {
 				if ( '' !== $custom_tones_cb && '' !== $custom_tones_text ) {
 					$product_values = array();
 				} elseif ( ! empty( $tones_user_pref[0] ) ) {
 					$product_values = $tones_user_pref;
 				}
+
 				$trigger_class = 'product_not_all_trigger';
 			}
 
@@ -791,7 +845,17 @@ class WTAI_Init {
 			$html .= '<span class="wtai-product-label-text">' . $label . '</span>';
 
 			if ( ! $form && 'styles' !== $type ) {
-				$html .= '<div class="wtai-label-select-all-wrap"><label for="wtai-select-all-' . $type . '"><input type="checkbox" name="wtai_select_all_' . $type . '" id="wtai-select-all-' . $type . '" class="wtai-product-cb-all" />' . __( 'Select all', 'writetext-ai' ) . '</label></div>';
+				$select_all_suffix_name = '';
+				$select_all_suffix_id   = '';
+				if ( '' !== $form_suffix ) {
+					$select_all_suffix_name = '_' . $form_suffix;
+					$select_all_suffix_id   = '-' . $form_suffix;
+				} elseif ( $is_bulk_popup ) {
+					$select_all_suffix_name = '_bulk';
+					$select_all_suffix_id   = '-bulk';
+				}
+
+				$html .= '<div class="wtai-label-select-all-wrap"><label for="wtai-select-all-' . $type . $select_all_suffix_id . '"><input type="checkbox" name="wtai_select_all_' . $type . $select_all_suffix_name . '" id="wtai-select-all-' . $type . $select_all_suffix_id . '" class="wtai-product-cb-all" />' . __( 'Select all', 'writetext-ai' ) . '</label></div>';
 			}
 
 			if ( 'form_audience' === $form ) {
@@ -820,12 +884,24 @@ class WTAI_Init {
 					if ( 'styles' === $type ) {
 						$input_type = 'radio';
 						$name       = 'wtai_installation_styles';
+
+						if ( '' !== $form_suffix ) {
+							$name .= '_' . $form_suffix;
+						}
 					} elseif ( 'tones' === $type ) {
 						$input_type = 'checkbox';
 						$name       = 'wtai_installation_tones[]';
+
+						if ( '' !== $form_suffix ) {
+							$name .= 'wtai_installation_tones_' . $form_suffix . '[]';
+						}
 					} elseif ( 'audiences' === $type ) {
 						$input_type = 'checkbox';
 						$name       = 'wtai_installation_audiences[]';
+
+						if ( '' !== $form_suffix ) {
+							$name .= 'wtai_installation_audiences_' . $form_suffix . '[]';
+						}
 					}
 
 					$html .= '<div class="wtai-product-item wtai-product-' . $type . '-item">';
@@ -843,16 +919,16 @@ class WTAI_Init {
 					}
 
 					if ( 'radio' === $input_type ) {
-						$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><span><input type="' . $input_type . '" name="' . $name . '" class="wtai-product-cb wtai-product-' . $type . '-cb" value="' . $list_key . '" ' . $selected . ' data-type="' . $type . '" /></span><span>' . $list_label . '</span></label>';
+						$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><span><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $name ) . '" class="wtai-product-cb wtai-product-' . esc_attr( $type ) . '-cb" value="' . esc_attr( $list_key ) . '" ' . esc_attr( $selected ) . ' data-type="' . esc_attr( $type ) . '" /></span><span>' . $list_label . '</span></label>';
 					} else {
-						$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . $input_type . '" name="' . $name . '" class="wtai-product-cb wtai-product-' . $type . '-cb" value="' . $list_key . '" ' . $selected . ' data-type="' . $type . '" />' . $list_label . '</label>';
+						$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $name ) . '" class="wtai-product-cb wtai-product-' . esc_attr( $type ) . '-cb" value="' . esc_attr( $list_key ) . '" ' . esc_attr( $selected ) . ' data-type="' . esc_attr( $type ) . '" />' . $list_label . '</label>';
 					}
 
 					$html .= '</div>';
 				}
 			}
 
-			if ( $form && 'tones' === $type ) {
+			if ( ( $form || $is_bulk_popup ) && 'tones' === $type ) {
 				if ( isset( $custom_tones_cb ) && '' !== $custom_tones_cb && '' !== $custom_tones_text ) {
 					$selected          = 'checked';
 					$custom_tones_text = $custom_tones_text;
@@ -863,31 +939,37 @@ class WTAI_Init {
 
 				$custom_tones_text_length = mb_strlen( $custom_tones_text, 'UTF-8' );
 
-				ob_start();
-				do_action( 'wtai_product_single_premium_badge', 'wtai-premium-custom-tone' );
-				$premium_badge_tone = ob_get_clean();
+				$premium_badge_tone   = '';
+				$disable_custom_tone  = '';
+				$readonly_custom_tone = '';
 
-				$disable_custom_tone  = 'disabled';
-				$readonly_custom_tone = 'disabled';
-				if ( WTAI_PREMIUM ) {
-					$disable_custom_tone  = '';
-					$readonly_custom_tone = '';
+				$custom_tone_name             = 'wtai_custom_tone_cb';
+				$custom_tone_id               = 'wtai-custom-tone-cb';
+				$custom_tone_placeholder_text = __( 'Write your specific tone...', 'writetext-ai' );
+				if ( '' !== $form_suffix ) {
+					$custom_tone_name            .= '_' . $form_suffix;
+					$custom_tone_id              .= '-' . $form_suffix;
+					$custom_tone_placeholder_text = '';
+				} elseif ( $is_bulk_popup ) {
+					$custom_tone_name            .= '-bulk';
+					$custom_tone_id              .= '-bulk';
+					$custom_tone_placeholder_text = '';
 				}
 
 				$input_type = 'checkbox';
 				$html      .= '<div class="wtai-product-item wtai-product-tones-item">
-					<label for="wtai-custom-tone-cb" class="wtai-char-count-parent-wrap wtai-custom-tone-wrap" ><input type="' . $input_type . '" name="wtai_custom_tone_cb" 
-						class="wtai-custom-tone-cb" data-type="custom-tone" id="wtai-custom-tone-cb" value="wtaCustom" ' . $selected . ' ' . $disable_custom_tone . ' /><span class="wtai-custom-headline-span-title" >' . __( 'Custom', 'writetext-ai' ) . '</span>' . $premium_badge_tone . '<br />
-						<input class="wtai-custom-tone-text wtai-max-length-field" id="wtai-custom-tone-text" name="wtai_custom_tone_text" value="' . $custom_tones_text . '" type="text" data-type="tone" 
+					<label for="' . esc_attr( $custom_tone_id ) . '" class="wtai-char-count-parent-wrap wtai-custom-tone-wrap" ><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $custom_tone_name ) . '" 
+						class="wtai-custom-tone-cb" data-type="custom-tone" id="' . $custom_tone_id . '" value="wtaCustom" ' . esc_attr( $selected ) . ' ' . esc_attr( $disable_custom_tone ) . ' /><span class="wtai-custom-headline-span-title" >' . __( 'Custom', 'writetext-ai' ) . '</span>' . $premium_badge_tone . '<br />
+						<input class="wtai-custom-tone-text wtai-max-length-field" id="wtai-custom-tone-text" name="wtai_custom_tone_text" value="' . esc_attr( $custom_tones_text ) . '" type="text" data-type="tone" 
 						data-maxtext="' . $global_rule_fields['maxCustomToneLength'] . '" 
 						maxlength="' . $global_rule_fields['maxCustomToneLength'] . '" 
-						placeholder="' . __( 'Write your specific tone...', 'writetext-ai' ) . '" ' . $readonly_custom_tone . ' />
+						placeholder="' . $custom_tone_placeholder_text . '" ' . esc_attr( $readonly_custom_tone ) . ' />
 						<div class="wtai-char-count-wrap"><span class="wtai-char-count">' . $custom_tones_text_length . '</span>/<span class="wtai-max-count">' . $global_rule_fields['maxCustomToneLength'] . '</span> ' . __( ' Char', 'writetext-ai' ) . '</div>
 					</label>
 					</div>';
 			}
 
-			if ( $form && 'styles' === $type ) {
+			if ( ( $form || $is_bulk_popup ) && 'styles' === $type ) {
 				$input_type = 'radio';
 
 				if ( isset( $custom_styles_cb ) && '' !== $custom_styles_cb && ! empty( $custom_styles_text ) ) {
@@ -901,24 +983,30 @@ class WTAI_Init {
 
 				$custom_styles_text_length = mb_strlen( $custom_styles_text, 'UTF-8' );
 
-				ob_start();
-				do_action( 'wtai_product_single_premium_badge', 'wtai-premium-custom-style' );
-				$premium_badge_style = ob_get_clean();
+				$premium_badge_style   = '';
+				$disable_custom_style  = '';
+				$readonly_custom_style = '';
 
-				$disable_custom_style  = 'disabled';
-				$readonly_custom_style = 'disabled';
-				if ( WTAI_PREMIUM ) {
-					$disable_custom_style  = '';
-					$readonly_custom_style = '';
+				$custom_style_name             = 'wtai_custom_style_cb';
+				$custom_style_id               = 'wtai-custom-style-cb';
+				$custom_style_placeholder_text = __( 'Write your specific style...', 'writetext-ai' );
+				if ( '' !== $form_suffix ) {
+					$custom_style_name            .= '_' . $form_suffix;
+					$custom_style_id              .= '-' . $form_suffix;
+					$custom_style_placeholder_text = '';
+				} elseif ( $is_bulk_popup ) {
+					$custom_style_name            .= '-bulk';
+					$custom_style_id              .= '-bulk';
+					$custom_style_placeholder_text = '';
 				}
 
 				$html .= '<div class="wtai-product-item wtai-product-styles-item">
-							<label for="wtai-custom-style-cb" class="wtai-char-count-parent-wrap wtai-custom-style-wrap" ><input type="' . $input_type . '" name="wtai_custom_style_cb" 
-								class="wtai-custom-style-cb" data-type="custom-style" id="wtai-custom-style-cb" value="wtaCustom" ' . $selected . ' ' . $disable_custom_style . ' /><span class="wtai-custom-headline-span-title" >' . __( 'Custom', 'writetext-ai' ) . '</span>' . $premium_badge_style . '<br />
-								<input class="wtai-custom-style-text wtai-max-length-field" id="wtai-custom-style-text" type="text" name="wtai_custom_style_text" value="' . $custom_styles_text . '" data-type="style" 
+							<label for="' . esc_attr( $custom_style_id ) . '" class="wtai-char-count-parent-wrap wtai-custom-style-wrap" ><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $custom_style_name ) . '" 
+								class="wtai-custom-style-cb" data-type="custom-style" id="' . esc_attr( $custom_style_id ) . '" value="wtaCustom" ' . esc_attr( $selected ) . ' ' . esc_attr( $disable_custom_style ) . ' /><span class="wtai-custom-headline-span-title" >' . __( 'Custom', 'writetext-ai' ) . '</span>' . $premium_badge_style . '<br />
+								<input class="wtai-custom-style-text wtai-max-length-field" id="wtai-custom-style-text" type="text" name="wtai_custom_style_text" value="' . esc_attr( $custom_styles_text ) . '" data-type="style" 
 								data-maxtext="' . $global_rule_fields['maxCustomStyleLength'] . '" 
 								maxlength="' . $global_rule_fields['maxCustomStyleLength'] . '" 
-								placeholder="' . __( 'Write your specific style...', 'writetext-ai' ) . '" ' . $readonly_custom_style . ' />
+								placeholder="' . $custom_style_placeholder_text . '" ' . esc_attr( $readonly_custom_style ) . ' />
 								<div class="wtai-char-count-wrap"><span class="wtai-char-count">' . $custom_styles_text_length . '</span>/<span class="wtai-max-count">' . $global_rule_fields['maxCustomStyleLength'] . '</span> ' . __( ' Char', 'writetext-ai' ) . '</div>
 							</label>
 						</div>';
@@ -929,13 +1017,8 @@ class WTAI_Init {
 
 		if ( $form ) {
 			if ( 'form_audience' === $form ) {
-				ob_start();
-				do_action( 'wtai_product_single_premium_badge', 'wtai-premium-target-market' );
-				$premium_badge_audience = ob_get_clean();
-
-				ob_start();
-				do_action( 'wtai_product_single_premium_badge', 'wtai-premium-target-market-text' );
-				$premium_badge_audience_text = ob_get_clean();
+				$premium_badge_audience      = '';
+				$premium_badge_audience_text = '';
 
 				$html     .= '<div class="wtai-suggested-audience-container">';
 					$html .= '<div class="wtai-suggested-audience-input-container wtai-char-count-parent-wrap">
@@ -1048,9 +1131,9 @@ class WTAI_Init {
 				}
 
 				if ( 'radio' === $input_type ) {
-					$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><span><input type="' . $input_type . '" name="' . $name . '" class="wtai-product-cb wtai-product-' . $type . '-cb" value="' . $list_key . '" ' . $selected . ' /></span><span>' . $list_label . '</span></label>';
+					$html .= '<label class="' . esc_attr( $has_tooltip_class ) . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><span><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $name ) . '" class="wtai-product-cb wtai-product-' . esc_attr( $type ) . '-cb" value="' . esc_attr( $list_key ) . '" ' . esc_attr( $selected ) . ' /></span><span>' . $list_label . '</span></label>';
 				} else {
-					$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . $input_type . '" name="' . $name . '" class="wtai-product-cb wtai-product-' . $type . '-cb" value="' . $list_key . '" ' . $selected . ' />' . $list_label . '</label>';
+					$html .= '<label class="' . esc_attr( $has_tooltip_class ) . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $name ) . '" class="wtai-product-cb wtai-product-' . esc_attr( $type ) . '-cb" value="' . esc_attr( $list_key ) . '" ' . esc_attr( $selected ) . ' />' . $list_label . '</label>';
 				}
 				$html .= '</div>';
 			}
@@ -1145,8 +1228,8 @@ class WTAI_Init {
 					$disallowed_combination_tooltip_msg = '<span class="wtai-disallowed-comb-tooltip" >' . implode( '<br>', $disallowed_combination_tooltip ) . '</span>';
 				}
 
-				$html     .= '<div class="wtai-product-item wtai-product-' . $type . '-item">';
-					$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . $input_type . '" name="' . $name . '" class="wtai-product-cb wtai-product-' . $type . '-cb" value="' . $list_key . '" ' . $selected . ' />' . $list_label . '</label>';
+				$html     .= '<div class="wtai-product-item wtai-product-' . esc_attr( $type ) . '-item">';
+					$html .= '<label class="' . esc_attr( $has_tooltip_class ) . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $name ) . '" class="wtai-product-cb wtai-product-' . esc_attr( $type ) . '-cb" value="' . esc_attr( $list_key ) . '" ' . esc_attr( $selected ) . ' />' . $list_label . '</label>';
 				$html     .= '</div>';
 			}
 			$html .= '</div>';
@@ -1249,7 +1332,7 @@ class WTAI_Init {
 				}
 
 				$html     .= '<div class="wtai-product-item wtai-product-' . $type . '-item">';
-					$html .= '<label class="' . $has_tooltip_class . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . $input_type . '" name="' . $name . '" class="wtai-product-cb wtai-product-' . $type . '-cb" value="' . $list_key . '" ' . $selected . ' />' . $list_label . '</label>';
+					$html .= '<label class="' . esc_attr( $has_tooltip_class ) . '" title="' . esc_attr( $disallowed_combination_tooltip_msg ) . '" ><input type="' . esc_attr( $input_type ) . '" name="' . esc_attr( $name ) . '" class="wtai-product-cb wtai-product-' . esc_attr( $type ) . '-cb" value="' . esc_attr( $list_key ) . '" ' . esc_attr( $selected ) . ' />' . $list_label . '</label>';
 				$html     .= '</div>';
 			}
 			$html .= '</div>';
@@ -1364,11 +1447,133 @@ class WTAI_Init {
 			</style>';
 		}
 	}
+
+	/**
+	 * Get product cat term locale.
+	 *
+	 * @param string $language_code Language code.
+	 * @param int    $term_id Term ID.
+	 *
+	 * @return string
+	 */
+	public function get_product_cat_term_locale( $language_code = '', $term_id ) {
+		$do_language_mapping = true;
+
+		$taxonomy = 'product_cat';
+
+		// Polylang.
+		if ( function_exists( 'pll_get_term_language' ) && function_exists( 'pll_languages_list' ) ) {
+			$lang_code = pll_get_term_language( $term_id );
+			if ( $lang_code ) {
+				$languages = pll_languages_list( array( 'fields' => array() ) );
+				foreach ( $languages as $lang ) {
+					if ( $lang->slug === $lang_code && ! empty( $lang->locale ) ) {
+						$lang_locale_found = $lang->locale;
+						if ( $do_language_mapping ) {
+							$lang_locale_found = wtai_match_language_locale( $lang_locale_found );
+						}
+
+						$lang_locale_found = wtai_handling_for_special_language_code( $lang_locale_found );
+						$lang_locale_found = wtai_maybe_map_country_code( $lang_locale_found );
+
+						return $lang_locale_found;
+					}
+				}
+			}
+		}
+
+		// WPML fallback.
+		global $sitepress;
+		if ( isset( $sitepress ) && method_exists( $sitepress, 'get_locale' ) ) {
+			$language_code = apply_filters(
+				'wpml_element_language_code',
+				null,
+				array(
+					'element_id'   => $term_id,
+					'element_type' => 'tax_' . $taxonomy,
+				)
+			);
+			if ( $language_code ) {
+				$lang_locale_found = $sitepress->get_locale( $language_code );
+				if ( $do_language_mapping ) {
+					$lang_locale_found = wtai_match_language_locale( $lang_locale_found );
+				}
+
+				$lang_locale_found = wtai_handling_for_special_language_code( $lang_locale_found );
+				$lang_locale_found = wtai_maybe_map_country_code( $lang_locale_found );
+
+				return $lang_locale_found;
+			}
+		}
+
+		$default_language = wtai_get_language_code();
+		$default_language = str_replace( '-', '_', $default_language );
+
+		if ( $do_language_mapping ) {
+			$default_language = wtai_match_language_locale( $default_language );
+		}
+
+		$default_language = wtai_handling_for_special_language_code( $default_language );
+		$default_language = wtai_maybe_map_country_code( $default_language );
+
+		return $default_language;
+	}
+
+	/**
+	 * Archive generate record on product trash or delete.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	public function archive_generate_record_product( $post_id ) {
+		if ( 'product' === get_post_type( $post_id ) ) {
+			$this->archive_generate_record( $post_id, 'product' );
+		}
+	}
+
+	/**
+	 * Archive generate record on category delete.
+	 *
+	 * @param int    $term_id Term ID.
+	 * @param int    $tt_id Term taxonomy ID.
+	 * @param string $taxonomy Taxonomy.
+	 */
+	public function archive_generate_record_category( $term_id, $tt_id, $taxonomy ) {
+		if ( 'product_cat' === $taxonomy ) {
+			$this->archive_generate_record( $term_id, 'category' );
+		}
+	}
+
+	/**
+	 * Archive generate record on product trash or delete.
+	 *
+	 * @param int $post_id Post ID.
+	 */
+	public function archive_generate_record_image( $post_id ) {
+		$delete_api_results = apply_filters( 'wtai_generate_archive_record_image', array(), $post_id );
+	}
+
+	/**
+	 * Archive generate record.
+	 *
+	 * @param int    $record_id Record ID.
+	 * @param string $record_type Record type.
+	 * @return bool
+	 */
+	public function archive_generate_record( $record_id, $record_type ) {
+		$delete_api_results = apply_filters( 'wtai_generate_archive_record', array(), $record_id, $record_type );
+
+		if ( 200 === intval( $delete_api_results['http_header'] ) ) {
+			return true;
+		}
+
+		return false;
+	}
 }
 
 new WTAI_Init();
 require_once WTAI_ABSPATH . 'includes/functions.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-api-services.php';
+require_once WTAI_ABSPATH . 'includes/class-wtai-auto-transfer.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-installation.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-product-keyword.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-product-single.php';

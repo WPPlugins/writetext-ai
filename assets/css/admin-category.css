@@ -47,11 +47,12 @@
 .wtai-category-image-selection-wrap{
     display: flex;
     gap: 5px;
+    align-items: center;
 }
 
 .wtai-category-image-selection-thumb-wrap .wtai-alt-image{
-    height: 60px;
-    width: 60px;
+    height: 50px;
+    width: 50px;
     overflow: hidden;
 }
 
@@ -402,7 +403,7 @@
 }
 
 .writetext-ai_page_write-text-ai-category .tablenav.top .wtai-tooltip.wtai-two-cols .wtai-tooltiptext {
-    left: -5px;
+    left: -15px;
     right: auto;
 }
 
@@ -512,4 +513,33 @@
     .wtai-wp-filter.wtai-filter-main-wrap.wtai-category-filter-main-wrap .wtai-postbox-process .wtai-postbox-process-left {
         width: 100%;
     }
+}
+
+.wtai-comparison-pager{
+    width: auto;
+}
+
+.wtai-category-product-research-wrap{
+    position: relative;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 15px;
+    border-bottom: 1px solid rgba(204, 204, 204, 1);
+}
+
+.wtai-notif-error-wrap .wtai-notif-error-text-fields ul li.wtai-notif-error-text-field-alt_text{
+    list-style-type: none!important;
+    margin-left: 0!important;
+    margin-top: 15px!important;
+}
+
+.wtai-category-product-research-container .wtai-category-product-research-inner{
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding-bottom: 15px;
+}
+
+.wtai-category-product-research-container .wtai-category-product-research-inner .wtai-alt-text{
+    width: calc(100% - 100px);
 }

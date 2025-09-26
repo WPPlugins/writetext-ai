@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+$wtai_is_keyword_pipeline = true;
+
 ?>
 <div class="wtai-keyword-pipeline-main-wrap" >
 	<div class="wtai-keyword-pipeline-inner-wrap" >
@@ -40,14 +42,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 				<div class="wtai-tooltiptext">
 					<div class="wtai-tooltip-arrow"></div>
-					<p><?php echo wp_kses_post( __( '<a href="https://writetext.ai/guide-mastering-keyword-optimization" target="_blank">Read the complete guide here.</a>', 'writetext-ai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( '<a href="https://writetext.ai/guide-keyword-optimization" target="_blank">Read the complete guide here.</a>', 'writetext-ai' ) ); ?></p>
 					<p><?php echo wp_kses_post( __( 'This pipeline visually maps out the journey of keywords through different stages, helping you track progress and plan your next steps.', 'writetext-ai' ) ); ?></p>
-					<p><?php echo wp_kses_post( __( 'Arrows show the progression path for each keyword.', 'writetext-ai' ) ); ?></p>
-					<p><?php echo wp_kses_post( __( 'As your product page meets the trigger criteria, it automatically moves up to the next keyword.', 'writetext-ai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( 'Stars indicate that your page is currently ranking for a keyword. The "PRIMARY" badge marks the main keyword being targeted and prioritized for optimization.', 'writetext-ai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( 'Arrows show the progression path for each keyword. As your page meets the trigger criteria, it automatically moves up to the next keyword. You can set different triggers based on your SEO strategy:', 'writetext-ai' ) ); ?></p>
 					<div>
-						<?php echo wp_kses_post( __( 'You can set different triggers based on your SEO strategy:', 'writetext-ai' ) ); ?><br>
 						<ul>
-							<li><?php echo wp_kses_post( __( 'When your product page is ranking within a specific position range in the SERP (recommended); or', 'writetext-ai' ) ); ?></li>
+							<li><?php echo wp_kses_post( __( 'When your page is ranking within a specific position range in the SERP (recommended); or', 'writetext-ai' ) ); ?></li>
 							<li><?php echo wp_kses_post( __( 'After a certain number of days', 'writetext-ai' ) ); ?></li>
 						</ul>
 						<br>
@@ -113,10 +114,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</div>
 		</div>
 	</div>
-
-	<div class="wtai-keyword-pipeline-general-loader-wrap" ></div>
 </div>
 
+<div class="wtai-keyword-pipeline-general-loader-wrap" ></div>
+
 <?php
+// Popin history.
+require WTAI_ABSPATH . 'templates/admin/metabox/popin-history.php';
+
+// Error message.
 require WTAI_ABSPATH . 'templates/admin/metabox/keyword-pipeline/error-message.php';
 ?>
