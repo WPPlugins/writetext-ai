@@ -11,6 +11,8 @@ body.wtai-page-list #adminmenuwrap {
 	z-index: 9999;
 }
 
+body.wtai-bulk-refresh-page-notification-displayed #adminmenuwrap,
+body.wtai-bulk-refresh-page-notification-displayed #wpadminbar,
 body.wtai-country-selection-popup-displayed #adminmenuwrap,
 body.wtai-country-selection-popup-displayed #wpadminbar,
 body.wtai-popup-banner-displayed #wpadminbar,
@@ -3241,12 +3243,13 @@ input:focus, textarea:focus, select:focus {
 	}
 
 	#TB_window.wtai-tb-window-modal-transfer {
-		height: 500px !important;
-		margin-top: -230px !important;
+		height: 615px !important;
+		margin-top: 0 !important;
+        transform: translateY(-50%);
 	}
 
 	.locale-da-dk #TB_window.wtai-tb-window-modal-transfer {
-		height: 500px !important;
+		height: 615px !important;
 	}
 
 	#TB_window.wtai-tb-window-modal-transfer #TB_ajaxWindowTitle p {
@@ -8476,9 +8479,12 @@ tr.wtai-ko-processing .wtai_title .transfer a:focus{
 
 .wtai-table-list-wrapper .tablenav .bulkactions,
 .wtai-table-list-wrapper .tablenav .wtai-wp-table-list-filter,
-.wtai-table-list-wrapper .tablenav .wtai-show-comparison,
-.wtai-table-list-wrapper .tablenav .tablenav-pages {
+.wtai-table-list-wrapper .tablenav .wtai-show-comparison {
 	margin-bottom: 10px !important;
+}
+
+.wtai-table-list-wrapper .tablenav .tablenav-pages{
+	margin-bottom: 0 !important;
 }
 
 .wtai-comparison-pager .wtai-show-comparison>label {
@@ -8492,6 +8498,9 @@ tr.wtai-ko-processing .wtai_title .transfer a:focus{
 	text-align: right;
 	display: flex;
 	justify-content: flex-end;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 10px;
 }
 
 .wtai-table-list-wrapper .wtai-wp-table-list-filter {
@@ -9182,6 +9191,7 @@ div[contenteditable] {
 }
 
 .wtai-cwe-action-title.disabled_on_edit_button,
+.wtai-cwe-action-button.wtai-cwe-action-button-transfer.disabled_on_edit_button,
 .wtai-cwe-action-button.wtai-cwe-action-button-edit.disabled_on_edit_button {
 	color: #a7aaad !important;
 	cursor: default !important;
@@ -10151,7 +10161,7 @@ div[contenteditable] {
 
 .wrap div.error.wtai-bulk-generate-error,
 .wrap div.error.wtai-generation-error {
-	margin-top: 30px !important
+	margin-top: 15px !important
 }
 
 .wtai-product-tones-wrap label.disabled-label,
@@ -17262,6 +17272,10 @@ input[type="text"].wtai-keyword-pipeline-snapshot-datepicker:focus,
 	box-shadow: none !important;
 }
 
+.wtai-slide-right-text-wrapper .wtai-single-transfer-btn.wtai-force-disabled{
+	background: #A7AAAD!important;
+}
+
 .wtai-keyword-pipeline-main-wrap .wtai-keyword-pipeline-cluster-based-pipelines-wrap.wtai-snapshot-enabled .wtai-cbp-flex-cell.wtai-cbp-flex-cell-cluster-custom_new,
 .wtai-keyword-pipeline-main-wrap .wtai-keyword-pipeline-cluster-based-pipelines-wrap.wtai-snapshot-enabled .wtai-cbp-trigger-action-wrap {
 	display: none;
@@ -19291,6 +19305,7 @@ body.wtai-page-list .wtai-history-text ol{
 	margin-bottom: 15px;
 }
 
+.wtai-preparing-process-warning-text,
 .wtai-preparing-image-warning-text{
 	color: #DC3232;
 	font-weight: 600;
@@ -19318,4 +19333,106 @@ body.wtai-page-list .wtai-history-text ol{
 
 .wtai-global-loader.wtai-is-active-force-transfer{
 	display: block!important
+}
+
+.wtai-bulk-action-option-wrap.wtai-modal-loading{
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+/*
+.wtai-bulk-error .wtai-bulk-completed-count, 
+.wtai-bulk-error .wtai-bulk-ko-completed-count,
+.wtai-bulk-error .wtai-loading-header-number{
+	color: #DC3232;
+}*/
+
+.wtai-preparing-process-warning-text{
+	display: block;
+	margin-top: 5px;
+}
+
+.wtai-transfer-manual-process-warning-text{
+	display: block;
+	color: #8C8F94;
+    font-size: 12px;
+    line-height: 1.2;
+    margin-bottom: 5px;
+    margin-top: 5px;
+}
+
+.wtai-preparing-process-warning-text .wtai-dark-text{
+	color: #8C8F94;
+	font-weight: 400;
+}
+
+.wtai-bulk-generate-note-description-txt p{
+	margin-top: 0
+}
+
+.wtai-bulk-generate-warning-text,
+.wtai-bulk-transfer-warning-text {
+	margin-bottom: 5px;
+}
+
+.wtai-bulk-generate-warning-text span,
+.wtai-bulk-transfer-warning-text span{
+	display: block;
+}
+
+/* Force hide the bulk progressbar when we are in the single page */
+#wpcontent.preprocess-image #wtai-loader-estimated-time,
+body.wtai-open-single-slider #wtai-loader-estimated-time{
+	display: none!important;
+}
+
+.wtai-loader-generate.wtai-bulk-refresh-page-notification{
+	width: 550px;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 40px;
+	z-index: 999999;
+}
+
+.wtai-loader-generate.wtai-bulk-refresh-page-notification .wtai-bulk-refresh-page-notification-message p{
+	margin-top: 0;
+	text-align: center;
+}
+
+.wtai-loader-generate.wtai-bulk-refresh-page-notification .wtai-bulk-refresh-page-notification-actions{
+	text-align: center;
+	padding-top: 20px;
+}
+
+@media screen and (max-width: 780px) {
+	.wtai-loader-generate.wtai-bulk-refresh-page-notification{
+		width: 80%;
+		top: 60px
+	}
+}
+
+.wtai-selection-counter-wrap{
+	display: none
+}
+
+.wtai-selection-counter-wrap .wtai-selection-counter-inner-wrap{
+	display: flex;
+	gap: 10px;
+	align-items: center;
+}
+
+.wtai-selection-counter-separator{
+	width: 1px;
+	height: 14px;
+	background: #A7AAAD;
+	display: block;
+}
+
+#wtai-start-sticky {
+    will-change: scroll-position;
+    transform: translateZ(0); /* Force hardware acceleration */
+}
+
+.wtai-list-table tbody tr {
+    will-change: contents;
 }

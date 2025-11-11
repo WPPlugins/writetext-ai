@@ -41,6 +41,9 @@ $auto_transfer_publish_option_class = '';
 if ( ! $cron_status ) {
 	$auto_transfer_publish_option_class = 'wtai-show-warning';
 }
+
+$trigger_disabled_class        = '';
+$trigger_option_disabled_state = '';
 ?>
 
 <div id="wtai-bulk-keyword-analysis-modal" class="wtai-bulk-generate-modal wtai-bulk-generate-modal-ko" style="display:none;">
@@ -157,14 +160,6 @@ if ( ! $cron_status ) {
 												<?php checked( $option_key, $bulk_automatic_text_optimization_option_value ); ?> 
 												<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
 												data-value="<?php echo esc_attr( $option_key ); ?>" value="<?php echo esc_attr( $option_key ); ?>" > <span class="wtai-automatic-text-optimization-option-cb-text" ><?php echo wp_kses_post( $option_text ); ?></span>
-
-											<?php
-											if ( 'for_transfer' === $option_key ) {
-												?>
-												<div class="wtai-auto-text-optimization-warning <?php echo esc_attr( $auto_transfer_publish_option_class ); ?>" title="<?php echo esc_attr( '<span class="wtai-auto-text-optimization-warning-tooltip" >' . __( 'Website cron jobs are currently disabled. The auto-transfer option requires a cron job to function properly. You can still view pages with re-generated text and queued for transfer by filtering them in the grid. Please enable cron jobs to ensure proper operation. You may need to contact your hosting provider or developer for assistance.', 'writetext-ai' ) . '</span>' ); ?>" ></div>
-												<?php
-											}
-											?>
 										</label>
 									</div>
 									<?php

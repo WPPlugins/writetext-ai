@@ -1046,6 +1046,8 @@ jQuery(document).ready(function ($) {
             return;
         }
 
+        $('.wtai-page-generate-all').addClass('wtai-generating');
+
         var action_cta = koBtnElem.attr('data-action');
         var skip_analysis = koBtnElem.attr('data-skip-image-analysis');
         var force_ko_analysis = koBtnElem.attr('data-force-ko-analysis');
@@ -5035,16 +5037,15 @@ jQuery(document).ready(function ($) {
         if( status == 'Completed' || status == 'Failed' ){
             bulkIsProcessing = false;
 
-            if( ! singlePageProcessed && status == 'Completed' ){
+            /*if( ! singlePageProcessed && status == 'Completed' ){
                 // Update grid data.
                 updateGridKeywordOptimizationData(recordId);
-            }
+            }*/
         } else  if( status == 'Pending' || status == 'InProgress' || status == 'Running' ){
             bulkIsProcessing = true;
 
             if( ! singlePageProcessed ){
-                $('.wtai-bulk-ko-note-description-txt').show();
-                $('.wtai-bulk-generate-note-description-txt').hide();
+                $(document).trigger('wtaiBulkProgressBarNoticeLabelUpdate');
             }
         }
 
@@ -5094,6 +5095,11 @@ jQuery(document).ready(function ($) {
     }
 
     function updateSingleEditKeywordOptimizationProgressBar(doImageProcessing, state = 'initial', maxProgress = 0, currentProgress = 0, customProgressText = '', showLoader = false) {
+        // Lets only show if the event is triggered from clicking page generate all.
+        if( $('.wtai-page-generate-all.wtai-generating').length <= 0 ){
+            return;
+        }
+        
         var textLabel = '';
         var iconClass = '';
         if (state == 'initial') {
@@ -7598,11 +7604,13 @@ jQuery(document).ready(function ($) {
         var $tr = $('#wtai-table-list-' + recordId);
 
         if ($tr.length > 0) {
-            $tr.removeClass('wtai-ko-processing');
-            $tr.removeClass('wtai-ko-grid-status-failed');
+            if( status == 'Completed' || status == 'Failed' ){
+                $tr.removeClass('wtai-ko-processing');
+                $tr.removeClass('wtai-ko-grid-status-failed');
 
-            $tr.find('.wtai-ko-grid-status-text').removeClass('wtai-ko-grid-status-in-progress');
-            $tr.find('.wtai-ko-grid-status-text').removeClass('wtai-ko-grid-status-failed');
+                $tr.find('.wtai-ko-grid-status-text').removeClass('wtai-ko-grid-status-in-progress');
+                $tr.find('.wtai-ko-grid-status-text').removeClass('wtai-ko-grid-status-failed');
+            }            
             
             if (is_processing) {
                 $tr.addClass('wtai-ko-processing');

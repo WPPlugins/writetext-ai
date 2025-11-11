@@ -102,7 +102,7 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 			wp_set_current_user( $admin_user->ID );
 
 			// Check if the user is premium.
-			$account_credit_details = wtai_get_account_credit_details();
+			$account_credit_details = wtai_get_account_credit_details( false, 'daily_auto_transfer_process_v1' );
 			$is_premium             = $account_credit_details['is_premium'];
 
 			if ( ! $is_premium ) {
@@ -228,7 +228,7 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 											if ( 'category_description' === $field_key ) {
 												// Normalize paragraph spacing and attach image data to content.
 												$text_value = wtai_normalize_paragraph_spacing( $text_value );
-												$text_value = wtai_attach_image_data_to_content( $text_value, 'category' );
+												$text_value = wtai_attach_image_data_to_content( $text_value, 'category', $api_record_id );
 											} else {
 												$text_value = $text_value;
 											}
@@ -282,12 +282,17 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 
 										wtai_save_category_field_value( $api_record_id, $api_record_field_key, $record_field_value );
 
-										wtai_record_category_field_last_activity( $api_record_id, 'transfer', $api_record_field_key );
-
 										// Record text data to completed.
 										$completed_text_data = $api_record_id . '|' . $api_record_field_key . '|' . $language_locale . '|' . $record_type;
 										$this->record_auto_transfer_queue_details( 'category', $completed_text_data, 'completed', false );
 									}
+
+									// Record category last activity.
+									wtai_record_category_last_activity( $api_record_id, 'transfer' );
+
+									// Lets save the template meta data.
+									$template_fields_keys = array_keys( $api_record_data );
+									do_action( 'wtai_transfer_save_category_template_meta_data', $api_record_id, $template_fields_keys, $api_record_data );
 
 									// Cleanup Yoast term indexable.
 									if ( 'wordpress-seo-premium' === $installation_source || 'wordpress-seo' === $installation_source ) {
@@ -510,6 +515,7 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 										if ( $product_image_data ) {
 											$chunk_image_ids = array_column( $image_batch_chunk, 'imageId' );
 
+											$alt_text_data_to_save = array();
 											foreach ( $product_image_data as $image_product_id => $data_alt_values ) {
 												foreach ( $data_alt_values as $data_alt_value ) {
 													$attachment_id = $data_alt_value['attachment_id'];
@@ -519,7 +525,10 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 													// Only update if this image was in the current chunk.
 													if ( in_array( $attachment_id, $chunk_image_ids, true ) ) {
 														// Update alt text value in platform.
-														update_post_meta( $attachment_id, '_wp_attachment_image_alt', $alt_text );
+														$alt_text_data_to_save[] = array(
+															'attachment_id' => $attachment_id,
+															'alt_text' => $alt_text,
+														);
 
 														// Record image data to completed.
 														$completed_image_data = $image_product_id . '|alt_text|' . $language_locale . '|' . $record_type;
@@ -529,6 +538,10 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 															$this->log( 'Transferred alt text image: ' . $attachment_id . ' > ' . print_r( $data_alt_value, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 														}
 													}
+												}
+
+												if ( $alt_text_data_to_save ) {
+													do_action( 'wtai_transfer_save_alt_texts', $alt_text_data_to_save, $image_product_id );
 												}
 											}
 										}
@@ -614,6 +627,7 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 						$api_params = array(
 							'status'   => $wtai_status,
 							'language' => $language_locale,
+							'pageSize' => 9999,
 						);
 
 						$initial_api_ids = apply_filters( 'wtai_generate_product_status', array(), $api_params, '', true );
@@ -649,7 +663,7 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 										if ( 'product_description' === $field_key || 'product_excerpt' === $field_key ) {
 											// Normalize paragraph spacing and attach image data to content.
 											$text_value = wtai_normalize_paragraph_spacing( $text_value );
-											$text_value = wtai_attach_image_data_to_content( $text_value, 'product' );
+											$text_value = wtai_attach_image_data_to_content( $text_value, 'product', $api_record_id );
 										} else {
 											$text_value = $text_value;
 										}
@@ -705,7 +719,6 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 										);
 									} else {
 										wtai_save_on_the_field( $record_id, $record_field_key, $record_field_value );
-										wtai_record_product_field_last_activity( $record_id, 'transfer', $record_field_key );
 									}
 
 									// Record text data to completed.
@@ -720,6 +733,9 @@ class WTAI_Auto_Transfer extends WTAI_Init {
 
 								// Record last date activity.
 								wtai_record_product_last_activity( $record_id, 'transfer' );
+
+								// Lets save the template meta data.
+								do_action( 'wtai_transfer_save_product_template_meta_data', $record_id, $wtai_fields, $record_data );
 
 								if ( $do_logging ) {
 									$this->log( 'Transferred text for record ID: ' . $record_id . ' > ' . print_r( $record_data, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions

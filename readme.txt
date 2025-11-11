@@ -1,60 +1,96 @@
 === WriteText.ai ===
 Contributors: writetextai
-Tags: ai, woocommerce, product description, seo, aeo
+Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
-Tested up to: 6.8.2
-Stable tag: 3.5.8
+Tested up to: 6.8.3
+Stable tag: 3.5.9
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 WC requires at least: 7.0.0
 
-Ecommerce AI plugin for SEO & AEO. Create and auto-update product content with custom prompts, headings, FAQs, and optimized layouts.
+WooCommerce AI for SEO & AEO. Automate product content creation with smart templates, bulk generation, and full-site optimization.
 
 == Description ==
 
-WriteText.ai is an AI-powered plugin for WooCommerce that automates product and category descriptions, meta tags, Open Graph content, and image alt text. Unlike simple text generators, it is built for both **SEO and AEO (Answer Engine Optimization)**—helping your store rank in **Google, Bing, and AI-driven answers from chatbots and voice assistants.**
+**Generate, optimize, and publish SEO-rich product content automatically — titles, descriptions, meta tags, Open Graph data, and image alt text — all in one powerful plugin.**
 
-With structured templates, reusable blocks, and keyword pipelines, WriteText.ai makes your content easier for **customers, search engines, and AI engines** to understand. The result? Higher rankings, more visibility, and product pages designed to appear in **featured snippets and AI-generated answers.**
+WriteText.ai combines **AI content generation, SEO automation, and Answer Engine Optimization (AEO)** to make your WooCommerce products rank higher and appear in **AI-powered search results**, chatbots, and voice assistants.
 
-=== Key Features ===
+With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, and reusable templates, WriteText.ai turns manual content work into an AI-powered production line.
 
-= SEO & AEO optimization =
+== Key Highlights in Version 3.5.9 ==
 
-* Keyword optimization pipeline – Progress from easy-to-rank keywords to competitive ones, ensuring steady SEO growth.
-* Negative keywords – Exclude irrelevant or harmful terms across one or multiple stores to keep your catalog focused.
-* Competitor insights & search intent detection – Refine content strategy with data-driven insights.
-* Structured content for AEO – Use FAQs, Q&A, and clear sectioning to increase chances of being quoted in AI chatbots and search snippets.
-
-= Automation at scale =
-
-* Full automation flow – Detect new products, run keyword analysis, generate content, and publish directly to your store.
-* Single & bulk modes – Generate texts for individual products with precision or handle multiple at once for efficiency.
-* Automatic updates – Refresh product descriptions, meta tags, and Open Graph text based on ranking changes or scheduled intervals.
-
-= Customization & layout control =
-
-* Reusable templates – Create structured layouts with introductions, features, specs, FAQs, and image blocks.
-* Custom prompts & section instructions – Tailor voice, tone, and focus for each section to match campaigns or brand rules.
-* CSS styling & page builder mapping – Apply your own classes or map sections to theme elements for on-brand designs.
-* Product research & AI image analysis – Enrich content by analyzing product data, images, and online references.
-
-= Multilingual & collaboration =
-
-* 25+ languages supported – With automatic detection and cultural adaptation for localized markets.
-* Role-based permissions – Manage team access and streamline collaboration.
-* Readability scoring & retries – Auto-checks clarity and regenerates if standards aren’t met.
-* Chrome extension – Review, tag, and request rewrites directly on product pages.
+* ✅ **Massive scalability:** Bulk-generate or transfer up to **5,000 products** in one go  
+* ✅ **Smarter bulk handling:** Multi-selection across filters and pagination
+* ✅ **REST API integration:** Faster, more reliable transfers via WooCommerce REST
+* ✅ **Improved automation:** New API endpoints for product data (attributes) and updated cron for daily product detection
+* ✅ **Full automation upgrade:** New “Running full automation…” progress messaging and improved handling of failed transfer IDs
+* ✅ **Optimized performance:** Streamlined queries and asynchronous operations for faster bulk execution  
 
 == Why Choose WriteText.ai? ==
 
-WriteText.ai combines **SEO, AEO, and ecommerce automation** in one plugin. Whether you’re running a small shop or managing a multi-store catalog, it ensures your product pages are:
+WriteText.ai is built for **real ecommerce operations**, not just copy generation.  
+It’s the first WooCommerce plugin that automates **the entire content lifecycle** — from keyword research to generation to transfer — across thousands of products.
 
-* **Search-optimized** for visibility on Google & Bing
-* **Answer-ready** for AI engines, chatbots, and voice assistants
-* **Fully customizable** for brand consistency and layout control
-* **Scalable** for single products or entire catalogs
+You’ll get:  
+* 🔍 *Smarter SEO:* Keyword pipelines that evolve from easy-to-rank terms to high-value targets.  
+* 🤖 *Full automation:* Detect new products, analyze keywords, generate, and publish automatically.  
+* 🏗️ *Custom templates:* Structured layouts with reusable blocks (introductions, features, FAQs, images).  
+* 🌍 *Multilingual power:* 25+ languages with cultural tone and phrasing adjustments.  
+* ⚙️ *Enterprise-level reliability:* Background processing up to 5,000 products via REST with auto-resume and connectivity checks.  
 
+== Main Features ==
+
+= 🔄 Full Automation =
+
+Set and forget. Automatically detect new products, run keyword analysis, generate optimized texts, and transfer them to WooCommerce — all while you sleep.
+
+* Daily cron-based new product detection (email notifications included)  
+* Smart connectivity checks for seamless REST-based transfers  
+* Background processing for up to **5,000 products** per batch  
+
+= 🧱 Template Builder + Custom Prompts =
+
+Create visually structured, SEO-optimized layouts that match your brand’s tone.
+
+* Section-based prompts (e.g., Features, FAQs, Specs, Image captions)  
+* HTML and CSS-ready output  
+* Custom variables (`{custom1}`, `{custom2}`) mapped to product data fields  
+* Integrated image blocks with automatic alt text  
+
+= 🧩 Bulk AI Content Generation =
+
+Generate descriptions, meta tags, Open Graph text, and image alt text in one pass — or target specific fields.
+
+* Multi-selection across filters and pages  
+* Bulk keyword optimization and generation modes  
+* Smart retries and handling for failed transfers  
+* Background processing with REST API reliability  
+
+= 🔑 SEO & AEO Optimization =
+
+Built for both **Search Engine Optimization (SEO)** and **Answer Engine Optimization (AEO):**
+
+* Structured Q&A and FAQ sections for higher AI visibility  
+* Keyword and negative keyword management  
+* Intent-based optimization for voice and AI search  
+* Competitor and traffic potential insights  
+
+= 🖼️ Image Intelligence =
+
+Enrich your content visually with AI image analysis and alt text generation.
+
+* Featured image and gallery image alt text support  
+* Automatic alt text regeneration during bulk or full automation  
+* REST API-based image retrieval for faster transfer  
+
+= 🌐 Multi-Language & Collaboration =
+
+* Supports **25+ languages**  
+* Role-based permissions for teams and agencies  
+* Readability scoring and auto-regeneration  
+* Multi-store management under one WriteText.ai account  
 
 = Other Details =
 
@@ -77,9 +113,9 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 == Installation ==
 = Minimum Requirements =
 
-- WordPress 6.7 or later. Tested up to 6.8.2.
+- WordPress 6.7 or later. Tested up to 6.8.3.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 10.1.1.
+- WooCommerce 7.0.0 or later. Tested up to 10.3.4.
 
 Any one of these SEO plugins
 
@@ -91,6 +127,13 @@ Any one of these language plugins
 
 - Polylang 3.3.2 or later. Tested up to 3.6.7.
 - WPML Multilingual CMS 4.6.2 or later. Tested up to 4.7.2.
+
+== Plans & Credits ==
+
+* **Free plan:** One-time 35 credits to test all features.  
+* **Starter:** Pay-as-you-go with limited automation.  
+* **Pro:** Advanced SEO automation and bulk tools.  
+* **Enterprise:** Full catalog automation and API-level control.  
 
 == Frequently Asked Questions ==
 
@@ -154,6 +197,21 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 3.5.9 2025-11-07 =
+
+* Add – Email notification for completed Bulk Transfers.  
+* Add – REST API for faster and more reliable bulk transfer.  
+* Add – Multi-selection across filters and pagination for bulk operations.  
+* Add – New API endpoint for product data (attributes).  
+* Update – Bulk Transfer expanded to **5,000 items per batch**.  
+* Update – Save template meta keys and image alt text during bulk transfer.  
+* Update – Daily product detection cron with email notification for new items.  
+* Update – Improved automation progress messages (“Running full automation…”).  
+* Update – Additional handling for failed transfer IDs in `/bulk/id`.  
+* Update – Optimized asynchronous operations and background processes.  
+* Update – Enhanced global settings text and guidance.  
+* Fix – Improved performance and stability during large-scale operations.  
 
 = 3.5.8 2025-09-26 =
 
@@ -430,6 +488,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 3.5.8 =
+= 3.5.9 =
 
 Please upgrade, to ensure all plugin features works as expected.

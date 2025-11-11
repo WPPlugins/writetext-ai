@@ -657,8 +657,10 @@ jQuery(document).ready(function($){
 
         //console.log('header_height', header_height);
 
-        if (screenWidth >= 768) {
+        if (screenWidth >= 1200) {
             $('.wtai-global-settings-content-wrap').css('padding-top', header_height + 'px');
+        } else {
+            $('.wtai-global-settings-content-wrap').css('padding-top', 0);
         }
 
         handleTBCTable();

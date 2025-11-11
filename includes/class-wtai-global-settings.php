@@ -43,7 +43,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 	 * Get settings sub menu.
 	 */
 	public function get_submenu_page() {
-		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && ! wtai_is_token_expired() && wtai_has_api_base_url() ) {
+		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && wtai_has_api_base_url() && ! wtai_token_is_flagged_as_expired() ) {
 			add_submenu_page(
 				'write-text-ai',
 				__( 'Settings', 'writetext-ai' ),
@@ -66,19 +66,6 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 		// Hide notices.
 		do_action( 'wtai_hide_notices' );
-
-		if ( '1' === get_option( 'wtai_latest_version_outdated' ) ) {
-			$latest_version_message = get_option( 'wtai_latest_version_message' );
-			?>
-			<div class="wtai-update-notice notice wtai-notice notice-error is-dismissible" style="margin-left: -5px" >
-				<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
-			</div>
-			<?php
-
-			if ( '1' === get_option( 'wtai_force_version_update' ) ) {
-				return;
-			}
-		}
 
 		if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) && WTAI_CREDIT_ACCOUNT_DETAILS['not_accepted_terms'] ) {
 			?>
@@ -110,7 +97,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 		if ( isset( $_POST['wtai_settings_wpnonce'] ) &&
 			wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wtai_settings_wpnonce'] ) ), 'wtai_settings' ) ) {
 
-			$account_credit_details = wtai_get_account_credit_details( true );
+			$account_credit_details = wtai_get_account_credit_details( true, 'save_settings' );
 			$is_premium             = $account_credit_details['is_premium'];
 
 			$fields = array(
@@ -146,6 +133,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 			}
 
 			foreach ( $fields as $field ) {
+				$has_new_user = false;
 				if ( 'wtai_installation_product_attr' === $field ) {
 					if ( isset( $_POST[ $field ] ) ) {
 						if ( is_array( $_POST[ $field ] ) ) {
@@ -166,13 +154,39 @@ class WTAI_Global_Settings extends WTAI_Init {
 					if ( is_array( $value ) ) {
 						$value = array_diff( $value, array( 'wtai-product-research-enabled' ) );
 					}
+				} elseif ( 'wtai_auto_transfer_user' === $field ) {
+					$previous_auto_transfer_user = get_option( 'wtai_auto_transfer_user', 0 );
+					if ( $previous_auto_transfer_user !== $value ) {
+						$rest_api_key_id = get_option( 'wtai_rest_api_key_id', 0 );
+						if ( 0 !== intval( $rest_api_key_id ) ) {
+							do_action( 'wtai_delete_rest_token', $rest_api_key_id );
+						}
+
+						$has_new_user = true;
+					}
+
+					$value = wp_kses_post( wp_unslash( $_POST[ $field ] ) );
 				} elseif ( is_array( $_POST[ $field ] ) ) {
 						$value = map_deep( wp_unslash( $_POST[ $field ] ), 'wp_kses_post' ); // phpcs:ignore WordPress.Security.NonceVerification
 				} else {
 					$value = wp_kses_post( wp_unslash( $_POST[ $field ] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 				}
 
+				// Save the value.
 				update_option( $field, $value );
+
+				if ( 'wtai_auto_transfer_user' === $field && $has_new_user ) {
+					$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
+
+					// Create new rest token.
+					apply_filters(
+						'wtai_create_rest_token',
+						array(
+							'user_id' => $value,
+							'nonce'   => $rest_nonce,
+						)
+					);
+				}
 			}
 
 			// Save per level trigger actions.
@@ -292,6 +306,12 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 		$value = get_option( $key_settings, $fields[ $key_settings ] );
 
+		if ( 'wtai_installation_tones' === $key_settings ) {
+			if ( isset( $value[0] ) && '' === $value[0] ) {
+				$value = '';
+			}
+		}
+
 		if ( ! $value ) {
 			switch ( $key_settings ) {
 				case 'wtai_installation_product_description_min':
@@ -342,8 +362,12 @@ class WTAI_Global_Settings extends WTAI_Init {
 					$value                = array_keys( $category_text_fields );
 					break;
 				case 'wtai_auto_transfer_time':
-					$cron_ping_time = apply_filters( 'wtai_get_cron_ping_time', '00:00' );
-					$value          = $cron_ping_time;
+					if ( '' === $value ) {
+						$cron_ping_time = apply_filters( 'wtai_get_cron_ping_time', '00:00' );
+						$value          = $cron_ping_time;
+
+						update_option( 'wtai_auto_transfer_time', $value );
+					}
 
 					if ( ! $value ) {
 						$value = '00:00';
@@ -354,10 +378,38 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 					// Get user ID by email.
 					$user  = get_user_by( 'email', $admin_email );
-					$value = $user ? $user->ID : 0;
+					$value = $user ? $user->ID : get_current_user_id();
 					break;
 				case 'wtai_enable_product_research':
 					$value = 'yes';
+					break;
+				case 'wtai_installation_tones':
+					if ( ! defined( 'WTAI_SET_API_DEFAULTS' ) ) {
+						define( 'WTAI_SET_API_DEFAULTS', true );
+					}
+
+					// Let's get the default tones from the API.
+					$lists          = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( 'tones' ), true );
+					$default_values = isset( $lists[ ucfirst( 'tones' ) . '_defaults' ] ) ? $lists[ ucfirst( 'tones' ) . '_defaults' ] : array();
+
+					$value = $default_values ? $default_values : array( 'Conversational', 'Selling' );
+
+					update_option( 'wtai_installation_tones', $value );
+
+					break;
+				case 'wtai_installation_styles':
+					if ( ! defined( 'WTAI_SET_API_DEFAULTS' ) ) {
+						define( 'WTAI_SET_API_DEFAULTS', true );
+					}
+
+					// Let's get the default tones from the API.
+					$lists          = apply_filters( 'wtai_generate_text_filters', array(), ucfirst( 'styles' ), true );
+					$default_values = isset( $lists[ ucfirst( 'styles' ) . '_defaults' ] ) ? $lists[ ucfirst( 'styles' ) . '_defaults' ] : array();
+
+					$value = isset( $default_values ) && isset( $default_values[0] ) ? $default_values[0] : 'Modern';
+
+					update_option( 'wtai_installation_styles', $value );
+
 					break;
 			}
 
@@ -398,7 +450,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 			$triggers_per_record_type = array();
 
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai_settings' ) ) {
-				$account_credit_details = wtai_get_account_credit_details();
+				$account_credit_details = wtai_get_account_credit_details( false, 'save_and_update_triggers' );
 				$is_premium             = $account_credit_details['is_premium'];
 
 				$is_premium = $is_premium ? '1' : '0';

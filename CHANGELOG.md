@@ -9,18 +9,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
-## [3.5.8] - 2025-09-26
+## [3.5.9] - 2025-11-07
 
-* Add – Template builder for creating structured layouts with sections such as intros, features, FAQs, and image blocks.  
-* Add – Custom prompts for individual template sections, giving more control over brand voice and messaging.  
-* Add – Full automation flow from keyword analysis to generation and auto-transfer into WooCommerce.  
-* Add – Negative keyword support to exclude irrelevant or low-quality terms across products and stores.  
-* Add – Email notifications for completed keyword analysis and automated content updates.  
-* Add – Product research option to enrich limited product data using AI image analysis and online sources.  
-* Update – Improved layout and styling options, with CSS classes applied to each section for easier customization.  
-* Update – Enhanced Answer Engine Optimization (AEO) support by structuring content with headings, lists, FAQs, and Q&A blocks.  
-* Update – Refined keyword analysis pipeline with broader attribute coverage and improved seed keyword extraction.  
-* Fix – General performance improvements and minor UI/UX fixes across product and bulk generation. 
+### Added
+
+– Email notification for completed Bulk Transfers. 
+– REST API for faster and more reliable bulk transfer.  
+– Multi-selection across filters and pagination for bulk operations.
+– New API endpoint for product data (attributes).  
+
+### Changed
+
+– Bulk Transfer expanded to **5,000 items per batch**.  
+– Save template meta keys and image alt text during bulk transfer.  
+– Daily product detection cron with email notification for new items.  
+– Improved automation progress messages (“Running full automation…”).  
+– Additional handling for failed transfer IDs in `/bulk/id`.  
+– Optimized asynchronous operations and background processes.  
+– Enhanced global settings text and guidance. 
+
+### Fixed
+
+– Improved performance and stability during large-scale operations.  
+
+## [3.5.8] - 2025-09-26
 
 ### Added
 
@@ -29,13 +41,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 – Full automation flow from keyword analysis to generation and auto-transfer into WooCommerce.  
 – Negative keyword support to exclude irrelevant or low-quality terms across products and stores.  
 – Email notifications for completed keyword analysis and automated content updates.  
-– Product research option to enrich limited product data using AI image analysis and online sources.  
+- Product research option to enrich limited product data using AI image analysis and online sources.  
 
 ### Changed
 
 – Improved layout and styling options, with CSS classes applied to each section for easier customization.  
 – Enhanced Answer Engine Optimization (AEO) support by structuring content with headings, lists, FAQs, and Q&A blocks.  
-– Refined keyword analysis pipeline with broader attribute coverage and improved seed keyword extraction.  
+– Refined keyword analysis pipeline with broader attribute coverage and improved seed keyword extraction. 
 
 ### Fixed
 

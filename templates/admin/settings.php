@@ -88,7 +88,7 @@ $table_of_contents = array(
 		'id'    => 'wtai-tbc-keyword-optimization',
 	),
 	'auto_transfer_time'   => array(
-		'title' => __( 'Set time for auto text transfer and new product detection', 'writetext-ai' ),
+		'title' => __( 'Automation settings', 'writetext-ai' ),
 		'id'    => 'wtai-tbc-auto-transfer-time',
 	),
 );
@@ -115,9 +115,35 @@ if ( WTAI_TRANSLATION_ONGOING && ! wtai_is_current_locale_en() ) {
 	$has_notice_message = true;
 }
 
+// Check rest token if created or not.
+$rest_key_id = wtai_get_rest_current_token_id();
+
+if ( 0 === intval( $rest_key_id ) ) {
+	$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
+
+	// Create WTAI rest token.
+	$rest_token_response = apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
+}
+
+$ping_results = wtai_rest_ping_status();
+$ping_status  = false === boolval( $ping_results['success'] ) ? false : true;
+$ip_whitelist = $ping_results['ip_whitelist'] ? $ping_results['ip_whitelist'] : array();
+
 if ( $has_notice_message ) {
 	$wrapper_class .= ' wtai-has-notice-message';
 }
+
+$rest_ping_error_html           = '';
+$display_rest_ping_error_notice = 'display: none;';
+if ( ! $ping_status ) {
+	$rest_ping_error_html = wtai_get_rest_ping_error_message( $ip_whitelist );
+
+	$display_rest_ping_error_notice = 'display: block;';
+
+	$wrapper_class .= ' wtai-has-notice-message wtai-has-rest-ping-error-notice-message ';
+}
+
+$styles_orig_values = '';
 ?>
 
 <input type="hidden" value="<?php echo esc_attr( wp_unslash( $types_orig_values ) ); ?>" name="wtai_types_orig_values" id="wtai-types-orig-values" />
@@ -139,7 +165,31 @@ if ( $has_notice_message ) {
 	</div>
 	<div class="wrap wtai-cart-install-wrapper wtai-settings-setup <?php echo esc_attr( $wrapper_class ); ?>" >
 		<div class="wtai-global-settings-header-wrap" >
+			<?php
+			if ( '1' === get_option( 'wtai_latest_version_outdated' ) ) {
+				do_action( 'wtai_validate_etag_token', '', true );
+
+				if ( '1' === get_option( 'wtai_latest_version_outdated' ) ) {
+					$latest_version_message = get_option( 'wtai_latest_version_message' );
+					?>
+					<?php do_action( 'wtai_check_api_status_nonce' ); ?>
+					<div class="wtai-update-notice notice wtai-notice notice-error is-dismissible" style="margin-left: -5px" >
+						<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
+					</div>
+					<?php
+
+					if ( '1' === get_option( 'wtai_force_version_update' ) ) {
+						return;
+					}
+				}
+			}
+			?>
+			
 			<?php require WTAI_ABSPATH . 'templates/admin/submit-review.php'; ?>
+			
+			<div class="notice error wtai-rest-ping-error-notice-wrapper wtai-notice" style="<?php echo esc_attr( $display_rest_ping_error_notice ); ?>" >
+				<?php echo wp_kses_post( $rest_ping_error_html ); ?>
+			</div>
 			
 			<?php require WTAI_ABSPATH . 'templates/admin/translation-ongoing.php'; ?>
 			
@@ -383,6 +433,7 @@ if ( $has_notice_message ) {
 </form>
 
 <?php do_action( 'wtai_v2_popup_placeholder' ); ?>
+<?php do_action( 'wtai_check_api_status_nonce' ); ?>
 
 <div class="wtai-footer-mobile-settings-wrap" >
 	<?php do_action( 'wtai_admin_mobile_footer' ); ?>

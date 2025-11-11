@@ -9,7 +9,7 @@ console.log('%cAI-written, SEO-optimized content—for every product in your cat
     'color: #059669; font-size: 12px;'
 );
 
-console.log('WriteText.ai - Version: [3.5.8] - 2025-09-26 - 1');
+console.log('WriteText.ai - Version: [3.5.9] - 2025-11-07 - 3');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
@@ -38,6 +38,8 @@ jQuery( document ).ready( function( $ ){
             var minvalue = parseInt( $(this).attr('data-mintext') );
 
             if( isNaN( minvalue ) ){
+      
+      
                 minvalue = 1;
             }
 
@@ -1084,10 +1086,12 @@ jQuery( document ).ready( function( $ ){
 
     // intialize default saved values on page load.
     function initializeDataValues(){
-        var typesNewValues = newSettingValues();
-        $('#wtai-types-orig-values').val(typesNewValues);
-
-        localStorage.setItem('wtaiTypesOrigValues', typesNewValues);
+        if( $('#wtai-types-orig-values').length ){
+            var typesNewValues = newSettingValues();
+            $('#wtai-types-orig-values').val(typesNewValues);
+    
+            localStorage.setItem('wtaiTypesOrigValues', typesNewValues);
+        }        
     }
 
     initializeDataValues(); 
@@ -1192,6 +1196,116 @@ jQuery( document ).ready( function( $ ){
         }
     });
 
+    setTimeout(function(){
+        check_api_status();
+    }, 1000);
+
+    function check_api_status(){
+        // Skip checking API status if we are on the installation page.
+        if( $('.wtai-installation-main-wrap').length > 0 ){
+            return;
+        }
+
+        var wtaiNonce = $('.wtai-check-api-status-nonce').attr('data-nonce');
+        var record_type = $('.wtai-record-type').val();
+
+        $.ajax({
+            type: 'POST',
+            dataType: 'JSON',
+            url: WTAI_COMMON_OBJ.ajaxUrl,
+            data: {
+                action: 'wtai_check_api_status',
+                wtai_nonce: wtaiNonce,
+                record_type: record_type,
+            },
+            success: function( response ) {
+                // We wont be checking product because it is already called in async modal calls to lessen the number of API checking calls.
+                if( record_type != 'product' ){
+                    if( response.disallowed_combinations.length > 0 ){
+                        try{
+                            if( WTAI_FILTER_OBJ.disallowedCombinations.length == 0 ){
+                                WTAI_FILTER_OBJ.disallowedCombinations = response.disallowed_combinations;
+                            }
+                        } catch( e ){
+                            console.log('Skipped disallowed combinations, it is not yet initialized.');
+                        }
+
+                        try{
+                            if( WTAI_OBJ.disallowedCombinations.length == 0 ){
+                                WTAI_OBJ.disallowedCombinations = response.disallowed_combinations;
+                            }
+                        } catch( e ){
+                            console.log('Skipped disallowed combinations, it is not yet initialized.');
+                        }
+
+                        if( WTAI_COMMON_OBJ.disallowedCombinations.length == 0 ){
+                            WTAI_COMMON_OBJ.disallowedCombinations = response.disallowed_combinations;
+                        }
+                    }
+
+                    if( response.formal_informal_pronouns.length > 0 ){
+                        try{
+                            if( WTAI_FILTER_OBJ.formalInformalPronouns.length == 0 ){
+                                WTAI_FILTER_OBJ.formalInformalPronouns = response.formal_informal_pronouns;
+                            }
+                        } catch( e ){
+                            console.log('Skipped formal informal pronouns, it is not yet initialized.');
+                        }
+
+                        try{
+                            if( WTAI_OBJ.formalInformalPronouns.length == 0 ){
+                                WTAI_OBJ.formalInformalPronouns = response.formal_informal_pronouns;
+                            }
+                        } catch( e ){
+                            console.log('Skipped formal informal pronouns, it is not yet initialized.');
+                        }
+
+                        if( WTAI_COMMON_OBJ.formalInformalPronouns.length == 0 ){
+                            WTAI_COMMON_OBJ.formalInformalPronouns = response.formal_informal_pronouns;
+                        }
+                    }
+
+                    if( response.credit_array.length > 0 ){
+                        try{
+                            if( WTAI_OBJ.creditCounts.length == 0 ){
+                                WTAI_OBJ.creditCounts = response.credit_array;
+                            }
+                        } catch( e ){
+                            console.log('Skipped credit counts, it is not yet initialized.');
+                        }
+                    }
+
+                    if( response.generation_limit_vars.length > 0 ){
+                        try{
+                            if( WTAI_OBJ.generationLimitVars.length == 0 ){
+                                WTAI_OBJ.generationLimitVars = response.generation_limit_vars;
+                            }
+                        } catch( e ){
+                            console.log('Skipped generation limit vars, it is not yet initialized.');
+                        }
+                    }
+
+                    if( response.formal_language_support == '1' ){
+                        try{
+                            WTAI_OBJ.formalLanguageSupport = response.formal_language_support;
+                        } catch( e ){
+                            console.log('Skipped formal language support, it is not yet initialized.');
+                        }
+                    }
+                }
+
+                if( response.is_token_expired == '1' ){
+                    location.href = response.redirect_url;
+                }            
+            },
+            error: handleAjaxError,
+            complete: function() {
+                // Clear references
+                this.xhr = null;
+            }
+        });     
+    }
+
     // Check if we should display the welcome v2 popup.
     maybe_display_v2_popup_banners();
 
@@ -1286,10 +1400,14 @@ jQuery( document ).ready( function( $ ){
                     if( $('.wtai-freemium-popup-wrap').length ){
                         $('.wtai-freemium-popup-wrap').fadeIn();
                     }
-                }
+                }                
 
                 // Update pro / non pro feature behavior.
                 $(document).trigger( 'wtai_single_edit_premium_state', { is_premium : response.is_premium } );
+
+                if( response.is_token_expired == '1' ){
+                    location.href = response.redirect_url_expired_token;
+                }
             },
             error: handleAjaxError,
             complete: function() {
@@ -1455,50 +1573,52 @@ jQuery( document ).ready( function( $ ){
     initializeToolTipForAutoTransferKO();
     function initializeToolTipForAutoTransferKO() {
         try {
-            $('.wtai-auto-text-optimization-warning').each(function () {
-                try{
-                    if( $(this).hasClass('tooltipstered') ){
-                        $(this).tooltipster('destroy');
+            if( $('.wtai-auto-text-optimization-warning').length > 0 ){            
+                $('.wtai-auto-text-optimization-warning').each(function () {
+                    try{
+                        if( $(this).hasClass('tooltipstered') ){
+                            $(this).tooltipster('destroy');
+                        }
+                    } catch( ttError ){
+                        console.log('Skipped Tooltipster destroy, it is not yet initialized.');
                     }
-                } catch( ttError ){
-                    console.log('Skipped Tooltipster destroy, it is not yet initialized.');
-                }
-                
-                $(this).tooltipster({
-                    'theme': 'tooltipform-default',
-                    'position': 'bottom',
-                    'arrow': true,
-                    debug: false,
-                    contentAsHTML: true,
-                    trigger: 'custom',
-                    triggerOpen: {
-                        mouseenter: true,
-                        click: true,
-                        touchstart: true,
-                        tap: true
-                    },
-                    triggerClose: {
-                        mouseleave: true,
-                        tap: true,
-                        touchleave: true,
-                        scroll: true
-                    }
-                });
-    
-                $(this).hover(function () {
-                    $(this).attr('tooltip-data', $(this).attr('title'));
-                    $(this).removeAttr('title');
-                }, function () {
-                    $(this).attr('title', $(this).attr('tooltip-data'));
-                    $(this).removeAttr('tooltip-data');
-                });
+                    
+                    $(this).tooltipster({
+                        'theme': 'tooltipform-default',
+                        'position': 'bottom',
+                        'arrow': true,
+                        debug: false,
+                        contentAsHTML: true,
+                        trigger: 'custom',
+                        triggerOpen: {
+                            mouseenter: true,
+                            click: true,
+                            touchstart: true,
+                            tap: true
+                        },
+                        triggerClose: {
+                            mouseleave: true,
+                            tap: true,
+                            touchleave: true,
+                            scroll: true
+                        }
+                    });
+        
+                    $(this).hover(function () {
+                        $(this).attr('tooltip-data', $(this).attr('title'));
+                        $(this).removeAttr('title');
+                    }, function () {
+                        $(this).attr('title', $(this).attr('tooltip-data'));
+                        $(this).removeAttr('tooltip-data');
+                    });
 
-                if( $(this).hasClass('wtai-show-warning') ){
-                    $(this).tooltipster('enable');
-                } else {
-                    $(this).tooltipster('disable');
-                }
-            });
+                    if( $(this).hasClass('wtai-show-warning') ){
+                        $(this).tooltipster('enable');
+                    } else {
+                        $(this).tooltipster('disable');
+                    }
+                });
+            }
         }
         catch (err) {
         }
@@ -1543,6 +1663,31 @@ jQuery( document ).ready( function( $ ){
         });
     });
 
+    $(document).on('click.wtai', '.wtai-first-visit-notice .notice-dismiss', function(){
+        $('.wtai-first-visit-notice').remove();
+
+        $(window).trigger('resize');
+
+        var wtaiNonce = $(this).closest('.wtai-first-visit-notice').attr('data-nonce');
+
+        $.ajax({
+            type: 'POST',
+            dataType: 'JSON',
+            url: WTAI_COMMON_OBJ.ajaxUrl,
+            data: {
+                action: 'wtai_close_first_visit_notice',
+                wtai_nonce: wtaiNonce,
+            },
+            success: function() {
+            },
+            error: handleAjaxError,
+            complete: function() {
+                // Clear references
+                this.xhr = null;
+            }
+        });
+    });
+
     jQuery(document).on('wtai.click', '.wtai-negative-keywod-link-wrap a.wtai-disabled', function(e) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -1553,7 +1698,7 @@ jQuery( document ).ready( function( $ ){
         $('.wtai-request-id-filter-not-found-notice').remove();
 
         $(window).trigger('resize');
-    });
+    });  
 
     // Add this function to properly abort and clear AJAX requests
     function clearAjaxRequests() {

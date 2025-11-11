@@ -29,6 +29,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="wtai-v2-popup-content-text-wrapper">
 					<p><?php echo wp_kses_post( __( 'You now have access to all core content generation tools using prepaid credits.', 'writetext-ai' ) ); ?></p>
 					<p><?php echo wp_kses_post( __( 'Generate product descriptions, apply templates, and enhance your content with AI-powered product research—at your own pace, no subscription needed.', 'writetext-ai' ) ); ?></p>
+					<p>
+					<?php
+					echo wp_kses_post( __( 'Start generating text by clicking on a product.', 'writetext-ai' ) );
+					?>
+					</p>
 				</div>
 				<div class="wtai-v2-popup-content-button-wrapper">
 					<input type="button" class="button button-primary wtai-v2-popup-content-button wtai-v2-popup-content-dismiss-btn" value="<?php echo wp_kses_post( __( 'Got it', 'writetext-ai' ) ); ?>" >

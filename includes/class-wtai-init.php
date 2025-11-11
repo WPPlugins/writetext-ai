@@ -67,6 +67,10 @@ class WTAI_Init {
 
 		// When attachment is deleted.
 		add_action( 'delete_attachment', array( $this, 'archive_generate_record_image' ), 10, 1 );
+
+		// Redirect to default language if "all" is selected in the language dropdown for WPML and polylang.
+		add_action( 'admin_init', array( $this, 'maybe_redirect_to_default_language' ) );
+		add_action( 'admin_head', array( $this, 'maybe_hide_all_in_language_dropdown' ) );
 	}
 
 	/**
@@ -403,7 +407,15 @@ class WTAI_Init {
 			if ( $role_object ) {
 				foreach ( $caps as $cap ) {
 					if ( ! $role_object->has_cap( $cap ) ) {
-						$has_missing_cap = true;
+						if ( ( 'writetext_ai_editor' === $role || 'writetext_ai_contributor' === $role ) && 'writeai_settings_page' === $cap ) {
+							// Skip missing cap for editor and contributor roles.
+							continue;
+						} elseif ( 'writetext_ai_contributor' === $role && ( 'writeai_mark_reviewed' === $cap || 'writeai_transfer_generated_text' === $cap ) ) {
+							// Skip missing cap for contributor roles.
+							continue;
+						} else {
+							$has_missing_cap = true;
+						}
 					}
 				}
 			}
@@ -770,7 +782,6 @@ class WTAI_Init {
 		$bulk_wrap_title  = '';
 		if ( $is_bulk_popup ) {
 			$extra_wrap_class = ' wtai-product-tonestyles-container-bulk ';
-			$bulk_wrap_title  = ' title="' . __( 'Tones, style and audiences are unavailable when reference product is selected.', 'writetext-ai' ) . '" ';
 		}
 
 		$html = '<div class="wtai-product-container wtai-product-tonestyles-container ' . $extra_wrap_class . '" ' . $bulk_wrap_title . ' >';
@@ -1090,7 +1101,8 @@ class WTAI_Init {
 			}
 
 			$product_values = apply_filters( 'wtai_global_settings', 'wtai_installation_' . strtolower( $type ) );
-			$html          .= '<div class="wtai-product-wrap wtai-product-all-trigger wtai-product-' . $type . '-wrap">';
+
+			$html .= '<div class="wtai-product-wrap wtai-product-all-trigger wtai-product-' . $type . '-wrap">';
 
 			$html .= '<div class="wtai-label-select-all-wrap">
 						<label for="wtai-select-all-' . $type . '"><input type="checkbox" name="wtai_select_all_' . $type . '" id="wtai-select-all-' . $type . '" class="wtai-product-cb-all" />' . __( 'Select all', 'writetext-ai' ) . '</label>
@@ -1396,7 +1408,7 @@ class WTAI_Init {
 
 		if ( WTAI_PLUGIN_BASENAME . '/writetext-ai.php' === $plugin_file ) {
 			$settings_url = admin_url( 'admin.php?page=write-text-ai' );
-			if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && ! wtai_is_token_expired() && wtai_has_api_base_url() ) {
+			if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && wtai_has_api_base_url() ) {
 				$settings_url = admin_url( 'admin.php?page=write-text-ai-settings' );
 			}
 
@@ -1415,7 +1427,7 @@ class WTAI_Init {
 			$do_wtai_setup_redirect = false;
 			// phpcs:ignore WordPress.Security.NonceVerification
 			if ( isset( $_GET['page'] ) && ( 'write-text-ai-category' === $_GET['page'] || 'write-text-ai-settings' === $_GET['page'] ) ) {
-				if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_generate_text' ) && ! wtai_is_token_expired() && wtai_has_api_base_url() ) {
+				if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_generate_text' ) && wtai_has_api_base_url() ) {
 					$do_wtai_setup_redirect = false;
 				} else {
 					$do_wtai_setup_redirect = true;
@@ -1456,7 +1468,7 @@ class WTAI_Init {
 	 *
 	 * @return string
 	 */
-	public function get_product_cat_term_locale( $language_code = '', $term_id ) {
+	public function get_product_cat_term_locale( $language_code = '', $term_id = 0 ) {
 		$do_language_mapping = true;
 
 		$taxonomy = 'product_cat';
@@ -1568,12 +1580,85 @@ class WTAI_Init {
 
 		return false;
 	}
+
+	/**
+	 * Redirect to default language if "all" is selected in the language dropdown for WPML and polylang.
+	 */
+	public function maybe_redirect_to_default_language() {
+		if ( $this->is_writetext_admin_page() ) {
+			$current_language_code = '';
+			if ( function_exists( 'pll_current_language' ) ) {
+				$current_language_code = pll_current_language();
+			} elseif ( function_exists( 'icl_get_current_language' ) ) {
+				$current_language_code = icl_get_current_language();
+			}
+
+			// phpcs:ignore WordPress.Security.NonceVerification
+			if ( wtai_is_multilingual_plugin_active() && ( ( isset( $_GET['lang'] ) && 'all' === $_GET['lang'] ) || ! $current_language_code ) ) {
+				// Do redirect here.
+				// Get default language.
+				$default_language = wtai_get_language_code();
+				$default_language = str_replace( '-', '_', $default_language );
+
+				// Get the code only.
+				$default_language_code = wtai_get_language_code_from_locale( $default_language );
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				$current_page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+
+				$current_url = add_query_arg( array( 'page' => $current_page ), admin_url( 'admin.php' ) );
+				$current_url = add_query_arg( array( 'lang' => $default_language_code ), $current_url );
+
+				// Redirect to default language.
+				wp_safe_redirect( $current_url );
+				exit;
+			}
+		}
+	}
+
+	/**
+	 * Hide "all" option in the language dropdown for WPML and polylang.
+	 */
+	public function maybe_hide_all_in_language_dropdown() {
+		if ( $this->is_writetext_admin_page() && wtai_is_multilingual_plugin_active() ) {
+			echo '<style type="text/css" >
+				#wp-admin-bar-WPML_ALS #wp-admin-bar-WPML_ALS_all,
+				#wp-admin-bar-languages #wp-admin-bar-all {
+					display: none;	
+				}
+				</style>';
+		}
+	}
+
+	/**
+	 * Check if current admin page is a writetext page.
+	 *
+	 * @return bool True if writetext admin page, false otherwise.
+	 */
+	private function is_writetext_admin_page() {
+		if ( ! is_admin() ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification
+		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+
+		$writetext_pages = array(
+			'write-text-ai',
+			'write-text-ai-settings',
+			'write-text-ai-category',
+		);
+
+		return in_array( $page, $writetext_pages, true );
+	}
 }
 
 new WTAI_Init();
 require_once WTAI_ABSPATH . 'includes/functions.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-api-services.php';
+require_once WTAI_ABSPATH . 'includes/class-wtai-transfer.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-auto-transfer.php';
+require_once WTAI_ABSPATH . 'includes/class-wtai-bulk-transfer.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-installation.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-product-keyword.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-product-single.php';
@@ -1581,5 +1666,5 @@ require_once WTAI_ABSPATH . 'includes/class-wtai-product-dashboard.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-product-category.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-global-settings.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-cron.php';
-
+require_once WTAI_ABSPATH . 'includes/class-wtai-rest.php';
 

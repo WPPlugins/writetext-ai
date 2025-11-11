@@ -37,7 +37,12 @@ $bulk_reference_product_id = 0;
 $field_types_with_templates = wtai_get_all_field_types_with_templates();
 $fields_text_types          = apply_filters( 'wtai_fields', array() );
 
-$user_text_fields = wtai_get_bulk_generate_text_fields_user_preference();
+$all_field_types = apply_filters( 'wtai_fields', array() );
+
+// Lets add alt text in the field list.
+$all_field_types['alt_text'] = __( 'Image alt text', 'writetext-ai' );
+
+$text_types_is_checked = count( $all_field_types ) === count( $user_text_fields ) ? 'checked' : '';
 ?>
 
 <div id="wtai-bulk-generate-modal" class="wtai-bulk-generate-modal wtai-bulk-generate-modal-generate" style="display:none;">
@@ -48,7 +53,7 @@ $user_text_fields = wtai_get_bulk_generate_text_fields_user_preference();
 				<span class="wtai-product-label-text"><?php echo wp_kses_post( __( 'Generate', 'writetext-ai' ) ); ?></span>
 				<div class="wtai-label-select-all-wrap">
 					<label for="wtai-select-all-generate">
-						<input type="checkbox" name="wtai_select_all_generate" id="wtai-select-all-generate" class="wtai-product-cb-all" />
+						<input type="checkbox" name="wtai_select_all_generate" id="wtai-select-all-generate" class="wtai-product-cb-all" <?php echo esc_attr( $text_types_is_checked ); ?> />
 						<?php echo wp_kses_post( __( 'Select all', 'writetext-ai' ) ); ?>
 					</label>
 				</div>
@@ -82,7 +87,7 @@ $user_text_fields = wtai_get_bulk_generate_text_fields_user_preference();
 						<div class="wtai-bulk-template-description-wrap" >
 							<?php
 							/* translators: %s: link to the backend */
-							echo wp_kses_post( sprintf( __( "Don’t see any templates? You can create and assign them in <a href='https://platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a> Assigned templates will appear here.", 'writetext-ai' ), WTAI_BACKEND_LINK . 'templates' ) );
+							echo wp_kses_post( sprintf( __( "Don't see any templates? You can create and assign them in <a href='https://platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a> Assigned templates will appear here.", 'writetext-ai' ), WTAI_BACKEND_LINK . 'templates' ) );
 							?>
 						</div>
 
@@ -91,7 +96,7 @@ $user_text_fields = wtai_get_bulk_generate_text_fields_user_preference();
 							foreach ( $fields_text_types as $field_text_type_id => $field_text_type_name ) {
 								if ( in_array( $field_text_type_id, $field_types_with_templates, true ) ) {
 									$disabled_template_selection = '';
-									if ( $user_preference_type && ! in_array( $field_text_type_id, $user_text_fields, true ) ) {
+									if ( $user_text_fields && ! in_array( $field_text_type_id, $user_text_fields, true ) ) {
 										$disabled_template_selection = 'disabled';
 									}
 									?>
@@ -105,7 +110,11 @@ $user_text_fields = wtai_get_bulk_generate_text_fields_user_preference();
 												data-type="<?php echo esc_attr( $field_text_type_id ); ?>" 
 												class="wtai-field-template-selection-bulk wtai-field-template-selection-bulk-<?php echo esc_attr( $field_text_type_id ); ?>" >
 												
-												<option value="0" ><?php echo wp_kses_post( __( 'No template', 'writetext-ai' ) ); ?></option>
+												<?php
+												if ( isset( $template_option_list[ $field_text_type_id ] ) ) {
+													echo wp_kses( $template_option_list[ $field_text_type_id ], wtai_kses_allowed_html() );
+												}
+												?>
 											</select>
 										</div>
 									</div>

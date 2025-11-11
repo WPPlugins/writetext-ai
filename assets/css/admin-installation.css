@@ -1189,6 +1189,10 @@
 	top: 225px; 
 }
 
+.wtai-cart-install-wrapper.wtai-settings-setup.wtai-has-notice-message.wtai-has-rest-ping-error-notice-message .wtai-global-settings-content-wrap .wtai-global-settings-content-left-wrap{
+	top: 460px; 
+}
+
 .wtai-global-settings-content-wrap .wtai-global-settings-content-right-wrap{
 	width: 70%;
 }
@@ -1831,17 +1835,18 @@ select.wtai-auto-transfer-time{
 	background-color: #FFFFFF
 }
 
-.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap{
+.wtai-time-transfer-main-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap{
 	background-color: transparent;
 	color: #DC3232;
+	margin-top: 15px;
 }
 
-.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label{
+.wtai-time-transfer-main-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label{
 	padding-left: 30px;
 	position: relative;
 	padding-top: 0;
 }
-.wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label:before{
+.wtai-time-transfer-main-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label:before{
 	content: '';
     background-image: url(../images/warning-icon.svg);
     background-size: 20px;
@@ -1913,7 +1918,7 @@ select.wtai-auto-transfer-time{
 	}
 
 	.wtai-global-settings-content-wrap{
-		padding-top: 0px
+		padding-top: 0px!important
 	}
 }
 
@@ -1965,4 +1970,77 @@ select.wtai-auto-transfer-time{
 	padding-left: 30px;
 	margin-bottom: 20px;
 	margin-top: 0;
+}
+
+.wtai-installation-main-wrap.wtai-ready-for-final-steps .wtai-step,
+.wtai-installation-main-wrap.wtai-ready-for-final-steps .wtai-plugin-setup-guide,
+.wtai-installation-main-wrap.wtai-ready-for-final-steps .wtai-card-step-number-wrapper,
+.wtai-installation-main-wrap.wtai-ready-for-final-steps .wtai-step-2-wrapper{
+	display: none!important;
+}
+
+.wtai-cart-install-wrapper.wtai-ready-for-final-steps .wtai-card-wrapper .wtai-card{
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.wtai-cart-install-wrapper .wtai-site-title{
+	margin-left: auto;
+	margin-right: auto;
+	justify-content: center;
+	text-align: center;
+}
+
+.wtai-seo-button-wrapper{
+	display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.wtai-seo-button-wrapper .wtai-setup-button-loader{
+	background: url(../images/spinner-1s-20px.gif) 0 center no-repeat;
+	width: 20px;
+	height: 20px;
+	display: none;
+	background-blend-mode: overlay;
+	mix-blend-mode: multiply;
+	margin-top: 10px;
+}
+
+.wtai-seo-button-wrapper .wtai-setup-button-loader.wtai-shown{
+	display: block;
+}
+
+.wtai-time-transfer-content-spacer-wrap{
+	margin: 0 0 15px 0;
+    height: 1px;
+    background-color: #e0e0e0;
+}
+
+.wtai-auto-transfer-time-content h3{
+	font-size: 15px;
+	margin-bottom: 0;
+	margin-top: 0;
+}
+
+.wtai-time-transfer-main-wrapper{
+	background-color: #F6F6F6;
+	padding: 10px 10px 15px 10px;
+	margin-bottom: 15px;
+    margin-top: 15px;
+}
+
+.wtai-time-transfer-main-wrapper .wtai-time-transfer-wrapper .wtai-time-transfer-content-wrap{
+	background-color: transparent;
+    padding: 0;
+	margin-bottom: 0;
+}
+
+.wtai-time-transfer-ul-wrap ul{
+	margin-bottom: 15px
+}
+
+.wtai-time-transfer-ul-wrap li{
+	font-size: 13px;
 }

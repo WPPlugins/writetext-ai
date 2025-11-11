@@ -113,48 +113,14 @@ class WTAI_Product_Keyword extends WTAI_Init {
 	 *
 	 * @return array
 	 */
-	public function get_keywordanalysis_location( $locations ) {
-		$locations            = get_option( 'wtai_keywordanalysis_location', array() );
-		$locations_last_saved = get_option( 'wtai_keywordanalysis_location_time', '' );
-
-		$current_time = strtotime( current_time( 'mysql' ) );
-
-		$refresh_location = false;
-		if ( empty( $locations ) ) {
-			$refresh_location = true;
-		}
-
-		if ( $locations_last_saved ) {
-			$locations_last_saved = intval( $locations_last_saved );
-			$diff                 = abs( $current_time - $locations_last_saved );
-			$hours                = floor( $diff / ( 60 * 60 ) );
-			if ( $hours > 24 ) {
-				$refresh_location = true;
-			}
-		} else {
-			$refresh_location = true;
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['wtai_refresh_locations'] ) && '1' === $_GET['wtai_refresh_locations'] ) {
-			$refresh_location = true;
-		}
-
-		if ( $refresh_location ) {
-			$api_locations = apply_filters( 'wtai_generate_keywordanalysis_location', array() );
-
-			if ( ! isset( $api_locations['error'] ) ) {
-				$locations = array();
-				foreach ( $api_locations as $api_location ) {
-					$locations[ $api_location['location_code'] ] = array(
-						'name' => $api_location['location_name'],
-						'code' => $api_location['country_iso_code'],
-					);
-				}
-
-				update_option( 'wtai_keywordanalysis_location', $locations );
-				update_option( 'wtai_keywordanalysis_location_time', strtotime( current_time( 'mysql' ) ) );
-			}
+	public function get_keywordanalysis_location( $locations = array() ) {
+		$countries = WC()->countries->get_countries();
+		$locations = array();
+		foreach ( $countries as $country_code => $country_name ) {
+			$locations[ $country_code ] = array(
+				'name' => $country_name,
+				'code' => $country_code,
+			);
 		}
 
 		return $locations;
@@ -1462,7 +1428,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 				$results = $post_return['keyword_drawer_data'];
 
 				if ( 1 === $refresh_credits ) {
-					$account_credit_details = wtai_get_account_credit_details( true );
+					$account_credit_details = wtai_get_account_credit_details( true, 'get_keyword_optimization_analysis' );
 					$is_premium             = $account_credit_details['is_premium'];
 					$available_credit_count = $credit_account_details['available_credits'];
 					$available_credit_label = wtai_get_available_credit_label( $available_credit_count );
@@ -2852,7 +2818,7 @@ class WTAI_Product_Keyword extends WTAI_Init {
 				$message = WTAI_INVALID_NONCE_MESSAGE;
 			}
 
-			$account_credit_details = wtai_get_account_credit_details( true );
+			$account_credit_details = wtai_get_account_credit_details( true, 'refresh_now_keyword_pipeline' );
 			$is_premium             = $account_credit_details['is_premium'];
 			$available_credit_count = $credit_account_details['available_credits'];
 			$available_credit_label = wtai_get_available_credit_label( $available_credit_count );

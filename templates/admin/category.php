@@ -516,7 +516,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 	</div>
 
 	<input type="hidden" class="wtai-keyword-analysis-view" id="wtai-keyword-analysis-view" value="0" />
-	<input type="hidden" class="wtai-record-type" id="wtai-record-type" value="category" />
+	
 	<input type="hidden" class="wtai-record-featured-image-id" id="wtai-record-featured-image-id" value="" />
 	<input type="hidden" class="wtai-record-gallery-image-ids" id="wtai-record-gallery-image-ids" value="" />
 

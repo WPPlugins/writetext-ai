@@ -31,7 +31,7 @@ if ( ! wtai_should_welcome_v2_be_displayed() ) {
 				</div>
 				<div class="wtai-v2-popup-content-text-wrapper">
 					<p>
-						<?php echo wp_kses_post( __( 'WriteText.ai 3.5.8 brings a complete set of tools to help you scale and optimize content like never before. Build structured layouts with <strong>Templates</strong> and <strong>Custom Prompts</strong>, enrich product pages with <strong>Product Research</strong>, and streamline workflows end-to-end with <strong>Full Automation</strong>.', 'writetext-ai' ) ); ?>
+						<?php echo wp_kses_post( __( 'WriteText.ai 3.5 brings a complete set of tools to help you scale and optimize content like never before. Build structured layouts with <strong>Templates</strong> and <strong>Custom Prompts</strong>, enrich product pages with <strong>Product Research</strong>, and streamline workflows end-to-end with <strong>Full Automation</strong>.', 'writetext-ai' ) ); ?>
 					</p>
 					<p>
 						<?php echo wp_kses_post( __( "You'll also get <strong>advanced keyword analysis with negative keywords</strong> plus <strong>flexible layout and styling options</strong> to adapt content perfectly to your store design. All features work together to deliver richer, search-friendly, and fully customizable ecommerce content.", 'writetext-ai' ) ); ?>

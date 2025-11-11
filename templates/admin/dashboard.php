@@ -30,11 +30,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<button class="wtai-btn-close-history-global"><span class="dashicons dashicons-no-alt"></span></button>
 		</div>
 	</div>
+
 	<div id="wtai-imaginary-div-topheader"></div>
+
 	<div class="wtai-title-header wtai-page-title-header-wrap">
 		<img class="wtai-logo" width="200" src="<?php echo esc_url( WTAI_DIR_URL . 'assets/images/logo_writetext.svg' ); ?>" alt="logo">
 		<h1 class="wtai-page-title-header" ><?php echo wp_kses_post( __( 'Products', 'writetext-ai' ) ); ?></h1>
 	</div>
+
+	<div class="wtai-notice-placeholder-wrapper" ></div>
 	<?php
 
 	$status_views_list = $wtai_product_list_table->get_views();
@@ -101,79 +105,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</div>
 
 </div>
+
 <?php
-$bulk_user_preference = wtai_get_product_bulk_generate_user_preference();
-
-global $wtai_product_dashboard;
-
 add_thickbox();
 
-$product_attribute                   = $wtai_product_dashboard->get_product_attribute( true );
-$product_fields                      = $wtai_product_dashboard->get_product_fields( true, 'transfer' );
-$style_and_tones                     = $wtai_product_dashboard->get_product_text_style_tone_audiences( '', '', array(), true, '' );
-$style_and_tones_full_automation     = $wtai_product_dashboard->get_product_text_style_tone_audiences( '', '', array(), true, 'full_automation' );
-$product_text_fields                 = $wtai_product_dashboard->get_product_fields( true, 'generate' );
-$product_text_fields_full_automation = $wtai_product_dashboard->get_product_fields( true, 'generate', 'full_automation' );
-
-$product_description_length = array(
-	'min' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_description_min' ),
-	'max' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_description_max' ),
-);
-
-if ( isset( $bulk_user_preference['description_min'] ) ) {
-	$product_description_length['min'] = $bulk_user_preference['description_min'];
-}
-
-if ( isset( $bulk_user_preference['description_max'] ) ) {
-	$product_description_length['max'] = $bulk_user_preference['description_max'];
-}
-
-$product_excerpt_length = array(
-	'min' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_excerpt_min' ),
-	'max' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_excerpt_max' ),
-);
-
-if ( isset( $bulk_user_preference['excerpt_min'] ) ) {
-	$product_excerpt_length['min'] = $bulk_user_preference['excerpt_min'];
-}
-
-if ( isset( $bulk_user_preference['excerpt_max'] ) ) {
-	$product_excerpt_length['max'] = $bulk_user_preference['excerpt_max'];
-}
-
-$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
-
-$max_other_details_length = isset( $global_rule_fields['maxOtherDetailsLength'] ) ? $global_rule_fields['maxOtherDetailsLength'] : 0;
+$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 ?>
+<!-- Temporary placeholder for the nonce in the product edit form -->
+<div id="wtai-edit-product-nonce" data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" ></div>
+<!-- End of temporary placeholder for the nonce in the product edit form -->
 
-<!-- Start: Keyword optimization -->
-<?php
-require WTAI_ABSPATH . 'templates/admin/bulk-generate-modal.php';
-require WTAI_ABSPATH . 'templates/admin/bulk-full-automation-modal.php';
-require WTAI_ABSPATH . 'templates/admin/bulk-keyword-analysis-modal.php';
-?>
-<!-- End: Keyword optimization -->
-
-<div id="wtai-bulk-transfer-modal" style="display:none;">
-	<div class="wtai-header-modal"></div>
-	<?php echo wp_kses( $product_fields, wtai_kses_allowed_html() ); ?>
-	<div class="wtai-footer-modal">
-		<button class="button button-primary" id="wtai-transfer-bulk-btn"  onClick="wtaiBulkTransfer(this, event)"> <?php echo wp_kses_post( __( 'Transfer', 'writetext-ai' ) ); ?></button>
-	</div>
-</div>
+<div class="wtai-async-modals-placeholder" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wtai-async-modals-nonce' ) ); ?>"></div>
 
 <div id="wtai-attention-modal" style="display:none;">
-
 	<div class="wtai-attention-modal-container">
 		<p>  <?php echo wp_kses_post( __( 'Please select some products first.', 'writetext-ai' ) ); ?> </p>
 	</div>
 	<div class="wtai-footer-modal end">
 		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'Ok', 'writetext-ai' ) ); ?></button>
+	</div>	
+</div>
+
+<div class="wtai-bulk-refresh-page-notification-overlay"></div>
+<div id="wtai-bulk-refresh-page-notification" class="wtai-loader-generate wtai-bulk-refresh-page-notification" >
+	<div class="wtai-bulk-refresh-page-notification-container">
+		<div class="wtai-bulk-refresh-page-notification-message">
+			<p><?php echo wp_kses_post( __( 'Your bulk process is finished. To load the latest results, please click the button below to reload the page.', 'writetext-ai' ) ); ?></p>
+		</div>
+		<div class="wtai-bulk-refresh-page-notification-actions">
+			<button type="button" class="button button-primary wtai-bulk-refresh-page-notification-ok-btn" id="wtai-bulk-refresh-page-notification-ok-btn"><?php echo wp_kses_post( __( 'Reload page', 'writetext-ai' ) ); ?></button>
+		</div>
 	</div>
-	
 </div>
 
 <div class="wtai-history-content-corrector" style="display: none;" ></div>
+
+<input type="hidden" class="wtai-record-type" id="wtai-record-type" value="product" />
 
 <?php do_action( 'wtai_bulk_generate_loader' ); ?>
 <?php do_action( 'wtai_bulk_edit_generate_cancel' ); ?>
@@ -191,3 +158,4 @@ require WTAI_ABSPATH . 'templates/admin/bulk-keyword-analysis-modal.php';
 <?php do_action( 'wtai_single_edit_progress_bar' ); ?>
 <?php do_action( 'wtai_admin_mobile_footer' ); ?>
 <?php do_action( 'wtai_v2_popup_placeholder' ); ?>
+<?php do_action( 'wtai_check_api_status_nonce' ); ?>

@@ -1,6 +1,6 @@
 <?php
 /**
- * WTA CRON functions.
+ * WTA CRON class.
  *
  * @package WriteText
  */
@@ -33,11 +33,7 @@ class WTAI_Cron extends WTAI_Init {
 	public function init_hooks() {
 		add_filter( 'cron_schedules', array( $this, 'custom_cron_schedules' ) );
 		add_action( 'init', array( $this, 'schedule_custom_events' ) );
-		add_action( 'wtai_daily_keyword_optimization_image_sync', array( $this, 'daily_keyword_optimization_image_sync' ) );
-		add_action( 'wtai_daily_auto_transfer_process_sync', array( $this, 'daily_auto_transfer_process_sync' ) );
 		add_action( 'wtai_daily_new_products_tagging_process_sync', array( $this, 'daily_new_products_tagging_process_sync' ) );
-		add_action( 'wtai_daily_auto_transfer_process_retry_sync', array( $this, 'daily_auto_transfer_process_retry_sync' ) );
-		add_action( 'wtai_daily_auto_transfer_process_schedule', array( $this, 'daily_auto_transfer_process_schedule' ) );
 		add_action( 'wtai_daily_new_products_tagging_process_schedule', array( $this, 'daily_new_products_tagging_process_schedule' ) );
 	}
 
@@ -141,36 +137,6 @@ class WTAI_Cron extends WTAI_Init {
 	 */
 	public function schedule_custom_events() {
 		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) ) {
-			if ( ! wp_next_scheduled( 'wtai_daily_keyword_optimization_image_sync' ) ) {
-				$midnight_time = '00:00:00';
-
-				// Convert the time string to a timestamp in the site's local timezone.
-				$site_timestamp = strtotime( $midnight_time );
-
-				// Get the site's timezone offset in seconds.
-				$timezone_offset = get_option( 'gmt_offset' ) * 3600;
-
-				// Adjust the timestamp to UTC by subtracting the timezone offset.
-				$utc_timestamp = $site_timestamp - $timezone_offset;
-
-				// Format the UTC timestamp to a readable date/time (in UTC).
-				$utc_time = gmdate( 'H:i:s', $utc_timestamp );
-
-				$gmt_date     = get_gmt_from_date( current_time( 'mysql' ) ); // Converts local time to GMT date.
-				$current_time = strtotime( $gmt_date ); // Converts GMT date to timestamp.
-
-				$time_schedule = strtotime( 'today ' . $utc_time, $current_time );
-
-				if ( $current_time > $time_schedule ) {
-					$time_schedule = strtotime( 'tomorrow ' . $utc_time, $current_time );
-				}
-
-				wp_schedule_event( $time_schedule, 'wtai_daily_midnight', 'wtai_daily_keyword_optimization_image_sync' );
-			}
-
-			// Schedule the auto transfer process.
-			$this->daily_auto_transfer_process_schedule();
-
 			// Schedule the new products tagging process.
 			$this->daily_new_products_tagging_process_schedule();
 		}
@@ -216,6 +182,16 @@ class WTAI_Cron extends WTAI_Init {
 		define( 'WTAI_DOING_WP_CRON', true );
 
 		do_action( 'wtai_daily_new_products_tagging_process' );
+	}
+
+	/**
+	 * Daily auto transfer process schedule.
+	 */
+	public function daily_bulk_transfer_process_schedule() {
+		// Schedule a retry event if the auto transfer process is not completed every thirty minutes.
+		if ( ! wp_next_scheduled( 'wtai_check_if_bulk_transfer_is_stucked' ) ) {
+			wp_schedule_event( time(), 'wtai_thirty_minutes', 'wtai_check_if_bulk_transfer_is_stucked' );
+		}
 	}
 }
 

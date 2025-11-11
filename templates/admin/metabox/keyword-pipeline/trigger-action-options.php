@@ -136,14 +136,6 @@ if ( ! $cron_status ) {
 									<?php checked( $option_key, $automatic_text_optimization_option_value ); ?> 
 									<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
 									value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>
-
-									<?php
-									if ( 'for_transfer' === $option_key ) {
-										?>
-										<div class="wtai-auto-text-optimization-warning <?php echo esc_attr( $auto_transfer_publish_option_class ); ?>" title="<?php echo esc_attr( '<span class="wtai-auto-text-optimization-warning-tooltip" >' . __( 'Website cron jobs are currently disabled. The auto-transfer option requires a cron job to function properly. You can still view pages with re-generated text and queued for transfer by filtering them in the grid. Please enable cron jobs to ensure proper operation. You may need to contact your hosting provider or developer for assistance.', 'writetext-ai' ) . '</span>' ); ?>" ></div>
-										<?php
-									}
-									?>
 							</label>
 						</div>
 						<?php

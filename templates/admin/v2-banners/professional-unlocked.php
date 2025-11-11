@@ -36,6 +36,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'Custom prompts in Templates', 'writetext-ai' ) ); ?></span></li>
 						</ul>
 					</p>
+					<p>
+					<?php
+					echo wp_kses_post( __( 'Start generating text by clicking on a product.', 'writetext-ai' ) );
+					?>
+					</p>
 				</div>
 				<div class="wtai-v2-popup-content-button-wrapper">
 					<input type="button" class="button button-primary wtai-v2-popup-content-button wtai-v2-popup-content-dismiss-btn" value="<?php echo wp_kses_post( __( 'Got it', 'writetext-ai' ) ); ?>" >

@@ -15,6 +15,9 @@ $ko_product_text_fields_value = apply_filters( 'wtai_global_settings', 'wtai_ko_
 $name_suffix = '_' . $bulk_popup_type;
 $id_suffix   = '-' . $bulk_popup_type;
 
+$trigger_disabled_class        = '';
+$trigger_option_disabled_state = '';
+
 ?>
 <!-- Start: Product Fields -->
 <div class="wtai-bulk-keyword-sub-item-wrap wtai-bulk-keyword-rewrite-fields-wrap wtai-keyword-optimization-main-sub-content wtai-ko-product-fields-wrap">

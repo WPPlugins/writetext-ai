@@ -103,6 +103,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 <div class="wtai-history-content-corrector" style="display: none;" ></div>
 
+<input type="hidden" class="wtai-record-type" id="wtai-record-type" value="category" />
+
+<?php
+$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
+?>
+<!-- Temporary placeholder for the nonce in the product edit form -->
+<div id="wtai-edit-product-nonce" data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" ></div>
+<!-- End of temporary placeholder for the nonce in the product edit form -->
+
+<div class="wtai-async-modals-placeholder" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wtai-async-modals-nonce' ) ); ?>"></div>
+
 <?php do_action( 'wtai_edit_category_form' ); ?>
 <?php do_action( 'wtai_bulk_edit_generate_cancel' ); ?>
 <?php do_action( 'wtai_bulk_edit_cancel_and_exit' ); ?>
@@ -118,3 +129,4 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php do_action( 'wtai_single_edit_progress_bar' ); ?>
 <?php do_action( 'wtai_admin_mobile_footer' ); ?>
 <?php do_action( 'wtai_v2_popup_placeholder' ); ?>
+<?php do_action( 'wtai_check_api_status_nonce' ); ?>

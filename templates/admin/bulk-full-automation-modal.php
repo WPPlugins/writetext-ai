@@ -33,24 +33,22 @@ $max_cbp_count      = isset( $global_rule_fields['maxKeywords'] ) ? intval( $glo
 
 $bulk_reference_product_id = 0;
 
-$auto_transfer_time       = apply_filters( 'wtai_global_settings', 'wtai_auto_transfer_time' );
-$auto_transfer_time_label = $auto_transfer_time . ' ' . wtai_get_wordpress_timezone_offset();
-
-$global_settings_url = admin_url( 'admin.php?page=write-text-ai-settings' );
-
 $bulk_popup_type = 'bulk_full_automation';
 
-$cron_status                        = wtai_get_wp_cron_status();
 $transfer_cb_disabled_state_class   = 'wtai-action-active';
 $transfer_cb_disabled               = '';
 $transfer_cb_checked                = 'checked';
 $auto_transfer_publish_option_class = '';
-if ( ! $cron_status ) {
-	$transfer_cb_disabled_state_class   = 'wtai-disabled';
-	$transfer_cb_disabled               = 'disabled';
-	$transfer_cb_checked                = '';
-	$auto_transfer_publish_option_class = 'wtai-show-warning';
-}
+
+$trigger_disabled_class        = '';
+$trigger_option_disabled_state = '';
+
+$all_field_types = apply_filters( 'wtai_fields', array() );
+
+// Lets add alt text in the field list.
+$all_field_types['alt_text'] = __( 'Image alt text', 'writetext-ai' );
+
+$text_types_is_checked = count( $all_field_types ) === count( $user_text_fields ) ? 'checked' : '';
 ?>
 
 <div id="wtai-bulk-full-automation-modal" class="wtai-bulk-generate-modal wtai-bulk-generate-modal-full-automation" style="display:none;">
@@ -132,16 +130,7 @@ if ( ! $cron_status ) {
 								<div class="wtai-full-automation-action-input-label" >
 									<label for="wtai-full-automation-transfer-checkbox" ><?php echo wp_kses_post( __( 'Transfer to WooCommerce', 'writetext-ai' ) ); ?></label>
 								</div>
-							</div>
-							
-							<div class="wtai-auto-transfer-note-wrap" >
-								<div class="wtai-auto-transfer-note-label" >
-									<?php
-									/* translators: %1$s: auto transfer time, %2$s: global settings URL */
-									echo wp_kses_post( sprintf( __( 'Text will be automatically transferred at <strong>%1$s</strong>. This can be configured in the <a href="%2$s" target="_blank" >global settings</a>.', 'writetext-ai' ), '<span class="wtai-auto-transfer-note-time" >' . $auto_transfer_time_label . '</span>', $global_settings_url ) );
-									?>
-								</div>
-							</div>
+							</div>							
 						</div>
 					</div>
 				</div>
@@ -174,7 +163,7 @@ if ( ! $cron_status ) {
 						<div class="wtai-bulk-template-description-wrap" >
 							<?php
 							/* translators: %s: link to the backend */
-							echo wp_kses_post( sprintf( __( "Don’t see any templates? You can create and assign them in <a href='https://platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a> Assigned templates will appear here.", 'writetext-ai' ), WTAI_BACKEND_LINK . 'templates' ) );
+							echo wp_kses_post( sprintf( __( "Don't see any templates? You can create and assign them in <a href='https://platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a> Assigned templates will appear here.", 'writetext-ai' ), WTAI_BACKEND_LINK . 'templates' ) );
 							?>
 						</div>
 
@@ -182,7 +171,7 @@ if ( ! $cron_status ) {
 							<div class="wtai-product-wrap wtai-product-all-trigger wtai-product-textfield-wrap">
 								<div class="wtai-label-select-all-wrap">
 									<label for="wtai-select-all-generate">
-										<input type="checkbox" name="wtai_select_all_generate" id="wtai-select-all-generate" class="wtai-product-cb-all" />
+										<input type="checkbox" name="wtai_select_all_generate" id="wtai-select-all-generate" class="wtai-product-cb-all" <?php echo esc_attr( $text_types_is_checked ); ?> />
 										<?php echo wp_kses_post( __( 'Select all', 'writetext-ai' ) ); ?>
 									</label>
 								</div>
@@ -301,14 +290,6 @@ if ( ! $cron_status ) {
 												<?php checked( $option_key, $bulk_automatic_text_optimization_option_value ); ?> 
 												<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
 												value="<?php echo esc_attr( $option_key ); ?>" > <span class="wtai-automatic-text-optimization-option-cb-text" ><?php echo wp_kses_post( $option_text ); ?></span>
-
-											<?php
-											if ( 'for_transfer' === $option_key ) {
-												?>
-												<div class="wtai-auto-text-optimization-warning <?php echo esc_attr( $auto_transfer_publish_option_class ); ?>" title="<?php echo esc_attr( '<span class="wtai-auto-text-optimization-warning-tooltip" >' . __( 'You can still view products with re-generated text and queued for transfer by filtering them in the grid. Please enable cron jobs to ensure proper operation. You may need to contact your hosting provider or developer for assistance.', 'writetext-ai' ) . '</span>' ); ?>" ></div>
-												<?php
-											}
-											?>
 										</label>
 									</div>
 									<?php

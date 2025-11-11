@@ -3,14 +3,14 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 3.5.8
+ * Version: 3.5.9
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
  * Text Domain: writetext-ai
  * Domain Path: /languages/
- * WC tested up to: 10.1.1
+ * WC tested up to: 10.3.4
  *
  * @package WriteText
  */
@@ -51,7 +51,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '3.5.8' );
+		define( 'WTAI_VERSION', '3.5.9' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -185,11 +185,15 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_MAX_BULK_PRODUCTS_PER_QUEUE' ) ) {
-		define( 'WTAI_MAX_BULK_PRODUCTS_PER_QUEUE', 250 );
+		define( 'WTAI_MAX_BULK_PRODUCTS_PER_QUEUE', 5000 );
 	}
 
 	if ( ! defined( 'WTAI_USE_SORTABLE_JS' ) ) {
 		define( 'WTAI_USE_SORTABLE_JS', true );
+	}
+
+	if ( ! defined( 'WTAI_BULK_TRANSFER_MAX_QUEUE_COUNT' ) ) {
+		define( 'WTAI_BULK_TRANSFER_MAX_QUEUE_COUNT', 10 );
 	}
 
 	/**
@@ -321,6 +325,8 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_installation_step', 1 );
 		update_option( 'wtai_api_token', '' );
 		update_option( 'wtai_api_token_time', '' );
+		update_option( 'wtai_api_token_expired', '' );
+		update_option( 'wtai_api_token_last_checked', '' );
 		update_option( 'wtai_api_token_retry_attempted', '0' );
 		update_option( 'wtai_installation_source_updated', '' );
 		update_option( 'wtai_installation_step_1_loaded', '' );
@@ -334,6 +340,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_installation_category_description_min', '' );
 		update_option( 'wtai_installation_category_description_max', '' );
 		update_option( 'wtai_keywordanalysis_location', array() );
+		update_option( 'wtai_keywordanalysis_location_time', '' );
 
 		// Options for keyword optimizations.
 		update_option( 'wtai_no_of_cluster_based_pipeline', '' );
@@ -386,12 +393,13 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_daily_auto_transfer_last_activity', '' );
 		update_option( 'wtai_daily_auto_transfer_last_activity_time', '' );
 
+		// Reset rules flag.
+		update_option( 'wtai_filters_rules_last_date_checked', '' );
+
 		// Reset product attributes initial check status.
 		update_option( 'wtai_product_attributes_initial_check_completed', '' );
 
 		wtai_reset_user_preferences( 'deactivate' );
-
-		update_option( 'wtai_api_token_old', $old_token );
 
 		wtai_reset_user_tokens( false );
 
@@ -408,11 +416,19 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		wtai_reset_category_meta();
 
 		// Delete transients.
-		delete_transient( 'wtai_generate_filters_etag_check' );
-		delete_transient( 'wtai_api_token_expired_checked' );
-		delete_transient( 'wtai_api_token_expired' );
-		delete_transient( 'wtai_account_credit_details' );
 		delete_transient( 'wtai_auto_transfer_email_sending_lock' );
+
+		wp_cache_flush_group( 'wtai_api_token' );
+		wp_cache_flush_group( 'wtai_api_etag' );
+		wp_cache_flush_group( 'wtai_account_credit_details' );
+
+		// Reset grid visited for the first time.
+		update_option( 'wtai_is_grid_visited_for_the_first_time', '' );
+		update_option( 'wtai_seo_activated_from_wtai_setup', '' );
+		update_option( 'wtai_seo_activated_from_wtai_setup_status', '' );
+
+		// Reset current queue number for bulk transfer.
+		update_option( 'wtai_current_queue_number_for_bulk_transfer', '' );
 
 		global $wpdb;
 		// Delete all transients with option name like 'wtai_custom_product_fields'.
@@ -423,6 +439,13 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 				'%wtai_custom_product_fields%'
 			)
 		);
+
+		// Remove custom REST api keys.
+		wtai_remove_rest_api_keys();
+
+		update_option( 'wtai_rest_api_key_id', '' );
+		update_option( 'wtai_rest_api_key', '' );
+		update_option( 'wtai_rest_api_secret', '' );
 	}
 
 	/**
@@ -460,6 +483,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 				update_user_meta( $user->user_id, $meta_key, '' );
 			}
 		}
+
+		wp_cache_flush_group( 'wtai_api_token' );
+		wp_cache_flush_group( 'wtai_api_etag' );
+		wp_cache_flush_group( 'wtai_account_credit_details' );
 	}
 
 	/**
@@ -614,6 +641,17 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		update_option( 'wtai_bulk_generate_request_done', '' );
 		update_option( 'wtai_bulk_product_ids', '' );
 		update_option( 'wtai_bulk_generate_transfers', '' );
+		update_option( 'wtai_bulk_generate_transfers_v2', '' ); // Version 2 of bulk transfer.
+
+		// Delete all options like 'wtai_bulk_generate_transfers_v2_'.
+		//phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				'wtai_bulk_generate_transfers_v2_%'
+			)
+		);
+
 		update_option( 'wtai_bulk_transfer_users_done', '' );
 		update_option( 'wtai_localized_countries', '' ); // Reset localized countries.
 		update_option( 'wtai_localized_countries_enabled', array() ); // Reset localized countries.
@@ -947,17 +985,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		// Record deactivation statistics.
 		do_action( 'wtai_record_installation_statistics', 'Deactivate', 0 );
 
-		// Deactivate CRON job.
-		$cron_jobs = array( 'wtai_daily_keyword_optimization_image_sync', 'wtai_daily_auto_transfer_process_sync', 'wtai_daily_new_products_tagging_process_sync' );
-
-		foreach ( $cron_jobs as $cron_job ) {
-			$cron_timestamp = wp_next_scheduled( $cron_job );
-
-			// If the event is scheduled, unschedule it.
-			if ( $cron_timestamp ) {
-				wp_unschedule_event( $cron_timestamp, $cron_job );
-			}
-		}
+		wtai_remove_old_cron_events();
 	}
 	register_deactivation_hook( __FILE__, 'wtai_plugin_deactivate' );
 
@@ -1114,12 +1142,16 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	 */
 	function wtai_display_plugin_update_notice() {
 		if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
-			$latest_version_message = get_option( 'wtai_latest_version_message' );
-			?>
-			<div class="wtai-update-notice notice wtai-notice notice-error is-dismissible">
-				<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
-			</div>
-			<?php
+			do_action( 'wtai_validate_etag_token', '', true );
+
+			if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
+				$latest_version_message = get_option( 'wtai_latest_version_message' );
+				?>
+				<div class="wtai-update-notice notice wtai-notice notice-error is-dismissible">
+					<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
+				</div>
+				<?php
+			}
 		}
 	}
 	add_action( 'admin_notices', 'wtai_display_plugin_update_notice' );
@@ -1255,31 +1287,37 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		return array(
 			'wordpress-seo-premium'   => array(
 				'name'       => 'Yoast SEO Premium Plugin',
+				'short_name' => 'Yoast',
 				'plugin_uri' => 'wordpress-seo-premium/wp-seo-premium.php',
 				'type'       => 'paid',
 			),
 			'wordpress-seo'           => array(
 				'name'       => 'Yoast SEO',
+				'short_name' => 'Yoast',
 				'plugin_uri' => 'wordpress-seo/wp-seo.php',
 				'type'       => 'free',
 			),
 			'seo-by-rank-math-pro'    => array(
 				'name'       => 'Rank Math SEO PRO',
+				'short_name' => 'Rank Math',
 				'plugin_uri' => 'seo-by-rank-math-pro/rank-math-pro.php',
 				'type'       => 'paid',
 			),
 			'seo-by-rank-math'        => array(
 				'name'       => 'Rank Math SEO',
+				'short_name' => 'Rank Math',
 				'plugin_uri' => 'seo-by-rank-math/rank-math.php',
 				'type'       => 'free',
 			),
 			'all-in-one-seo-pack'     => array(
 				'name'       => 'All in One SEO',
+				'short_name' => 'All in One SEO',
 				'plugin_uri' => 'all-in-one-seo-pack/all_in_one_seo_pack.php',
 				'type'       => 'free',
 			),
 			'all-in-one-seo-pack-pro' => array(
 				'name'       => 'All in One SEO Pro',
+				'short_name' => 'All in One SEO',
 				'plugin_uri' => 'all-in-one-seo-pack-pro/all_in_one_seo_pack.php',
 				'type'       => 'paid',
 			),
@@ -1356,6 +1394,49 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		);
 
 		return $multilingual_plugin_data;
+	}
+
+	/**
+	 * Remove rest api keys.
+	 */
+	function wtai_remove_rest_api_keys() {
+		global $wpdb;
+
+		// Delete all WriteText AI API keys.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->prefix}woocommerce_api_keys 
+			WHERE description = %s",
+				'WriteText AI Rest API'
+			)
+		);
+	}
+
+	/**
+	 * Remove old CRON events.
+	 */
+	function wtai_remove_old_cron_events() {
+		// Deactivate CRON job.
+		$cron_jobs = array(
+			'wtai_daily_keyword_optimization_image_sync',
+			'wtai_daily_auto_transfer_process_sync',
+			'wtai_daily_new_products_tagging_process_sync',
+			'wtai_daily_auto_transfer_process_retry_sync',
+			'wtai_check_if_bulk_transfer_is_stucked',
+		);
+
+		foreach ( $cron_jobs as $cron_job ) {
+			$cron_timestamp = wp_next_scheduled( $cron_job );
+
+			// If the event is scheduled, unschedule it.
+			if ( $cron_timestamp ) {
+				wp_unschedule_event( $cron_timestamp, $cron_job );
+			}
+		}
+
+		// Clear all instances of this cron event.
+		wp_clear_scheduled_hook( 'wtai_check_if_bulk_transfer_is_stucked' );
 	}
 
 	// Add compatibility with HPOS.

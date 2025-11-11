@@ -1,0 +1,1687 @@
+<?php
+/**
+ * WTAI REST API class.
+ *
+ * @package WriteText
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+
+/**
+ * WTAI Product dashboard class.
+ */
+class WTAI_Rest {
+	/**
+	 * Namespace.
+	 *
+	 * @var string
+	 */
+	public $namespace = 'writetextai/v1';
+
+	/**
+	 * API key description.
+	 *
+	 * @var string
+	 */
+	public $api_key_description = 'WriteText AI Rest API';
+
+	/**
+	 * Log file.
+	 *
+	 * @var string
+	 */
+	public $log_file = 'writextai-rest.log';
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		add_action( 'rest_api_init', array( $this, 'register_rest_endpoints' ) );
+
+		add_filter( 'wtai_create_rest_token', array( $this, 'create_rest_token' ) );
+
+		add_action( 'admin_init', array( $this, 'revoke_rest_token' ) );
+
+		add_action( 'wtai_delete_rest_token', array( $this, 'delete_rest_token' ) );
+
+		// Allow WTAI to use WooCommerce authentication.
+		add_filter( 'woocommerce_rest_is_request_to_rest_api', array( $this, 'include_wtai_from_wc_auth' ), 10, 1 );
+
+		// Prevent WordPress core from interfering with authentication.
+		add_filter( 'rest_authentication_errors', array( $this, 'prevent_wp_core_auth_interference' ), 5 );
+	}
+
+	/**
+	 * Register REST endpoints.
+	 */
+	public function register_rest_endpoints() {
+		$namespace = $this->namespace;
+
+		// Ping endpoint.
+		register_rest_route(
+			$namespace,
+			'/ping',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'connection_check' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+
+		// Transfer record endpoint.
+		register_rest_route(
+			$namespace,
+			'/transfer',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'transfer' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+
+		// Get image endpoint.
+		register_rest_route(
+			$namespace,
+			'/image',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_image' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+
+		// Get image base64 endpoint.
+		register_rest_route(
+			$namespace,
+			'/image/base64',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_image_base64' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+
+		// Get record data endpoint.
+		register_rest_route(
+			$namespace,
+			'/record',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'record' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Define REST API constants.
+	 *
+	 * @param int $user_id User ID.
+	 */
+	public function define_rest_api_constants( $user_id = 0 ) {
+		if ( ! $user_id ) {
+			return;
+		}
+
+		define( 'WTAI_DOING_REST_API', true );
+		define( 'WTAI_DOING_REST_API_USER_ID', $user_id );
+	}
+
+	/**
+	 * Include WTAI from WooCommerce authentication
+	 *
+	 * @param bool $is_request_to_rest_api Whether the request is to the REST API.
+	 * @return bool True if the request is to the WTAI REST API, false otherwise.
+	 */
+	public function include_wtai_from_wc_auth( $is_request_to_rest_api ) {
+		if ( $is_request_to_rest_api ) {
+			return $is_request_to_rest_api;
+		}
+
+		$rest_prefix = trailingslashit( rest_get_url_prefix() );
+		$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+
+		// Check if the request is to the WC API endpoints.
+		$is_wtai = ( false !== strpos( $request_uri, $rest_prefix . 'writetextai/' ) );
+
+		return $is_wtai;
+	}
+
+	/**
+	 * Prevent WordPress core from interfering with WooCommerce/WTAI authentication
+	 * This prevents the "invalid_username" error from WordPress core Basic Auth
+	 *
+	 * @param WP_Error $error Error object.
+	 * @return WP_Error|null Null to prevent WordPress core Basic Auth, WP_Error otherwise.
+	 */
+	public function prevent_wp_core_auth_interference( $error ) {
+		if ( empty( $_SERVER['REQUEST_URI'] ) ) {
+			return $error;
+		}
+
+		$request_uri = esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) );
+		$rest_prefix = trailingslashit( rest_get_url_prefix() );
+
+		// If it's our endpoint, prevent WordPress core from trying Basic Auth.
+		if ( false !== strpos( $request_uri, $rest_prefix . $this->namespace . '/' ) ) {
+			// Return null to prevent WordPress core Basic Auth.
+			// Let WooCommerce and our validation handle authentication.
+			return null;
+		}
+
+		return $error;
+	}
+
+	/**
+	 * Connection check endpoint - validates API access and returns connection status
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Response object.
+	 */
+	public function connection_check( $request ) {
+		$log_file   = $this->log_file;
+		$do_logging = $this->is_logging_enabled();
+
+		if ( $do_logging ) {
+			$this->log( 'Connection check request data ' . print_r( $request->get_json_params(), true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		}
+
+		// Return simple success response.
+		return new WP_REST_Response( array( 'success' => true ), 200 );
+	}
+
+	/**
+	 * Validate API access
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return bool|WP_Error True if access is valid, WP_Error otherwise.
+	 */
+	public function validate_api_access( $request ) {
+		$log_file   = $this->log_file;
+		$do_logging = $this->is_logging_enabled();
+
+		// Get Authorization header.
+		$auth_header = $request->get_header( 'Authorization' );
+
+		if ( ! $auth_header || strpos( $auth_header, 'Basic ' ) !== 0 ) {
+			if ( $do_logging ) {
+				$this->log( 'Missing Authorization header', $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_missing_authorization_header',
+				__( 'Authorization header is required.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		// Decode the base64 credentials.
+		$credentials = base64_decode( substr( $auth_header, 6 ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
+
+		if ( ! $credentials ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid credentials', $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_credentials',
+				__( 'Invalid authentication credentials.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		// Split consumer key and secret.
+		$credentials_parts = explode( ':', $credentials, 2 );
+
+		if ( count( $credentials_parts ) !== 2 ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid credentials', $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_credentials',
+				__( 'Invalid authentication credentials.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		list( $consumer_key, $consumer_secret ) = $credentials_parts;
+
+		// Check if consumer key and secret are provided.
+		if ( empty( $consumer_key ) || empty( $consumer_secret ) ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid credentials', $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_credentials',
+				__( 'Invalid authentication credentials.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		// Validate WooCommerce API credentials.
+		$validation_result = $this->validate_woocommerce_credentials( $consumer_key, $consumer_secret );
+
+		if ( is_wp_error( $validation_result ) ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid WooCommerce credentials ' . print_r( $validation_result, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+			}
+
+			return $validation_result;
+		}
+
+		// Add security headers after successful authentication.
+		$this->add_security_headers();
+
+		return true;
+	}
+
+	/**
+	 * Add security headers to API responses
+	 */
+	private function add_security_headers() {
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'X-Frame-Options: DENY' );
+		header( 'X-XSS-Protection: 1; mode=block' );
+		header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+		header( 'X-Permitted-Cross-Domain-Policies: none' );
+	}
+
+	/**
+	 * Validate WooCommerce consumer key and secret using WooCommerce's built-in authentication
+	 *
+	 * @param string $consumer_key Consumer key.
+	 * @param string $consumer_secret Consumer secret.
+	 * @return int Key ID or WP_Error.
+	 */
+	private function validate_woocommerce_credentials( $consumer_key, $consumer_secret ) {
+		// Check if WooCommerce REST API authentication class exists.
+		if ( ! class_exists( 'WC_REST_Authentication' ) ) {
+			return new WP_Error(
+				'wtai_woocommerce_rest_api_not_available',
+				__( 'WooCommerce REST API not available.', 'writetext-ai' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		// Add HTTPS check.
+		if ( ! is_ssl() && ! wtai_is_development_environment() ) {
+			return new WP_Error( 'wtai_https_required', 'HTTPS required for API access.', array( 'status' => 403 ) );
+		}
+
+		// Check rate limit.
+		$rate_limit_check = $this->check_rate_limit( $consumer_key );
+		if ( is_wp_error( $rate_limit_check ) ) {
+			return $rate_limit_check;
+		}
+
+		$hash = wc_api_hash( $consumer_key );
+
+		// Get additional API key info if needed.
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$api_key = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT permissions, `description`, permissions, key_id, user_id FROM {$wpdb->prefix}woocommerce_api_keys 
+			WHERE consumer_key = %s AND consumer_secret = %s LIMIT 1",
+				$hash,
+				$consumer_secret,
+			)
+		);
+
+		// Add null check before accessing properties.
+		if ( ! $api_key ) {
+			return new WP_Error(
+				'wtai_invalid_credentials',
+				__( 'Invalid authentication credentials.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		$key_id      = $api_key->key_id ? $api_key->key_id : 0;
+		$user_id     = $api_key->user_id ? $api_key->user_id : 0;
+		$permissions = $api_key->permissions ? $api_key->permissions : '';
+		$description = $api_key->description ? $api_key->description : '';
+
+		if ( ! $key_id || ! $user_id ) {
+			return new WP_Error(
+				'wtai_invalid_credentials',
+				__( 'Invalid authentication credentials.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		if ( $this->api_key_description !== $description ) {
+			return new WP_Error(
+				'wtai_invalid_permissions',
+				__( 'Invalid permissions for API key.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		if ( 'read_write' !== $permissions ) {
+			return new WP_Error(
+				'wtai_invalid_permissions',
+				__( 'Invalid permissions for API key.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		$stored_key_id = get_option( 'wtai_rest_api_key_id', '' );
+		if ( intval( $stored_key_id ) !== intval( $key_id ) ) {
+			return new WP_Error(
+				'wtai_unauthorized_key',
+				__( 'API key not authorized for this plugin.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		$auto_transfer_user = apply_filters( 'wtai_global_settings', 'wtai_auto_transfer_user' );
+		if ( intval( $user_id ) !== intval( $auto_transfer_user ) ) {
+			return new WP_Error(
+				'wtai_invalid_permissions',
+				__( 'Invalid permissions for API key.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		// Update WooCommerce API key last access timestamp.
+		$this->update_wc_key_last_access( $key_id );
+
+		// Create instance of WooCommerce's authentication class.
+		$auth = new WC_REST_Authentication();
+
+		// Use WooCommerce's built-in authentication (non-static method).
+		$authenticated_user_id = $auth->authenticate( $user_id );
+
+		if ( is_wp_error( $authenticated_user_id ) ) {
+			return $authenticated_user_id;
+		}
+
+		if ( ! $authenticated_user_id ) {
+			return new WP_Error(
+				'wtai_invalid_credentials',
+				__( 'Invalid authentication credentials.', 'writetext-ai' ),
+				array( 'status' => 401 )
+			);
+		}
+
+		return $key_id;
+	}
+
+	/**
+	 * Check rate limit
+	 *
+	 * @param string $consumer_key Consumer key.
+	 */
+	private function check_rate_limit( $consumer_key ) {
+		$rate_limit_per_hour = apply_filters( 'wtai_rest_api_rate_limit_per_hour', 10000 ); // 10000 requests per hour by default.
+
+		$transient_key = 'wtai_rest_api_rate_limit_' . md5( $consumer_key );
+		$requests      = intval( get_transient( $transient_key ) );
+
+		if ( $requests > $rate_limit_per_hour ) {
+			return new WP_Error( 'wtai_rate_limit_exceeded', 'Rate limit exceeded.', array( 'status' => 429 ) );
+		}
+
+		set_transient( $transient_key, $requests + 1, HOUR_IN_SECONDS );
+
+		return true;
+	}
+
+	/**
+	 * Update WooCommerce API key last access timestamp (and IP if column exists).
+	 *
+	 * @param int $key_id Key ID.
+	 */
+	private function update_wc_key_last_access( $key_id = 0 ) {
+		if ( ! $key_id ) {
+			return;
+		}
+
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$key = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT key_id FROM {$wpdb->prefix}woocommerce_api_keys
+				WHERE key_id = %d
+				LIMIT 1",
+				$key_id,
+			)
+		);
+
+		if ( ! $key ) {
+			return;
+		}
+
+		$data    = array( 'last_access' => current_time( 'mysql', true ) );
+		$formats = array( '%s' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->update(
+			$wpdb->prefix . 'woocommerce_api_keys',
+			$data,
+			array( 'key_id' => (int) $key->key_id ),
+			$formats,
+			array( '%d' )
+		);
+	}
+
+	/**
+	 * Get plugin status information
+	 */
+	private function get_plugin_status() {
+		$wtai_version = wtai_get_version();
+		$wtai_version = str_replace( '-dev', '', $wtai_version );
+
+		$seo_data = wtai_get_active_seo_data();
+
+		$output = array(
+			'wtai_wp_version'     => wtai_get_wp_version(),
+			'wtai_version'        => $wtai_version,
+			'php_version'         => phpversion(),
+			'woocommerce_version' => wtai_get_woocommerce_version(),
+			'seo_source'          => $seo_data['source'],
+			'seo_version'         => $seo_data['version'],
+		);
+
+		return $output;
+	}
+
+	/**
+	 * Transfer data to our WordPress store.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 */
+	public function transfer( $request ) {
+		$log_file   = 'writextai-rest-transfer.log';
+		$do_logging = $this->is_logging_enabled();
+
+		// Get request data.
+		$data = $request->get_json_params();
+
+		if ( $do_logging ) {
+			$this->log( 'Transfer request data ' . print_r( $data, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		}
+
+		// Get transfer data.
+		$type         = $data['type'];
+		$record_type  = strtolower( $type );
+		$store_id     = $data['storeId'];
+		$language     = $data['language'];
+		$user_email   = $data['userName'];
+		$records      = $data['records'];
+		$is_automatic = $data['isAutomatic'];
+
+		$is_automatic = boolval( $is_automatic );
+
+		$batch_per_item = 10;
+
+		$accepted_types = $this->get_accepted_record_types();
+
+		if ( ! in_array( $type, $accepted_types, true ) ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid record type ' . $type, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_type',
+				__( 'Invalid record type.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// Check if valid user in WordPress email address.
+		$user = get_user_by( 'email', $user_email );
+		if ( ! $user ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid user email address ' . $user_email, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_user',
+				__( 'Invalid user email address.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// Check if store id is the same as our store id.
+		$current_store_id = wtai_get_store_id();
+		if ( $store_id !== $current_store_id ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid store ID ' . $store_id . ' for user ' . $user_email, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_store_id',
+				__( 'Invalid store ID.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! $language ) {
+			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$do_switch_back = false;
+		if ( wtai_is_multilingual_plugin_active() ) {
+			$language_code = wtai_get_language_code_from_locale( $language );
+
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				global $sitepress;
+
+				$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $language_code );
+			}
+
+			$do_switch_back = true;
+		}
+
+		$installation_source = get_option( 'wtai_installation_source', '' );
+
+		$user_id = $user->ID;
+
+		$this->define_rest_api_constants( $user_id );
+
+		$admin_web_token = apply_filters( 'wtai_web_token', '' );
+
+		$success = array();
+		$failed  = array();
+		$skipped = array();
+
+		$batch_records_lists = array_chunk( $records, $batch_per_item );
+
+		foreach ( $batch_records_lists as $batch_records ) {
+			$has_data_to_transfer = false;
+
+			// Get a list of all fields.
+			$all_fields = array();
+			foreach ( $batch_records as $record ) {
+				$fields = $record['fields'];
+				foreach ( $fields as $field ) {
+					$all_fields[] = $field;
+				}
+			}
+
+			$all_fields = array_unique( $all_fields );
+			$all_fields = array_values( $all_fields );
+
+			$wtai_fields_converted = array();
+			foreach ( $all_fields as $field ) {
+				$wtai_fields_converted[] = apply_filters( 'wtai_field_conversion', $field, $record_type );
+			}
+
+			$all_record_ids = array();
+			foreach ( $batch_records as $record ) {
+				$record_id        = $record['id'];
+				$all_record_ids[] = $record_id;
+			}
+
+			if ( 'product' === $record_type ) {
+				// Get a list of all image alt text data.
+				$api_alt_results       = array();
+				$all_image_ids         = array();
+				$transferred_image_ids = array();
+
+				foreach ( $batch_records as $record ) {
+					$record_id = $record['id'];
+					$image_ids = $record['imageIds'];
+
+					if ( $image_ids ) {
+						if ( isset( $image_ids[0] ) && 'all' === $image_ids[0] ) {
+							$image_ids = wtai_get_product_image( $record_id );
+						}
+
+						$all_image_ids = array_merge( $all_image_ids, $image_ids );
+					}
+				}
+
+				$batch_image_data = array();
+				if ( $all_image_ids ) {
+					$all_image_ids = array_unique( $all_image_ids );
+					$all_image_ids = array_values( $all_image_ids );
+
+					$api_alt_result_values = apply_filters( 'wtai_get_alt_text_for_images', array(), $record_id, $all_image_ids, false );
+
+					foreach ( $api_alt_result_values as $api_alt_data ) {
+						$alt_text_data = $api_alt_data['altText'];
+						if ( $alt_text_data && isset( $alt_text_data['id'] ) ) {
+							$image_id       = $api_alt_data['imageId'];
+							$alt_text_value = $alt_text_data['value'];
+							$alt_text_id    = $alt_text_data['id'];
+
+							$api_alt_results[] = array(
+								'attachment_id' => $image_id,
+								'alt_text'      => $alt_text_value,
+							);
+
+							$transferred_image_ids[ $record_id ][] = $image_id;
+
+							$batch_image_data[ $image_id ] = array(
+								'storeId'  => $store_id,
+								'language' => $language,
+								'imageId'  => $image_id,
+								'value'    => $alt_text_value,
+								'textId'   => $alt_text_id,
+								'publish'  => true,
+								'reviewed' => true,
+							);
+						}
+					}
+				}
+
+				// Transfer alt text.
+				if ( $api_alt_results ) {
+					do_action( 'wtai_transfer_save_alt_texts', $api_alt_results, 0 );
+
+					// Process this chunk.
+					$api_alt_transfer_results = apply_filters( 'wtai_save_alt_text_for_image_batch_api', array(), $batch_image_data );
+				}
+
+				// Do transfer process for each record.
+				$api_result_values = apply_filters( 'wtai_generate_product_text', array(), implode( ',', $all_record_ids ), array( 'fields' => $wtai_fields_converted ) );
+
+				$api_results = array();
+
+				foreach ( $api_result_values as $record_id => $api_result_value ) {
+					foreach ( $api_result_value as $field_key => $field_data_value ) {
+						$text_id = isset( $field_data_value[0]['id'] ) ? $field_data_value[0]['id'] : '';
+
+						if ( $text_id ) {
+							$field_value = isset( $field_data_value[0]['value'] ) ? $field_data_value[0]['value'] : '';
+
+							if ( 'product_description' === $field_key || 'product_excerpt' === $field_key ) {
+								/* Add alt attribute and srcset if it is available in the content */
+								$field_value = wtai_normalize_paragraph_spacing( $field_value );
+								$field_value = wtai_attach_image_data_to_content( $field_value, 'product', $record_id );
+							} else {
+								$field_value = $field_value;
+							}
+
+							$api_results[ $record_id ][ $field_key ] = array(
+								'textId' => $text_id,
+								'output' => $field_value,
+							);
+						}
+					}
+				}
+
+				// Transfer text fields.
+				foreach ( $batch_records as $record ) {
+					$record_id = $record['id'];
+					$fields    = $record['fields'];
+
+					$record_status = get_post_status( $record_id );
+
+					if ( 'trash' !== $record_status && '' !== $record_status ) {
+						// Convert fields to wtai fields.
+						$wtai_fields_converted_for_saving = array();
+						foreach ( $fields as $field ) {
+							$wtai_fields_converted_for_saving[] = apply_filters( 'wtai_field_conversion', $field, $record_type );
+						}
+
+						// Saving of text fields.
+						$combined_fields_for_saving  = array();
+						$broadcast_product_data      = array();
+						$has_transferred_text_fields = false;
+						foreach ( $wtai_fields_converted_for_saving as $field_key ) {
+							$field_value = $api_results[ $record_id ][ $field_key ]['output'];
+
+							if ( $field_value ) {
+								if ( 'product_description' === $field_key || 'product_excerpt' === $field_key ) {
+									$combined_fields_for_saving[ $field_key ] = array(
+										'field_value'   => $field_value,
+										'last_activity' => 'transfer',
+									);
+								} else {
+									wtai_save_on_the_field( $record_id, $field_key, $field_value );
+								}
+
+								$has_transferred_text_fields = true;
+							}
+						}
+
+						// Save product description and excerpt together to prevent issue with table locking.
+						if ( $combined_fields_for_saving ) {
+							wtai_save_product_description_and_excerpt( $record_id, $combined_fields_for_saving );
+						}
+
+						if ( $has_transferred_text_fields ) {
+							// Lets save the template meta data.
+							do_action( 'wtai_transfer_save_product_template_meta_data', $record_id, $wtai_fields_converted_for_saving, $api_results[ $record_id ] );
+						}
+
+						if ( isset( $transferred_image_ids[ $record_id ] ) || $has_transferred_text_fields ) {
+							// Record last date activity.
+							wtai_record_product_last_activity( $record_id, 'transfer' );
+
+							// Lets update the API status.
+							if ( $has_transferred_text_fields ) {
+								// Start transferring data to API.
+								$api_transfer_settings = array(
+									'browsertime'  => 0,
+									'publish'      => true,
+									'is_automatic' => $is_automatic,
+								);
+
+								$api_transfer_record_data = array(
+									$record_id => $api_results[ $record_id ],
+								);
+
+								$api_transfer_results = apply_filters( 'wtai_stored_generate_text', $api_transfer_record_data, $api_transfer_settings );
+							}
+
+							// Add record to success array.
+							$success[] = $record_id;
+						} else {
+							$skipped[] = $record_id;
+						}
+					} else {
+						$failed[] = $record_id;
+					}
+				}
+			} elseif ( 'category' === $record_type ) {
+				// Do transfer process for each record.
+
+				// Check status current post per field.
+				$api_status_fields = array(
+					'fields'               => $wtai_fields_converted,
+					'includeUpdateHistory' => false,
+					'historyCount'         => 1,
+				);
+
+				$api_result_values = apply_filters( 'wtai_generate_category_text', array(), implode( ',', $all_record_ids ), $api_status_fields );
+
+				$api_results = array();
+
+				foreach ( $api_result_values as $record_id => $api_result_value ) {
+					foreach ( $api_result_value as $field_key => $field_data_value ) {
+						$text_id = isset( $field_data_value[0]['id'] ) ? $field_data_value[0]['id'] : '';
+
+						if ( $text_id ) {
+							$field_value = isset( $field_data_value[0]['value'] ) ? $field_data_value[0]['value'] : '';
+
+							if ( 'category_description' === $field_key ) {
+								/* Add alt attribute and srcset if it is available in the content */
+								$field_value = wtai_normalize_paragraph_spacing( $field_value );
+								$field_value = wtai_attach_image_data_to_content( $field_value, 'category', $record_id );
+							} else {
+								$field_value = $field_value;
+							}
+
+							$api_results[ $record_id ][ $field_key ] = array(
+								'textId' => $text_id,
+								'output' => $field_value,
+							);
+						}
+					}
+				}
+
+				// Transfer text fields.
+				foreach ( $batch_records as $record ) {
+					$record_id = $record['id'];
+					$fields    = $record['fields'];
+
+					$term_record        = get_term( intval( $record_id ), 'product_cat' );
+					$term_record_status = '';
+					if ( ! is_wp_error( $term_record ) && $term_record ) {
+						$term_record_status = 'published';
+					} else {
+						$term_record_status = 'trash';
+					}
+
+					if ( 'trash' !== $term_record_status ) {
+						// Convert fields to wtai fields.
+						$wtai_fields_converted_for_saving = array();
+						foreach ( $fields as $field ) {
+							$wtai_fields_converted_for_saving[] = apply_filters( 'wtai_field_conversion', $field, $record_type );
+						}
+
+						// Saving of text fields.
+						$combined_fields_for_saving  = array();
+						$broadcast_product_data      = array();
+						$has_transferred_text_fields = false;
+						foreach ( $wtai_fields_converted_for_saving as $field_key ) {
+							$field_value = $api_results[ $record_id ][ $field_key ]['output'];
+
+							if ( $field_value ) {
+								wtai_save_category_field_value( $record_id, $field_key, $field_value );
+
+								$has_transferred_text_fields = true;
+							}
+						}
+
+						if ( $has_transferred_text_fields ) {
+							// Lets save the template meta data.
+							do_action( 'wtai_transfer_save_category_template_meta_data', $record_id, $wtai_fields_converted_for_saving, $api_results[ $record_id ] );
+
+							// Cleanup Yoast term indexable.
+							if ( 'wordpress-seo-premium' === $installation_source || 'wordpress-seo' === $installation_source ) {
+								wtai_clean_up_yoast_term_indexable( $record_id );
+							}
+						}
+
+						if ( $has_transferred_text_fields ) {
+							// Record last date activity.
+							wtai_record_category_last_activity( $record_id, 'transfer' );
+
+							// Start transferring data to API.
+							$api_transfer_settings = array(
+								'browsertime'  => 0,
+								'publish'      => true,
+								'is_automatic' => $is_automatic,
+							);
+
+							$api_transfer_record_data = array(
+								$record_id => $api_results[ $record_id ],
+							);
+
+							$api_transfer_results = apply_filters( 'wtai_stored_generate_category_text', $api_transfer_record_data, $api_transfer_settings );
+
+							$success[] = $record_id;
+						} else {
+							$skipped[] = $record_id;
+						}
+					} else {
+						$failed[] = $record_id;
+					}
+				}
+			}
+		}
+
+		if ( wtai_is_multilingual_plugin_active() ) {
+			$output = array(
+				'languages' => array(
+					$language => array(
+						'success' => $success,
+						'failed'  => $failed,
+						'skipped' => $skipped,
+					),
+				),
+			);
+		} else {
+			$output = array(
+				'success' => $success,
+				'failed'  => $failed,
+				'skipped' => $skipped,
+			);
+		}
+
+		if ( $do_switch_back ) {
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $locale_language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				$switch_lang->restore_lang();
+			}
+		}
+
+		if ( $do_logging ) {
+			$this->log( 'Transfer results ' . print_r( $output, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		}
+
+		return new WP_REST_Response( $output, 200 );
+	}
+
+	/**
+	 * Create REST API token using WooCommerce's built-in functions
+	 *
+	 * @param array $args Arguments.
+	 */
+	public function create_rest_token( $args = array() ) {
+		// Validate nonce.
+		if ( ! isset( $args['nonce'] ) || ! wp_verify_nonce( $args['nonce'], 'wtai-create-rest-token-nonce' ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return new WP_Error( 'wtai_invalid_nonce', __( 'Invalid nonce.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		if ( ! wtai_current_user_can( 'writeai_settings_page' ) ) {
+			return new WP_Error( 'wtai_insufficient_permissions', __( 'You do not have permission to create REST API tokens.', 'writetext-ai' ), array( 'status' => 403 ) );
+		}
+
+		if ( ! $this->is_valid_page_to_allow_api_key_access() ) {
+			return new WP_Error( 'wtai_invalid_page', __( 'Invalid page to allow API key access.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$auto_transfer_user = apply_filters( 'wtai_global_settings', 'wtai_auto_transfer_user' );
+
+		// Default parameters.
+		$defaults = array(
+			'user_id'     => $auto_transfer_user,
+			'description' => $this->api_key_description,
+			'permissions' => 'read_write',
+			'expires'     => null,
+		);
+
+		$args = wp_parse_args( $args, $defaults );
+
+		// Validate user.
+		if ( ! $args['user_id'] ) {
+			return new WP_Error(
+				'wtai_invalid_user',
+				__( 'Invalid user ID.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		// Check if WooCommerce is active.
+		if ( ! class_exists( 'WooCommerce' ) ) {
+			return new WP_Error(
+				'wtai_woocommerce_not_active',
+				__( 'WooCommerce is not active', 'writetext-ai' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$existing_key = $this->get_existing_api_key( $args['user_id'], $args['description'] );
+
+		if ( $existing_key ) {
+			return array(
+				'success'        => true,
+				'key_id'         => $existing_key->key_id,
+				'description'    => $existing_key->description,
+				'permissions'    => $existing_key->permissions,
+				'user_id'        => $existing_key->user_id,
+				'created_at'     => $existing_key->created_at,
+				'already_exists' => true,
+			);
+		}
+
+		// Remove all existing tokens with the same description before creating a new one.
+		wtai_remove_rest_api_keys();
+
+		// Use WooCommerce's built-in functions.
+		$consumer_key    = 'ck_' . wc_rand_hash();
+		$consumer_secret = 'cs_' . wc_rand_hash();
+
+		// Insert into WooCommerce API keys table using WooCommerce's database functions.
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
+		$result = $wpdb->insert(
+			$wpdb->prefix . 'woocommerce_api_keys',
+			array(
+				'user_id'         => $args['user_id'],
+				'description'     => sanitize_text_field( $args['description'] ),
+				'permissions'     => sanitize_text_field( $args['permissions'] ),
+				'consumer_key'    => wc_api_hash( $consumer_key ), // WooCommerce's hash function.
+				'consumer_secret' => $consumer_secret,
+				'truncated_key'   => substr( $consumer_key, -7 ),
+				'last_access'     => null,
+			),
+			array(
+				'%d', // user_id.
+				'%s', // description.
+				'%s', // permissions.
+				'%s', // consumer_key (hashed).
+				'%s', // consumer_secret.
+				'%s', // truncated_key.
+				'%s', // last_access.
+			)
+		);
+
+		if ( false === $result ) {
+			return new WP_Error(
+				'wtai_database_error',
+				__( 'Failed to create API key.', 'writetext-ai' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		$key_id = $wpdb->insert_id;
+
+		update_option( 'wtai_rest_api_key_id', $key_id );
+
+		if ( wtai_is_development_environment() ) {
+			update_option( 'wtai_rest_api_key', $consumer_key );
+			update_option( 'wtai_rest_api_secret', $consumer_secret );
+		}
+
+		// Send token details to the API.
+		$site_url = trailingslashit( site_url() );
+
+		$rest_base_url = $site_url . 'wp-json/' . $this->namespace;
+		$rest_base_url = trailingslashit( $rest_base_url );
+
+		$api_payload = array(
+			'restBaseUrl'              => $rest_base_url,
+			'authenticationType'       => 'Basic',
+			'authenticationParameters' => array(
+				'username' => $consumer_key,
+				'password' => $consumer_secret,
+			),
+		);
+
+		$api_results = apply_filters( 'wtai_send_rest_api_auth_data_to_api', array(), $api_payload );
+
+		if ( 200 !== $api_results['http_header'] ) {
+			// Delete the API key.
+			$this->delete_rest_token( $key_id );
+
+			return array(
+				'success'     => false,
+				'key_id'      => '',
+				'description' => '',
+				'permissions' => '',
+				'user_id'     => '',
+				'created_at'  => '',
+			);
+		}
+
+		return array(
+			'success'     => true,
+			'key_id'      => $key_id,
+			'description' => $args['description'],
+			'permissions' => $args['permissions'],
+			'user_id'     => $args['user_id'],
+			'created_at'  => current_time( 'mysql' ),
+		);
+	}
+
+	/**
+	 * Get existing API key with consumer key
+	 *
+	 * @param int    $user_id User ID.
+	 * @param string $description Description.
+	 */
+	private function get_existing_api_key( $user_id, $description ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$existing_key = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT key_id, `description`, permissions, user_id, created_at FROM {$wpdb->prefix}woocommerce_api_keys 
+			WHERE user_id = %d AND description = %s",
+				$user_id,
+				$description
+			)
+		);
+
+		if ( ! $existing_key ) {
+			return false;
+		}
+
+		return $existing_key;
+	}
+
+	/**
+	 * Revoke REST API token
+	 */
+	public function revoke_rest_token() {
+		if ( isset( $_REQUEST['revoke-key'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$revoke_key = absint( $_REQUEST['revoke-key'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+			$rest_api_key_id = get_option( 'wtai_rest_api_key_id' );
+			$rest_api_key_id = absint( $rest_api_key_id );
+
+			if ( $rest_api_key_id && $rest_api_key_id === $revoke_key ) {
+				update_option( 'wtai_rest_api_key_id', '' );
+			}
+		}
+	}
+
+	/**
+	 * Delete REST API token
+	 *
+	 * @param int $key_id Key ID.
+	 */
+	public function delete_rest_token( $key_id ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->delete(
+			$wpdb->prefix . 'woocommerce_api_keys',
+			array( 'key_id' => $key_id ),
+		);
+
+		update_option( 'wtai_rest_api_key_id', '' );
+	}
+
+	/**
+	 * Log message
+	 *
+	 * @param string $message Message to log.
+	 * @param string $log_file Log file name.
+	 * @param bool   $seperate_log_by_date Whether to separate by date.
+	 */
+	public function log( $message, $log_file = 'writextai-rest.log', $seperate_log_by_date = true ) {
+		do_action( 'wtai_record_logging', $message, $log_file, $seperate_log_by_date );
+	}
+
+	/**
+	 * Check if logging is enabled.
+	 *
+	 * @return bool Whether logging is enabled.
+	 */
+	public function is_logging_enabled() {
+		$is_enabled = ( defined( 'WTAI_API_LOGGING' ) && WTAI_API_LOGGING ) || wtai_is_development_environment();
+		return $is_enabled;
+	}
+
+	/**
+	 * Get image
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Response object.
+	 */
+	public function get_image( $request ) {
+		$log_file   = 'writextai-rest-image.log';
+		$do_logging = $this->is_logging_enabled();
+
+		$record_id     = intval( $request->get_param( 'recordId' ) );
+		$type          = sanitize_text_field( $request->get_param( 'type' ) );
+		$store_id      = sanitize_text_field( $request->get_param( 'storeId' ) );
+		$language      = sanitize_text_field( $request->get_param( 'language' ) );
+		$with_alt_text = sanitize_text_field( $request->get_param( 'withAltText' ) );
+		$with_template = sanitize_text_field( $request->get_param( 'withTemplate' ) );
+
+		// Make boolean values.
+		$with_alt_text = boolval( $with_alt_text );
+		$with_template = boolval( $with_template );
+
+		$accepted_types = $this->get_accepted_record_types();
+
+		if ( $do_logging ) {
+			$this->log( 'Record ID: ' . $record_id . ' Type: ' . $type . ' Language: ' . $language . ' Store ID: ' . $store_id . ' With Alt Text: ' . $with_alt_text . ' With Template: ' . $with_template, $log_file );
+		}
+
+		if ( ! $record_id ) {
+			return new WP_Error( 'wtai_invalid_record_id', __( 'Invalid record ID.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		if ( ! in_array( $type, $accepted_types, true ) ) {
+			return new WP_Error( 'wtai_invalid_type', __( 'Invalid record type.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		if ( ! $language ) {
+			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		// Check if store id is the same as our store id.
+		$current_store_id = wtai_get_store_id();
+		if ( $store_id !== $current_store_id ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid store ID ' . $store_id . ' for user ' . $user_email, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_store_id',
+				__( 'Invalid store ID.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$user_id = apply_filters( 'wtai_global_settings', 'wtai_auto_transfer_user' );
+
+		$this->define_rest_api_constants( $user_id );
+
+		$template_image_size = apply_filters( 'wtai_template_image_size', 'woocommerce_single' );
+
+		$do_switch_back = false;
+		if ( wtai_is_multilingual_plugin_active() ) {
+			$language_code = wtai_get_language_code_from_locale( $language );
+
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				global $sitepress;
+
+				$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $language_code );
+			}
+
+			$do_switch_back = true;
+		}
+
+		$results = array();
+
+		// Get record featured image.
+		$featured_image_id                 = get_post_thumbnail_id( $record_id );
+		$featured_image_last_modified_date = '';
+		if ( $featured_image_id ) {
+			$featured_image_data = wp_get_attachment_image_src( $featured_image_id, $template_image_size );
+			$featured_image_url  = $featured_image_data[0];
+
+			$attachment_file                   = get_attached_file( $featured_image_id );
+			$featured_image_last_modified_date = filemtime( $attachment_file );
+			$featured_image_last_modified_date = $this->convert_datetime_to_gmt( $featured_image_last_modified_date );
+
+			$results['images'][] = array(
+				'imageId'      => strval( $featured_image_id ),
+				'url'          => $featured_image_url,
+				'lastModified' => $featured_image_last_modified_date,
+			);
+		}
+
+		// Get alt text for product images.
+		if ( $with_alt_text ) {
+			// Get all product image ids.
+			$product_image_ids = wtai_get_product_image( $record_id, true, true );
+
+			foreach ( $product_image_ids as $record_image_id ) {
+				$image_data = wp_get_attachment_image_src( $record_image_id, $template_image_size );
+				$image_url  = $image_data[0];
+
+				$attachment_file          = get_attached_file( $record_image_id );
+				$last_image_modified_date = filemtime( $attachment_file );
+				$last_image_modified_date = $this->convert_datetime_to_gmt( $last_image_modified_date );
+
+				$results['imageAltTexts'][] = array(
+					'imageId'      => strval( $record_image_id ),
+					'url'          => $image_url,
+					'lastModified' => $last_image_modified_date,
+				);
+			}
+		}
+
+		// Get template for product images.
+		if ( $with_template ) {
+			// Send images to the api used for templates.
+			$template_image_urls = wtai_get_template_image_urls( $record_id, 'product', true, false );
+
+			if ( $template_image_urls ) {
+				if ( isset( $template_image_urls['featured_image'] ) && isset( $template_image_urls['featured_image']['imageId'] ) ) {
+					$template_image_urls['featured_image']['lastModified'] = $featured_image_last_modified_date;
+
+					$results['featuredImage'] = $template_image_urls['featured_image'];
+				}
+
+				if ( isset( $template_image_urls['gallery_images'] ) && is_array( $template_image_urls['gallery_images'] ) && ! empty( $template_image_urls['gallery_images'] ) && count( $template_image_urls['gallery_images'] ) > 0 ) {
+					$parsed_gallery_images = array();
+					foreach ( $template_image_urls['gallery_images'] as $gallery_image ) {
+						$gallery_image_id                 = $gallery_image['imageId'];
+						$gallery_image_last_modified_date = filemtime( get_attached_file( $gallery_image_id ) );
+						$gallery_image_last_modified_date = $this->convert_datetime_to_gmt( $gallery_image_last_modified_date );
+
+						$gallery_image['lastModified'] = $gallery_image_last_modified_date;
+
+						$gallery_image['imageId'] = strval( $gallery_image_id );
+						$parsed_gallery_images[]  = $gallery_image;
+					}
+
+					if ( $parsed_gallery_images && count( $parsed_gallery_images ) > 0 ) {
+						$results['galleryImages'] = $parsed_gallery_images;
+					}
+				}
+			}
+		}
+
+		if ( $do_switch_back ) {
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $locale_language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				$switch_lang->restore_lang();
+			}
+		}
+
+		if ( $do_logging ) {
+			$this->log( 'Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		}
+
+		return new WP_REST_Response( $results, 200 );
+	}
+
+	/**
+	 * Get image base64
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Response object.
+	 */
+	public function get_image_base64( $request ) {
+		$log_file   = 'writextai-rest-image-base64.log';
+		$do_logging = $this->is_logging_enabled();
+
+		$image_id = intval( $request->get_param( 'imageId' ) );
+
+		if ( ! $image_id ) {
+			return new WP_Error( 'wtai_invalid_image_id', __( 'Invalid image ID.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$attachment_file = get_attached_file( $image_id );
+
+		if ( ! $attachment_file ) {
+			return new WP_Error( 'wtai_invalid_image', __( 'Image not found.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		// Read the file content.
+		$image_data = file_get_contents( $attachment_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+
+		// Convert to base64.
+		$image_data_formatted = '';
+		if ( $image_data ) {
+			$image_base64 = base64_encode( $image_data ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+
+			$image_mime_type = mime_content_type( $attachment_file );
+
+			$image_data_formatted = 'data:' . $image_mime_type . ';base64,' . $image_base64;
+		}
+
+		$results = array(
+			'id'   => $image_id,
+			'data' => $image_data_formatted,
+		);
+
+		return new WP_REST_Response( $results, 200 );
+	}
+
+	/**
+	 * Get accepted record types
+	 *
+	 * @return array Accepted record types.
+	 */
+	private function get_accepted_record_types() {
+		return array( 'Product', 'Category' );
+	}
+
+	/**
+	 * Convert datetime to GMT datetime format
+	 *
+	 * @param string $datetime Datetime to convert.
+	 * @return string GMT datetime format.
+	 */
+	private function convert_datetime_to_gmt( $datetime ) {
+		// Convert to mysql datetime format.
+		$datetime = gmdate( 'Y-m-d H:i:s', $datetime );
+
+		// Convert to GMT datetime format.
+		$datetime = get_gmt_from_date( $datetime, 'Y-m-d\TH:i:s.v\Z' );
+		return $datetime;
+	}
+
+	/**
+	 * Get product data
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Response object.
+	 */
+	public function record( $request ) {
+		$log_file   = 'writextai-rest-product-data.log';
+		$do_logging = $this->is_logging_enabled();
+
+		// Get request data.
+		$data = $request->get_json_params();
+
+		$store_id   = $data['storeId'];
+		$language   = $data['language'];
+		$record_id  = $data['recordId'];
+		$parameters = $data['parameters'];
+		$type       = $data['type'];
+
+		$accepted_types = $this->get_accepted_record_types();
+
+		if ( $do_logging ) {
+			$this->log( 'Store ID: ' . $store_id . ' Language: ' . $language . ' Record ID: ' . $record_id . ' Parameters: ' . print_r( $parameters, true ) . ' Type: ' . $type, $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		}
+
+		if ( ! in_array( $type, $accepted_types, true ) ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid record type ' . $type, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_type',
+				__( 'Invalid record type.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! $record_id ) {
+			return new WP_Error( 'wtai_invalid_record_id', __( 'Invalid record ID.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		// Check if store id is the same as our store id.
+		$current_store_id = wtai_get_store_id();
+		if ( $store_id !== $current_store_id ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid store ID ' . $store_id . ' for user ' . $user_email, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_store_id',
+				__( 'Invalid store ID.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! $language ) {
+			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$do_switch_back = false;
+		if ( wtai_is_multilingual_plugin_active() ) {
+			$language_code = wtai_get_language_code_from_locale( $language );
+
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				global $sitepress;
+
+				$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $language_code );
+			}
+
+			$do_switch_back = true;
+		}
+
+		$product_attributes = array();
+
+		if ( 'Product' === $type ) {
+			$product = wc_get_product( $record_id );
+
+			if ( ! $product ) {
+				return new WP_Error( 'wtai_invalid_product', __( 'Invalid product.', 'writetext-ai' ), array( 'status' => 400 ) );
+			}
+
+			$input_attrs     = isset( $parameters['attributes'] ) ? $parameters['attributes'] : array();
+			$raw_input_attrs = $input_attrs;
+
+			// Sanitize input attrs.
+			foreach ( $input_attrs as $input_attr_index => $input_attr ) {
+				$input_attrs[ $input_attr_index ] = sanitize_title( $input_attr );
+			}
+
+			$product_attrs = wtai_get_product_attr();
+
+			$product_info = $product_attrs;
+			unset( $product_info['attributes'] );
+			$product_attrs = array_merge( $product_info, $product_attrs['attributes'] );
+			foreach ( $product_attrs as $id => $attr ) {
+				if ( false === strpos( 'attr-', $id ) ) {
+					$old_value = $product_attrs[ $id ];
+					unset( $product_attrs[ $id ] );
+					$id                   = strtolower( str_replace( ' ', '-', $id ) );
+					$product_attrs[ $id ] = $old_value;
+				}
+
+				if ( ! in_array( $id, $input_attrs, true ) ) {
+					unset( $product_attrs[ $id ] );
+				}
+			}
+
+			// Lets get attribuites per product.
+			foreach ( $product_ids as $pid ) {
+				$product_attr_info  = wtai_get_product_attr( $pid );
+				$product_attributes = $product_attr_info['attributes'];
+
+				foreach ( $product_attributes as $id => $attr ) {
+					if ( false === strpos( 'attr-', $id ) ) {
+						$id                   = 'attr-' . $id;
+						$product_attrs[ $id ] = is_array( $attr ) ? $attr['name'] : $attr;
+					}
+
+					if ( ! in_array( $id, $input_attrs, true ) ) {
+						unset( $product_attrs[ $id ] );
+					}
+				}
+			}
+
+			$attributes = wtai_get_product_attr( $record_id );
+
+			foreach ( $attributes as $attribute_key => $attribute_value ) {
+				if ( 'attributes' === $attribute_key ) {
+					foreach ( $attribute_value as $attribute_child_key => $attribute_child_value ) {
+						if ( false !== strpos( $attribute_child_key, 'pa_' ) ) {
+							$attribute_child_key = str_replace( 'pa_', 'attr-', $attribute_child_key );
+						} else {
+							$attribute_child_key = 'attr-' . $attribute_child_key;
+						}
+
+						// Changed in_array to array_key_exists.
+						if ( ( ! empty( $product_attrs ) && array_key_exists( $attribute_child_key, $product_attrs ) ) ) {
+							if ( ( is_array( $attribute_child_value['options'] ) && ! empty( $attribute_child_value['options'] ) ) ||
+							( ! is_array( $attribute_child_value['options'] ) && $attribute_child_value['options'] )
+							) {
+								$array_values = array(
+									'Name'     => $attribute_child_value['name'],
+									'IsCustom' => 'true',
+								);
+								if ( is_array( $attribute_child_value['options'] ) ) {
+									$array_values['Values'] = $attribute_child_value['options'];
+								} else {
+									$array_values['Value'] = $attribute_child_value['options'];
+								}
+								if ( 'Price' !== $attribute_child_value['name'] ) {
+									if ( isset( $array_values['Values'] ) ) {
+										$array_values['Values'] = array_map(
+											function ( $values ) {
+												return wp_strip_all_tags( $values );
+											},
+											$array_values['Values']
+										);
+									} else {
+										$array_values['Value'] = wp_strip_all_tags( $array_values['Value'] );
+									}
+								}
+								$product_attributes[] = $array_values;
+							}
+						}
+					}
+				} else {
+					// Check case insensitive attribute key.
+					$is_attr_found = false;
+					foreach ( $product_attrs as $attr_key_c => $attr_value_c ) {
+						if ( strtolower( $attr_value_c ) === strtolower( $attribute_key ) ) {
+							$is_attr_found = true;
+						}
+					}
+
+					if ( ( ! empty( $product_attrs ) && in_array( $attribute_key, $product_attrs, true ) ) || $is_attr_found ) {
+						if ( ( is_array( $attribute_value ) && ! empty( $attribute_value ) ) ||
+							( ! is_array( $attribute_value ) && $attribute_value )
+						) {
+							$attribute_value = wp_strip_all_tags( $attribute_value ); // Remove html tags from attribute value.
+
+							$product_attributes[] = array(
+								'Name'     => $attribute_key,
+								'Value'    => $attribute_value,
+								'IsCustom' => 'false',
+							);
+						}
+					}
+				}
+			}
+
+			// Sort product attributes by "Name" key.
+			usort(
+				$product_attributes,
+				function ( $a, $b ) {
+					return strcasecmp( $a['Name'], $b['Name'] );
+				}
+			);
+
+			$product_custom_fields = wtai_get_product_custom_field_and_values_by_product_id( $record_id );
+			if ( ! empty( $product_custom_fields ) ) {
+				// Loop through custom fields.
+				foreach ( $product_custom_fields as $custom_field => $custom_field_value ) {
+					// Strip all tags and limit the length.
+					$custom_field_value = wp_strip_all_tags( $custom_field_value );
+
+					if ( $raw_input_attrs ) {
+						if ( in_array( $custom_field, $raw_input_attrs, true ) ) {
+							// Lets pass the custom field to the API.
+							$product_attributes[] = array(
+								'Name'     => $custom_field,
+								'Value'    => $custom_field_value,
+								'IsCustom' => 'true',
+							);
+						}
+					}
+				}
+			}
+		}
+
+		if ( $do_switch_back ) {
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $locale_language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				$switch_lang->restore_lang();
+			}
+		}
+
+		$results = array(
+			'attributes' => $product_attributes,
+		);
+
+		if ( $do_logging ) {
+			$this->log( 'Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+		}
+
+		return new WP_REST_Response( $results, 200 );
+	}
+
+	/**
+	 * Check valid pages to allow API key access.
+	 */
+	private function is_valid_page_to_allow_api_key_access() {
+		$is_valid_page = false;
+
+		if ( ! is_admin() ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification
+		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
+
+		$writetext_pages = array(
+			'write-text-ai',
+			'write-text-ai-settings',
+		);
+
+		if ( in_array( $page, $writetext_pages, true ) ) {
+			$is_valid_page = true;
+		}
+
+		$is_doing_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ? true : false;
+
+		// Check if valid ajax page request.
+		if ( $is_doing_ajax && defined( 'WTAI_DOING_AJAX' ) && WTAI_DOING_AJAX ) {
+			// phpcs:ignore WordPress.Security.NonceVerification
+			$ajax_action = isset( $_REQUEST['action'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '';
+			if ( 'wtai_get_async_modals' === $ajax_action ) {
+				$is_valid_page = true;
+			}
+		}
+
+		return $is_valid_page;
+	}
+}
+
+global $wtai_rest;
+$wtai_rest = new WTAI_Rest();

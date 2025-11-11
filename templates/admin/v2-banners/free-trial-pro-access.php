@@ -29,14 +29,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<div class="wtai-v2-popup-content-text-wrapper">
 					<p>
 					<?php
-					/* translators: %s: complimentary credits */
-					echo wp_kses_post( sprintf( __( 'Enjoy <strong>%s complimentary credits</strong> and <strong>full access to all features</strong>.', 'writetext-ai' ), $complimentary_credits ) );
+					/* translators: %s: complimentary credits, %s: free trial days */
+					echo wp_kses_post( sprintf( __( 'Enjoy <strong>%1$s complimentary credits</strong> and <strong>full access to all features</strong> for <strong>%2$s days</strong>.', 'writetext-ai' ), $complimentary_credits, $free_trial_days ) );
 					?>
 					</p>
 					<p>
 					<?php
-					/* translators: %s: free trial days */
-					echo wp_kses_post( sprintf( __( "Your free trial lasts for <strong>%s days</strong> and ends automatically—no action needed. We'll send you a reminder via email before it expires.", 'writetext-ai' ), $free_trial_days ) );
+					echo wp_kses_post( __( 'Start generating text by clicking on a product.', 'writetext-ai' ) );
 					?>
 					</p>
 				</div>

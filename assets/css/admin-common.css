@@ -1113,6 +1113,7 @@ body.folded .wtai-country-selection-popup-wrap.wtai-loader-generate{
 	right: 6px;
 }
 
+.wtai-bulk-refresh-page-notification-overlay,
 .wtai-premium-modal-overlay-wrap {
 	background-color: rgba(0, 0, 0, .5);
 	position: fixed;
@@ -1927,6 +1928,10 @@ div.updated.wtai-popup-blocker-notice,
 	font-style: italic;
 }
 
+.wtai-tb-window-modal-generate .wtai-tab-link-item-sub-txt.wtai-text-changed {
+	font-style: normal;
+}
+
 .wtai-tab-content-loader {
 	position: absolute;
 	top: 0;
@@ -2315,6 +2320,7 @@ body.folded .wtai-v2-popup-wrapper {
 	padding-bottom: 10px;
 }
 
+.wtai-first-visit-notice,
 .wtai-send-review-notice{
 	background: #fff;
 	border: 1px solid #c3c4c7;
@@ -2324,6 +2330,7 @@ body.folded .wtai-v2-popup-wrapper {
 	padding: 1px 12px;
 }
 
+.wtai-first-visit-notice.is-dismissible ,
 .wtai-send-review-notice.is-dismissible {
     padding-right: 38px;
     position: relative;
@@ -2333,12 +2340,18 @@ body.folded .wtai-v2-popup-wrapper {
 	border-left-color: #72aee6;
 }
 
+.wtai-first-visit-notice.notice-success{
+	border-left-color: #00a32a;
+}
+
+.wtai-first-visit-notice p,
 .wtai-send-review-notice p{
 	margin: .5em 0;
     padding: 2px;
 }
 
 @media screen and (max-width: 782px) {
+	.wtai-first-visit-notice .notice-dismiss,
 	.wtai-send-review-notice .notice-dismiss{
 		padding: 10px 13px!important
 	}
@@ -2534,4 +2547,18 @@ body.wtai-installtion-setup-page .tooltipster-sidetip.tooltipster-top .tooltipst
 
 .wtai-product-attr-container .wtai-product-attr-item label{
 	word-break: break-word;
+}
+
+.wp-core-ui select.wtai-auto-transfer-user{
+	max-width: 250px;
+}
+
+.wtai-notice.error .wtai-rest-ping-error-notice ul{
+	margin-left: 35px;
+	list-style: disc;
+}
+
+.wtai-notice.error .wtai-rest-ping-error-notice li{
+	list-style-position: initial!important;
+	list-style-type: disc;
 }

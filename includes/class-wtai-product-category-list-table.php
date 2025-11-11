@@ -88,6 +88,20 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 	public $is_load_api_values_in_grid_set = false;
 
 	/**
+	 * Date format.
+	 *
+	 * @var string
+	 */
+	public $wtai_date_format = '';
+
+	/**
+	 * Time format.
+	 *
+	 * @var string
+	 */
+	public $wtai_time_format = '';
+
+	/**
 	 * Get load API values in grid.
 	 */
 	public function get_load_api_values_in_grid() {
@@ -204,6 +218,9 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 			$this->has_filter = true;
 		}
+
+		$this->wtai_date_format = get_option( 'date_format' );
+		$this->wtai_time_format = get_option( 'time_format' );
 
 		$this->items = $this->wtai_list_table_data( $args );
 
@@ -398,7 +415,6 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			'wtai_title'             => '<a href="' . $category_link . '" target="_blank" class="wtai-cwe-action-title" >' . $category_name . '</a>' . $after_title_html,
 			'wtai_traffic_potential' => $traffic_potential,
 			'wtai_target_keywords'   => $target_keywords,
-			'wtai_language'          => apply_filters( 'wtai_column_language', get_locale(), $term ),
 			'wtai_generate_date'     => get_term_meta( $category_id, 'wtai_generate_date', true ),
 			'wtai_transfer_date'     => get_term_meta( $category_id, 'wtai_transfer_date', true ),
 		);
@@ -476,7 +492,6 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 				$columns[ $column_obj_key ] = $wp_header_label;
 			}
 		}
-		$columns['wtai_language']      = __( 'Language', 'writetext-ai' );
 		$columns['wtai_generate_date'] = __( 'Last edited in WriteText.ai', 'writetext-ai' );
 		$columns['wtai_transfer_date'] = __( 'Last transferred to WooCommerce', 'writetext-ai' );
 
@@ -556,8 +571,8 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 					$t_time = sprintf(
 						/* translators: %1$s: date  %2$s time */
 						__( '%1$s at %2$s', 'writetext-ai' ),
-						date_i18n( get_option( 'date_format' ), $item_value ),
-						date_i18n( get_option( 'time_format' ), $item_value )
+						date_i18n( $this->wtai_date_format, $item_value ),
+						date_i18n( $this->wtai_time_format, $item_value )
 					);
 					return $t_time;
 				}

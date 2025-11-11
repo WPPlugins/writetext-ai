@@ -17,18 +17,25 @@ jQuery(document).ready(function($){
             event.addClass('disabled');
 
             if ( 2 === parseInt( step ) ){
+                var seoStatus = '';
                 if ( $('.wtai-seo-button-radio-list:checked').length > 0 ){
                     seoRadioList =  $('.wtai-seo-button-radio-list:checked').val();
+                    seoStatus = $('.wtai-seo-button-radio-list:checked').attr('data-status');
                 } else if ($('.wtai-seo-button-hidden-list').length > 0 ) {
                     seoRadioList =  $('.wtai-seo-button-hidden-list').val();
+                    seoStatus = $('.wtai-seo-button-hidden-list').attr('data-status');
                 } else {
                     seoRadioList = '';
                 }
 
+                var isNewInstallation = $('.wtai-installation-main-wrap').attr('data-is-new-installation');
+
                 varStepData  = {
                     action: 'wtai_get_process_seo_step', 
                     step: step, 
-                    seo_choice : seoRadioList
+                    seo_choice : seoRadioList,
+                    seo_status : seoStatus,
+                    is_new_installation : isNewInstallation
                 };
             } else if ( 3 === parseInt( step ) ) {
                 var productAttr = [];
@@ -136,6 +143,8 @@ jQuery(document).ready(function($){
             var wtai_nonce = $('#wtai-install-nonce').val();
             varStepData['wtai_nonce'] = wtai_nonce;
 
+            $('.wtai-seo-button-wrapper .wtai-setup-button-loader').addClass('wtai-shown');
+
             $.ajax({
                 type: 'POST',
                 url: WTAI_OBJ.ajaxUrl,
@@ -152,7 +161,7 @@ jQuery(document).ready(function($){
                     var status = data.status;
                     var resStep = '';
                     var resMessage = '';
-
+                    
                     if ( status ){
                         if ( $( '.wtai-cart-install-wrapper' ).find('#message').length > 0  ){
                             $( '.wtai-cart-install-wrapper' ).find('#message').remove();
@@ -162,6 +171,8 @@ jQuery(document).ready(function($){
                         if ( 5 === resStep ){
                             location.href =  WTAI_OBJ.adminPageSettings;
                         } else {
+                            $('.wtai-seo-button-wrapper .wtai-setup-button-loader').removeClass('wtai-shown');
+
                             for (var ctrStep = 1; ctrStep < resStep; ctrStep++) {
                                 $('.wtai-card-container-wrapper').find('.wtai-step-'+ctrStep+'-wrapper').removeClass('wtai-active');
                                 $('.wtai-card-container-wrapper').find('.wtai-step-'+ctrStep+'-wrapper').addClass('wtai-completed');   
@@ -191,6 +202,8 @@ jQuery(document).ready(function($){
                             $('.wtai-card-container-wrapper').find('.wtai-step-'+resStep+'-wrapper').addClass('wtai-active');    
                         }
                     } else {
+                        $('.wtai-seo-button-wrapper .wtai-setup-button-loader').removeClass('wtai-shown');
+                        
                         resStep = data.step;
                         resMessage = data.message;
 
@@ -388,6 +401,13 @@ jQuery(document).ready(function($){
                     }
                 }
             });
+        }
+    }
+
+    setScreenOptionMaxValue();
+    function setScreenOptionMaxValue(){
+        if( $('#wtai_product_list_per_page').length > 0 ){
+            $('#wtai_product_list_per_page').attr('max', 250);
         }
     }
 });

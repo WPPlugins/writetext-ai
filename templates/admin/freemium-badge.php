@@ -13,7 +13,7 @@ $freemium_credits = wtai_get_freemium_credit_count();
 
 $is_premium = false;
 if ( empty( $account_credit_details ) ) {
-	$account_credit_details = wtai_get_account_credit_details();
+	$account_credit_details = wtai_get_account_credit_details( false, 'freemium-badge' );
 	$is_premium             = $account_credit_details['is_premium'];
 }
 ?>

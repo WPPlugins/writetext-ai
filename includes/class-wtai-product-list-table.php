@@ -95,6 +95,20 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	public $bulk_request_id_found = 0;
 
 	/**
+	 * Date format.
+	 *
+	 * @var string
+	 */
+	public $wtai_date_format = '';
+
+	/**
+	 * Time format.
+	 *
+	 * @var string
+	 */
+	public $wtai_time_format = '';
+
+	/**
 	 * Get load API values in grid.
 	 */
 	public function get_load_api_values_in_grid() {
@@ -114,9 +128,9 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		if ( false === $this->wtai_fetched ) {
 			$should_load_api_values_in_grid = $this->get_load_api_values_in_grid();
 
-			$this->wtai_pending_ids = wtai_get_all_pending_bulk_ids( array(), $should_load_api_values_in_grid );
+			$this->wtai_pending_ids = array();
 
-			$this->bulk_jobs = wtai_get_bulk_generate_jobs( false );
+			$this->bulk_jobs = array();
 
 			$this->wtai_fetched = true;
 		}
@@ -226,6 +240,10 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$data_search['filter_date_to'] = $current_date;
 			$filter_date_to                = $current_date;
 		}
+
+		// Set date format.
+		$this->wtai_date_format = get_option( 'date_format' );
+		$this->wtai_time_format = get_option( 'time_format' );
 
 		$total_items   = 0;
 		$post_per_page = get_option( 'posts_per_page', 10 );
@@ -418,6 +436,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						}
 
 						$product_ids = array_unique( $product_ids );
+						$product_ids = array_values( $product_ids );
 					}
 
 					if ( $product_ids ) {
@@ -914,6 +933,9 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			// Set in progress ids.
 			$ko_processing_product_ids = $this->get_wtai_ko_pending_ids();
 
+			$date_format = $this->wtai_date_format;
+			$time_format = $this->wtai_time_format;
+
 			while ( $products->have_posts() ) {
 				$products->the_post();
 				$post_id    = get_the_ID();
@@ -964,8 +986,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 				/* translators: %1$s: date  %2$s time */
 				$date_string = __( '%1$s at %2$s', 'writetext-ai' );
-				$date_format = get_option( 'date_format' );
-				$time_format = get_option( 'time_format' );
+
 				if ( 'future' === $post->post_status ) { // Scheduled for publishing at a future date.
 					/* translators: %s: datetime */
 					$stamp = __( 'Scheduled for: %s', 'writetext-ai' );
@@ -1014,11 +1035,10 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$row = array(
 					'wtai_id'                => $post_id,
 					'wtai_thumb'             => wtai_get_product_thumbnail( $post_id ),
-					'wtai_title'             => '<a href="' . get_permalink( $post_id ) . '" target="_blank" class="wtai-cwe-action-title" data-sku="' . esc_attr( $product_sku ) . '">' . $post_title . '</a>' . $after_title_html,
+					'wtai_title'             => '<a href="' . get_permalink( $post_id ) . '" target="_blank" class="wtai-cwe-action-title disabled_on_edit_button" data-sku="' . esc_attr( $product_sku ) . '">' . $post_title . '</a>' . $after_title_html,
 					'wtai_sku'               => $product_sku,
 					'wtai_traffic_potential' => $traffic_potential,
 					'wtai_target_keywords'   => $target_keywords,
-					'wtai_language'          => apply_filters( 'wtai_column_language', get_locale(), $post ),
 					'wtai_generate_date'     => get_post_meta( $post_id, 'wtai_generate_date', true ),
 					'wtai_transfer_date'     => get_post_meta( $post_id, 'wtai_transfer_date', true ),
 					'wtai_data'              => wp_json_encode( $post_return ),
@@ -1032,7 +1052,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				}
 
 				// MCR modified date.
-				$last_modified = get_the_modified_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) );
+				$last_modified = get_the_modified_date( $date_format . ' ' . $time_format );
 
 				$last_activity_date = get_post_meta( $post_id, 'wtai_last_activity_date', true );
 
@@ -1162,7 +1182,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$columns[ $column_obj_key ] = $wp_header_label;
 			}
 		}
-		$columns['wtai_language']      = __( 'Language', 'writetext-ai' );
+
 		$columns['wtai_generate_date'] = __( 'Last edited in WriteText.ai', 'writetext-ai' );
 		$columns['wtai_transfer_date'] = __( 'Last transferred to WooCommerce', 'writetext-ai' );
 		$columns['wtai_publish_date']  = __( 'Date', 'writetext-ai' );
@@ -1251,8 +1271,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					$t_time = sprintf(
 						/* translators: %1$s: date  %2$s time */
 						__( '%1$s at %2$s', 'writetext-ai' ),
-						date_i18n( get_option( 'date_format' ), $item_value ),
-						date_i18n( get_option( 'time_format' ), $item_value )
+						date_i18n( $this->wtai_date_format, $item_value ),
+						date_i18n( $this->wtai_time_format, $item_value )
 					);
 					return $t_time;
 				}
@@ -1272,8 +1292,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	public function column_cb( $items ) {
 		$wp_pending_bulk_ids = $this->get_wtai_pending_ids();
 
-		$user_bulk_product_ids     = wtai_get_current_user_bulk_generation_products();
-		$user_transfer_product_ids = wtai_get_current_user_bulk_transfer_products();
+		$user_bulk_product_ids     = array();
+		$user_transfer_product_ids = array();
 		$disabled                  = '';
 		$checked                   = '';
 
@@ -1371,14 +1391,14 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$action['wtai-pid'] = '<span>ID: ' . $item_id . '</span>';
 		}
 		if ( ! in_array( $post_status, array( 'trash' ), true ) ) {
-			$action['edit'] = '<a href="#" class="wtai-cwe-action-button wtai-cwe-action-button-edit" data-action="edit" >' . __( 'Edit', 'writetext-ai' ) . '</a>';
+			$action['edit'] = '<a href="#" class="wtai-cwe-action-button wtai-cwe-action-button-edit disabled_on_edit_button" data-action="edit" >' . __( 'Edit', 'writetext-ai' ) . '</a>';
 		}
 		if ( ! in_array( $post_status, array( 'trash' ), true ) ) {
 			$action['view'] = '<a href="' . get_permalink( $item_id ) . '" class="view" data-action="view" target="_blank">' . __( 'View', 'writetext-ai' ) . '</a>';
 		}
 
 		if ( ! in_array( $post_status, array( 'trash' ), true ) && wtai_current_user_can( 'writeai_transfer_generated_text' ) && WTAI_PREMIUM ) {
-			$action['transfer'] = '<a href="#" class="wtai-cwe-action-button wtai-cwe-action-button-transfer ' . $disable_bulk_class . '" data-action="transfer">' . __( 'Transfer to WooCommerce', 'writetext-ai' ) . '</a>';
+			$action['transfer'] = '<a href="#" class="wtai-cwe-action-button wtai-cwe-action-button-transfer disabled_on_edit_button ' . $disable_bulk_class . '" data-action="transfer">' . __( 'Transfer to WooCommerce', 'writetext-ai' ) . '</a>';
 		}
 
 		return $this->row_actions( $action );
@@ -1879,9 +1899,9 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				/* translators: 1: Post date, 2: Post time. */
 				__( '%1$s at %2$s', 'writetext-ai' ),
 				/* translators: Post date format. See https://www.php.net/manual/datetime.format.php */
-				get_the_time( get_option( 'date_format' ), $post ),
+				get_the_time( $this->wtai_date_format, $post ),
 				/* translators: Post time format. See https://www.php.net/manual/datetime.format.php */
-				get_the_time( get_option( 'time_format' ), $post )
+				get_the_time( $this->wtai_time_format, $post )
 			);
 
 			$time      = get_post_timestamp( $post );
@@ -1944,13 +1964,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 		$wp_pending_bulk_ids   = $this->get_wtai_pending_ids();
 		$disable_bulk_generate = 0;
-		if ( $wp_pending_bulk_ids ) {
-			if ( wtai_get_current_user_bulk_generation_products() ) {
-				$disable_bulk_generate = 1;
-			} elseif ( wtai_get_current_user_bulk_transfer_products() ) {
-				$disable_bulk_generate = 1;
-			}
-		}
+
 		if ( $this->items ) {
 			$total_items = count( $this->items );
 		}
@@ -1966,7 +1980,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$wtai_bulk_generate_ppopup = wtai_get_user_meta( get_current_user_id(), 'wtai_bulk_generate_popup', true );
 			?>
 			<div class="alignleft actions bulkactions wtai-bulkactions-wrap" data-disable-bulk-action="<?php echo esc_attr( $disable_bulk_generate ); ?>" >
-				<div class="wtai-bulk-action-option-wrap <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-non-pro-options-wrap'; ?>">
+				<div class="wtai-bulk-action-option-wrap wtai-modal-loading <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-non-pro-options-wrap'; ?>">
 					<?php $this->bulk_actions( $which ); ?>
 				</div>
 				
@@ -2063,6 +2077,21 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		<?php
 		if ( 'top' === $which ) {
 			echo '<div class="wtai-comparison-pager">';
+			?>
+			<div class="wtai-selection-counter-wrap">
+				<div class="wtai-selection-counter-inner-wrap">
+					<span id="wtai-selection-counter" class="wtai-selection-counter">
+						<?php
+						/* translators: %s: number of products selected */
+						echo wp_kses_post( sprintf( __( '%s product/s selected across pages.', 'writetext-ai' ), '<strong>0</strong>' ) );
+						?>
+					</span>
+					<span class="wtai-selection-counter-separator"></span>
+					<a href="#" id="wtai-clear-product-selections" class="wtai-clear-product-selections" ><?php echo wp_kses_post( __( 'Clear selection', 'writetext-ai' ) ); ?></a>
+					<span class="wtai-selection-counter-separator"></span>
+				</div>
+			</div>
+			<?php
 				$this->pagination( $which );
 			echo '</div>';
 		}
@@ -2183,10 +2212,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	public function single_row( $item ) {
 		$wtai_pending_ids = $this->get_wtai_pending_ids();
 		$class            = '';
-		// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
-		if ( is_array( $wtai_pending_ids ) && in_array( $item['wtai_id'], $wtai_pending_ids ) ) {
-			$class = 'wtai-processing';
-		}
 
 		$ko_processing_product_ids = $this->get_wtai_ko_pending_ids();
 
@@ -2237,11 +2262,12 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			if ( $request_data ) {
 				$generate_status = isset( $_GET['wtai_generate_status'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_generate_status'] ) ) : 'success'; // phpcs:ignore WordPress.Security.NonceVerification
 
-				$completed_ids = $request_data['completedIds'] ? $request_data['completedIds'] : array();
-				$failed_ids    = $request_data['failedIds'] ? $request_data['failedIds'] : array();
-				$queued_ids    = $request_data['queuedIds'] ? $request_data['queuedIds'] : array();
-				$running_ids   = $request_data['runningIds'] ? $request_data['runningIds'] : array();
-				$bulk_status   = $request_data['status'] ? $request_data['status'] : '';
+				$completed_ids       = $request_data['completedIds'] ? $request_data['completedIds'] : array();
+				$failed_ids          = $request_data['failedIds'] ? $request_data['failedIds'] : array();
+				$queued_ids          = $request_data['queuedIds'] ? $request_data['queuedIds'] : array();
+				$running_ids         = $request_data['runningIds'] ? $request_data['runningIds'] : array();
+				$failed_transfer_ids = $request_data['failedTransferIds'] ? $request_data['failedTransferIds'] : array();
+				$bulk_status         = $request_data['status'] ? $request_data['status'] : '';
 
 				if ( 'success' === $generate_status ) {
 					$filter_product_ids = $completed_ids;
@@ -2249,6 +2275,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					// Remove failed ids from filter product ids.
 					if ( $failed_ids ) {
 						$filter_product_ids = array_diff( $filter_product_ids, $failed_ids );
+					}
+
+					// Remove failed transfer ids from filter product ids.
+					if ( $failed_transfer_ids ) {
+						$filter_product_ids = array_diff( $filter_product_ids, $failed_transfer_ids );
 					}
 				} elseif ( 'failed' === $generate_status ) {
 					if ( 'Pending' === $bulk_status || 'Running' === $bulk_status || 'Cancelling' === $bulk_status || 'Cancelled' === $bulk_status ) {
@@ -2264,6 +2295,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 							$filter_product_ids = array_merge( $filter_product_ids, $running_ids );
 						}
 					}
+				} elseif ( 'failed-transfer' === $generate_status ) {
+					$filter_product_ids = $failed_transfer_ids;
 				}
 
 				if ( 404 === intval( $request_data['http_header'] ) ) {

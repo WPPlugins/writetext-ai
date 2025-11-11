@@ -108,8 +108,9 @@ class WTAI_Installation extends WTAI_Init {
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-install-nonce' ) ) {
 
 				// phpcs:ignore WordPress.Security.NonceVerification
-				$step   = isset( $_POST['step'] ) && is_numeric( $_POST['step'] ) ? sanitize_text_field( wp_unslash( $_POST['step'] ) ) : 1;
-				$status = 1;
+				$step                = isset( $_POST['step'] ) && is_numeric( $_POST['step'] ) ? sanitize_text_field( wp_unslash( $_POST['step'] ) ) : 1;
+				$is_new_installation = isset( $_POST['is_new_installation'] ) ? sanitize_text_field( wp_unslash( $_POST['is_new_installation'] ) ) : 'no';
+				$status              = 1;
 				switch ( $step ) {
 					case 1:
 						if ( get_option( 'wtai_api_token' ) ) {
@@ -121,6 +122,7 @@ class WTAI_Installation extends WTAI_Init {
 					case 2:
 						// phpcs:ignore WordPress.Security.NonceVerification
 						$seo_choice = isset( $_POST['seo_choice'] ) ? sanitize_text_field( wp_unslash( $_POST['seo_choice'] ) ) : '';
+						$seo_status = isset( $_POST['seo_status'] ) ? sanitize_text_field( wp_unslash( $_POST['seo_status'] ) ) : '';
 						if ( $seo_choice ) {
 							update_option( 'wtai_installation_source', $seo_choice );
 
@@ -146,7 +148,7 @@ class WTAI_Installation extends WTAI_Init {
 							}
 
 							if ( 1 === intval( $apply_steps ) ) {
-								$step = 3;
+								$step = 5;
 							} else {
 								if ( $this->is_plugin_installed( $seo_choice ) ) {
 									$message = __( "Can't activate the plugin. Please try again or contact your site's administrator.", 'writetext-ai' ) . ' ';
@@ -159,124 +161,27 @@ class WTAI_Installation extends WTAI_Init {
 						} else {
 							$verify_seo_plugin = $this->get_seo_plugin_installed();
 							update_option( 'wtai_installation_source', $verify_seo_plugin );
-							$step = 3;
+							$step = 5;
 						}
 
-						break;
-					case 3:
-						// phpcs:ignore WordPress.Security.NonceVerification
-						if ( isset( $_POST['select_text_tones'] ) ) {
-							update_option( 'wtai_installation_tones', explode( ',', sanitize_text_field( wp_unslash( $_POST['select_text_tones'] ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-						}
+						if ( 5 === $step ) {
+							update_option( 'wtai_seo_activated_from_wtai_setup', '1' );
+							update_option( 'wtai_seo_activated_from_wtai_setup_status', $seo_status );
 
-						// phpcs:ignore WordPress.Security.NonceVerification
-						if ( isset( $_POST['select_text_audiences'] ) ) {
-							update_option( 'wtai_installation_audiences', explode( ',', sanitize_text_field( wp_unslash( $_POST['select_text_audiences'] ) ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-						}
+							if ( 'yes' === $is_new_installation ) {
+								// Set default tone, style and audience on setup.
+								apply_filters( 'wtai_set_default_tone_style_audience', array() );
 
-						// phpcs:ignore WordPress.Security.NonceVerification
-						if ( isset( $_POST['select_text_styles'] ) ) {
-							update_option( 'wtai_installation_styles', sanitize_text_field( wp_unslash( $_POST['select_text_styles'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
-						}
+								// Lets update the cron ping time.
+								wtai_send_cron_ping_time_to_api();
 
-						$account_credit_details = wtai_get_account_credit_details( true );
-						$is_premium             = $account_credit_details['is_premium'];
+								$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
 
-						$select_product_attr = isset( $_POST['select_product_attr'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['select_product_attr'] ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
-						if ( is_array( $select_product_attr ) ) {
-							if ( in_array( 'wtai-product-research-enabled', $select_product_attr, true ) ) {
-								update_option( 'wtai_enable_product_research', 'yes' );
-							} else {
-								update_option( 'wtai_enable_product_research', 'no' );
+								// Create WTAI rest token.
+								apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
 							}
-
-							// Remove product research from the value.
-							$select_product_attr = array_diff( $select_product_attr, array( 'wtai-product-research-enabled' ) );
-
-							update_option( 'wtai_installation_product_attr', $select_product_attr );
 						}
 
-						$product_text_fields         = wtai_get_product_text_fields( true );
-						$default_product_text_fields = array_keys( $product_text_fields );
-
-						$category_text_fields         = wtai_get_category_text_fields();
-						$default_category_text_fields = array_keys( $category_text_fields );
-
-						$product_description_min               = isset( $_POST['product_description_min'] ) ? sanitize_text_field( wp_unslash( $_POST['product_description_min'] ) ) : 200; // phpcs:ignore WordPress.Security.NonceVerification
-						$product_description_max               = isset( $_POST['product_description_max'] ) ? sanitize_text_field( wp_unslash( $_POST['product_description_max'] ) ) : 250; // phpcs:ignore WordPress.Security.NonceVerification
-						$product_excerpt_min                   = isset( $_POST['product_excerpt_min'] ) ? sanitize_text_field( wp_unslash( $_POST['product_excerpt_min'] ) ) : 100; // phpcs:ignore WordPress.Security.NonceVerification
-						$product_excerpt_max                   = isset( $_POST['product_excerpt_max'] ) ? sanitize_text_field( wp_unslash( $_POST['product_excerpt_max'] ) ) : 150; // phpcs:ignore WordPress.Security.NonceVerification
-						$category_description_min              = isset( $_POST['category_description_min'] ) ? sanitize_text_field( wp_unslash( $_POST['category_description_min'] ) ) : 250; // phpcs:ignore WordPress.Security.NonceVerification
-						$category_description_max              = isset( $_POST['category_description_max'] ) ? sanitize_text_field( wp_unslash( $_POST['category_description_max'] ) ) : 300; // phpcs:ignore WordPress.Security.NonceVerification
-						$no_of_cluster_based_pipeline          = isset( $_POST['no_of_cluster_based_pipeline'] ) ? sanitize_text_field( wp_unslash( $_POST['no_of_cluster_based_pipeline'] ) ) : 2; // phpcs:ignore WordPress.Security.NonceVerification
-						$no_of_cluster_based_pipeline_category = isset( $_POST['no_of_cluster_based_pipeline_category'] ) ? sanitize_text_field( wp_unslash( $_POST['no_of_cluster_based_pipeline_category'] ) ) : 4; // phpcs:ignore WordPress.Security.NonceVerification
-						$trigger_action                        = isset( $_POST['trigger_action'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action'] ) ) : 'ranking_position'; // phpcs:ignore WordPress.Security.NonceVerification
-						$trigger_action_days                   = isset( $_POST['trigger_action_days'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action_days'] ) ) : 30; // phpcs:ignore WordPress.Security.NonceVerification
-						$trigger_action_ranking_position       = isset( $_POST['trigger_action_ranking_position'] ) ? sanitize_text_field( wp_unslash( $_POST['trigger_action_ranking_position'] ) ) : 10; // phpcs:ignore WordPress.Security.NonceVerification
-						$automatic_text_optimization           = isset( $_POST['automatic_text_optimization'] ) ? sanitize_text_field( wp_unslash( $_POST['automatic_text_optimization'] ) ) : 'queue_for_rewrite'; // phpcs:ignore WordPress.Security.NonceVerification
-						$ko_product_fields                     = isset( $_POST['ko_product_fields'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['ko_product_fields'] ) ) ) : $default_product_text_fields; // phpcs:ignore WordPress.Security.NonceVerification
-						$ko_category_fields                    = isset( $_POST['ko_category_fields'] ) ? explode( ',', sanitize_text_field( wp_unslash( $_POST['ko_category_fields'] ) ) ) : $default_category_text_fields; // phpcs:ignore WordPress.Security.NonceVerification
-						$auto_transfer_time                    = isset( $_POST['auto_transfer_time'] ) ? sanitize_text_field( wp_unslash( $_POST['auto_transfer_time'] ) ) : '00:00'; // phpcs:ignore WordPress.Security.NonceVerification
-						$auto_transfer_user                    = isset( $_POST['auto_transfer_user'] ) ? sanitize_text_field( wp_unslash( $_POST['auto_transfer_user'] ) ) : '0'; // phpcs:ignore WordPress.Security.NonceVerification
-
-						update_option( 'wtai_installation_product_description_min', $product_description_min );
-						update_option( 'wtai_installation_product_description_max', $product_description_max );
-						update_option( 'wtai_installation_product_excerpt_min', $product_excerpt_min );
-						update_option( 'wtai_installation_product_excerpt_max', $product_excerpt_max );
-						update_option( 'wtai_installation_category_description_min', $category_description_min );
-						update_option( 'wtai_installation_category_description_max', $category_description_max );
-						update_option( 'wtai_auto_transfer_time', $auto_transfer_time );
-						update_option( 'wtai_auto_transfer_user', $auto_transfer_user );
-
-						if ( $is_premium ) {
-							update_option( 'wtai_no_of_cluster_based_pipeline', $no_of_cluster_based_pipeline );
-							update_option( 'wtai_no_of_cluster_based_pipeline_category', $no_of_cluster_based_pipeline_category );
-
-							$trigger_action_levels = wtai_get_trigger_action_levels();
-							foreach ( $trigger_action_levels as $ta_level_key => $ta_level ) {
-								update_option( 'wtai_trigger_action_' . $ta_level_key, $trigger_action );
-
-								if ( 'ranking_position' === $trigger_action ) {
-									update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, $trigger_action_ranking_position );
-								} else {
-									update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, 10 );
-								}
-
-								if ( 'days' === $trigger_action ) {
-									update_option( 'wtai_trigger_action_days_' . $ta_level_key, $trigger_action_days );
-								} else {
-									update_option( 'wtai_trigger_action_days_' . $ta_level_key, 30 );
-								}
-							}
-
-							update_option( 'wtai_automatic_text_optimization', $automatic_text_optimization );
-
-							update_option( 'wtai_ko_product_text_fields', $ko_product_fields );
-							update_option( 'wtai_ko_category_text_fields', $ko_category_fields );
-						}
-
-						$current_user_id = get_current_user_id();
-						$selected_types  = array( 'page_title', 'page_description', 'product_description', 'product_excerpt', 'open_graph', 'image_alt_text' );
-
-						wtai_delete_user_meta( $current_user_id, 'wtai_preselected_types' );
-						wtai_update_user_meta( $current_user_id, 'wtai_preselected_types', $selected_types );
-
-						$selected_types_category = array( 'page_title', 'page_description', 'category_description', 'open_graph' );
-
-						wtai_delete_user_meta( $current_user_id, 'wtai_preselected_category_types' );
-						wtai_update_user_meta( $current_user_id, 'wtai_preselected_category_types', $selected_types_category );
-
-						// Send cron ping time to API.
-						$auto_transfer_time_api_saved = wtai_send_cron_ping_time_to_api();
-
-						$step = 4;
-
-						break;
-					case 4:
-						// Maybe migrate old product meta.
-						wtai_maybe_migrate_wta_metas();
-
-						$step = 5;
 						break;
 				}
 				$result_step = ( is_numeric( $step ) ) ? $step : 3;
@@ -285,8 +190,13 @@ class WTAI_Installation extends WTAI_Init {
 					update_option( 'wtai_installation_source_updated', '' );
 				}
 
+				$statistics_step = 'Step ' . $step;
+				if ( 5 === $step ) {
+					$statistics_step = 'Configured SEO';
+				}
+
 				// Record deactivation statistics.
-				do_action( 'wtai_record_installation_statistics', 'Step ' . $step, 0 );
+				do_action( 'wtai_record_installation_statistics', $statistics_step, 0 );
 
 				update_option( 'wtai_installation_step', $result_step );
 			} else {
@@ -296,7 +206,7 @@ class WTAI_Installation extends WTAI_Init {
 			$source = get_option( 'wtai_installation_source', '' );
 
 			$unknown_source_error = false;
-			if ( '' === $source && ( 2 === $step || 3 === $step ) ) {
+			if ( '' === $source && ( 2 === $step || 5 === $step ) ) {
 				$unknown_source_error = true;
 				$message              = __( "Can't download the plugin. Please try again or contact your site's administrator.", 'writetext-ai' ) . ' ';
 				$status               = 0;
@@ -332,8 +242,6 @@ class WTAI_Installation extends WTAI_Init {
 		define( 'WTAI_DOING_INSTALLATION', true );
 
 		$seo_lists          = $this->get_list_of_seoplugin();
-		$product_attributes = $this->get_product_settings_attribute();
-		$tone_and_styles    = $this->get_product_text_style_tone_audiences();
 		$seo_lists          = apply_filters( 'wtai_seo_plugin_list_filters', $seo_lists );
 		$get_current_step   = intval( get_option( 'wtai_installation_step', 1 ) );
 		$domain_validate    = get_option( 'wtai_api_token', '' );
@@ -348,9 +256,32 @@ class WTAI_Installation extends WTAI_Init {
 
 		// Record step 1 loaded.
 		if ( 1 !== intval( get_option( 'wtai_installation_step_1_loaded' ) ) ) {
-			do_action( 'wtai_record_installation_statistics', 'Step 1', 0 );
+			do_action( 'wtai_record_installation_statistics', 'Visited setup page', 0 );
 
 			update_option( 'wtai_installation_step_1_loaded', 1 );
+		}
+
+		if ( 2 === $get_current_step ) {
+			$seo_list_status  = $seo_lists['status'];
+			$seo_list_results = $seo_lists['results'];
+
+			if ( 'one_active' === $seo_list_status ) {
+				// Get active SEO plugin.
+				$active_seo_plugin = '';
+				foreach ( $seo_list_results as $seo_id => $seo_data ) {
+					if ( 'active' === $seo_data['status'] ) {
+						$active_seo_plugin = $seo_id;
+						break;
+					}
+				}
+
+				if ( $active_seo_plugin ) {
+					update_option( 'wtai_installation_step', 5 );
+					update_option( 'wtai_installation_source', $active_seo_plugin );
+				}
+			}
+
+			$get_current_step = intval( get_option( 'wtai_installation_step', 1 ) );
 		}
 
 		// Hide notices.
@@ -492,18 +423,21 @@ class WTAI_Installation extends WTAI_Init {
 				'label'        => __( 'Not installed', 'writetext-ai' ),
 				'class'        => '',
 				'label_suffix' => __( 'Install and activate', 'writetext-ai' ),
+				'status'       => 'not_installed',
 			);
 		} elseif ( ! is_plugin_active( $plugin_uri ) ) {
 			$results = array(
 				'label'        => __( 'Inactive', 'writetext-ai' ),
 				'class'        => '',
-				'label_suffix' => __( 'Activate now', 'writetext-ai' ),
+				'label_suffix' => __( 'Activate and start generating text', 'writetext-ai' ),
+				'status'       => 'inactive',
 			);
 		} else {
 			$results = array(
 				'label'        => __( 'Active', 'writetext-ai' ),
 				'class'        => 'wtai-active',
 				'label_suffix' => __( 'Next', 'writetext-ai' ),
+				'status'       => 'active',
 			);
 		}
 
@@ -517,7 +451,11 @@ class WTAI_Installation extends WTAI_Init {
 	 *
 	 * @return array
 	 */
-	public function get_seo_plugin_status_filters( $seo_plugins ) {
+	public function get_seo_plugin_status_filters( $seo_plugins = array() ) {
+		if ( ! $seo_plugins ) {
+			$seo_plugins = $this->get_list_of_seoplugin();
+		}
+
 		$results     = array();
 		$install     = 0;
 		$not_install = 0;
@@ -565,9 +503,9 @@ class WTAI_Installation extends WTAI_Init {
 			}
 			$status = 'one_active';
 		} elseif ( 2 === $active && ( in_array( 'seo-by-rank-math-pro', $active_list, true ) && in_array( 'seo-by-rank-math', $active_list, true ) ) ) {
-			$status = 'multi_active_rankmath';
+			$status = 'one_active';
 		} elseif ( 2 === $active && ( in_array( 'wordpress-seo-premium', $active_list, true ) && in_array( 'wordpress-seo', $active_list, true ) ) ) {
-			$status = 'multi_active_yoast';
+			$status = 'one_active';
 		} elseif ( $active > 1 ) {
 			foreach ( $results as $result_key => $result ) {
 				if ( 'install' === $result['status'] ) {

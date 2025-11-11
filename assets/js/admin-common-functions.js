@@ -89,11 +89,18 @@ function wtaiGetWordsArray(text = '' ){
 
 // Note: Common function
 function wtaiGetWordsCaseInsensitiveArray(text) {
-    text = text.replace(/'/g, ''); // Remove all single quotes
+    var words = [];
+    try{
+        text = text.replace(/'/g, ''); // Remove all single quotes
 
-    // Match words with Unicode characters
-    var words = text.match(/\b[\p{L}\p{M}]+(?:[.-][\p{L}\p{M}]+)*|\p{L}+\b/gu);
-    if (words === null) return [];
+        // Match words with Unicode characters
+        words = text.match(/\b[\p{L}\p{M}]+(?:[.-][\p{L}\p{M}]+)*|\p{L}+\b/gu);
+        if (words === null){
+            words = [];
+        } 
+    } catch(error){
+        //console.error('Error in wtaiGetWordsCaseInsensitiveArray:', error);
+    }
 
     return words;
 }
@@ -161,47 +168,150 @@ function wtaifindDifferencesInHtmlStrings(str1, str2) {
 }
 
 function wtaiAreHtmlStringsEqual(str1, str2, display_log = false) {
-    str1 = wtaiNormalizeHTML(str1);
-    str2 = wtaiNormalizeHTML(str2);
+    // Normalize inputs with error handling
+    try {
+        str1 = wtaiNormalizeHTML(str1 || '');
+    } catch (err) {
+        console.warn('Error normalizing str1:', err);
+        str1 = '';
+    }
 
-    // Helper function to normalize the HTML content except leading and trailing spaces
-    const normalizeHtml = (str) => {
-        const ensureSemicolons = (styleString) => {
-            return styleString
-                .split(';')
-                .map(rule => rule.trim())
-                .filter(rule => rule !== '')
-                .map(rule => rule.endsWith(';') ? rule : rule + ';')
-                .join(' ');
+    try {
+        str2 = wtaiNormalizeHTML(str2 || '');
+    } catch (err) {
+        console.warn('Error normalizing str2:', err);
+        str2 = '';
+    }
+
+    // Helper function to normalize CSS styles
+    const normalizeStyles = (styleString) => {
+        if (!styleString || styleString.trim() === '') {
+            return '';
+        }
+        
+        const properties = {};
+        const rules = styleString.split(';');
+        
+        // Properties to skip during normalization
+        const skipProperties = ['text-shadow', 'transform', 'box-shadow'];
+        const skipPropertyValues = {
+            'display': ['inline-block'],
+            'list-style-type': ['none']
         };
-    
+        
+        rules.forEach(rule => {
+            const trimmed = rule.trim();
+            if (!trimmed || !trimmed.includes(':')) {
+                return;
+            }
+            
+            const [property, value] = trimmed.split(':', 2);
+            if (!property || !value) {
+                return;
+            }
+            
+            const propName = property.trim().toLowerCase();
+            const propValue = value.trim();
+            
+            // Skip certain properties
+            if (skipProperties.includes(propName)) {
+                return;
+            }
+            
+            // Skip certain property-value combinations
+            if (skipPropertyValues[propName]?.includes(propValue)) {
+                return;
+            }
+            
+            // Normalize hex colors to lowercase
+            const normalizedValue = propValue.replace(/#[0-9A-Fa-f]{3,6}/gi, (match) => {
+                return match.toLowerCase();
+            });
+            
+            properties[propName] = normalizedValue;
+        });
+        
+        // Sort properties for consistent comparison
+        return Object.keys(properties)
+            .sort()
+            .map(prop => `${prop}:${properties[prop]}`)
+            .join(';');
+    };
+
+    // Helper function to normalize list structures
+    const normalizeListStructure = (html) => {
+        return html
+            .replace(/<br\s*\/?>/gi, '<br>')
+            .replace(/\s*<br>\s*/gi, '<br>')
+            .replace(/(<br>){2,}/gi, '<br>');
+    };
+
+    // Main normalization function
+    const normalizeHtml = (str) => {
+        if (typeof str !== 'string') {
+            return '';
+        }
+        
         return str
-            .replace(/srcset="[^"]*"/gi, '') // <--- REMOVE srcset attributes
+            // Remove srcset attributes
+            .replace(/srcset="[^"]*"/gi, '')
+            
+            // Remove alt attributes from img tags (ignore alt text differences)
+            .replace(/\s+alt="[^"]*"/gi, '')
+            
+            // Remove data-wtai-image-id attributes (ignore these differences)
+            .replace(/\s+data-wtai-image-id="[^"]*"/gi, '')
+            
+            // Normalize HTML entities
             .replace(/&nbsp;/g, ' ')
-            .replace(/<br\s*\/?>/gi, "<br>")
-            .replace(/\s*(<br>)\s*/gi, "$1")
-            // Remove all emojis, symbols, and variation selectors
+            
+            // Normalize line breaks
+            .replace(/<br\s*\/?>/gi, '<br>')
+            .replace(/\s*(<br>)\s*/gi, '$1')
+            
+            // Remove emojis and special Unicode characters
             .replace(/[\u{1F000}-\u{1F9FF}]|[\u{2600}-\u{27BF}]|[\u{FE00}-\u{FE0F}]|[\u{20D0}-\u{20FF}]|[\u{E000}-\u{F8FF}]/gu, '')
-            .replace(/\u200D/gu, '') // Remove zero-width joiner
-            .replace(/[\u2000-\u206F]/gu, ' ') // Replace various Unicode spaces with regular space
-            .replace(/<img[^>]*class="emoji"[^>]*>/gi, '') // Remove emoji img tags
-            .replace(/<img[^>]*data-wp-emoji[^>]*>/gi, '') // Remove WordPress emoji img tags
-            .replace(/<img\s*>/gi, '') // Remove empty img tags
-            .replace(/(\s*)(<\/?\w+[^>]*>)(\s*)/gi, (match, leading, tag, trailing) => leading + tag + trailing) // Preserve spaces inside tags
+            .replace(/\u200D/gu, '') // Zero-width joiner
+            .replace(/[\u2000-\u206F]/gu, ' ') // Unicode spaces
+            
+            // Remove emoji image tags
+            .replace(/<img[^>]*class="emoji"[^>]*>/gi, '')
+            .replace(/<img[^>]*data-wp-emoji[^>]*>/gi, '')
+            .replace(/<img\s*>/gi, '')
+            
+            // Normalize whitespace between tags
             .replace(/>\s+</g, '><')
-            .replace(/\s+/g, " ")
-            .replace(/style="([^"]*)"/gi, (match, p1) => {
-                const normalizedStyles = ensureSemicolons(p1);
-                return `style="${normalizedStyles}"`;
+            .replace(/\s+/g, ' ')
+            
+            // Remove trailing spaces before closing > in tags
+            .replace(/([^>])\s+>/g, '$1>')
+            
+            // Normalize style attributes
+            .replace(/style="([^"]*)"/gi, (match, styleContent) => {
+                const normalizedStyles = normalizeStyles(styleContent);
+                return normalizedStyles ? `style="${normalizedStyles}"` : '';
             })
-            .replace(/<(\w+)[^>]*>(\s|&nbsp;)*<\/\1>/gi, '')
+            
+            // Remove empty tags with only whitespace
+            .replace(/<(\w+)[^>]*>\s*<\/\1>/gi, '')
+            .replace(/<(\w+)\s+>/gi, '<$1>') // Remove spaces before closing >
+            
+            // Normalize list structures
+            .replace(/<ul[^>]*>.*?<\/ul>/gis, (match) => normalizeListStructure(match))
+            
             .trim();
     };
 
+    // Preserve leading/trailing spaces
     const preserveLeadingTrailingSpaces = (str) => {
-        const leadingSpaces = str.match(/^\s*/)[0];
-        const trailingSpaces = str.match(/\s*$/)[0];
+        if (typeof str !== 'string') {
+            return '';
+        }
+        
+        const leadingSpaces = (str.match(/^\s*/) || [''])[0];
+        const trailingSpaces = (str.match(/\s*$/) || [''])[0];
         const normalizedHtml = normalizeHtml(str);
+        
         return leadingSpaces + normalizedHtml + trailingSpaces;
     };
 
@@ -215,11 +325,16 @@ function wtaiAreHtmlStringsEqual(str1, str2, display_log = false) {
         console.log('Are equal:', normalizedStr1 === normalizedStr2);
         
         // Find first difference
-        for (let i = 0; i < Math.max(normalizedStr1.length, normalizedStr2.length); i++) {
+        const maxLen = Math.max(normalizedStr1.length, normalizedStr2.length);
+        for (let i = 0; i < maxLen; i++) {
             if (normalizedStr1[i] !== normalizedStr2[i]) {
-                console.log(`First difference at position ${i}:`);
-                console.log(`String 1: "${normalizedStr1.substring(i-10, i+10)}"`);
-                console.log(`String 2: "${normalizedStr2.substring(i-10, i+10)}"`);
+                const contextStart = Math.max(0, i - 20);
+                const contextEnd = Math.min(maxLen, i + 20);
+                console.log(`\nFirst difference at position ${i}:`);
+                console.log(`String 1: "${normalizedStr1.substring(contextStart, contextEnd)}"`);
+                console.log(`String 2: "${normalizedStr2.substring(contextStart, contextEnd)}"`);
+                console.log(`Char 1: "${normalizedStr1[i] || '(missing)'}" (code: ${normalizedStr1.charCodeAt(i)})`);
+                console.log(`Char 2: "${normalizedStr2[i] || '(missing)'}" (code: ${normalizedStr2.charCodeAt(i)})`);
                 break;
             }
         }
@@ -286,14 +401,20 @@ function wtaiNormalizeHTML(html) {
     
     // Helper function to sort attributes
     function sortAttributes(el) {
-        Array.from(el.attributes).forEach(attr => {
-            if (attr.name === 'style') {
-                el.setAttribute('style', sortStyle(attr.value));
-            }
-            el.removeAttribute(attr.name);
-        });
+        // Process style attribute if it exists
+        const styleAttr = el.getAttribute('style');
+        if (styleAttr) {
+            el.setAttribute('style', sortStyle(styleAttr));
+        }
         
-        Array.from(el.attributes)
+        // Get all attributes and sort them
+        const attributes = Array.from(el.attributes);
+        
+        // Remove all attributes
+        attributes.forEach(attr => el.removeAttribute(attr.name));
+        
+        // Re-add in sorted order
+        attributes
             .sort((a, b) => a.name.localeCompare(b.name))
             .forEach(attr => el.setAttribute(attr.name, attr.value));
     }

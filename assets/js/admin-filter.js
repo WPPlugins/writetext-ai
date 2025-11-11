@@ -237,7 +237,10 @@ jQuery(document).ready(function( $ ){
                 $('.wtai-global-loader').removeClass('wtai-is-active');
                 $('.wtai-ai-logo').removeClass('wtai-hide');
 
-                $(document).trigger('wtai_sync_bulk_options_from_single');
+                // Only trigger if not bulk generate.
+                if( ! is_bulk ){
+                    $(document).trigger('wtai_sync_bulk_options_from_single');
+                }
             },
             error: handleAjaxError,
             complete: function() {
