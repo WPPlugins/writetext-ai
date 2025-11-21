@@ -217,6 +217,12 @@ class WTAI_Rest {
 		$log_file   = $this->log_file;
 		$do_logging = $this->is_logging_enabled();
 
+		// Check rate limit.
+		$rate_limit_check = $this->check_rate_limit();
+		if ( is_wp_error( $rate_limit_check ) ) {
+			return $rate_limit_check;
+		}
+
 		// Get Authorization header.
 		$auth_header = $request->get_header( 'Authorization' );
 
@@ -327,12 +333,6 @@ class WTAI_Rest {
 			return new WP_Error( 'wtai_https_required', 'HTTPS required for API access.', array( 'status' => 403 ) );
 		}
 
-		// Check rate limit.
-		$rate_limit_check = $this->check_rate_limit( $consumer_key );
-		if ( is_wp_error( $rate_limit_check ) ) {
-			return $rate_limit_check;
-		}
-
 		$hash = wc_api_hash( $consumer_key );
 
 		// Get additional API key info if needed.
@@ -430,20 +430,82 @@ class WTAI_Rest {
 
 	/**
 	 * Check rate limit
-	 *
-	 * @param string $consumer_key Consumer key.
 	 */
-	private function check_rate_limit( $consumer_key ) {
+	private function check_rate_limit() {
 		$rate_limit_per_hour = apply_filters( 'wtai_rest_api_rate_limit_per_hour', 10000 ); // 10000 requests per hour by default.
 
-		$transient_key = 'wtai_rest_api_rate_limit_' . md5( $consumer_key );
-		$requests      = intval( get_transient( $transient_key ) );
-
-		if ( $requests > $rate_limit_per_hour ) {
-			return new WP_Error( 'wtai_rate_limit_exceeded', 'Rate limit exceeded.', array( 'status' => 429 ) );
+		// Validate the rate limit value - ensure it's a positive integer.
+		$rate_limit_per_hour = absint( $rate_limit_per_hour );
+		if ( $rate_limit_per_hour <= 0 ) {
+			// Fallback to default if filter returns invalid value.
+			$rate_limit_per_hour = 10000;
 		}
 
-		set_transient( $transient_key, $requests + 1, HOUR_IN_SECONDS );
+		// Get client IP address.
+		$client_ip = $this->get_client_ip();
+
+		$transient_key = 'wtai_rest_api_rate_limit_' . md5( $client_ip );
+
+		// Calculate fixed expiration for current hour (prevents sliding window issue).
+		$current_time          = time();
+		$current_hour          = floor( $current_time / 3600 ); // Which hour are we in?
+		$expiration_time       = ( $current_hour + 1 ) * 3600; // Expires at start of next hour.
+		$time_until_expiration = $expiration_time - $current_time;
+
+		// Get current count.
+		$requests = get_transient( $transient_key );
+
+		// Check if we're in a new time bucket (transient expired or different bucket).
+		$transient_timeout_key = '_transient_timeout_' . $transient_key;
+		$existing_expiration   = get_option( $transient_timeout_key, 0 );
+		$existing_expiration   = intval( $existing_expiration );
+
+		// If expired or in a new bucket, reset counter and clear old transient.
+		if ( false === $requests || $existing_expiration < $current_time || $existing_expiration > $expiration_time ) {
+			// Clear the expired transient value and timeout.
+			if ( false !== $requests || $existing_expiration > 0 ) {
+				delete_transient( $transient_key );
+			}
+			$requests = 0;
+		} else {
+			$requests = intval( $requests );
+		}
+
+		// Debug logging.
+		if ( $this->is_logging_enabled() ) {
+			$this->log(
+				'Rate limit check - Key: ' . substr( $consumer_key, -7 ) . ', Requests: ' . $requests . ', Limit: ' . $rate_limit_per_hour . ', Expires in: ' . round( $time_until_expiration / 60, 1 ) . ' minutes',
+				$this->log_file
+			);
+		}
+
+		if ( $requests >= $rate_limit_per_hour ) {
+			return new WP_Error(
+				'wtai_rate_limit_exceeded',
+				'Rate limit exceeded. Rate limit per hour is set to ' . $rate_limit_per_hour . ' requests.',
+				array( 'status' => 429 )
+			);
+		}
+
+		// Create a unique request identifier to prevent double counting.
+		// Use URI + method + consumer key + current second (less precise but more compatible).
+		$request_uri    = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$request_method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$request_id     = md5( $client_ip . $request_uri . $request_method . $current_time );
+
+		// Use static variable to track if we've already incremented for this request.
+		static $incremented_requests = array();
+
+		// Only increment once per unique request (within the same second).
+		if ( ! isset( $incremented_requests[ $request_id ] ) ) {
+			set_transient( $transient_key, $requests + 1, $time_until_expiration );
+			$incremented_requests[ $request_id ] = true;
+
+			// Clean up old entries to prevent memory buildup (keep last 1000).
+			if ( count( $incremented_requests ) > 1000 ) {
+				$incremented_requests = array_slice( $incremented_requests, -500, null, true );
+			}
+		}
 
 		return true;
 	}
@@ -1680,6 +1742,21 @@ class WTAI_Rest {
 		}
 
 		return $is_valid_page;
+	}
+
+	/**
+	 * Get client IP address.
+	 */
+	private function get_client_ip() {
+		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
+			$ip = isset( $_SERVER['HTTP_CLIENT_IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) ) : '';
+		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			$ip = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) : '';
+		}
+		$ips = explode( ',', $ip );
+
+		return $ips[0];
 	}
 }
 

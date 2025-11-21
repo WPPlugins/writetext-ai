@@ -9,7 +9,7 @@ console.log('%cAI-written, SEO-optimized content—for every product in your cat
     'color: #059669; font-size: 12px;'
 );
 
-console.log('WriteText.ai - Version: [3.5.9] - 2025-11-07 - 3');
+console.log('WriteText.ai - Version: [3.5.10] - 2025-11-21 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);

@@ -8395,8 +8395,10 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			// Set welcome banner flag.
 			if ( $set_welcome_banner ) {
 				$current_version = wtai_get_version( true );
-				// Remove the last character from the current version.
-				$current_version      = substr( $current_version, 0, -2 );
+
+				$current_version_array = explode( '.', $current_version );
+				$current_version       = $current_version_array[0] . '.' . $current_version_array[1];
+
 				$current_version_slug = str_replace( '.', '_', $current_version );
 
 				update_option( 'wtai_welcome_v2_seen', '1' );
