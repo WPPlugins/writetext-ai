@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [3.5.11] - 2025-12-01
+
+### Fixed
+
+- Fix issue with alt text not transferred when current alt text saved is empty.
+
 ## [3.5.10] - 2025-11-21
 
 ### Changed

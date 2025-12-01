@@ -401,67 +401,11 @@ class WTAI_Transfer extends WTAI_Init {
 			$attachment_id = $alt_text_data_item['attachment_id'];
 			$alt_text      = $alt_text_data_item['alt_text'];
 
-			$current_value = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
-
-			if ( '' !== $current_value ) {
-				$alt_text_data_to_update[] = array(
-					'attachment_id' => $attachment_id,
-					'alt_text'      => $alt_text,
-				);
-			} else {
-				$alt_text_data_to_insert[] = array(
-					'attachment_id' => $attachment_id,
-					'alt_text'      => $alt_text,
-				);
-			}
+			update_post_meta( $attachment_id, '_wp_attachment_image_alt', $alt_text );
 		}
 
-		if ( $alt_text_data_to_insert ) {
-			$insert_values       = array();
-			$insert_placeholders = array();
-
-			foreach ( $alt_text_data_to_insert as $alt_text_data ) {
-				$insert_values[]       = $alt_text_data['attachment_id'];
-				$insert_values[]       = '_wp_attachment_image_alt';
-				$insert_values[]       = $alt_text_data['alt_text'];
-				$insert_placeholders[] = '(%d, %s, %s)';
-			}
-
-			if ( ! empty( $insert_values ) ) {
-				$insert_initial_query = "INSERT INTO {$wpdb->postmeta} (post_id, meta_key, meta_value) VALUES " . implode( ', ', $insert_placeholders );
-				$insert_query         = $wpdb->prepare( $insert_initial_query, $insert_values ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-				$wpdb->query( $insert_query ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-			}
-		}
-
-		if ( $alt_text_data_to_update ) {
-			$case_statements = array();
-			$post_ids        = array();
-			$values          = array();
-
-			foreach ( $alt_text_data_to_update as $alt_text_data ) {
-				$case_statements[] = $wpdb->prepare( 'WHEN %d THEN %s', $alt_text_data['attachment_id'], $alt_text_data['alt_text'] );
-				$post_ids[]        = $alt_text_data['attachment_id'];
-			}
-
-			if ( ! empty( $case_statements ) ) {
-				$case_sql             = implode( ' ', $case_statements );
-				$post_ids_placeholder = implode( ',', array_fill( 0, count( $post_ids ), '%d' ) );
-
-				$update_query = $wpdb->prepare(
-					"UPDATE {$wpdb->postmeta} SET meta_value = CASE post_id {$case_sql} END WHERE post_id IN ({$post_ids_placeholder}) AND meta_key = %s", // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared 
-					array_merge( $post_ids, array( '_wp_attachment_image_alt' ) )
-				);
-
-				$wpdb->query( $update_query ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
-			}
-		}
-
-		if ( ( $alt_text_data_to_insert || $alt_text_data_to_update ) && $record_id ) {
-			$time = strtotime( current_time( 'mysql' ) );
-			update_post_meta( $record_id, 'wtai_transfer_date', $time );
-		}
+		$time = strtotime( current_time( 'mysql' ) );
+		update_post_meta( $record_id, 'wtai_transfer_date', $time );
 	}
 
 	/**

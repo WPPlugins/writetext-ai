@@ -3,7 +3,7 @@ Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
 Tested up to: 6.8.3
-Stable tag: 3.5.10
+Stable tag: 3.5.11
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -197,6 +197,10 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 3.5.11 2025-12-01 =
+
+* Fix – Fix issue with alt text not transferred when current alt text saved is empty.
 
 = 3.5.10 2025-11-21 =
 
@@ -492,6 +496,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 3.5.10 =
+= 3.5.11 =
 
 Please upgrade, to ensure all plugin features works as expected.
