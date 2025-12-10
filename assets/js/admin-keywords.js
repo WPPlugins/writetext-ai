@@ -1141,12 +1141,26 @@ jQuery(document).ready(function ($) {
 
         var wtai_nonce = get_wp_nonce();
 
+        var record_type = $('#wtai-record-type').val();
+
+        var is_images_checked = 0;
+        if( record_type == 'product' ){
+            if( $('#wtai-product-main-image').length > 0 ){
+                is_images_checked = $('#wtai-product-main-image').is(':checked') ? 1 : 0;
+            }
+        } else if( record_type == 'category' ){
+            if( $('#wtai-category-image-selection-cb').length > 0 ){
+                is_images_checked = $('#wtai-category-image-selection-cb').is(':checked') ? 1 : 0;
+            }
+        }
+
         var data = {
             action: 'wtai_upload_keyword_image',
             record_id: $('#wtai-edit-post-id').val(),
             record_type: $('#wtai-record-type').val(),
             wtai_nonce: wtai_nonce,
             image_id: image_id,
+            isImagesChecked: is_images_checked,
         };
 
         $('.wtai-proceed-keyword-failed-image-cta').attr('data-restart-ko', doing_restart);

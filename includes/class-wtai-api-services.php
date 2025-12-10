@@ -2114,7 +2114,13 @@ class WTAI_API_Services extends WTAI_Init {
 					// Handle featured image prompt or if doing keyword optimization.
 					if ( ( isset( $fields['includeFeaturedImage'] ) && $fields['includeFeaturedImage'] ) || ( $has_keyword_optimization && 1 !== intval( $generate_only ) ) ) {
 						// Get main featured image attachment id.
-						$featured_image_id = get_post_thumbnail_id( $product_id );
+						$featured_image_id  = get_post_thumbnail_id( $product_id );
+						$featured_image_url = wp_get_attachment_url( $featured_image_id );
+
+						// Temp handling for AVIF images.
+						if ( $has_keyword_optimization && wtai_should_image_be_skipped( $featured_image_url ) ) {
+							$featured_image_id = '';
+						}
 
 						if ( $featured_image_id && ! in_array( intval( $featured_image_id ), $error_images, true ) ) {
 							$text_results['images'] = array( strval( $featured_image_id ) );
@@ -2129,6 +2135,8 @@ class WTAI_API_Services extends WTAI_Init {
 						$alt_image_data     = array();
 						$alt_image_data_ids = array();
 						foreach ( $fields['imageAltTexts'] as $alt_image_id ) {
+							$alt_image_url = wp_get_attachment_url( $alt_image_id );
+
 							// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
 							if ( $alt_image_id && in_array( $alt_image_id, $product_alt_image_ids ) && ! in_array( $alt_image_id, $alt_image_data_ids ) && ! in_array( intval( $alt_image_id ), $error_images, true ) ) {
 								$alt_image_data[] = array(
@@ -5207,7 +5215,14 @@ class WTAI_API_Services extends WTAI_Init {
 				// Handle featured image prompt.
 				if ( isset( $fields['includeFeaturedImage'] ) && $fields['includeFeaturedImage'] ) {
 					// Get main featured image attachment id.
-					$featured_image_id = get_term_meta( $category_id, 'thumbnail_id', true );
+					$featured_image_id  = get_term_meta( $category_id, 'thumbnail_id', true );
+					$featured_image_url = wp_get_attachment_url( $featured_image_id );
+
+					// Temp handling for AVIF images.
+					if ( $has_keyword_optimization && wtai_should_image_be_skipped( $featured_image_url ) ) {
+						$featured_image_id = '';
+					}
+
 					if ( $featured_image_id && ! in_array( intval( $featured_image_id ), $error_images, true ) ) {
 						$text_results['images'] = array( strval( $featured_image_id ) );
 					}
@@ -5233,10 +5248,14 @@ class WTAI_API_Services extends WTAI_Init {
 							}
 
 							if ( $use_rep_product ) {
-								$rep_prod_featured_image_id = get_post_thumbnail_id( $rep_prod_id );
-								$rep_product_title          = ( isset( $global_rule_fields['maxNameLength'] ) ) ? substr( get_the_title( $rep_prod_id ), 0, $global_rule_fields['maxNameLength'] ) : get_the_title( $rep_prod_id );
-								$rep_product_meta_value     = wtai_get_meta_values( $rep_prod_id, array( 'product_description' ) );
-								$rep_product_desc           = $rep_product_meta_value['product_description'];
+								$rep_prod_featured_image_id  = get_post_thumbnail_id( $rep_prod_id );
+								$rep_prod_featured_image_url = wp_get_attachment_url( $rep_prod_featured_image_id );
+
+								$should_skip_image = wtai_should_image_be_skipped( $rep_prod_featured_image_url );
+
+								$rep_product_title      = ( isset( $global_rule_fields['maxNameLength'] ) ) ? substr( get_the_title( $rep_prod_id ), 0, $global_rule_fields['maxNameLength'] ) : get_the_title( $rep_prod_id );
+								$rep_product_meta_value = wtai_get_meta_values( $rep_prod_id, array( 'product_description' ) );
+								$rep_product_desc       = $rep_product_meta_value['product_description'];
 
 								$rep_product_data = array(
 									'id'          => $rep_prod_id,
@@ -5244,8 +5263,19 @@ class WTAI_API_Services extends WTAI_Init {
 									'description' => $rep_product_desc,
 								);
 
-								if ( $rep_prod_featured_image_id && ! in_array( intval( $rep_prod_featured_image_id ), $error_images, true ) ) {
-									$rep_image_api_data = wtai_get_image_for_api_generation( $rep_prod_id, $rep_prod_featured_image_id, $fields['browsertime'], false );
+								if ( $should_skip_image && $rep_prod_featured_image_id ) {
+									$rep_product_image_data   = wp_get_attachment_image_src( $rep_prod_featured_image_id, $template_image_size );
+									$rep_product_image_url    = $rep_product_image_data[0];
+									$rep_product_image_width  = $rep_product_image_data[1];
+									$rep_product_image_height = $rep_product_image_data[2];
+
+									$rep_product_data['image']       = '';
+									$rep_product_data['imageUrl']    = $rep_product_image_url;
+									$rep_product_data['imageSize']   = $template_image_size;
+									$rep_product_data['imageWidth']  = $rep_product_image_width;
+									$rep_product_data['imageHeight'] = $rep_product_image_height;
+								} elseif ( $rep_prod_featured_image_id && ! in_array( intval( $rep_prod_featured_image_id ), $error_images, true ) ) {
+										$rep_image_api_data = wtai_get_image_for_api_generation( $rep_prod_id, $rep_prod_featured_image_id, $fields['browsertime'], false );
 
 									if ( $rep_image_api_data && isset( $rep_image_api_data['url'] ) ) {
 										$rep_product_image_data   = wp_get_attachment_image_src( $rep_prod_featured_image_id, $template_image_size );
@@ -5288,14 +5318,23 @@ class WTAI_API_Services extends WTAI_Init {
 				if ( $send_template_images ) {
 					// Send images to the api used for templates.
 					$template_image_urls = wtai_get_template_image_urls( $category_id, 'category', true, false );
+
 					if ( $template_image_urls ) {
-						if ( isset( $template_image_urls['featured_image'] ) && isset( $template_image_urls['featured_image']['imageId'] ) ) {
-							$featured_image_id = $template_image_urls['featured_image']['imageId'];
+						if ( isset( $template_image_urls['featured_image'] ) ) {
+							$featured_image_url = $template_image_urls['featured_image']['url'];
 
-							$image_api_data = wtai_get_image_for_api_generation( $category_id, $featured_image_id, $fields['browsertime'], false );
+							$check_image_skipped = wtai_should_image_be_skipped( $featured_image_url );
 
-							if ( $image_api_data && isset( $image_api_data['url'] ) ) {
+							if ( $check_image_skipped ) {
 								$text_results['featuredImage'] = $template_image_urls['featured_image'];
+							} elseif ( isset( $template_image_urls['featured_image']['imageId'] ) ) {
+									$featured_image_id = $template_image_urls['featured_image']['imageId'];
+
+									$image_api_data = wtai_get_image_for_api_generation( $category_id, $featured_image_id, $fields['browsertime'], false );
+
+								if ( $image_api_data && isset( $image_api_data['url'] ) ) {
+									$text_results['featuredImage'] = $template_image_urls['featured_image'];
+								}
 							}
 						}
 					}
@@ -6118,7 +6157,7 @@ class WTAI_API_Services extends WTAI_Init {
 			$curl_params['triggers'] = $triggers;
 		}
 
-		if ( $image_id ) {
+		if ( intval( $image_id ) > 0 ) {
 			// Process and upload image before sending to keyword optimization.
 			$image_api_data = wtai_get_image_for_api_generation( $record_id, $image_id, 0, false, $record_type );
 
@@ -7252,8 +7291,6 @@ class WTAI_API_Services extends WTAI_Init {
 
 			if ( $image_api_data && isset( $image_api_data['url'] ) ) {
 				$curl_params['imageId'] = strval( $image_id );
-			} else {
-				$curl_params['imageId'] = '0';
 			}
 		}
 

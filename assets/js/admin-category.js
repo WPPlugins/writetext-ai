@@ -5727,6 +5727,10 @@ jQuery(document).ready(function( $ ){
             is_doing_ko = 0;
         }
 
+        altimages = altimages.filter(function(item) {
+            return item !== null && item !== undefined && item !== '' && typeof item !== 'object' && item !== '[object Object]';
+        });
+
         if( is_doing_ko == 1 ){
             $('.wtai-single-edit-progress-bar-wrap').attr('data-is-doing-ko-image-processing', '1');
             $('.wtai-single-edit-progress-bar-wrap .wtai-single-edit-progress-bar-text').html(WTAI_KEYWORD_OBJ.preparingImagesKOOnlyLabel);
@@ -5780,6 +5784,11 @@ jQuery(document).ready(function( $ ){
             $('.wtai-single-edit-progress-bar-wrap').attr('data-batch-no', batch_no); 
         }
 
+        var is_images_checked = 1;
+        if( $('#wtai-category-image-selection-cb').length > 0 ){
+            is_images_checked = $('#wtai-category-image-selection-cb').is(':checked') ? 1 : 0;
+        }
+
         // pre process images first
         var date        = new Date();
         var offset      = date.getTimezoneOffset(); 
@@ -5798,6 +5807,7 @@ jQuery(document).ready(function( $ ){
                 isDoingKOAnalysis: is_doing_ko,
                 batch_no: batch_no,
                 upload_type: 'single',
+                isImagesChecked: is_images_checked,
             },
             success: function(data) {
                 if( is_doing_ko == 1 ){

@@ -6645,6 +6645,8 @@ function wtai_get_category_other_details( $category_id = 0 ) {
  * @param string $field_value The field value.
  */
 function wtai_save_category_field_value( $category_id, $field_key, $field_value ) {
+	$source = get_option( 'wtai_installation_source', '' );
+
 	if ( 'wordpress-seo-premium' !== $source && 'wordpress-seo' !== $source ) {
 		// Only apply wp_slash if the value is a string containing backslashes.
 		if ( is_string( $field_value ) && false !== strpos( $field_value, '\\' ) ) {
@@ -6680,8 +6682,6 @@ function wtai_save_category_field_value( $category_id, $field_key, $field_value 
 	}
 
 	do_action( 'wtai_before_category_field_transfer', $category_id, $field_key, $field_value );
-
-	$source = get_option( 'wtai_installation_source', '' );
 
 	$taxonomy    = 'product_cat';
 	$category_id = intval( $category_id );
@@ -10320,8 +10320,15 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 				$featured_image_width  = $featured_image_data[1];
 				$featured_image_height = $featured_image_data[2];
 
+				$full_image_url = wp_get_attachment_url( $thumbnail_id );
+
 				if ( $for_api ) {
 					$thumbnail_id = strval( $thumbnail_id );
+				}
+
+				// Temp handling for AVIF images.
+				if ( wtai_should_image_be_skipped( $full_image_url ) ) {
+					$thumbnail_id = '';
 				}
 
 				// Get image width and height.
@@ -10355,6 +10362,13 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 								$gallery_image_id = strval( $gallery_image_id );
 							}
 
+							$full_image_url = wp_get_attachment_url( $gallery_image_id );
+
+							// Temp handling for AVIF images.
+							if ( wtai_should_image_be_skipped( $full_image_url ) ) {
+								$gallery_image_id = '';
+							}
+
 							$gallery_image_urls[] = array(
 								'imageId'   => $gallery_image_id,
 								'url'       => $gallery_image_url,
@@ -10381,6 +10395,13 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 
 					if ( $for_api ) {
 						$category_image_id = strval( $category_image_id );
+					}
+
+					$full_image_url = wp_get_attachment_url( $category_image_id );
+
+					// Temp handling for AVIF images.
+					if ( wtai_should_image_be_skipped( $full_image_url ) ) {
+						$category_image_id = '';
 					}
 
 					$featured_image_urls = array(
@@ -11997,4 +12018,29 @@ function wtai_get_current_language_locale() {
 	}
 
 	return $locale;
+}
+
+/**
+ * Check if image should be skipped.
+ *
+ * @param string $image_url Image URL.
+ * @return bool
+ */
+function wtai_should_image_be_skipped( $image_url = '' ) {
+	$image_extension = '';
+
+	if ( $image_url ) {
+		$image_extension = pathinfo( $image_url, PATHINFO_EXTENSION );
+		$image_extension = strtolower( $image_extension );
+	}
+
+	$skipped_image_extensions = array( 'avif' );
+
+	$skip_image = false;
+
+	if ( in_array( $image_extension, $skipped_image_extensions, true ) ) {
+		$skip_image = true;
+	}
+
+	return $skip_image;
 }

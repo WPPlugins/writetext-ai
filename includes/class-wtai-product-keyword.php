@@ -1808,9 +1808,11 @@ class WTAI_Product_Keyword extends WTAI_Init {
 			$results = array();
 
 			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-product-nonce' ) ) {
-				$record_id   = isset( $_POST['record_id'] ) ? sanitize_text_field( wp_unslash( $_POST['record_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$record_type = isset( $_POST['record_type'] ) ? sanitize_text_field( wp_unslash( $_POST['record_type'] ) ) : 'product'; // phpcs:ignore WordPress.Security.NonceVerification
-				$image_id    = isset( $_POST['image_id'] ) ? sanitize_text_field( wp_unslash( $_POST['image_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+				$record_id         = isset( $_POST['record_id'] ) ? sanitize_text_field( wp_unslash( $_POST['record_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+				$record_type       = isset( $_POST['record_type'] ) ? sanitize_text_field( wp_unslash( $_POST['record_type'] ) ) : 'product'; // phpcs:ignore WordPress.Security.NonceVerification
+				$image_id          = isset( $_POST['image_id'] ) ? sanitize_text_field( wp_unslash( $_POST['image_id'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+				$is_images_checked = isset( $_POST['isImagesChecked'] ) ? sanitize_text_field( wp_unslash( $_POST['isImagesChecked'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+				$is_images_checked = intval( $is_images_checked );
 
 				$image_api_data = array();
 				$image_uploaded = 0;
@@ -1818,71 +1820,82 @@ class WTAI_Product_Keyword extends WTAI_Init {
 				$error_images   = array();
 				$error_message  = '';
 				if ( $image_id ) {
-					// Process and upload image before sending to keyword optimization.
-					$image_api_data = wtai_get_image_for_api_generation( $record_id, $image_id, 0, false, $record_type );
+					$image_url = wp_get_attachment_url( $image_id );
 
-					if ( $image_api_data && isset( $image_api_data['url'] ) ) {
+					$skip_image = false;
+					if ( 0 === $is_images_checked ) {
+						$skip_image = wtai_should_image_be_skipped( $image_url );
+					}
+
+					if ( $skip_image ) {
 						$image_uploaded = 1;
 					} else {
-						$message = __( 'Failed uploading image.', 'writetext-ai' ); // Placeholder text.
-						$error   = 1;
+						// Process and upload image before sending to keyword optimization.
+						$image_api_data = wtai_get_image_for_api_generation( $record_id, $image_id, 0, false, $record_type );
 
-						$image_error_message = '';
-						if ( isset( $image_api_data['error'] ) ) {
-							$image_url      = wp_get_attachment_url( $image_id );
-							$image_filename = basename( $image_url );
+						if ( $image_api_data && isset( $image_api_data['url'] ) ) {
+							$image_uploaded = 1;
+						} else {
+							$message = __( 'Failed uploading image.', 'writetext-ai' ); // Placeholder text.
+							$error   = 1;
 
-							$error_process[] = array(
-								'image_id'       => $image_id,
-								'image_url'      => $image_url,
-								'image_filename' => $image_filename,
-							);
+							$image_error_message = '';
+							if ( isset( $image_api_data['error'] ) ) {
+								$image_url      = wp_get_attachment_url( $image_id );
+								$image_filename = basename( $image_url );
 
-							$error_images[] = $image_filename;
+								$error_process[] = array(
+									'image_id'       => $image_id,
+									'image_url'      => $image_url,
+									'image_filename' => $image_filename,
+								);
 
-							$image_error_message = $image_api_data['error'];
-						}
+								$error_images[] = $image_filename;
 
-						if ( $error_images ) {
-							ob_start();
-							?>
-							<div class="wtai-error-header-wrap" >
-								<div class="wtai-error-header" >
-									<?php echo wp_kses_post( __( 'Some images could not be processed:', 'writetext-ai' ) ); ?>
-								</div>
-								<div class="wtai-error-description">
-									<?php
-									echo wp_kses_post( __( 'You can proceed with Keyword analysis without the invalid product image being taken into consideration, or cancel and upload a different image to try again.', 'writetext-ai' ) );
-									?>
-								</div>
-							</div>
+								$image_error_message = $image_api_data['error'];
+							}
 
-							<?php if ( $image_error_message ) { ?>
-								<div class="wtai-error-thumbnail-header-wrap" >
-									<?php echo wp_kses_post( $image_error_message ); ?>
-								</div>
-							<?php } ?>
-
-							<div class="wtai-error-thumbnail-wrap" >
-								<div class="wtai-error-thumbnail-item" >
-									<?php
-									foreach ( $error_process as $alt_image_data ) {
-										$alt_image_id       = $alt_image_data['image_id'];
-										$gallery_image_data = wp_get_attachment_image_src( $alt_image_id, 'thumbnail' );
-										$product_thumbnail  = $gallery_image_data[0];
-										$image_url          = $alt_image_data['image_url'];
-										$image_filename     = $alt_image_data['image_filename'];
-										?>
-										<div class="wtai-error-thumbnail" data-image-id="<?php echo esc_attr( $alt_image_id ); ?>" >
-											<a href="<?php echo esc_url( $image_url ); ?>" target="_blank" ><img src="<?php echo esc_attr( $product_thumbnail ); ?>" title="<?php echo esc_attr( $image_filename ); ?>" /></a>
-										</div>
+							if ( $error_images ) {
+								ob_start();
+								?>
+								<div class="wtai-error-header-wrap" >
+									<div class="wtai-error-header" >
+										<?php echo wp_kses_post( __( 'Some images could not be processed:', 'writetext-ai' ) ); ?>
+									</div>
+									<div class="wtai-error-description">
 										<?php
-									}
-									?>
+										echo wp_kses_post( __( 'You can proceed with Keyword analysis without the invalid product image being taken into consideration, or cancel and upload a different image to try again.', 'writetext-ai' ) );
+										?>
+									</div>
 								</div>
-							</div>
-							<?php
-							$error_message = ob_get_clean();
+
+								<?php if ( $image_error_message ) { ?>
+									<div class="wtai-error-thumbnail-header-wrap" >
+										<?php echo wp_kses_post( $image_error_message ); ?>
+									</div>
+								<?php } ?>
+
+								<div class="wtai-error-thumbnail-wrap" >
+									<div class="wtai-error-thumbnail-item" >
+										<?php
+										foreach ( $error_process as $alt_image_data ) {
+											$alt_image_id       = $alt_image_data['image_id'];
+											$gallery_image_data = wp_get_attachment_image_src( $alt_image_id, 'thumbnail' );
+											$product_thumbnail  = $gallery_image_data[0];
+											$image_url          = $alt_image_data['image_url'];
+											$image_filename     = $alt_image_data['image_filename'];
+											?>
+											<div class="wtai-error-thumbnail" data-image-id="<?php echo esc_attr( $alt_image_id ); ?>" >
+												<a href="<?php echo esc_url( $image_url ); ?>" target="_blank" ><img src="<?php echo esc_attr( $product_thumbnail ); ?>" title="<?php echo esc_attr( $image_filename ); ?>" /></a>
+											</div>
+											<?php
+										}
+										?>
+									</div>
+								</div>
+								<?php
+								$error_message = ob_get_clean();
+							}
 						}
 					}
 				} else {

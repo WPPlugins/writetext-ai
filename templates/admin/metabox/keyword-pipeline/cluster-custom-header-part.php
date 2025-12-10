@@ -94,11 +94,11 @@ if ( 'custom_new' === $cluster_index_id ) {
 		<div class="wtai-cbp-custom-cluster-item-initial-label" >
 			<div class="wtai-create-new-custom-pipeline-cta" >
 				<span class="wtai-cbp-keyword-add-new-ico" ></span>
-				<?php echo wp_kses_post( __( 'Add / drag from pool', 'writetext-ai' ) ); ?>
+				<?php echo wp_kses_post( __( 'Type or drag from pool', 'writetext-ai' ) ); ?>
 			</div>
 
 			<div class="wtai-cbp-custom-cluster-item-initial-label-txt" >
-				<?php echo wp_kses_post( __( 'Drag keywords from the pool to create your own pipeline, or add them yourself', 'writetext-ai' ) ); ?>
+				<?php echo wp_kses_post( __( 'Type your own keyword or drag one from the pool to create your own pipeline.', 'writetext-ai' ) ); ?>
 			</div>
 		</div>
 
@@ -106,7 +106,7 @@ if ( 'custom_new' === $cluster_index_id ) {
 			<div class="wtai-cbp-custom-cluster-item-restore-label-txt" >
 				<div class="wtai-create-new-custom-pipeline-cta" >
 					<span class="wtai-cbp-keyword-add-new-ico" ></span>
-					<?php echo wp_kses_post( __( 'Add / drag from pool', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Type or drag from pool', 'writetext-ai' ) ); ?>
 				</div>
 
 				<?php echo wp_kses_post( __( 'or', 'writetext-ai' ) ); ?>

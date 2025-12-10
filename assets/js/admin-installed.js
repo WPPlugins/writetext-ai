@@ -16496,6 +16496,12 @@ jQuery(document).ready(function ($) {
         $('.wtai-keyword-optimization-start-analysis-btn').attr('data-force-ko-analysis', '0');
 
         //console.log('generate image analysis ', generate_only);
+        // Remove empty altimages.
+        altimages = altimages.filter(function(item) {
+            return item !== null && item !== undefined && item !== '' && typeof item !== 'object' && item !== '[object Object]';
+        });
+
+        //console.log('altimages: ' + altimages.length, altimages);
 
         var is_doing_ko = isDoingKOAnalysis();
         if( generate_only == 1 ){
@@ -16542,13 +16548,24 @@ jQuery(document).ready(function ($) {
                 $('.wtai-single-edit-progress-bar-wrap').attr('data-generate-only', generate_only);
                 $('.wtai-single-edit-progress-bar-wrap').attr('data-max-batch-no', 0);
             }
-        }                
-
+        }              
+        
         $('#wtai-preprocess-image-loader').attr('data-batch-no', batch_no); 
 
         if( is_doing_ko == 1 ){
             $('.wtai-single-edit-progress-bar-wrap').attr('data-batch-no', batch_no); 
         }
+
+        var is_images_checked = 1;
+        if( $('#wtai-product-main-image').length > 0 ){
+            is_images_checked = $('#wtai-product-main-image').is(':checked') ? 1 : 0;
+        }
+
+        if( $('.wtai-checkboxes-alt:checked').length > 0 ){
+            is_images_checked = 1;
+        }
+
+        //console.log( 'is_images_checked: ' + is_images_checked );
 
         var ajaxData = {
             action: 'wtai_preprocess_images',
@@ -16561,6 +16578,7 @@ jQuery(document).ready(function ($) {
             isDoingKOAnalysis: is_doing_ko,
             batch_no: batch_no,
             upload_type: 'single',
+            isImagesChecked: is_images_checked,
         };
         
         // pre process images first

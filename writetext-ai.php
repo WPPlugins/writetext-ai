@@ -3,14 +3,14 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 3.5.11
+ * Version: 3.5.12
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
  * Text Domain: writetext-ai
  * Domain Path: /languages/
- * WC tested up to: 10.3.4
+ * WC tested up to: 10.3.6
  *
  * @package WriteText
  */
@@ -51,7 +51,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '3.5.11' );
+		define( 'WTAI_VERSION', '3.5.12' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {

@@ -9,6 +9,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [3.5.12] - 2025-12-10
+
+### Changed
+
+- Free Trial banner now allows users to book a consultation for additional testing credits based on their needs.
+- Improved clarity and helpfulness across various system messages and error texts.
+
 ## [3.5.11] - 2025-12-01
 
 ### Fixed

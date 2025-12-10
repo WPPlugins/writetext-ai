@@ -2,8 +2,8 @@
 Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
-Tested up to: 6.8.3
-Stable tag: 3.5.11
+Tested up to: 6.9
+Stable tag: 3.5.12
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -113,20 +113,20 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 == Installation ==
 = Minimum Requirements =
 
-- WordPress 6.7 or later. Tested up to 6.8.3.
+- WordPress 6.7 or later. Tested up to 6.9.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 10.3.4.
+- WooCommerce 7.0.0 or later. Tested up to 10.3.6.
 
 Any one of these SEO plugins
 
-- Yoast SEO 20.7 or later. Tested up to 25.7.
-- All in One SEO 4.3.9 or later. Tested up to 4.8.1.1.
-- Rank Math SEO 1.0.114 or later. Tested up to 1.0.242.
+- Yoast SEO 20.7 or later. Tested up to 26.5.
+- All in One SEO 4.3.9 or later. Tested up to 4.9.1.1.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.259.
 
 Any one of these language plugins 
 
-- Polylang 3.3.2 or later. Tested up to 3.6.7.
-- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.7.2.
+- Polylang 3.3.2 or later. Tested up to 3.7.5.
+- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.8.6.
 
 == Plans & Credits ==
 
@@ -197,6 +197,11 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 3.5.12 2025-12-10 =
+
+* Update – Free Trial banner now allows users to book a consultation for additional testing credits based on their needs.
+* Update – Improved clarity and helpfulness across various system messages and error texts.
 
 = 3.5.11 2025-12-01 =
 
@@ -496,6 +501,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 3.5.11 =
+= 3.5.12 =
 
 Please upgrade, to ensure all plugin features works as expected.

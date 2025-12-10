@@ -17555,7 +17555,7 @@ input[type="text"].wtai-keyword-pipeline-snapshot-datepicker:focus,
 }
 
 .wtai-create-new-custom-pipeline-cta {
-	max-width: 170px;
+	max-width: 180px;
 	margin: 0 auto 10px;
 	position: relative;
 	background-color: #D9EDFD;

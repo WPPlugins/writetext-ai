@@ -233,7 +233,7 @@ if ( '' === $level_keyword ) {
 				<div class="wtai-cbp-keyword-pool-drag-area-content" >
 					<button type="button" class="wtai-cbp-keyword-add-new-btn" ><span class="wtai-cbp-keyword-add-new-ico" ></span></button>
 
-					<?php echo wp_kses_post( __( 'Add / drag from pool', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Type or drag from pool', 'writetext-ai' ) ); ?>
 				</div>
 			</div>
 		</div>      

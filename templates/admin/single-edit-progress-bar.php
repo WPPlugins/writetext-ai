@@ -19,7 +19,7 @@ $current_page_type = wtai_get_current_page_type();
 			</div>
 			<div class="wtai-single-edit-progress-bar-text-wrap">
 				<div class="wtai-single-edit-progress-bar-text">
-					<?php echo wp_kses_post( __( 'Preparing images for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>' ); ?>
+					<?php echo wp_kses_post( __( 'Preparing assets for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>' ); ?>
 				</div>
 
 				<div class="wtai-loading-loader-wrapper" data-progress="0" data-max-progress="0" >

@@ -300,8 +300,8 @@ class WTAI_Product_Category extends WTAI_Init {
 						/* translators: %s: Invalid character */
 						'invalidKeywordInputCharaterMessage' => __( '"%s" is an invalid character.', 'writetext-ai' ),
 						'noKeywordsLabel'                  => __( 'No keywords', 'writetext-ai' ),
-						'preparingImagesLabel'             => __( 'Preparing images for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
-						'preparingImagesKOOnlyLabel'       => __( 'Preparing images for keyword ideas generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
+						'preparingImagesLabel'             => __( 'Preparing assets for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
+						'preparingImagesKOOnlyLabel'       => __( 'Preparing assets for keyword ideas generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
 						'keywordAnalysisInProgressLabel'   => __( 'Keyword analysis currently in progress...', 'writetext-ai' ),
 						'keywordAnalysisFailedLabel'       => __( 'The previous keyword analysis processing failed, you can restart to try again.', 'writetext-ai' ),
 						'generatingTextLabel'              => __( 'Generating text...', 'writetext-ai' ),
@@ -322,7 +322,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						'navigationalTooltipText'          => __( 'Users have a specific website or web page in mind and are using search engines to navigate there directly.', 'writetext-ai' ),
 						'commercialTooltipText'            => __( 'Users are researching products or services with the intention of making a purchase decision soon.', 'writetext-ai' ),
 						'transactionalTooltipText'         => __( 'Users aim to complete a transaction, such as making a purchase or signing up for a service.', 'writetext-ai' ),
-						'dragBtnPlaceholderText'           => __( 'Add / drag from pool', 'writetext-ai' ),
+						'dragBtnPlaceholderText'           => __( 'Type or drag from pool', 'writetext-ai' ),
 						'appliedInText'                    => __( 'Applied in text', 'writetext-ai' ),
 						'notAppliedInText'                 => __( 'Not applied in text', 'writetext-ai' ),
 						'defaultSearchIntent'              => WTAI_DEFAULT_SEARCH_INTENT,
@@ -411,8 +411,8 @@ class WTAI_Product_Category extends WTAI_Init {
 						'maxRepDisabledTooltip'          => $rep_product_disabled_tooltip,
 						'searchIntentUnselectTooltip'    => __( 'You need at least one search intent.', 'writetext-ai' ),
 						'noKeywordsLabel'                => __( 'No keywords', 'writetext-ai' ),
-						'preparingImagesLabel'           => __( 'Preparing images for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
-						'preparingImagesKOOnlyLabel'     => __( 'Preparing images for keyword ideas generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
+						'preparingImagesLabel'           => __( 'Preparing assets for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
+						'preparingImagesKOOnlyLabel'     => __( 'Preparing assets for keyword ideas generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
 						'generatingTextLabel'            => __( 'Generating text...', 'writetext-ai' ),
 						'displayKOResultLabel'           => __( 'Displaying keyword optimization results...', 'writetext-ai' ),
 						'keywordAnalysisInProgressLabel' => __( 'Keyword analysis currently in progress...', 'writetext-ai' ),
@@ -1623,6 +1623,8 @@ class WTAI_Product_Category extends WTAI_Init {
 				$has_normal_field_type  = isset( $_POST['has_normal_field_type'] ) ? sanitize_text_field( wp_unslash( $_POST['has_normal_field_type'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 				$is_doing_ko_analysis   = isset( $_POST['isDoingKOAnalysis'] ) ? sanitize_text_field( wp_unslash( $_POST['isDoingKOAnalysis'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
 				$is_doing_ko_analysis   = intval( $is_doing_ko_analysis );
+				$is_images_checked      = isset( $_POST['isImagesChecked'] ) ? sanitize_text_field( wp_unslash( $_POST['isImagesChecked'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
+				$is_images_checked      = intval( $is_images_checked );
 
 				$image_ids_to_process = array();
 				if ( 1 === intval( $include_featured_image ) ) {
@@ -1669,26 +1671,37 @@ class WTAI_Product_Category extends WTAI_Init {
 						$image_type = $image_data['type'];
 						$record_id  = $image_data['record_id'];
 
-						// Make sure the image is uploaded in the API.
-						$image_api_data = wtai_get_image_for_api_generation( $record_id, $image_id, $browser_time, false, $image_type );
+						$image_url = wp_get_attachment_url( $image_id );
 
-						if ( isset( $image_api_data['error'] ) ) {
-							$image_error_id = sanitize_title( $image_api_data['error'] );
+						$skip_image = false;
+						if ( 0 === $is_images_checked ) {
+							$skip_image = wtai_should_image_be_skipped( $image_url );
+						}
 
-							$image_error_data_array[ $image_error_id ] = $image_api_data['error'];
-
-							$image_url      = wp_get_attachment_url( $image_id );
-							$image_filename = basename( $image_url );
-
-							$error_process[ $image_error_id ][ $image_id ] = array(
-								'image_id'       => $image_id,
-								'image_url'      => $image_url,
-								'image_filename' => $image_filename,
-							);
-
-							$alt_image_error_ids[] = $image_id;
+						if ( $skip_image ) {
+							$results[ $image_id ] = array( 'status' => '1' ); // Skip download.
 						} else {
-							$results[ $image_id ] = $image_api_data;
+							// Make sure the image is uploaded in the API.
+							$image_api_data = wtai_get_image_for_api_generation( $record_id, $image_id, $browser_time, false, $image_type );
+
+							if ( isset( $image_api_data['error'] ) ) {
+								$image_error_id = sanitize_title( $image_api_data['error'] );
+
+								$image_error_data_array[ $image_error_id ] = $image_api_data['error'];
+
+								$image_url      = wp_get_attachment_url( $image_id );
+								$image_filename = basename( $image_url );
+
+								$error_process[ $image_error_id ][ $image_id ] = array(
+									'image_id'       => $image_id,
+									'image_url'      => $image_url,
+									'image_filename' => $image_filename,
+								);
+
+								$alt_image_error_ids[] = $image_id;
+							} else {
+								$results[ $image_id ] = $image_api_data;
+							}
 						}
 					}
 
