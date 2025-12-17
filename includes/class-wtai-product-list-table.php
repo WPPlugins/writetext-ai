@@ -195,6 +195,16 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$data_search['wtai_writetext_keyword_opt_state'] = isset( $_GET['wtai_writetext_keyword_opt_state'] ) ? map_deep( wp_unslash( $_GET['wtai_writetext_keyword_opt_state'] ), 'wp_kses_post' ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai_filter_templates_select'] ) ) {
+			$data_search['wtai_filter_templates_select'] = isset( $_GET['wtai_filter_templates_select'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_filter_templates_select'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai_filter_template'] ) ) {
+			$data_search['wtai_filter_template'] = isset( $_GET['wtai_filter_template'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_filter_template'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		}
+
 		$doing_search = false;
 		// phpcs:ignore WordPress.Security.NonceVerification
 		if ( isset( $_GET['s'] ) ) {
@@ -796,6 +806,40 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			}
 		}
 
+		// Keyword state.
+		if ( isset( $search_term['wtai_filter_templates_select'] ) && isset( $search_term['wtai_filter_template'] ) && 'templates' === $search_term['wtai_filter_type'] ) {
+			$field_converted   = array();
+			$field_converted[] = apply_filters( 'wtai_field_conversion', $search_term['wtai_filter_template'], 'product' );
+
+			$selected_template_id = $search_term['wtai_filter_templates_select'];
+
+			if ( 'no_template' === $selected_template_id ) {
+				$selected_template_id = '00000000-0000-0000-0000-000000000000';
+			}
+
+			$api_params = array(
+				'fields'     => $field_converted,
+				'templateId' => $selected_template_id,
+			);
+
+			if ( $language_code ) {
+				$api_params['language'] = $language_code;
+			}
+
+			$template_product_ids = apply_filters( 'wtai_generate_product_status', array(), $api_params );
+
+			if ( $template_product_ids ) {
+				// If post__in is set, then we need to intersect the product ids.
+				if ( isset( $args['post__in'] ) ) {
+					$args['post__in'] = array_intersect( $args['post__in'], $template_product_ids );
+				} else {
+					$args['post__in'] = $template_product_ids;
+				}
+			} else {
+				$args['post__in'] = array( 0 ); // Lets force to 0 results.
+			}
+		}
+
 		if ( ! empty( $meta_queries ) ) {
 			$args['meta_query'] = count( $meta_queries ) > 1 ? array_merge( array( 'relation' => 'AND' ), $meta_queries ) : $meta_queries; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 		}
@@ -1154,6 +1198,10 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			'wtai_traffic_potential' => __( 'Traffic potential', 'writetext-ai' ) . $traffic_potential_badge,
 			'wtai_target_keywords'   => __( 'Target keywords', 'writetext-ai' ),
 		);
+
+		if ( wtai_has_user_role_access_viewer() ) {
+			unset( $columns['cb'] );
+		}
 
 		foreach ( $column_objs as $column_obj_key => $column_obj_value ) {
 			$wp_header_label   = '';
@@ -1728,15 +1776,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 									<div class="wtai-tooltip-content-wrap-inner-right">
 										<div class="wtai-tooltip-content-wrap-inner-item">
 											<div class="wtai-tooltip-content-wrap-inner-item-title">
-												<?php echo wp_kses_post( __( 'Queued for transfer', 'writetext-ai' ) ); ?>
-											</div>
-											<div class="wtai-tooltip-content-wrap-inner-item-description">
-												<?php echo wp_kses_post( __( 'These products are queued for transfer to WooCommerce at the time set in your global settings. This means the content has either been newly generated through Full Automation or automatically rewritten after progressing through the keyword optimization pipeline—both cases are handled based on your configuration and are simply awaiting transfer.', 'writetext-ai' ) ); ?>
-											</div>
-										</div>
-
-										<div class="wtai-tooltip-content-wrap-inner-item">
-											<div class="wtai-tooltip-content-wrap-inner-item-title">
 												<?php echo wp_kses_post( __( 'Transferred', 'writetext-ai' ) ); ?>
 											</div>
 											<div class="wtai-tooltip-content-wrap-inner-item-description">
@@ -2014,9 +2053,13 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					<?php
 				} else {
 					?>
-					<style>
+					<style type="text/css" >
 						.wtai-table-list-wrapper .tablenav .wtai-wp-table-list-filter{
 							margin-left: 0;
+						}
+
+						.wtai-bulkactions-wrap{
+							display: none!important;
 						}
 					</style>
 					<?php

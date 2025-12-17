@@ -178,8 +178,30 @@ if ( '' === $level_keyword ) {
 		<?php } ?>
 	</div>
 
-	<div class="wtai-cbp-keyword-edit-wrap wtai-cbp-keyword-edit-wrap-<?php echo esc_attr( $level_key ); ?>" 
-		data-state="initial" >
+	<?php
+	if ( ! $has_custom_pipeline ) {
+		$level_keyword = '';
+	}
+
+	$edit_header_title = array();
+	if ( $primary_keyword === $level_keyword ) {
+		$edit_header_title[] = __( 'Primary keyword', 'writetext-ai' );
+	}
+
+	if ( $position > 0 ) {
+		$edit_header_title[] = __( 'Ranking in the SERP', 'writetext-ai' );
+	}
+
+	$edit_tooltip_class = '';
+	$edit_tooltip_text  = '';
+	if ( $edit_header_title ) {
+		$edit_tooltip_class = ' wtai-cbp-keyword-edit-wrap-has-tooltip ';
+		$edit_tooltip_text  = implode( '<br>', $edit_header_title );
+	}
+	?>
+	<div class="wtai-cbp-keyword-edit-wrap wtai-cbp-keyword-edit-wrap-<?php echo esc_attr( $level_key ); ?> <?php echo esc_attr( $edit_tooltip_class ); ?>" 
+		data-state="initial"
+		data-tooltip-text="<?php echo esc_attr( $edit_tooltip_text ); ?>" >
 		<?php
 		if ( ! $has_custom_pipeline ) {
 			$level_keyword = '';

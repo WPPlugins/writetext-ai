@@ -179,6 +179,8 @@ class WTAI_API_Services extends WTAI_Init {
 		// Set default tone, style and audience on setup.
 		add_filter( 'wtai_set_default_tone_style_audience', array( $this, 'set_default_tone_style_audience' ), 10, 1 );
 
+		add_filter( 'wtai_get_training_models', array( $this, 'get_training_models' ), 10, 2 );
+
 		// Get eTag API call.
 		add_filter( 'wtai_get_etag', array( $this, 'get_etag' ), 10, 4 );
 
@@ -189,6 +191,7 @@ class WTAI_API_Services extends WTAI_Init {
 		add_filter( 'wtai_send_rest_api_auth_data_to_api', array( $this, 'send_rest_api_auth_data_to_api' ), 10, 2 );
 
 		add_filter( 'wtai_check_api_rest_ping', array( $this, 'check_api_rest_ping' ), 10, 1 );
+		add_filter( 'wtai_get_platform_settings', array( $this, 'get_platform_settings' ), 10, 1 );
 	}
 
 	/**
@@ -245,7 +248,9 @@ class WTAI_API_Services extends WTAI_Init {
 				define( 'WTAI_DOING_INSTALLATION', true );
 
 				// Record deactivation statistics.
-				do_action( 'wtai_record_installation_statistics', 'Linked webshop', 0 );
+				if ( ! $is_token_expired ) {
+					do_action( 'wtai_record_installation_statistics', 'Linked webshop', 0 );
+				}
 
 				// Reset site UID.
 				update_option( 'wtai_site_uid', '' );
@@ -299,6 +304,9 @@ class WTAI_API_Services extends WTAI_Init {
 							// Lets update the cron ping time.
 							wtai_send_cron_ping_time_to_api();
 
+							// Remove existing rest api keys so we can create a new one..
+							wtai_remove_rest_api_keys();
+
 							$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
 
 							// Create WTAI rest token.
@@ -309,6 +317,15 @@ class WTAI_API_Services extends WTAI_Init {
 					} else {
 						update_option( 'wtai_installation_step', 2 );
 					}
+				} elseif ( $is_token_expired || 5 === $installation_step ) {
+					// Remove existing rest api keys so we can create a new one..
+					wtai_remove_rest_api_keys();
+
+					// Create a new rest token.
+					$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
+
+					// Create WTAI rest token.
+					apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
 				}
 			}
 
@@ -571,7 +588,8 @@ class WTAI_API_Services extends WTAI_Init {
 
 		$display_estimate = false;
 
-		$estimated_text = __( 'Estimated time remaining', 'writetext-ai' );
+		$estimated_text        = __( 'Estimated time remaining', 'writetext-ai' );
+		$cancelling_text_label = wtai_get_cancelling_text();
 
 		$meta_keys = apply_filters( 'wtai_fields', array() );
 		$meta_keys = array_keys( $meta_keys );
@@ -625,11 +643,12 @@ class WTAI_API_Services extends WTAI_Init {
 					$request_job_status = $request['status'];
 
 					// Get bulk percentage.
-					$completed_ids = $request['completedIds'] ? $request['completedIds'] : array();
-					$failed_ids    = $request['failedIds'] ? $request['failedIds'] : array();
-					$queued_ids    = $request['queuedIds'] ? $request['queuedIds'] : array();
-					$running_ids   = $request['runningIds'] ? $request['runningIds'] : array();
-					$user_email    = $request['userName'];
+					$completed_ids       = $request['completedIds'] ? $request['completedIds'] : array();
+					$failed_ids          = $request['failedIds'] ? $request['failedIds'] : array();
+					$queued_ids          = $request['queuedIds'] ? $request['queuedIds'] : array();
+					$running_ids         = $request['runningIds'] ? $request['runningIds'] : array();
+					$failed_transfer_ids = $request['failedTransferIds'] ? $request['failedTransferIds'] : array();
+					$user_email          = $request['userName'];
 
 					// Get user id by email.
 					$user_data = get_user_by( 'email', $user_email );
@@ -643,6 +662,10 @@ class WTAI_API_Services extends WTAI_Init {
 					$bulk_failed   = (int) $request['failed'];
 					$bulk_sub_type = (int) $request['subType'];
 					$bulk_is_done  = (int) $request['is_done'];
+
+					if ( $failed_transfer_ids ) {
+						$bulk_failed = $bulk_failed + count( $failed_transfer_ids );
+					}
 
 					if ( 1 === $bulk_sub_type || 2 === $bulk_sub_type ) {
 						$is_doing_ko = 1;
@@ -682,9 +705,19 @@ class WTAI_API_Services extends WTAI_Init {
 					}
 
 					if ( 2 === $bulk_sub_type || $is_doing_bulk_ko_only ) {
-						$generation_text_label = __( 'Keyword analysis currently in progress...', 'writetext-ai' );
-					} elseif ( 1 === $bulk_sub_type ) {
+						if ( 'Pending' === $request_job_status ) {
+							$generation_text_label = wtai_get_queued_bulk_action_text( 'keyword_analysis' );
+						} else {
+							$generation_text_label = __( 'Keyword analysis currently in progress...', 'writetext-ai' );
+						}
+					} elseif ( 1 === $bulk_sub_type || $is_doing_ko ) {
+						if ( 'Pending' === $request_job_status ) {
+							$generation_text_label = wtai_get_queued_bulk_action_text( 'full_automation' );
+						} else {
 							$generation_text_label = __( 'Running full automation...', 'writetext-ai' );
+						}
+					} elseif ( 'Pending' === $request_job_status ) {
+							$generation_text_label = wtai_get_queued_bulk_action_text( 'generate' );
 					} else {
 						$generation_text_label = __( 'Generating text...', 'writetext-ai' );
 					}
@@ -755,7 +788,6 @@ class WTAI_API_Services extends WTAI_Init {
 
 					if ( 'Cancelled' === $request_job_status ) {
 						$job_is_cancelled = true;
-						wtai_clear_user_bulk_generation( $request_id );
 						continue; // Lets not display this and clear it from the db.
 					}
 					if ( 'Cancelling' === $request_job_status ) {
@@ -770,7 +802,7 @@ class WTAI_API_Services extends WTAI_Init {
 						$button        = __( 'OK', 'writetext-ai' );
 						$button_class  = 'bulk-generate-cancel bulk-generate-cancel-failed button-primary';
 
-						$bulk_failed_count = count( $failed_ids ) + count( $queued_ids ) + count( $running_ids );
+						$bulk_failed_count = count( $failed_ids ) + count( $queued_ids ) + count( $running_ids ) + count( $failed_transfer_ids );
 						$bulk_failed       = $bulk_failed_count;
 
 						/* translators: %s: failed count */
@@ -787,8 +819,13 @@ class WTAI_API_Services extends WTAI_Init {
 				} elseif ( 'transfer' === $type ) {
 					$request = $job['request'];
 
-					$user_email = $request['userName'];
-					$request_id = $job['request_id'];
+					$user_email         = $request['userName'];
+					$request_id         = $job['request_id'];
+					$request_job_status = $request['status'];
+
+					if ( 'Cancelling' === $request_job_status ) {
+						$job_is_cancelling = true;
+					}
 
 					// Get user id by email.
 					$user_data = get_user_by( 'email', $user_email );
@@ -859,7 +896,7 @@ class WTAI_API_Services extends WTAI_Init {
 				}
 
 				// Disable cancel button for generation <= 2 products.
-				if ( $bulk_remaining <= 2 && 'generate' === $type && 'done' !== $job_status && 'failed' !== $job_status ) {
+				if ( is_array( $queued_ids ) && count( $queued_ids ) <= 0 && 'generate' === $type && 'done' !== $job_status && 'failed' !== $job_status ) {
 					$button_class .= ' disabled ';
 				}
 
@@ -949,7 +986,7 @@ class WTAI_API_Services extends WTAI_Init {
 												echo '<a href="#" class="wtai-bulk-retry-link" data-request-id="' . esc_attr( $request_id ) . '" >' . wp_kses( __( 'Try again', 'writetext-ai' ), 'post' ) . '</a>';
 											}
 										} elseif ( $job_is_cancelling ) {
-											echo wp_kses( __( 'Some products have already been queued up for processing. Cancelling unqueued items only...', 'writetext-ai' ), 'post' );
+											echo '<span class="wtai-generate-headline-progress-txt">' . wp_kses( $cancelling_text_label, 'post' ) . '</span>';
 										} elseif ( $job_is_cancelled ) {
 											echo wp_kses( __( 'Cancelled', 'writetext-ai' ), 'post' );
 										} elseif ( $job_is_failed ) {
@@ -969,13 +1006,13 @@ class WTAI_API_Services extends WTAI_Init {
 												echo wp_kses( __( 'WriteText.ai has completed full automation for your selected products.', 'writetext-ai' ), 'post' );
 											}
 										} else {
-											echo wp_kses( $generation_text_label, 'post' );
+											echo '<span class="wtai-generate-headline-progress-txt">' . wp_kses( $generation_text_label, 'post' ) . '</span>';
 											echo '<span class="wtai-estimated-time">' . wp_kses( $bulk_estimate, 'post' ) . '</span>';
 										}
 										?>
-									</span>
-									<span class="wtai-generate-username" ><?php echo wp_kses( $user_email, 'post' ); ?></span>
-								</div>
+									</span>									
+								</div>							
+								
 								<?php
 								if ( ! $generation_timed_out ) {
 									if ( 0 === $bulk_completed && 0 === $bulk_total ) {
@@ -984,6 +1021,10 @@ class WTAI_API_Services extends WTAI_Init {
 									}
 
 									$bulk_success_count = $bulk_completed;
+
+									if ( $failed_transfer_ids ) {
+										$bulk_success_count = $bulk_success_count - count( $failed_transfer_ids );
+									}
 									?>
 									<div class="wtai-loading-header-number">
 										<span>
@@ -1077,6 +1118,9 @@ class WTAI_API_Services extends WTAI_Init {
 								}
 								?>
 							</div>
+
+							<span class="wtai-generate-username aa" ><?php echo wp_kses( $user_email, 'post' ); ?></span>
+
 							<div class="wtai-loading-loader-msg-wrapper">	
 								<div class="wtai-loading-loader-wrapper">
 									<div class="wtai-main-loading" <?php echo esc_attr( $bulk_perc ) ? 'style="width:' . esc_attr( $bulk_perc ) . '%"' : ''; ?>></div>
@@ -1096,6 +1140,10 @@ class WTAI_API_Services extends WTAI_Init {
 						} else {
 							$class = 'wtai-ongoing';
 						}
+
+						if ( 'Cancelling' === $request_job_status ) {
+							$class .= ' wtai-bulk-cancelling';
+						}
 						?>
 						<div class="wtai-loading-details-container wtai-d-flex <?php echo esc_attr( $class ); ?>">
 							<div class="wtai-bulk-generate-check-ico-wrap">
@@ -1108,15 +1156,22 @@ class WTAI_API_Services extends WTAI_Init {
 											<span class="wtai-generate-headline-progress-txt" >
 												<?php
 												if ( 100 === $bulk_perc ) {
-													echo wp_kses( __( 'Done transferring text for your selected products.', 'writetext-ai' ), 'post' );
+													if ( $bulk_failed > 0 ) {
+														echo wp_kses( __( 'Error encountered.', 'writetext-ai' ), 'post' );
+													} else {
+														echo wp_kses( __( 'Done transferring text for your selected products.', 'writetext-ai' ), 'post' );
+													}
+												} elseif ( 'Cancelling' === $request_job_status ) {
+													echo wp_kses( $cancelling_text_label, 'post' );
+												} elseif ( 'Pending' === $request_job_status ) {
+													echo wp_kses( wtai_get_queued_bulk_action_text( 'transfer' ), 'post' );
 												} else {
-													echo wp_kses( __( 'Transferring text', 'writetext-ai' ), 'post' ) . '...';
+													echo wp_kses( __( 'Transferring text...', 'writetext-ai' ), 'post' );
 													echo '<span class="wtai-estimated-time"></span>';
 												}
 												?>
 											</span>
-										</span>
-										<span class="wtai-generate-username" ><?php echo wp_kses( $user_email, 'post' ); ?></span>
+										</span>										
 									</div>
 									<div class="wtai-loading-header-number wtai-loading-header-number-transfer">
 										<?php if ( $bulk_failed === $bulk_total ) { ?>
@@ -1136,10 +1191,12 @@ class WTAI_API_Services extends WTAI_Init {
 										<?php } elseif ( $bulk_completed < $bulk_total && $bulk_failed > 0 ) { ?>
 											<span>
 												<span class="wtai-loading-header-number-start">
-													<span class="wtai-bulk-ko-processed-count"><?php echo wp_kses_post( $bulk_completed ); ?></span> / <span class="wtai-bulk-ko-total-count"><?php echo wp_kses_post( $bulk_total ); ?></span> <?php echo wp_kses_post( __( 'processed', 'writetext-ai' ) ); ?>, </span>
-													<span class="wtai-loading-header-number-end">
+													<span class="wtai-bulk-ko-processed-count"><?php echo wp_kses_post( $bulk_completed ); ?></span> / <span class="wtai-bulk-ko-total-count"><?php echo wp_kses_post( $bulk_total ); ?> <?php echo wp_kses_post( __( 'processed', 'writetext-ai' ) ); ?>, </span> 
+												</span>
+												<span class="wtai-loading-header-number-end">
 													<span class="wtai-bulk-ko-completed-count"><?php echo wp_kses_post( $bulk_success_count ); ?></span> <?php echo wp_kses_post( __( 'successful', 'writetext-ai' ) ); ?></span>  <?php echo wp_kses_post( __( 'and', 'writetext-ai' ) ); ?>
-													<span class="wtai-bulk-ko-failed-count"><?php echo wp_kses_post( $bulk_failed ); ?></span> <?php echo wp_kses_post( __( 'failed', 'writetext-ai' ) ); ?></span>
+													<span class="wtai-bulk-ko-failed-count"><?php echo wp_kses_post( $bulk_failed ); ?> <?php echo wp_kses_post( __( 'failed', 'writetext-ai' ) ); ?></span>
+												</span>
 											</span>
 										<?php } elseif ( $bulk_total === $bulk_completed && $bulk_completed === $bulk_total ) { ?>
 											<span class="wtai-loading-header-number-start" >
@@ -1159,6 +1216,9 @@ class WTAI_API_Services extends WTAI_Init {
 										<?php } ?>
 									</div>
 								</div>
+
+								<span class="wtai-generate-username" ><?php echo wp_kses( $user_email, 'post' ); ?></span>
+								
 								<div class="wtai-loading-loader-msg-wrapper">
 									<div class="wtai-loading-loader-wrapper">
 										<div class="wtai-main-loading " <?php echo $bulk_perc ? 'style="width:' . esc_attr( $bulk_perc ) . '%"' : ''; ?> ></div>
@@ -1170,17 +1230,31 @@ class WTAI_API_Services extends WTAI_Init {
 							<?php
 							$remaining_items = $bulk_total - $bulk_completed;
 
-							if ( $remaining_items <= 2 || $bulk_completed < $bulk_total ) {
+							$button_class = '';
+							if ( is_array( $queued_ids ) && count( $queued_ids ) <= 0 ) {
+								$button_class .= ' disabled ';
+							} elseif ( 'Cancelling' === $request_job_status || 'Cancelled' === $request_job_status ) {
 								$button_class .= ' disabled ';
 							}
+
+							$button_ok_class     = '';
+							$button_cancel_class = '';
+							if ( 100 === $bulk_perc ) {
+								$button_ok_class     = '';
+								$button_cancel_class = 'wtai-bulk-transfer-cancel-btn-hidden';
+							} else {
+								$button_ok_class     = 'bulk-transfer-ok-btn-hidden';
+								$button_cancel_class = '';
+							}
 							?>
-							<a href="#" class="button wtai-action-bulk-transfer button-primary <?php echo esc_attr( $button_class ); ?>" ><?php echo wp_kses( __( 'OK', 'writetext-ai' ), 'post' ); ?></a>
+							<a href="#" class="button wtai-action-bulk-transfer-cancel <?php echo esc_attr( $button_class ); ?>" ><?php echo wp_kses_post( __( 'Cancel', 'writetext-ai' ) ); ?></a>
+							<a href="#" class="button wtai-action-bulk-transfer button-primary <?php echo esc_attr( $button_class ); ?> <?php echo esc_attr( $button_ok_class ); ?>" ><?php echo wp_kses_post( __( 'OK', 'writetext-ai' ) ); ?></a>
 						</div>
 						<?php
 					}
 
 					$inner_html = ob_get_clean();
-					echo wp_kses( $inner_html, 'post' );
+					echo wp_kses( $inner_html, wtai_kses_allowed_html() );
 					?>
 				</div>
 				<?php
@@ -1712,9 +1786,18 @@ class WTAI_API_Services extends WTAI_Init {
 				$curl_params['development'] = true;
 			}
 
+			if ( defined( 'WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS' ) && WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS > 0 ) {
+				$curl_params['developmentQueueWaitTimeInSeconds'] = WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS;
+			}
+
 			$template_ids = array();
 			if ( isset( $fields['templateIds'] ) && ! empty( $fields['templateIds'] ) ) {
 				$template_ids = $fields['templateIds'];
+			}
+
+			$training_model_id = 0;
+			if ( isset( $fields['trainingModelId'] ) && ! empty( $fields['trainingModelId'] ) ) {
+				$training_model_id = $fields['trainingModelId'];
 			}
 
 			$fetch_image = false;
@@ -1862,9 +1945,22 @@ class WTAI_API_Services extends WTAI_Init {
 				$curl_params['generationParameters'] = $generation_parameters;
 			}
 
+			// Fetch all post statuses in a single query.
+			$post_statuses = array();
+			if ( ! empty( $product_ids ) ) {
+				global $wpdb;
+
+				$query = $wpdb->prepare( "SELECT ID, post_status FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', array_fill( 0, count( $product_ids ), '%d' ) ) . ')', $product_ids ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+				$post_statuses = $wpdb->get_results( $query, OBJECT_K );
+			}
+
 			foreach ( $product_ids as $product_id ) {
+				$post_status = isset( $post_statuses[ $product_id ] ) ? $post_statuses[ $product_id ]->post_status : '';
+
 				// Check if product has status of 'trash' or is deleted permanently. if so, just skip.
-				if ( 'trash' === get_post_status( $product_id ) || false === get_post_status( $product_id ) ) {
+				if ( 'trash' === $post_status || '' === $post_status ) {
 					continue;
 				}
 
@@ -2117,11 +2213,6 @@ class WTAI_API_Services extends WTAI_Init {
 						$featured_image_id  = get_post_thumbnail_id( $product_id );
 						$featured_image_url = wp_get_attachment_url( $featured_image_id );
 
-						// Temp handling for AVIF images.
-						if ( $has_keyword_optimization && wtai_should_image_be_skipped( $featured_image_url ) ) {
-							$featured_image_id = '';
-						}
-
 						if ( $featured_image_id && ! in_array( intval( $featured_image_id ), $error_images, true ) ) {
 							$text_results['images'] = array( strval( $featured_image_id ) );
 						}
@@ -2193,6 +2284,10 @@ class WTAI_API_Services extends WTAI_Init {
 							}
 						}
 					}
+				}
+
+				if ( $training_model_id ) {
+					$text_results['modelId'] = $training_model_id;
 				}
 
 				if ( $curl_field_texts || $has_image_alt_texts || $is_bulk_ko_only || false !== $alt_text_index ) {
@@ -2569,6 +2664,10 @@ class WTAI_API_Services extends WTAI_Init {
 			$params['endDate'] = gmdate( 'Y-m-d\TH:i:s.s\Z', strtotime( $params['endDate'] ) );
 		}
 
+		if ( isset( $params['templateId'] ) ) {
+			$params['templateId'] = $params['templateId'];
+		}
+
 		if ( $add_params ) {
 			$add_params = '&' . $add_params;
 		}
@@ -2802,7 +2901,7 @@ class WTAI_API_Services extends WTAI_Init {
 	 * @param string $web_token Web token.
 	 */
 	public function get_web_token_callback( $web_token = '' ) {
-		if ( wtai_current_user_can( 'writeai_generate_text' ) ) {
+		if ( wtai_current_user_can( 'writeai_generate_text' ) || wtai_has_user_role_access_viewer() ) {
 			$web_token = $this->get_web_token();
 		} elseif ( defined( 'WTAI_DOING_WP_CRON' ) && WTAI_DOING_WP_CRON ) {
 			$web_token = $this->get_admin_web_token();
@@ -4365,7 +4464,13 @@ class WTAI_API_Services extends WTAI_Init {
 			if ( $image_data ) {
 				$image_base64 = base64_encode( $image_data ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 
-				$image_mime_type = mime_content_type( $attachment_file );
+				// Get file extension. If it is an avif file, then set the mime type to image/avif.
+				$image_extension = pathinfo( $attachment_file, PATHINFO_EXTENSION );
+				if ( 'avif' === $image_extension ) {
+					$image_mime_type = 'image/avif';
+				} else {
+					$image_mime_type = mime_content_type( $attachment_file );
+				}
 
 				$image_data_formatted = 'data:' . $image_mime_type . ';base64,' . $image_base64;
 			}
@@ -5063,6 +5168,10 @@ class WTAI_API_Services extends WTAI_Init {
 				$curl_params['development'] = true;
 			}
 
+			if ( defined( 'WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS' ) && WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS > 0 ) {
+				$curl_params['developmentQueueWaitTimeInSeconds'] = WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS;
+			}
+
 			$fields_to_process = $fields['fields'];
 
 			$template_ids = array();
@@ -5218,11 +5327,6 @@ class WTAI_API_Services extends WTAI_Init {
 					$featured_image_id  = get_term_meta( $category_id, 'thumbnail_id', true );
 					$featured_image_url = wp_get_attachment_url( $featured_image_id );
 
-					// Temp handling for AVIF images.
-					if ( $has_keyword_optimization && wtai_should_image_be_skipped( $featured_image_url ) ) {
-						$featured_image_id = '';
-					}
-
 					if ( $featured_image_id && ! in_array( intval( $featured_image_id ), $error_images, true ) ) {
 						$text_results['images'] = array( strval( $featured_image_id ) );
 					}
@@ -5251,8 +5355,6 @@ class WTAI_API_Services extends WTAI_Init {
 								$rep_prod_featured_image_id  = get_post_thumbnail_id( $rep_prod_id );
 								$rep_prod_featured_image_url = wp_get_attachment_url( $rep_prod_featured_image_id );
 
-								$should_skip_image = wtai_should_image_be_skipped( $rep_prod_featured_image_url );
-
 								$rep_product_title      = ( isset( $global_rule_fields['maxNameLength'] ) ) ? substr( get_the_title( $rep_prod_id ), 0, $global_rule_fields['maxNameLength'] ) : get_the_title( $rep_prod_id );
 								$rep_product_meta_value = wtai_get_meta_values( $rep_prod_id, array( 'product_description' ) );
 								$rep_product_desc       = $rep_product_meta_value['product_description'];
@@ -5263,7 +5365,7 @@ class WTAI_API_Services extends WTAI_Init {
 									'description' => $rep_product_desc,
 								);
 
-								if ( $should_skip_image && $rep_prod_featured_image_id ) {
+								if ( $should_skip_image ) {
 									$rep_product_image_data   = wp_get_attachment_image_src( $rep_prod_featured_image_id, $template_image_size );
 									$rep_product_image_url    = $rep_product_image_data[0];
 									$rep_product_image_width  = $rep_product_image_data[1];
@@ -5323,14 +5425,10 @@ class WTAI_API_Services extends WTAI_Init {
 						if ( isset( $template_image_urls['featured_image'] ) ) {
 							$featured_image_url = $template_image_urls['featured_image']['url'];
 
-							$check_image_skipped = wtai_should_image_be_skipped( $featured_image_url );
+							if ( isset( $template_image_urls['featured_image']['imageId'] ) ) {
+								$featured_image_id = $template_image_urls['featured_image']['imageId'];
 
-							if ( $check_image_skipped ) {
-								$text_results['featuredImage'] = $template_image_urls['featured_image'];
-							} elseif ( isset( $template_image_urls['featured_image']['imageId'] ) ) {
-									$featured_image_id = $template_image_urls['featured_image']['imageId'];
-
-									$image_api_data = wtai_get_image_for_api_generation( $category_id, $featured_image_id, $fields['browsertime'], false );
+								$image_api_data = wtai_get_image_for_api_generation( $category_id, $featured_image_id, $fields['browsertime'], false );
 
 								if ( $image_api_data && isset( $image_api_data['url'] ) ) {
 									$text_results['featuredImage'] = $template_image_urls['featured_image'];
@@ -6115,14 +6213,15 @@ class WTAI_API_Services extends WTAI_Init {
 		$keywords = wtai_sanitize_seed_keywords( $keywords );
 
 		$curl_params = array(
-			'storeId'      => wtai_get_store_id(),
-			'type'         => ucfirst( $record_type ),
-			'recordId'     => strval( $record_id ),
-			'languageCode' => $language,
-			'ipAddress'    => $this->getClientIP(),
-			'url'          => $record_url,
-			'name'         => $record_name,
-			'countryCode'  => $country_code,
+			'storeId'       => wtai_get_store_id(),
+			'type'          => ucfirst( $record_type ),
+			'recordId'      => strval( $record_id ),
+			'languageCode'  => $language,
+			'ipAddress'     => $this->getClientIP(),
+			'url'           => $record_url,
+			'name'          => $record_name,
+			'countryCode'   => $country_code,
+			'restartFailed' => 'true',
 		);
 
 		if ( 'development' === WTAI_KEYWORD_OPTIMIZATION_ENV ) {
@@ -6172,6 +6271,10 @@ class WTAI_API_Services extends WTAI_Init {
 
 			$random_products         = wtai_get_random_category_product_names( $record_id, 100, $max_name_length );
 			$curl_params['products'] = $random_products;
+		}
+
+		if ( defined( 'WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS' ) && WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS > 0 ) {
+			$curl_params['developmentQueueWaitTimeInSeconds'] = WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS;
 		}
 
 		$results = $this->get_data_via_api( wp_json_encode( $curl_params ), $settings, $headers, 'PUT' );
@@ -6853,8 +6956,9 @@ class WTAI_API_Services extends WTAI_Init {
 	 * @param array  $keyword_states Keyword states.
 	 * @param string $continuation_token Continuation token.
 	 * @param array  $record_ids Record IDs.
+	 * @param bool   $return_full_data Return full data.
 	 */
-	public function get_record_keyword_optimization_list( $results = array(), $record_type = 'product', $keyword_states = array(), $continuation_token = '', $record_ids = array() ) {
+	public function get_record_keyword_optimization_list( $results = array(), $record_type = 'product', $keyword_states = array(), $continuation_token = '', $record_ids = array(), $return_full_data = false ) {
 		if ( ! $record_type ) {
 			return;
 		}
@@ -6894,7 +6998,6 @@ class WTAI_API_Services extends WTAI_Init {
 			$params['Status'] = $keyword_api_states;
 		}
 
-		$return_full_data = false;
 		if ( $record_ids ) {
 			// Make record id inside the array as string.
 			$params['RecordIds'] = array_map( 'strval', $record_ids );
@@ -7651,11 +7754,15 @@ class WTAI_API_Services extends WTAI_Init {
 							$this->log( 'Language: ' . $language_locale, $log_file );
 						}
 
+						$term_ids = array();
+
 						// Get all product categories.
+						// WP_Term_Query arguments.
 						$args = array(
-							'taxonomy'   => 'product_cat',
-							'hide_empty' => false,
-							'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+							'taxonomy'         => array( 'product_cat' ),
+							'hide_empty'       => false,
+							'suppress_filters' => true, // Bypass ALL filters.
+							'meta_query'       => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 								'relation' => 'OR',
 								array(
 									'key'     => $meta_key_name,
@@ -7689,41 +7796,49 @@ class WTAI_API_Services extends WTAI_Init {
 							$is_wpml = true;
 						}
 
-						$terms = get_terms( $args );
+						if ( $is_wpml ) {
+							global $wpdb;
 
-						$api_payload = array();
-						if ( $terms ) {
-							foreach ( $terms as $term ) {
-								$category_id = $term->term_id;
+							// Query that joins terms, taxonomy, meta, AND WPML translations.
+							//phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+							$query = $wpdb->prepare(
+								"SELECT DISTINCT t.term_id FROM {$wpdb->terms} t 
+								INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id 
+								INNER JOIN " . $wpdb->prefix . "icl_translations AS icl_t ON t.term_id = icl_t.element_id 
+									AND icl_t.element_type = 'tax_product_cat'
+									AND icl_t.language_code = %s
+								LEFT JOIN {$wpdb->termmeta} tm ON t.term_id = tm.term_id AND tm.meta_key = %s
+								WHERE tt.taxonomy = 'product_cat'
+								AND (tm.meta_value IS NULL OR tm.meta_value = '' OR tm.meta_value = '0')",
+								$language_code,
+								$meta_key_name
+							);
 
-								$add_category_in_payload = true;
-								if ( $is_wpml ) {
-									// Get the language information.
-									$category_language_code = apply_filters(
-										'wpml_element_language_code',
-										null,
-										array(
-											'element_id'   => $category_id,
-											'element_type' => 'product_cat',
-										)
-									);
+							//phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+							$term_ids = $wpdb->get_col( $query );
+						} else {
+							$term_query = new WP_Term_Query( $args );
+							$terms      = $term_query->get_terms();
 
-									if ( $category_language_code !== $language_code ) {
-										$add_category_in_payload = false;
-									}
-								}
-
-								if ( $add_category_in_payload ) {
-									$api_payload[] = array(
-										'id'  => strval( $category_id ),
-										'sku' => '',
-									);
+							if ( $terms ) {
+								foreach ( $terms as $term ) {
+									$term_ids[] = $term->term_id;
 								}
 							}
 						}
 
+						$api_payload = array();
+						if ( $term_ids ) {
+							foreach ( $term_ids as $category_id ) {
+								$api_payload[] = array(
+									'id'  => strval( $category_id ),
+									'sku' => '',
+								);
+							}
+						}
+
 						if ( $api_payload ) {
-							$api_send_results = apply_filters( 'wtai_send_new_products_to_api', array(), $record_type, $api_payload );
+							$api_send_results = apply_filters( 'wtai_send_new_products_to_api', array(), $record_type, $api_payload, $language_locale );
 
 							if ( 200 === intval( $api_send_results['http_header'] ) ) {
 								// Tag the product meta with the new products api tagged meta key.
@@ -8472,6 +8587,48 @@ class WTAI_API_Services extends WTAI_Init {
 	}
 
 	/**
+	 * Get training models.
+	 *
+	 * @param array $results Results.
+	 * @param array $params Params.
+	 */
+	public function get_training_models( $results = array(), $params = array() ) {
+		$wtai_connect_token = $this->get_web_token();
+
+		if ( '' === $wtai_connect_token ) {
+			return array();
+		}
+
+		$get_request_params = '';
+		if ( $params ) {
+			$get_request_params = '?' . http_build_query( $params );
+		}
+
+		$settings = array(
+			'remote_url' => 'https://' . $this->api_base_url . '/web/AIModelSettings/current' . $get_request_params,
+		);
+
+		$headers = array(
+			'Cache-Control' => 'no-cache',
+			'Host'          => $this->api_base_url,
+			'Authorization' => 'Bearer ' . $wtai_connect_token,
+			'Content-Type'  => 'application/json',
+			'Accept'        => 'text/plain',
+		);
+
+		$curl_params = array();
+
+		$api_results = $this->get_data_via_api( wp_json_encode( $curl_params ), $settings, $headers, 'GET' );
+
+		$results = array();
+		if ( 200 === intval( $api_results['http_header'] ) ) {
+			$results = json_decode( $api_results['result'], true );
+		}
+
+		return $results;
+	}
+
+	/**
 	 * Get eTag.
 	 *
 	 * @param array  $results Results.
@@ -8558,6 +8715,10 @@ class WTAI_API_Services extends WTAI_Init {
 
 		$payload['ipAddress'] = $this->getClientIP();
 
+		if ( defined( 'WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS' ) && WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS > 0 ) {
+			$payload['developmentQueueWaitTimeInSeconds'] = WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS;
+		}
+
 		$settings = array(
 			'remote_url' => 'https://' . $this->api_base_url . '/text/Generate/transfer',
 		);
@@ -8602,6 +8763,28 @@ class WTAI_API_Services extends WTAI_Init {
 	}
 
 	/**
+	 * Get platform settings.
+	 *
+	 * @param array $results Results.
+	 */
+	public function get_platform_settings( $results = array() ) {
+		$settings = array(
+			'remote_url' => 'https://' . $this->api_base_url . '/text/PlatformSettings',
+		);
+
+		$headers = array(
+			'Cache-Control' => 'no-cache',
+			'Host'          => $this->api_base_url,
+			'Authorization' => 'Bearer ' . $this->get_web_token(),
+			'Content-Type'  => 'application/json',
+		);
+
+		$api_results = $this->get_data_via_api( array(), $settings, $headers, 'GET', 'function: get_platform_settings' );
+
+		return $api_results;
+	}
+
+	/**
 	 * Check API REST ping.
 	 *
 	 * @param array $results Results.
@@ -8621,6 +8804,32 @@ class WTAI_API_Services extends WTAI_Init {
 		$payload = array();
 
 		$api_results = $this->get_data_via_api( wp_json_encode( $payload ), $settings, $headers, 'POST', 'function: check_api_rest_ping' );
+
+		// Check if the API result fails.
+		if ( 200 === intval( $api_results['http_header'] ) ) {
+			$ping_api_result_data = json_decode( $api_results['result'], true );
+
+			if ( false === boolval( $ping_api_result_data['success'] ) ) {
+				// Try to check if the API already has our platform settings.
+				$current_platform_settings = $this->get_platform_settings();
+
+				if ( 404 === intval( $current_platform_settings['http_header'] ) ) {
+					$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
+
+					// Create WTAI rest token.
+					apply_filters(
+						'wtai_create_rest_token',
+						array(
+							'nonce'        => $rest_nonce,
+							'force_create' => true,
+						)
+					);
+
+					// Recheck the API REST ping.
+					$api_results = $this->get_data_via_api( wp_json_encode( $payload ), $settings, $headers, 'POST', 'function: check_api_rest_ping > RECHECK API REST PING' );
+				}
+			}
+		}
 
 		return $api_results;
 	}

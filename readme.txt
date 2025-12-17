@@ -3,7 +3,7 @@ Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
 Tested up to: 6.9
-Stable tag: 3.5.12
+Stable tag: 3.7.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -17,16 +17,15 @@ WooCommerce AI for SEO & AEO. Automate product content creation with smart templ
 
 WriteText.ai combines **AI content generation, SEO automation, and Answer Engine Optimization (AEO)** to make your WooCommerce products rank higher and appear in **AI-powered search results**, chatbots, and voice assistants.
 
-With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, and reusable templates, WriteText.ai turns manual content work into an AI-powered production line.
+With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, and reusable content templates, WriteText.ai turns manual content work into an AI-powered production line.
 
-== Key Highlights in Version 3.5.9 ==
+== Key Highlights in Version 3.7 ==
 
-* ✅ **Massive scalability:** Bulk-generate or transfer up to **5,000 products** in one go  
-* ✅ **Smarter bulk handling:** Multi-selection across filters and pagination
-* ✅ **REST API integration:** Faster, more reliable transfers via WooCommerce REST
-* ✅ **Improved automation:** New API endpoints for product data (attributes) and updated cron for daily product detection
-* ✅ **Full automation upgrade:** New “Running full automation…” progress messaging and improved handling of failed transfer IDs
-* ✅ **Optimized performance:** Streamlined queries and asynchronous operations for faster bulk execution  
+* ✅ **Clearer bulk workflows:** Status updates now clearly show what is queued and what is actively running
+* ✅ **Improved queue handling:** Bulk actions and bulk transfers can now be cancelled while queued
+* ✅ **Keyword optimization clarity:** PRO badge added to search intent and clearer behavior when using automatic regeneration
+* ✅ **Usability refinements:** Smarter template filtering based on the last generation, improved pagination, and responsive UI fixes
+* ✅ **Stability and maintenance:** General bug fixes, clearer help text, API enhancements, and performance optimizations
 
 == Why Choose WriteText.ai? ==
 
@@ -37,7 +36,7 @@ You’ll get:
 * 🔍 *Smarter SEO:* Keyword pipelines that evolve from easy-to-rank terms to high-value targets.  
 * 🤖 *Full automation:* Detect new products, analyze keywords, generate, and publish automatically.  
 * 🏗️ *Custom templates:* Structured layouts with reusable blocks (introductions, features, FAQs, images).  
-* 🌍 *Multilingual power:* 25+ languages with cultural tone and phrasing adjustments.  
+* 🌍 *Multilingual power:* 29 languages with cultural tone and phrasing adjustments.  
 * ⚙️ *Enterprise-level reliability:* Background processing up to 5,000 products via REST with auto-resume and connectivity checks.  
 
 == Main Features ==
@@ -87,7 +86,7 @@ Enrich your content visually with AI image analysis and alt text generation.
 
 = 🌐 Multi-Language & Collaboration =
 
-* Supports **25+ languages**  
+* Supports **29 languages**  
 * Role-based permissions for teams and agencies  
 * Readability scoring and auto-regeneration  
 * Multi-store management under one WriteText.ai account  
@@ -197,6 +196,29 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 3.7.1 2025-12-17 =
+
+* Add – New status label on the edit page.
+* Add – PRO badge to the search intent section.
+* Add – Warning when no template is selected.
+* Add – Filtering based on the last template used in the previous generation.
+* Add – Viewer user role with read-only access.
+* Update – Clearer status indicators now show what is queued and what is actively running.
+* Update – Bulk actions can now be cancelled while queued.
+* Update – Bulk transfers are now cancellable.
+* Update – Removed “queued for transfer” as a filter option.
+* Update – Single edit pages now restore the most recent progress bar state.
+* Update – Primary and Star badges are now visible in Pipeline edit mode.
+* Update – Product and category names are included as default seed keywords without being shown in the seed keywords field.
+* Update – Default number of visible seed keywords is now 3 for new users and fresh installations.
+* Update – Clarified automatic regeneration behavior so only previously generated text types are regenerated.
+* Update – Bulk actions are no longer allowed when only one item is selected.
+* Update – Fixed responsive UI issues.
+* Update – Optimized grid loading and pagination.
+* Update – Country selection popup no longer appears when locale already includes both language and country.
+* Update – History logs now indicate whether transfers were performed manually or via automation.
+* Update – General API enhancements, clearer help text, and bug fixes.
 
 = 3.5.12 2025-12-10 =
 
@@ -501,6 +523,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 3.5.12 =
+= 3.7.1 =
 
 Please upgrade, to ensure all plugin features works as expected.

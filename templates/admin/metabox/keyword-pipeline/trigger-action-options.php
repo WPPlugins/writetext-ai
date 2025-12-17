@@ -120,7 +120,9 @@ if ( ! $cron_status ) {
 				<div class="wtai-keyword-optimization-label">
 					<?php echo wp_kses_post( __( 'Automatic text optimization in the pipeline', 'writetext-ai' ) ); ?>
 
-					<div class="wtai-keyword-optimization-subtext-label" ><?php echo wp_kses_post( __( 'When trigger is met in the pipeline...', 'writetext-ai' ) ); ?></div>
+					<div class="wtai-keyword-optimization-subtext-label" >
+						<?php echo wp_kses_post( __( 'When trigger is met in the pipeline...', 'writetext-ai' ) ); ?>
+					</div>
 				</div>
 
 				<div class="wtai-keyword-options-wrap wtai-automatic-text-optimization-options-wrap <?php echo esc_attr( $trigger_disabled_class ); ?>" 
@@ -151,6 +153,10 @@ if ( ! $cron_status ) {
 			<div class="wtai-keyword-optimization-main-sub-content">
 				<div class="wtai-keyword-optimization-label">
 					<?php echo wp_kses_post( __( 'Automatically generate with updated keywords', 'writetext-ai' ) ); ?>
+
+					<div class="wtai-keyword-optimization-subtext-label" >
+						<?php echo wp_kses_post( __( 'Only text types previously generated in WriteText.ai will be updated; otherwise it will be skipped.', 'writetext-ai' ) ); ?>
+					</div>
 				</div>
 
 				<?php

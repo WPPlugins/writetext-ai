@@ -16,6 +16,11 @@ $single_search_intents         = wtai_get_search_intents();
 $single_search_intent_selected = array( WTAI_DEFAULT_SEARCH_INTENT );
 
 $page_record_type = wtai_get_current_page_type();
+
+$keyword_postbox_class = '';
+if ( ! wtai_current_user_can( 'writeai_keywords' ) ) {
+	$keyword_postbox_class = ' wtai-not-allowed-element ';
+}
 ?>
 <div id="wtai-keywords-list" class="postbox">	
 	<div class="postbox-header">
@@ -95,14 +100,15 @@ $page_record_type = wtai_get_current_page_type();
 			<a type="button" class="handlediv" aria-expanded="false"><span class="toggle-indicator" aria-hidden="true"></span></a>
 		</div>
 	</div>
-	<div class="inside wtai-keyword-analysis-options-wrap" >
+	<div class="inside wtai-keyword-analysis-options-wrap <?php echo esc_attr( $keyword_postbox_class ); ?>" >
 		<div class="wtai-keyword-optimization-main-wrap" >
 			<div class="wtai-keyword-optimization-wrap" >
 				<div class="wtai-keyword-optimization-image-wrap" >
 					<div class="wtai-keyword-optimization-image" >
 						<img data-id="0" data-placeholder="<?php echo esc_url( wc_placeholder_img_src() ); ?>" src="<?php echo esc_url( wc_placeholder_img_src() ); ?>" />
-					</div>
-				</div>
+					</div>					
+				</div>				
+				
 				<div class="wtai-keyword-optimization-keyword-content-wrap" >
 					<!-- Start: Input form -->
 					<div class="wtai-keyword-optimization-keyword-input-form-wrap wtai-ko-step1 wtai-ko-input-form-field-wrap" >
@@ -128,13 +134,7 @@ $page_record_type = wtai_get_current_page_type();
 											?>
 										</div>	
 									</div>
-								</div>
-
-								<div class="wtai-negative-keywod-link-wrap" >
-									<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-negative-keywords' ); ?>
-
-									<a class="<?php echo WTAI_PREMIUM ? '' : 'wtai-disabled'; ?>" href="<?php echo esc_url( 'https://platform.writetext.ai/keyword/negative-keywords' ); ?>" target="_blank" ><?php echo wp_kses_post( __( 'Review negative keywords', 'writetext-ai' ) ); ?></a>
-								</div>
+								</div>								
 							</div>
 						</div>
 
@@ -178,12 +178,6 @@ $page_record_type = wtai_get_current_page_type();
 									</div>	
 								</div>
 							</div>
-
-							<div class="wtai-negative-keywod-link-wrap" >
-								<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-negative-keywords' ); ?>
-
-								<a class="<?php echo WTAI_PREMIUM ? '' : 'wtai-disabled'; ?>" href="<?php echo esc_url( 'https://platform.writetext.ai/keyword/negative-keywords' ); ?>" target="_blank" ><?php echo wp_kses_post( __( 'Review negative keywords', 'writetext-ai' ) ); ?></a>
-							</div>
 						</div>
 
 						<div class="wtai-keyword-optimization-keyword-items-list-wrap" >
@@ -191,13 +185,70 @@ $page_record_type = wtai_get_current_page_type();
 					</div>
 					<!-- End: keyword items -->
 
-					<!-- Start: Keyword optimization CTA -->
-					<div class="wtai-keyword-optimization-cta-wrap" >
-						<div class="wtai-keyword-optimization-cta-left-wrap" >
-							<div class="wtai-single-keyword-item-search-intent-wrap" >
-								<label class="wtai-single-keyword-search-intent-label" >
-									<span><?php echo wp_kses_post( __( 'Search intent', 'writetext-ai' ) ); ?></span>
-									<div class="wtai-single-search-intent-tooltip wtai-tooltip">
+					<!-- Start: Keyword optimization bottom content -->
+					<div class="wtai-keyword-optimization-bottom-content-wrap" >
+						<!-- Start: Keyword optimization CTA -->
+						<div class="wtai-keyword-optimization-cta-wrap" >
+							<div class="wtai-keyword-optimization-cta-left-wrap" >
+								<div class="wtai-keyword-optimization-bottom-header-wrap" >
+									<div class="wtai-keyword-optimization-bottom-text-wrap" >
+										<span class="wtai-keyword-optimization-bottom-text-title"><?php echo wp_kses_post( __( 'Advanced keyword optimization', 'writetext-ai' ) ); ?></span>
+
+										<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-keywords-bottom-content' ); ?>
+									</div>
+								</div>
+								
+								<div class="wtai-single-keyword-item-search-intent-wrap" >
+									<label class="wtai-single-keyword-search-intent-label <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-feature'; ?>" >
+										<span><?php echo wp_kses_post( __( 'Search intent', 'writetext-ai' ) ); ?></span>	
+										
+										<div class="wtai-single-search-intent-tooltip wtai-tooltip wtai-small-screen-tooltip">
+											<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+											<div class="wtai-tooltiptext">
+												<div class="wtai-tooltip-arrow"></div>
+												<?php
+												require WTAI_ABSPATH . 'templates/admin/intent-tooltip.php';
+												?>
+											</div>	
+										</div>
+									</label>
+
+									<div class="wtai-single-keyword-search-intent-option-list wtai-keyword-search-intent-option-list wtai-loading-data" >
+										<?php
+										foreach ( $single_search_intents as $single_search_intent_key => $single_search_intent_value ) {
+											$single_selected_search_intent       = '';
+											$single_selected_search_intent_class = '';
+											if ( $single_search_intent_selected && in_array( $single_search_intent_key, $single_search_intent_selected, true ) ) {
+												$single_selected_search_intent       = 'checked';
+												$single_selected_search_intent_class = 'wtai-active';
+											}
+
+											$intent_tooltip_title = '';
+											$intent_tooltip_class = '';
+											if ( 'navigational' === $single_search_intent_key ) {
+												$intent_tooltip_title = __( 'Users have a specific website or web page in mind and are using search engines to navigate there directly.', 'writetext-ai' );
+												$intent_tooltip_class = 'wtai-intent-has-message-tooltip';
+											} elseif ( 'informational' === $single_search_intent_key ) {
+												$intent_tooltip_title = __( 'Users seek information on a specific topic, intending to learn something.', 'writetext-ai' );
+												$intent_tooltip_class = 'wtai-intent-has-message-tooltip';
+											}
+											?>
+											<div class="wtai-single-keyword-search-intent-option-item <?php echo esc_attr( $intent_tooltip_class ); ?> wtai-keyword-search-intent-option-item wtai-keyword-search-intent-option-item-<?php echo esc_attr( $single_search_intent_key ); ?> <?php echo esc_attr( $single_selected_search_intent_class ); ?> <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>" 
+												data-id="<?php echo esc_attr( $single_search_intent_key ); ?>" 
+												title="<?php echo esc_attr( $intent_tooltip_title ); ?>" 
+												>
+												<input type="checkbox" id="wtai-keyword-search-intent-<?php echo esc_attr( $single_search_intent_key ); ?>" 
+													class="wtai-single-keyword-search-intent-cb wtai-keyword-search-intent-cb" 
+													value="<?php echo esc_attr( $single_search_intent_key ); ?>" 
+													<?php echo esc_attr( $single_selected_search_intent ); ?> />
+												<span class="wtai-keyword-search-intent-item-label" ><?php echo esc_html( $single_search_intent_value ); ?></span>
+											</div>
+											<?php
+										}
+										?>
+									</div>
+
+									<div class="wtai-single-search-intent-tooltip wtai-tooltip wtai-wide-screen-tooltip">
 										<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 										<div class="wtai-tooltiptext">
 											<div class="wtai-tooltip-arrow"></div>
@@ -206,106 +257,80 @@ $page_record_type = wtai_get_current_page_type();
 											?>
 										</div>	
 									</div>
-								</label>
+								</div>
 
-								<div class="wtai-single-keyword-search-intent-option-list wtai-keyword-search-intent-option-list wtai-loading-data" >
-									<?php
-									foreach ( $single_search_intents as $single_search_intent_key => $single_search_intent_value ) {
-										$single_selected_search_intent       = '';
-										$single_selected_search_intent_class = '';
-										if ( $single_search_intent_selected && in_array( $single_search_intent_key, $single_search_intent_selected, true ) ) {
-											$single_selected_search_intent       = 'checked';
-											$single_selected_search_intent_class = 'wtai-active';
-										}
+								<div class="wtai-negative-keywod-link-wrap" >
+									<a class="<?php echo WTAI_PREMIUM ? '' : 'wtai-disabled'; ?>" href="<?php echo esc_url( 'https://platform.writetext.ai/keyword/negative-keywords' ); ?>" target="_blank" ><?php echo wp_kses_post( __( 'Review negative keywords', 'writetext-ai' ) ); ?></a>
+								</div>
+							</div>
+							<div class="wtai-keyword-optimization-cta-right-wrap" >
+								<div class="wtai-keyword-optimization-cta-item wtai-ko-step1" >
+									<?php if ( wtai_current_user_can( 'writeai_keywords' ) ) { ?>
+										<input type="button" disabled class="button button-primary wtai-keyword-optimization-start-analysis-btn <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>" data-action="start" 
+											value="<?php echo wp_kses_post( __( 'Start AI-powered keyword analysis', 'writetext-ai' ) ); ?>" />	
+									<?php } ?>	
+								</div>
 
-										$intent_tooltip_title = '';
-										$intent_tooltip_class = '';
-										if ( 'navigational' === $single_search_intent_key ) {
-											$intent_tooltip_title = __( 'Users have a specific website or web page in mind and are using search engines to navigate there directly.', 'writetext-ai' );
-											$intent_tooltip_class = 'wtai-intent-has-message-tooltip';
-										} elseif ( 'informational' === $single_search_intent_key ) {
-											$intent_tooltip_title = __( 'Users seek information on a specific topic, intending to learn something.', 'writetext-ai' );
-											$intent_tooltip_class = 'wtai-intent-has-message-tooltip';
-										}
-										?>
-										<div class="wtai-single-keyword-search-intent-option-item <?php echo esc_attr( $intent_tooltip_class ); ?> wtai-keyword-search-intent-option-item wtai-keyword-search-intent-option-item-<?php echo esc_attr( $single_search_intent_key ); ?> <?php echo esc_attr( $single_selected_search_intent_class ); ?> <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>" 
-											data-id="<?php echo esc_attr( $single_search_intent_key ); ?>" 
-											title="<?php echo esc_attr( $intent_tooltip_title ); ?>" 
-											>
-											<input type="checkbox" id="wtai-keyword-search-intent-<?php echo esc_attr( $single_search_intent_key ); ?>" 
-												class="wtai-single-keyword-search-intent-cb wtai-keyword-search-intent-cb" 
-												value="<?php echo esc_attr( $single_search_intent_key ); ?>" 
-												<?php echo esc_attr( $single_selected_search_intent ); ?> />
-											<span class="wtai-keyword-search-intent-item-label" ><?php echo esc_html( $single_search_intent_value ); ?></span>
+								<div class="wtai-keyword-optimization-cta-item wtai-ko-step2" >
+									<div class="wtai-keyword-optimization-cta-restart-analysis-wrap" >
+										<?php if ( wtai_current_user_can( 'writeai_keywords' ) ) { ?>
+											<a href="#" class="wtai-restart-keyword-analysis-btn" data-action="restart" 
+												data-label1="<?php echo wp_kses_post( __( 'Restart AI-powered keyword analysis', 'writetext-ai' ) ); ?>"
+												data-label2="<?php echo wp_kses_post( __( 'Manually enter keywords', 'writetext-ai' ) ); ?>" >
+												<span class="wtai-refresh-ico"></span>
+												<span class="wtai-restart-keyword-analysis-btn-label" >
+													<?php
+													echo WTAI_PREMIUM ?
+														wp_kses_post( __( 'Restart AI-powered keyword analysis', 'writetext-ai' ) ) :
+														wp_kses_post( __( 'Manually enter keywords', 'writetext-ai' ) );
+													?>
+												</span>
+											</a>
+										<?php } ?>
+
+										<?php if ( wtai_current_user_can( 'writeai_keywords' ) ) { ?>
+											<button type="button" class="button button-primary wtai-view-current-pipeline-btn <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>"
+												data-action="view" value="1" >
+												<span class="wtai-loading-txt"><?php echo wp_kses_post( __( 'See current pipeline', 'writetext-ai' ) ); ?></span><span class="wtai-loading-ico"></span></button>
+										<?php } ?>
+									</div>
+								</div>
+
+								<div  class="wtai-keyword-optimization-footer-wrap">
+									<div class="wtai-ko-step2" >
+										<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-inprogress" >
+											<div class="wtai-keyword-optimization-status-inprogress" ><span class="wtai-inprogress-ico" ></span> <span class="wtai-keyword-optimization-status-inprogress-txt" ><?php echo wp_kses_post( __( 'Keyword optimization currently in progress', 'writetext-ai' ) ); ?></span></div>
 										</div>
-										<?php
-									}
-									?>
+
+										<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-refresh-inprogress" >
+											<div class="wtai-keyword-optimization-status-refresh-inprogress" ><span class="wtai-inprogress-ico" ></span> <?php echo wp_kses_post( __( 'Keyword optimization currently refreshing', 'writetext-ai' ) ); ?></div>
+										</div>
+									</div>
+
+									<!-- END: Keyword optimization CTA -->
+									<div class="wtai-ko-auto-generate-wrap wtai-ko-step1" >
+										<?php if ( wtai_current_user_can( 'writeai_keywords' ) ) { ?>
+											<label for="wtai-keyword-auto-generate-cb" class="wtai-keyword-auto-generate-label wtai-loading-data <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature'; ?>"
+												data-label1="<?php echo esc_attr( __( 'Automatically generate text when keyword analysis is done', 'writetext-ai' ) ); ?>"
+												data-label2="<?php echo esc_attr( __( 'Automatically rewrite text when keyword analysis is done', 'writetext-ai' ) ); ?>"
+											>
+												<input type="checkbox" disabled id="wtai-keyword-auto-generate-cb" class="wtai-keyword-auto-generate-cb" <?php echo WTAI_PREMIUM ? '' : 'disabled'; ?> />
+
+												<span class="wtai-keyword-auto-generate-cb-txt" ><?php echo wp_kses_post( __( 'Automatically generate text when keyword analysis is done', 'writetext-ai' ) ); ?></span>
+											</label>
+										<?php } ?>
+									</div>
+
+									<!-- Start: Failed Keyword optimization Notice -->
+									<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-failed" >
+										<div class="wtai-keyword-optimization-status-failed" ><span class="wtai-failed-notice-ico" ></span> <?php echo wp_kses_post( __( 'The previous keyword analysis processing failed, you can restart to try again.', 'writetext-ai' ) ); ?></div>									
+									</div>
+									<!-- END: Failed Keyword optimization Notice -->
 								</div>
 							</div>
-						</div>
-						<div class="wtai-keyword-optimization-cta-right-wrap" >
-							<div class="wtai-keyword-optimization-cta-item wtai-ko-step1" >
-								<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-keyword' ); ?>
-
-								<input type="button" disabled class="button button-primary wtai-keyword-optimization-start-analysis-btn <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>" data-action="start" 
-									value="<?php echo wp_kses_post( __( 'Start AI-powered keyword analysis', 'writetext-ai' ) ); ?>" />		
-							</div>
-
-							<div class="wtai-keyword-optimization-cta-item wtai-ko-step2" >
-								<div class="wtai-keyword-optimization-cta-restart-analysis-wrap" >
-									<a href="#" class="wtai-restart-keyword-analysis-btn" data-action="restart" 
-										data-label1="<?php echo wp_kses_post( __( 'Restart AI-powered keyword analysis', 'writetext-ai' ) ); ?>"
-										data-label2="<?php echo wp_kses_post( __( 'Manually enter keywords', 'writetext-ai' ) ); ?>" >
-										<span class="wtai-refresh-ico"></span>
-										<span class="wtai-restart-keyword-analysis-btn-label" >
-											<?php
-											echo WTAI_PREMIUM ?
-												wp_kses_post( __( 'Restart AI-powered keyword analysis', 'writetext-ai' ) ) :
-												wp_kses_post( __( 'Manually enter keywords', 'writetext-ai' ) );
-											?>
-										</span>
-									</a>
-
-									<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-keyword' ); ?>
-
-									<button type="button" class="button button-primary wtai-view-current-pipeline-btn <?php echo WTAI_PREMIUM ? '' : 'wtai-disabled-premium-button'; ?>"
-										data-action="view" value="1" >
-										<span class="wtai-loading-txt"><?php echo wp_kses_post( __( 'See current pipeline', 'writetext-ai' ) ); ?></span><span class="wtai-loading-ico"></span></button>
-								</div>
-							</div>
-						</div>
+						</div>		
 					</div>
-
-					<div  class="wtai-keyword-optimization-footer-wrap">
-						<div class="wtai-ko-step2" >
-							<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-inprogress" >
-								<div class="wtai-keyword-optimization-status-inprogress" ><span class="wtai-inprogress-ico" ></span> <?php echo wp_kses_post( __( 'Keyword optimization currently in progress', 'writetext-ai' ) ); ?></div>
-							</div>
-
-							<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-refresh-inprogress" >
-								<div class="wtai-keyword-optimization-status-refresh-inprogress" ><span class="wtai-inprogress-ico" ></span> <?php echo wp_kses_post( __( 'Keyword optimization currently refreshing', 'writetext-ai' ) ); ?></div>
-							</div>
-						</div>
-
-						<!-- END: Keyword optimization CTA -->
-						<div class="wtai-ko-auto-generate-wrap wtai-ko-step1" >
-							<label for="wtai-keyword-auto-generate-cb" class="wtai-keyword-auto-generate-label wtai-loading-data <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature'; ?>"
-								data-label1="<?php echo esc_attr( __( 'Automatically generate text when keyword analysis is done', 'writetext-ai' ) ); ?>"
-								data-label2="<?php echo esc_attr( __( 'Automatically rewrite text when keyword analysis is done', 'writetext-ai' ) ); ?>"
-							>
-								<input type="checkbox" disabled id="wtai-keyword-auto-generate-cb" class="wtai-keyword-auto-generate-cb" <?php echo WTAI_PREMIUM ? '' : 'disabled'; ?> />
-
-								<span class="wtai-keyword-auto-generate-cb-txt" ><?php echo wp_kses_post( __( 'Automatically generate text when keyword analysis is done', 'writetext-ai' ) ); ?></span>
-							</label>
-						</div>
-					</div>
-
-					<!-- Start: Failed Keyword optimization Notice -->
-					<div class="wtai-keyword-optimization-status-wrap wtai-notice-status-failed" >
-						<div class="wtai-keyword-optimization-status-failed" ><span class="wtai-failed-notice-ico" ></span> <?php echo wp_kses_post( __( 'The previous keyword analysis processing failed, you can restart to try again.', 'writetext-ai' ) ); ?></div>									
-					</div>
-					<!-- END: Failed Keyword optimization Notice -->
+					<!-- End: Keyword optimization bottom content -->
 				</div>
 			</div>
 		</div>

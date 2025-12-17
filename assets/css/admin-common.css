@@ -812,8 +812,8 @@ body.folded .wtai-country-selection-popup-wrap.wtai-loader-generate{
 .wtai-country-selection-close {
 	cursor: pointer;
 	position: absolute;
-	right: 5px;
-	top: 5px;
+	right: 10px;
+	top: 10px;
 }
 
 .wtai-country-selection-header {
@@ -1048,6 +1048,7 @@ body.folded .wtai-country-selection-popup-wrap.wtai-loader-generate{
 	cursor: not-allowed;
 }
 
+.wtai-keyword-optimization-footer-wrap .wtai-disable-premium-feature::after,
 .wtai-install-setup .wtai-auto-transfer-time-content.wtai-disable-premium-feature::after,
 .wtai-install-setup .wtai-ko-optimization-content.wtai-disable-premium-feature::after {
 	background: #F6F6F6;
@@ -2561,4 +2562,34 @@ body.wtai-installtion-setup-page .tooltipster-sidetip.tooltipster-top .tooltipst
 .wtai-notice.error .wtai-rest-ping-error-notice li{
 	list-style-position: initial!important;
 	list-style-type: disc;
+}
+
+.wtai-country-selection-warning-wrapper{
+	color: #1D2327;
+	font-weight: 400;
+	position: relative;
+	padding: 10px 0;
+}
+
+.wtai-notice.wtai-notice-error,
+.wtai-notice.wtai-notice-warning{
+	border: 1px solid #c3c4c7;
+	border-left-color: #d63638;
+	background: #fff;    
+    border-left-width: 4px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, .04);
+    padding: 1px 12px;
+	margin: 15px 0
+}
+
+.wtai-notice.wtai-notice-error{
+	border-left-color: #d63638;
+}
+
+.wtai-notice.wtai-notice-warning{
+	border-left-color: #dba617;
+}
+
+.wtai-notice.wtai-country-selection-warning-notice-wrapper{
+	margin-bottom: 0;
 }

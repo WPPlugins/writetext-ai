@@ -8,15 +8,20 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
+
+$custom_table_wrapper_class = '';
+if ( wtai_has_user_role_access_viewer() ) {
+	$custom_table_wrapper_class = ' wtai-viewer-table-class ';
+}
 ?>
 
-<div class="wtai-table-list-wrapper wrap wtai-main-wrapper writetext-table-list-category-wrapper">
+<div class="wtai-table-list-wrapper wrap wtai-main-wrapper writetext-table-list-category-wrapper <?php echo esc_attr( $custom_table_wrapper_class ); ?>">
 	<div class="wtai-top-header wtai-dashboard">
 		<div class="wtai-inner-flex">
 				<span class="wtai-global-loader" style="display:none;"></span>
 
 				<div class="wtai-product-list-dashboard-wrap" >     
-					<?php if ( wtai_is_country_selection_hidden() ) { ?> 
+					<?php if ( wtai_display_country_popup() ) { ?> 
 						<span class="wtai-country-global"  >
 							<span class="dashicons wtai-dashicons-country"></span>
 							<span class="wtai-hist-text-log"><?php echo wp_kses_post( __( 'Country', 'writetext-ai' ) ); ?></span>

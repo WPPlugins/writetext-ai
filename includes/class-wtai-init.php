@@ -359,12 +359,15 @@ class WTAI_Init {
 		);
 
 		// Check wta role incase new capabilities change.
-		$wtai_roles = array( 'writetext_ai_administrator', 'writetext_ai_editor', 'writetext_ai_contributor' );
+		$wtai_roles = array( 'writetext_ai_administrator', 'writetext_ai_editor', 'writetext_ai_contributor', 'writetext_ai_viewer' );
 		foreach ( $wtai_roles as $wtai_role ) {
 			$wtai_role_cap = get_role( $wtai_role );
-			foreach ( $editor_capabilities as $editor_capability_key => $editor_capabilities_access ) {
-				if ( ! $wtai_role_cap->has_cap( $editor_capability_key ) && $editor_capabilities_access ) {
-					$wtai_role_cap->add_cap( $editor_capability_key );
+
+			if ( $wtai_role_cap && ! is_wp_error( $wtai_role_cap ) ) {
+				foreach ( $editor_capabilities as $editor_capability_key => $editor_capabilities_access ) {
+					if ( ! $wtai_role_cap->has_cap( $editor_capability_key ) && $editor_capabilities_access ) {
+						$wtai_role_cap->add_cap( $editor_capability_key );
+					}
 				}
 			}
 		}
@@ -381,7 +384,7 @@ class WTAI_Init {
 		}
 
 		// Check if custom user capability is set.
-		$caps  = array(
+		$caps = array(
 			'writeai_settings_page',
 			'writeai_change_product_attr',
 			'writeai_change_tone_style_audience',
@@ -394,17 +397,19 @@ class WTAI_Init {
 			'writeai_transfer_generated_text',
 			'writeai_select_localized_country',
 		);
+
 		$roles = array(
 			'administrator',
 			'writetext_ai_administrator',
 			'writetext_ai_editor',
 			'writetext_ai_contributor',
+			'writetext_ai_viewer',
 		);
 
 		$has_missing_cap = false;
 		foreach ( $roles as $role ) {
 			$role_object = get_role( $role );
-			if ( $role_object ) {
+			if ( $role_object && ! is_wp_error( $role_object ) ) {
 				foreach ( $caps as $cap ) {
 					if ( ! $role_object->has_cap( $cap ) ) {
 						if ( ( 'writetext_ai_editor' === $role || 'writetext_ai_contributor' === $role ) && 'writeai_settings_page' === $cap ) {
@@ -418,6 +423,8 @@ class WTAI_Init {
 						}
 					}
 				}
+			} else {
+				$has_missing_cap = true;
 			}
 		}
 
@@ -533,6 +540,15 @@ class WTAI_Init {
 						'writeai_product_edit_text'        => true,
 						'writeai_select_localized_country' => true,
 					)
+				)
+			);
+
+			add_role(
+				'writetext_ai_viewer',
+				__( 'WriteText.ai Viewer', 'writetext-ai' ),
+				array_merge(
+					$editor_capabilities,
+					array()
 				)
 			);
 
@@ -782,6 +798,10 @@ class WTAI_Init {
 		$bulk_wrap_title  = '';
 		if ( $is_bulk_popup ) {
 			$extra_wrap_class = ' wtai-product-tonestyles-container-bulk ';
+		}
+
+		if ( ! wtai_current_user_can( 'writeai_change_tone_style_audience' ) ) {
+			$extra_wrap_class .= ' wtai-not-allowed-element ';
 		}
 
 		$html = '<div class="wtai-product-container wtai-product-tonestyles-container ' . $extra_wrap_class . '" ' . $bulk_wrap_title . ' >';
@@ -1431,6 +1451,11 @@ class WTAI_Init {
 					$do_wtai_setup_redirect = false;
 				} else {
 					$do_wtai_setup_redirect = true;
+				}
+
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( wtai_has_user_role_access_viewer() && isset( $_GET['page'] ) && 'write-text-ai-category' === $_GET['page'] ) {
+					$do_wtai_setup_redirect = false;
 				}
 
 				if ( $do_wtai_setup_redirect ) {

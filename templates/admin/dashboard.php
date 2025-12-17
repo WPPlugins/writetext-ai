@@ -8,15 +8,20 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
+
+$custom_table_wrapper_class = '';
+if ( wtai_has_user_role_access_viewer() ) {
+	$custom_table_wrapper_class = ' wtai-viewer-table-class ';
+}
 ?>
 
-<div class="wtai-table-list-wrapper wrap wtai-main-wrapper wtai-table-list-product-wrapper">
+<div class="wtai-table-list-wrapper wrap wtai-main-wrapper wtai-table-list-product-wrapper <?php echo esc_attr( $custom_table_wrapper_class ); ?>">
 	<div class="wtai-top-header wtai-dashboard">
 		<div class="wtai-inner-flex">
 				<span class="wtai-global-loader" style="display:none;"></span>
 
 				<div class="wtai-product-list-dashboard-wrap" >     
-					<?php if ( wtai_is_country_selection_hidden() ) { ?> 
+					<?php if ( wtai_display_country_popup() ) { ?> 
 						<span class="wtai-country-global"  >
 							<span class="dashicons wtai-dashicons-country"></span>
 							<span class="wtai-hist-text-log"><?php echo wp_kses_post( __( 'Country', 'writetext-ai' ) ); ?></span>
@@ -119,10 +124,33 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 
 <div id="wtai-attention-modal" style="display:none;">
 	<div class="wtai-attention-modal-container">
-		<p>  <?php echo wp_kses_post( __( 'Please select some products first.', 'writetext-ai' ) ); ?> </p>
+		<p>  <?php echo wp_kses_post( __( 'Select at least two items to perform a bulk action.', 'writetext-ai' ) ); ?> </p>
 	</div>
 	<div class="wtai-footer-modal end">
-		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'Ok', 'writetext-ai' ) ); ?></button>
+		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'OK', 'writetext-ai' ) ); ?></button>
+	</div>	
+</div>
+
+<div id="wtai-bulk-one-item-only-modal" style="display:none;">
+	<div class="wtai-attention-modal-container">
+		<p>  <?php echo wp_kses_post( __( 'Select at least two items to perform a bulk action.', 'writetext-ai' ) ); ?> </p>
+	</div>
+	<div class="wtai-footer-modal end">
+		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'OK', 'writetext-ai' ) ); ?></button>
+	</div>	
+</div>
+
+<div id="wtai-bulk-max-limit-modal" style="display:none;">
+	<div class="wtai-attention-modal-container">
+		<p>  
+			<?php
+			/* translators: %s: maximum limit for bulk processing */
+			echo wp_kses_post( sprintf( __( 'The maximum limit for bulk processing is %s products.', 'writetext-ai' ), WTAI_MAX_BULK_PRODUCTS_PER_QUEUE ) );
+			?>
+		</p>
+	</div>
+	<div class="wtai-footer-modal end">
+		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'OK', 'writetext-ai' ) ); ?></button>
 	</div>	
 </div>
 
@@ -141,6 +169,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 <div class="wtai-history-content-corrector" style="display: none;" ></div>
 
 <input type="hidden" class="wtai-record-type" id="wtai-record-type" value="product" />
+<input type="hidden" class="wtai-bulk-request-id" id="wtai-bulk-request-id" value="" />
 
 <?php do_action( 'wtai_bulk_generate_loader' ); ?>
 <?php do_action( 'wtai_bulk_edit_generate_cancel' ); ?>

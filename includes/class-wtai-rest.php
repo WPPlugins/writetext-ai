@@ -309,6 +309,9 @@ class WTAI_Rest {
 		header( 'X-XSS-Protection: 1; mode=block' );
 		header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 		header( 'X-Permitted-Cross-Domain-Policies: none' );
+		header( 'Cache-Control: no-store, no-cache, must-revalidate, max-age=0' );
+		header( 'Pragma: no-cache' );
+		header( 'Expires: 0' );
 	}
 
 	/**
@@ -705,6 +708,7 @@ class WTAI_Rest {
 				$api_alt_results       = array();
 				$all_image_ids         = array();
 				$transferred_image_ids = array();
+				$image_product_ids     = array();
 
 				foreach ( $batch_records as $record ) {
 					$record_id = $record['id'];
@@ -713,6 +717,12 @@ class WTAI_Rest {
 					if ( $image_ids ) {
 						if ( isset( $image_ids[0] ) && 'all' === $image_ids[0] ) {
 							$image_ids = wtai_get_product_image( $record_id );
+						}
+
+						if ( $image_ids ) {
+							foreach ( $image_ids as $image_id ) {
+								$image_product_ids[ $image_id ] = $record_id;
+							}
 						}
 
 						$all_image_ids = array_merge( $all_image_ids, $image_ids );
@@ -738,9 +748,13 @@ class WTAI_Rest {
 								'alt_text'      => $alt_text_value,
 							);
 
-							$transferred_image_ids[ $record_id ][] = $image_id;
+							$image_record_id = isset( $image_product_ids[ $image_id ] ) ? $image_product_ids[ $image_id ] : '';
 
-							$batch_image_data[ $image_id ] = array(
+							if ( $image_record_id ) {
+								$transferred_image_ids[ $image_record_id ][] = $image_id;
+							}
+
+							$batch_image_data[] = array(
 								'storeId'  => $store_id,
 								'language' => $language,
 								'imageId'  => $image_id,
@@ -1028,10 +1042,11 @@ class WTAI_Rest {
 
 		// Default parameters.
 		$defaults = array(
-			'user_id'     => $auto_transfer_user,
-			'description' => $this->api_key_description,
-			'permissions' => 'read_write',
-			'expires'     => null,
+			'user_id'      => $auto_transfer_user,
+			'description'  => $this->api_key_description,
+			'permissions'  => 'read_write',
+			'expires'      => null,
+			'force_create' => false,
 		);
 
 		$args = wp_parse_args( $args, $defaults );
@@ -1056,7 +1071,9 @@ class WTAI_Rest {
 
 		$existing_key = $this->get_existing_api_key( $args['user_id'], $args['description'] );
 
-		if ( $existing_key ) {
+		$force_create = boolval( $args['force_create'] );
+
+		if ( $existing_key && ! $force_create ) {
 			return array(
 				'success'        => true,
 				'key_id'         => $existing_key->key_id,
@@ -1431,7 +1448,13 @@ class WTAI_Rest {
 		if ( $image_data ) {
 			$image_base64 = base64_encode( $image_data ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 
-			$image_mime_type = mime_content_type( $attachment_file );
+			// Get file extension. If it is an avif file, then set the mime type to image/avif.
+			$image_extension = pathinfo( $attachment_file, PATHINFO_EXTENSION );
+			if ( 'avif' === $image_extension ) {
+				$image_mime_type = 'image/avif';
+			} else {
+				$image_mime_type = mime_content_type( $attachment_file );
+			}
 
 			$image_data_formatted = 'data:' . $image_mime_type . ';base64,' . $image_base64;
 		}
@@ -1736,7 +1759,7 @@ class WTAI_Rest {
 		if ( $is_doing_ajax && defined( 'WTAI_DOING_AJAX' ) && WTAI_DOING_AJAX ) {
 			// phpcs:ignore WordPress.Security.NonceVerification
 			$ajax_action = isset( $_REQUEST['action'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '';
-			if ( 'wtai_get_async_modals' === $ajax_action ) {
+			if ( 'wtai_get_async_modals' === $ajax_action || 'wtai_generate_text' === $ajax_action || 'wtai_transfer_grid_text_v2' === $ajax_action ) {
 				$is_valid_page = true;
 			}
 		}

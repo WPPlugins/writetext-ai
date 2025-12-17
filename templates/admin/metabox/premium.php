@@ -9,7 +9,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+$hide_badge = false;
 if ( ! wtai_current_user_can( 'writeai_generate_text' ) ) {
+	if ( wtai_has_user_role_access_viewer() ) {
+		$hide_badge = false;
+	} else {
+		$hide_badge = true;
+	}
+}
+
+if ( $hide_badge ) {
 	return;
 }
 

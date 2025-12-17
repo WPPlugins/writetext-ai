@@ -23,8 +23,12 @@ $trigger_option_disabled_state = '';
 <div class="wtai-bulk-keyword-sub-item-wrap wtai-bulk-keyword-rewrite-fields-wrap wtai-keyword-optimization-main-sub-content wtai-ko-product-fields-wrap">
 	<div class="wtai-keyword-optimization-label">
 		<?php echo wp_kses_post( __( 'Automatically generate with updated keywords', 'writetext-ai' ) ); ?>
-	</div>
 
+		<div class="wtai-keyword-optimization-subtext-label">
+			<?php echo wp_kses_post( __( 'Only text types previously generated in WriteText.ai will be updated; otherwise it will be skipped.', 'writetext-ai' ) ); ?>
+		</div>
+	</div>
+	
 	<?php
 	$check_all_product_fields = ( $ko_product_text_fields_value && count( $ko_product_text_fields_value ) === count( $product_text_fields ) ) ? 'checked' : '';
 	?>

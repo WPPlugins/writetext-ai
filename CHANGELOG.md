@@ -9,6 +9,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [3.7.1] - 2025-12-17
+
+### Added
+
+– New status label on the edit page.
+– PRO badge to the search intent section.
+– Warning when no template is selected.
+– Filtering based on the last template used in the previous generation.
+– Viewer user role with read-only access.
+
+### Changed
+
+– Clearer status indicators now show what is queued and what is actively running.
+– Bulk actions can now be cancelled while queued.
+– Bulk transfers are now cancellable.
+– Removed “queued for transfer” as a filter option.
+– Single edit pages now restore the most recent progress bar state.
+– Primary and Star badges are now visible in Pipeline edit mode.
+– Product and category names are included as default seed keywords without being shown in the seed keywords field.
+– Default number of visible seed keywords is now 3 for new users and fresh installations.
+– Clarified automatic regeneration behavior so only previously generated text types are regenerated.
+– Bulk actions are no longer allowed when only one item is selected.
+– Fixed responsive UI issues.
+– Optimized grid loading and pagination.
+– Country selection popup no longer appears when locale already includes both language and country.
+– History logs now indicate whether transfers were performed manually or via automation.
+– General API enhancements, clearer help text, and bug fixes.
+
 ## [3.5.12] - 2025-12-10
 
 ### Changed

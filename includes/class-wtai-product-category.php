@@ -112,6 +112,8 @@ class WTAI_Product_Category extends WTAI_Init {
 		if ( isset( $_GET['page'] ) && 'write-text-ai-category' === $_GET['page'] ) {
 			$disallowed_combinations = apply_filters( 'wtai_get_disallowed_combinations', array(), false );
 
+			$cancelling_text_label = wtai_get_cancelling_text();
+
 			wp_enqueue_style( 'wtai-admin', WTAI_DIR_URL . 'assets/css/admin.css', array(), $cache_buster_version );
 
 			$version_outdated         = get_option( 'wtai_latest_version_outdated' );
@@ -205,14 +207,56 @@ class WTAI_Product_Category extends WTAI_Init {
 					'wtai-admin-streaming',
 					'WTAI_STREAMING_OBJ',
 					array(
-						'accessToken'          => $web_token,
-						'connectionBaseURL'    => 'https://' . $api_base_url . '/',
-						'storeID'              => wtai_get_store_id(),
-						'connectedText'        => 'Connected', // Internal label not used, no need to translate.
-						'disconnectedText'     => 'Disconnected', // Internal label not used, no need to translate.
-						'enableStreamingDebug' => $enable_streaming_debug,
-						'streamDebugField'     => $stream_debug_field,
-						'userEmail'            => $user->user_email,
+						'ajax_url'                         => admin_url( 'admin-ajax.php' ),
+						'accessToken'                      => $web_token,
+						'ajaxNonce'                        => wp_create_nonce( 'wtai-streaming-nonce' ),
+						'connectionBaseURL'                => 'https://' . $api_base_url . '/',
+						'storeID'                          => wtai_get_store_id(),
+						'connectedText'                    => 'Connected', // Internal label not used, no need to translate.
+						'disconnectedText'                 => 'Disconnected', // Internal label not used, no need to translate.
+						'enableStreamingDebug'             => $enable_streaming_debug,
+						'streamDebugField'                 => $stream_debug_field,
+						'userEmail'                        => $user->user_email,
+						'userID'                           => $current_user_id,
+						/* translators: %s: Failed text */
+						'failedText'                       => __( ' and <span class="wtai-bulk-ko-failed-count wtai-bulk-ko-failed-count-stat4">%s failed</span>', 'writetext-ai' ),
+						/* translators: %1$d: Processed text, %2$d: Total text */
+						'processedText'                    => __( '<span class="wtai-bulk-ko-processed-count">%1$d</span> / <span class="wtai-bulk-ko-total-count">%2$d</span> processed, ', 'writetext-ai' ),
+						/* translators: %s: Completed text */
+						'completedText'                    => __( '<span class="wtai-bulk-ko-completed-count">%s</span> successful', 'writetext-ai' ),
+						'generatingTextLabel'              => __( 'Generating text...', 'writetext-ai' ),
+						'generatingFullAutoTextLabel'      => __( 'Running full automation...', 'writetext-ai' ),
+						'keywordAnalysisInProgressLabel'   => __( 'Keyword analysis currently in progress...', 'writetext-ai' ),
+						'keywordAnalysisPendingLabel'      => wtai_get_queued_bulk_action_text( 'keyword_analysis' ),
+						'generatingTextPendingLabel'       => wtai_get_queued_bulk_action_text( 'generate' ),
+						'generatingTextPendingSingleLabel' => __( 'Queued for text generation', 'writetext-ai' ),
+						'generatingFullAutoTextPendingLabel' => wtai_get_queued_bulk_action_text( 'full_automation' ),
+						'okText'                           => __( 'OK', 'writetext-ai' ),
+						'completedGenerateText'            => __( 'WriteText.ai is done generating text for your selected products.', 'writetext-ai' ),
+						'completedFullAutomationText'      => __( 'WriteText.ai has completed full automation for your selected products.', 'writetext-ai' ),
+						'completedKeywordAnalysisText'     => __( 'Keyword analysis completed.', 'writetext-ai' ),
+						'failedTextLabel'                  => __( 'Error encountered.', 'writetext-ai' ),
+						'cancelledTextLabel'               => __( 'Cancelled', 'writetext-ai' ),
+						/* translators: %s: failed count */
+						'allErrorLabel'                    => '<span class="wtai-bulk-ko-failed-count">' . __( '%s failed', 'writetext-ai' ) . '</span>',
+						/* translators: %s: successful count */
+						'allCompletedLabel'                => __( '%s successful', 'writetext-ai' ),
+						'estimatedText'                    => __( 'Estimated time remaining', 'writetext-ai' ),
+						'estimatedTextMinutes'             => __( 'minute/s', 'writetext-ai' ),
+						'estimatedTextSeconds'             => __( 'second/s', 'writetext-ai' ),
+						'bulkCancellingText'               => $cancelling_text_label,
+						'bulkGeneratempOngoingText'        => __( 'Bulk actions ongoing', 'writetext-ai' ),
+						'bulkGeneratempDoneText'           => __( 'Bulk actions completed', 'writetext-ai' ),
+						'bulktransferOngoingText'          => __( 'Transferring text...', 'writetext-ai' ),
+						'bulktransferPendingText'          => wtai_get_queued_bulk_action_text( 'transfer' ),
+						'bulktransferDoneText'             => __( 'Done transferring text for your selected products.', 'writetext-ai' ),
+						'failedText1'                      => __( 'failed', 'writetext-ai' ),
+						'successfulText1'                  => __( 'successful', 'writetext-ai' ),
+						'andText1'                         => __( 'and', 'writetext-ai' ),
+						'processedText1'                   => __( 'processed', 'writetext-ai' ),
+						'gridKOOngoingLabel'               => __( 'Keyword analysis currently in progress', 'writetext-ai' ),
+						'gridKOOngoingPendingLabel'        => __( 'Queued for keyword analysis', 'writetext-ai' ),
+						'gridKOFailedLabel'                => __( 'Keyword analysis processing failed', 'writetext-ai' ),
 					)
 				);
 
@@ -303,6 +347,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						'preparingImagesLabel'             => __( 'Preparing assets for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
 						'preparingImagesKOOnlyLabel'       => __( 'Preparing assets for keyword ideas generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
 						'keywordAnalysisInProgressLabel'   => __( 'Keyword analysis currently in progress...', 'writetext-ai' ),
+						'keywordAnalysisPendingLabel'      => wtai_get_queued_bulk_action_text( 'keyword_analysis' ),
 						'keywordAnalysisFailedLabel'       => __( 'The previous keyword analysis processing failed, you can restart to try again.', 'writetext-ai' ),
 						'generatingTextLabel'              => __( 'Generating text...', 'writetext-ai' ),
 						'keywordAnalysisMaxProgress'       => 9,
@@ -310,6 +355,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						'keywordAnalysisMaxProgress3'      => 11,
 						'cbpLevels'                        => $cbp_levels,
 						'gridKOOngoingLabel'               => __( 'Keyword analysis currently in progress', 'writetext-ai' ),
+						'gridKOOngoingPendingLabel'        => __( 'Queued for keyword analysis', 'writetext-ai' ),
 						'gridKOFailedLabel'                => __( 'Keyword analysis processing failed', 'writetext-ai' ),
 						'no_data'                          => __( 'Pending analysis', 'writetext-ai' ),
 						'searchIntentUnselectTooltip'      => __( 'You need at least one search intent.', 'writetext-ai' ),
@@ -329,6 +375,10 @@ class WTAI_Product_Category extends WTAI_Init {
 						'defaultSearchIntentCategory'      => WTAI_DEFAULT_SEARCH_INTENT_CATEGORY,
 						'searchIntentWarningPopup'         => $search_intent_warning_popup,
 						'useSortableJs'                    => $use_sortable_js,
+						'current_user_id'                  => $current_user_id,
+						'primaryKeywordText'               => __( 'Primary keyword', 'writetext-ai' ),
+						'rankingInSERPText'                => __( 'Ranking in the SERP', 'writetext-ai' ),
+						'preparingKOText'                  => __( 'Preparing for keyword analysis...', 'writetext-ai' ),
 					)
 				);
 
@@ -414,10 +464,14 @@ class WTAI_Product_Category extends WTAI_Init {
 						'preparingImagesLabel'           => __( 'Preparing assets for generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
 						'preparingImagesKOOnlyLabel'     => __( 'Preparing assets for keyword ideas generation.', 'writetext-ai' ) . ' <span class="wtai-preparing-image-warning-text" >' . __( 'Please keep this page open and avoid reloading, closing, switching tabs, or minimizing until preparation is finished.', 'writetext-ai' ) . '</span>',
 						'generatingTextLabel'            => __( 'Generating text...', 'writetext-ai' ),
+						'transferringTextLabel'          => __( 'Transferring text...', 'writetext-ai' ),
+						'savingTextLabel'                => __( 'Saving text...', 'writetext-ai' ),
 						'displayKOResultLabel'           => __( 'Displaying keyword optimization results...', 'writetext-ai' ),
 						'keywordAnalysisInProgressLabel' => __( 'Keyword analysis currently in progress...', 'writetext-ai' ),
+						'keywordAnalysisPendingLabel'    => wtai_get_queued_bulk_action_text( 'keyword_analysis' ),
 						'defaultSearchIntents'           => WTAI_DEFAULT_SEARCH_INTENT_CATEGORY,
 						'gridKOOngoingLabel'             => __( 'Keyword analysis currently in progress', 'writetext-ai' ),
+						'gridKOOngoingPendingLabel'      => __( 'Queued for keyword analysis', 'writetext-ai' ),
 						'gridKOFailedLabel'              => __( 'Keyword analysis processing failed', 'writetext-ai' ),
 						'premiumOnlyLabel'               => __( 'Premium only', 'writetext-ai' ),
 						'pendingAnalysisLabel'           => __( 'Pending analysis', 'writetext-ai' ),
@@ -427,6 +481,8 @@ class WTAI_Product_Category extends WTAI_Init {
 						'insertImageText'                => __( 'Insert media', 'writetext-ai' ),
 						'templateFieldWithImage'         => wtai_get_template_fields_with_image(),
 						'maxPageLimitGrid'               => wtai_get_max_page_limit(),
+						'preparingGenerationText'        => __( 'Preparing for text generation...', 'writetext-ai' ),
+						'preparingKOText'                => __( 'Preparing for keyword analysis...', 'writetext-ai' ),
 					)
 				);
 
@@ -487,7 +543,7 @@ class WTAI_Product_Category extends WTAI_Init {
 	 * Get settings sub menu.
 	 */
 	public function get_submenu_page() {
-		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_generate_text' ) && wtai_has_api_base_url() && ! wtai_token_is_flagged_as_expired() ) {
+		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_has_api_base_url() ) {
 			add_submenu_page(
 				'write-text-ai',
 				__( 'WriteText.ai - Categories', 'writetext-ai' ),
@@ -614,6 +670,8 @@ class WTAI_Product_Category extends WTAI_Init {
 				<div class="wtai-inner-flex">
 					<span class="wtai-ai-logo"><img class="wtai-logo" src="<?php echo esc_url( WTAI_DIR_URL . 'assets/images/logo_writetext.svg' ); ?>" alt="logo"></span>
 					<span class="wtai-global-loader" style="display:none;"></span>
+
+					<span class="wtai-top-loader-current-status-txt" ></span>
 
 					<span class="wtai-link-preview" onclick="wtaiGetLinkPreview(this)"  >
 						<span class="dashicons wtai-dashicons-backup"></span>
@@ -1673,35 +1731,26 @@ class WTAI_Product_Category extends WTAI_Init {
 
 						$image_url = wp_get_attachment_url( $image_id );
 
-						$skip_image = false;
-						if ( 0 === $is_images_checked ) {
-							$skip_image = wtai_should_image_be_skipped( $image_url );
-						}
+						// Make sure the image is uploaded in the API.
+						$image_api_data = wtai_get_image_for_api_generation( $record_id, $image_id, $browser_time, false, $image_type );
 
-						if ( $skip_image ) {
-							$results[ $image_id ] = array( 'status' => '1' ); // Skip download.
+						if ( isset( $image_api_data['error'] ) ) {
+							$image_error_id = sanitize_title( $image_api_data['error'] );
+
+							$image_error_data_array[ $image_error_id ] = $image_api_data['error'];
+
+							$image_url      = wp_get_attachment_url( $image_id );
+							$image_filename = basename( $image_url );
+
+							$error_process[ $image_error_id ][ $image_id ] = array(
+								'image_id'       => $image_id,
+								'image_url'      => $image_url,
+								'image_filename' => $image_filename,
+							);
+
+							$alt_image_error_ids[] = $image_id;
 						} else {
-							// Make sure the image is uploaded in the API.
-							$image_api_data = wtai_get_image_for_api_generation( $record_id, $image_id, $browser_time, false, $image_type );
-
-							if ( isset( $image_api_data['error'] ) ) {
-								$image_error_id = sanitize_title( $image_api_data['error'] );
-
-								$image_error_data_array[ $image_error_id ] = $image_api_data['error'];
-
-								$image_url      = wp_get_attachment_url( $image_id );
-								$image_filename = basename( $image_url );
-
-								$error_process[ $image_error_id ][ $image_id ] = array(
-									'image_id'       => $image_id,
-									'image_url'      => $image_url,
-									'image_filename' => $image_filename,
-								);
-
-								$alt_image_error_ids[] = $image_id;
-							} else {
-								$results[ $image_id ] = $image_api_data;
-							}
+							$results[ $image_id ] = $image_api_data;
 						}
 					}
 
@@ -2604,6 +2653,9 @@ class WTAI_Product_Category extends WTAI_Init {
 								$user_list[] = $history['editor'];
 							}
 
+							$is_automatic = $history['isAutomatic'];
+							$is_automatic = boolval( $is_automatic );
+
 							$field_type_raw       = $history['textType'];
 							$field_type_converted = apply_filters( 'wtai_field_conversion', trim( $field_type_raw ), 'category' );
 							$text_display         = $history['textTypeDisplay'];
@@ -2664,13 +2716,21 @@ class WTAI_Product_Category extends WTAI_Init {
 
 								$action_display = '';
 								if ( 'Transferred,WordPress' === $history['action'] ) {
-									$action_display = __( 'Transferred to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
+									if ( $is_automatic ) {
+										$action_display = __( 'Auto-transferred to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
+									} else {
+										$action_display = __( 'Transferred to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
+									}
 								} elseif ( 'Reviewed' === $history['action'] ) {
 									$action_display = __( 'Reviewed by', 'writetext-ai' ) . ' ' . $user_action_name;
 								} elseif ( 'Update' === $history['action'] ) {
 									$action_display = __( 'Saved by', 'writetext-ai' ) . ' ' . $user_action_name;
 								} elseif ( 'Generate' === $history['action'] ) {
-									$action_display = __( 'Generated by', 'writetext-ai' ) . ' ' . $user_action_name;
+									if ( $is_automatic ) {
+										$action_display = __( 'Auto-generated by', 'writetext-ai' ) . ' ' . $user_action_name;
+									} else {
+										$action_display = __( 'Generated by', 'writetext-ai' ) . ' ' . $user_action_name;
+									}
 								} elseif ( 'ForTransferring' === $history['action'] ) {
 									$action_display = __( 'Queued for transfer to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
 								}
@@ -2801,6 +2861,9 @@ class WTAI_Product_Category extends WTAI_Init {
 								$user_list[] = $history['editor'];
 							}
 
+							$is_automatic = $history['isAutomatic'];
+							$is_automatic = boolval( $is_automatic );
+
 							$field_type_raw       = $history['textType'];
 							$field_type_converted = apply_filters( 'wtai_field_conversion', trim( $field_type_raw ), 'category' );
 							$text_display         = $history['textTypeDisplay'];
@@ -2840,13 +2903,21 @@ class WTAI_Product_Category extends WTAI_Init {
 
 								$action_display = '';
 								if ( 'Transferred,WordPress' === $history['action'] ) {
-									$action_display = __( 'Transferred to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
+									if ( $is_automatic ) {
+										$action_display = __( 'Auto-transferred to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
+									} else {
+										$action_display = __( 'Transferred to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
+									}
 								} elseif ( 'Reviewed' === $history['action'] ) {
 									$action_display = __( 'Reviewed by', 'writetext-ai' ) . ' ' . $user_action_name;
 								} elseif ( 'Update' === $history['action'] ) {
 									$action_display = __( 'Saved by', 'writetext-ai' ) . ' ' . $user_action_name;
 								} elseif ( 'Generate' === $history['action'] ) {
-									$action_display = __( 'Generated by', 'writetext-ai' ) . ' ' . $user_action_name;
+									if ( $is_automatic ) {
+										$action_display = __( 'Auto-generated by', 'writetext-ai' ) . ' ' . $user_action_name;
+									} else {
+										$action_display = __( 'Generated by', 'writetext-ai' ) . ' ' . $user_action_name;
+									}
 								} elseif ( 'ForTransferring' === $history['action'] ) {
 									$action_display = __( 'Queued for transfer to WooCommerce by', 'writetext-ai' ) . ' ' . $user_action_name;
 								}

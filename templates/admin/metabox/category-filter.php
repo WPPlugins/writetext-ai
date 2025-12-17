@@ -81,7 +81,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 									<p>
 									<?php
 									// TODO: Update PO files.
-									echo wp_kses_post( __( 'Select the applicable audience for your category so WriteText.ai can generate text that will appeal to them.  If you don’t select an audience, the generated text will default to a “neutral” audience. WriteText.ai also suggests more specific audiences based on your target keywords. Click on the audience to select it or type in your own custom audience in the box.', 'writetext-ai' ) );
+									echo wp_kses_post( __( 'Select the applicable audience for your category so WriteText.ai can generate text that will appeal to them.  If you don’t select an audience, the generated text will default to a “neutral” audience. WriteText.ai also suggests more specific audiences based on your target keywords. Click on the audience to select it or type in your own custom audience in the box.', 'writetext-ai' ) );
 									?>
 								</p>
 							</div>
@@ -92,6 +92,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 		</div>
 		</div>
 
+		<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) { ?>
 		<div class="wtai-postbox-process-right">
 			<div class="wtai-generate-wrapper wtai-postbox-process-wrapper wtai-flex-item">
 				<?php
@@ -128,7 +129,7 @@ echo '<input type="hidden" id="wtai-settting-audiences" value="' . esc_attr( wp_
 				</div>
 			</div>
 		</div>
-
+		<?php } ?>
 		
 	</div>
 </div>

@@ -140,7 +140,7 @@ if ( 'one_active' === $seo_list_status ) {
 					<div class="wtai-step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="wtai-content">
 
-						<p><?php echo wp_kses_post( __( 'Link this site to your WriteText.ai account to start generating and publishing texts. <strong>We only access your product and collection details—never customer data.</strong> Upon successful signup/login, you will be redirected back to the WriteText.ai dashboard and you can start generating text.', 'writetext-ai' ) ); ?></p>
+						<p><?php echo wp_kses_post( __( 'Link this site to your WriteText.ai account to start generating and publishing texts. <strong>We only access your product and category details—never customer data.</strong> Upon successful signup/login, you will be redirected back to the WriteText.ai dashboard and you can start generating text.', 'writetext-ai' ) ); ?></p>
 						
 						<?php if ( ! $domain_validate || $is_token_expired || ! wtai_has_api_base_url() ) : ?>
 							<div class="wtai-validate-url-wrapper">

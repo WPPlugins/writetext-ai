@@ -717,16 +717,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 												</div>
 											</div>
 										</div>
-										<div class="wtai-tooltip-content-wrap-inner-right">
-											<div class="wtai-tooltip-content-wrap-inner-item">
-												<div class="wtai-tooltip-content-wrap-inner-item-title">
-													<?php echo wp_kses_post( __( 'Queued for transfer', 'writetext-ai' ) ); ?>
-												</div>
-												<div class="wtai-tooltip-content-wrap-inner-item-description">
-													<?php echo wp_kses_post( __( 'These categories are queued for transfer to WooCommerce at the time set in your global settings. This means the content has been automatically rewritten after progressing through the keyword optimization pipeline—handled based on your configuration and is simply awaiting transfer.', 'writetext-ai' ) ); ?>
-												</div>
-											</div>
-											
+										<div class="wtai-tooltip-content-wrap-inner-right">											
 											<div class="wtai-tooltip-content-wrap-inner-item">
 												<div class="wtai-tooltip-content-wrap-inner-item-title">
 													<?php echo wp_kses_post( __( 'Transferred', 'writetext-ai' ) ); ?>
@@ -1416,6 +1407,44 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 						$category_ids = $ko_record_ids;
 					}
 				}
+			}
+		}
+
+		// Keyword state.
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai_filter_templates_select'] ) && isset( $_GET['wtai_filter_template'] ) && 'templates' === $_GET['wtai_filter_type'] ) {
+			// phpcs:ignore WordPress.Security.NonceVerification
+			$filter_template = isset( $_GET['wtai_filter_template'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_filter_template'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+
+			$field_converted   = array();
+			$field_converted[] = apply_filters( 'wtai_field_conversion', $filter_template, 'category' );
+
+			// phpcs:ignore WordPress.Security.NonceVerification
+			$selected_template_id = isset( $_GET['wtai_filter_templates_select'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_filter_templates_select'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+
+			if ( 'no_template' === $selected_template_id ) {
+				$selected_template_id = '00000000-0000-0000-0000-000000000000';
+			}
+
+			$api_params = array(
+				'fields'     => $field_converted,
+				'templateId' => $selected_template_id,
+			);
+
+			if ( $language_code ) {
+				$api_params['language'] = $language_code;
+			}
+
+			$template_category_ids = apply_filters( 'wtai_generate_category_status', array(), $api_params );
+
+			if ( $template_category_ids ) {
+				if ( $category_ids ) {
+					$category_ids = array_intersect( $category_ids, $template_category_ids );
+				} else {
+					$category_ids = $template_category_ids;
+				}
+			} else {
+				$category_ids = array( -1 );
 			}
 		}
 

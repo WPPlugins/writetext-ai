@@ -67,15 +67,20 @@ if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option(
 					</div>
 				</div>
 
-				<div class="wtai-footer-separator wtai-restore-global-settings-separator wtai-credit-info-separator <?php echo esc_attr( $hide_mobile_class ); ?>" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
-				<div class="wtai-restore-global-settings-wrap <?php echo esc_attr( $hide_mobile_class ); ?>" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
-					<a href="#" id="wtai-restore-global-settings" name="wtai-restore-global-settings" class="wtai-restore-global-settings" ><?php echo wp_kses_post( __( 'Restore global settings', 'writetext-ai' ) ); ?></a>
-				</div>
-				
+				<?php if ( wtai_current_user_can( 'writeai_settings_page' ) ) { ?>
+					<div class="wtai-footer-separator wtai-restore-global-settings-separator wtai-credit-info-separator <?php echo esc_attr( $hide_mobile_class ); ?>" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
+					<div class="wtai-restore-global-settings-wrap <?php echo esc_attr( $hide_mobile_class ); ?>" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
+						<a href="#" id="wtai-restore-global-settings" name="wtai-restore-global-settings" class="wtai-restore-global-settings" ><?php echo wp_kses_post( __( 'Restore global settings', 'writetext-ai' ) ); ?></a>
+					</div>
+				<?php } ?>
+
 				<div class="wtai-footer-separator wtai-hide-step-separator" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
 				<div class="wtai-hide-step-cb-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
 					<input type="checkbox" id="wtai-hide-step-cb" name="wtai_hide_step_cb" value="1" <?php echo esc_attr( $is_hidden_guideline_checked ); ?> /> <label for="wtai-hide-step-cb" ><?php echo wp_kses_post( __( 'Hide step guides', 'writetext-ai' ) ); ?></label>
 				</div>
+
+				<!--<input type="button" class="wtai-btn-test-disconnect-signalr" value="<?php echo wp_kses_post( __( 'Test Disconnect SignalR', 'writetext-ai' ) ); ?>" />
+				<input type="button" class="wtai-btn-test-reconnect-signalr" value="<?php echo wp_kses_post( __( 'Test Reconnect SignalR', 'writetext-ai' ) ); ?>" />-->
 			</div>
 		</div>
 		<div class="wtai-footer-right-wrap <?php echo esc_attr( $hide_mobile_class ); ?>" >

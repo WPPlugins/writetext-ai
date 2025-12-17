@@ -1104,6 +1104,9 @@ jQuery(document).ready(function( $ ){
 
                     suggestedAudienceAjax = null;
                 }
+
+                $('.wtai-global-loader').removeClass('wtai-is-active');
+                $('.wtai-ai-logo').removeClass('wtai-hide');
             },
             error: handleAjaxError,
             complete: function() {

@@ -312,7 +312,8 @@ if ( ! $cron_status ) {
 
 							<?php if ( ! $is_setup_page ) { ?>
 								<div class="wtai-ko-fields-label-subtext">
-									<?php echo wp_kses_post( __( 'Select the text types that you want to be automatically optimized, based on your selection above.', 'writetext-ai' ) ); ?>
+									<p><?php echo wp_kses_post( __( 'Select the text types that you want to be automatically optimized, based on your selection above.', 'writetext-ai' ) ); ?></p>
+									<p><?php echo wp_kses_post( __( 'Only text types previously generated in WriteText.ai will be updated; otherwise it will be skipped.', 'writetext-ai' ) ); ?></p>
 								</div>						
 							<?php } ?>
 						</div>
@@ -359,7 +360,8 @@ if ( ! $cron_status ) {
 
 							<?php if ( ! $is_setup_page ) { ?>
 								<div class="wtai-ko-fields-label-subtext">
-									<?php echo wp_kses_post( __( 'Select the text types that you want to be automatically optimized, based on your selection above.', 'writetext-ai' ) ); ?>
+									<p><?php echo wp_kses_post( __( 'Select the text types that you want to be automatically optimized, based on your selection above.', 'writetext-ai' ) ); ?></p>
+									<p><?php echo wp_kses_post( __( 'Only text types previously generated in WriteText.ai will be updated; otherwise it will be skipped.', 'writetext-ai' ) ); ?></p>
 								</div>
 							<?php } ?>
 						</div>

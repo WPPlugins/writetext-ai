@@ -134,7 +134,13 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 							<?php echo wp_kses_post( $bulk_tabs_array['tone-style-audience'] ); ?>
 						</div>
 
-						<?php echo wp_kses( $style_and_tones, wtai_kses_allowed_html() ); ?>
+						<div class="wtai-bulk-voice-style-wrap">
+							<div class="wtai-bulk-voice-style-inner-wrap">
+								<div class="wtai-bulk-voice-style-general-wrap">
+									<?php echo wp_kses( $style_and_tones, wtai_kses_allowed_html() ); ?>
+								</div>
+							</div>							
+						</div>						
 					</div>
 					<?php
 						$check          = '';
@@ -338,6 +344,8 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 					</div>				
 				</div>
 			</div>
+
+			<?php do_action( 'wtai_no_template_warning', 'wtai-bulk-no-template-warning-wrap-generate' ); ?>
 
 			<a class="button button-primary wtai-generate-bulk-btn wtai-generate-only-bulk-btn" id="wtai-generate-bulk-btn" data-rewrite-proceed="0" 
 				onClick="wtaiBulkGenerate(this, event)" >

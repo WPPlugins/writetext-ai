@@ -125,22 +125,8 @@ if ( 0 === intval( $rest_key_id ) ) {
 	$rest_token_response = apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
 }
 
-$ping_results = wtai_rest_ping_status();
-$ping_status  = false === boolval( $ping_results['success'] ) ? false : true;
-$ip_whitelist = $ping_results['ip_whitelist'] ? $ping_results['ip_whitelist'] : array();
-
 if ( $has_notice_message ) {
 	$wrapper_class .= ' wtai-has-notice-message';
-}
-
-$rest_ping_error_html           = '';
-$display_rest_ping_error_notice = 'display: none;';
-if ( ! $ping_status ) {
-	$rest_ping_error_html = wtai_get_rest_ping_error_message( $ip_whitelist );
-
-	$display_rest_ping_error_notice = 'display: block;';
-
-	$wrapper_class .= ' wtai-has-notice-message wtai-has-rest-ping-error-notice-message ';
 }
 
 $styles_orig_values = '';
@@ -186,11 +172,7 @@ $styles_orig_values = '';
 			?>
 			
 			<?php require WTAI_ABSPATH . 'templates/admin/submit-review.php'; ?>
-			
-			<div class="notice error wtai-rest-ping-error-notice-wrapper wtai-notice" style="<?php echo esc_attr( $display_rest_ping_error_notice ); ?>" >
-				<?php echo wp_kses_post( $rest_ping_error_html ); ?>
-			</div>
-			
+						
 			<?php require WTAI_ABSPATH . 'templates/admin/translation-ongoing.php'; ?>
 			
 			<div class="wtai-card-title-wrapper">

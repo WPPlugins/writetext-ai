@@ -67,7 +67,9 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 							<div class="postbox-header">
 								<h2 class="hndle ui-sortable-handle" >
 									<span class="wtai-mb-headline wtai-transfer-to-wc-headline-wrap" >
-										<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
+										<?php if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) { ?>
+											<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
+										<?php } ?>
 										<span class="wtai-transfer-to-wc-headline" ><?php echo wp_kses_post( __( 'Transfer to WooCommerce', 'writetext-ai' ) ); ?></span>
 									</span>
 								</h2>
@@ -149,31 +151,40 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 								<div class="handle-actions hide-if-no-js"><a type="button" class="handlediv" aria-expanded="false"><span class="toggle-indicator" aria-hidden="true"></span></a></div>
 								
 							</div>
-							<?php if ( wtai_current_user_can( 'writeai_change_product_attr' ) ) : ?>
-									<div class="postbox-content inside" > 
 
-										<div class="wtai-product-attr-image-wrap" ></div>
+							<?php
+							$post_attr_class = '';
+							if ( ! wtai_current_user_can( 'writeai_change_product_attr' ) ) {
+								$post_attr_class = ' wtai-not-allowed-element ';
+							}
 
-										<div class="wtai-product-attr-product-research-wrap" ></div>
+							$post_attr_other_product_details_class = '';
+							if ( ! wtai_current_user_can( 'writeai_orderproduct_details' ) ) {
+								$post_attr_other_product_details_class = ' wtai-not-allowed-element ';
+							}
+							?>
 
-										<ul class="wtai-post-data" data-postfield="product_attr">
-											<?php if ( wtai_current_user_can( 'writeai_orderproduct_details' ) ) : ?>
-												<li class="text wtai-char-count-parent-wrap wtai-other-product-details-main-wrap">
-													<input type="checkbox"  id="wtai-other-product-details" class="wtai-attr-checkboxes wtai-post-data" data-postfield="otherproductdetails_checked" data-apiname="otherproductdetails" value="1" />
-													
-													<label class="wtai-details">
-														<strong><?php echo wp_kses_post( __( 'Other product details', 'writetext-ai' ) ); ?></strong>
-														<div class="wtai-details-subtext"><?php echo wp_kses_post( __( 'Use a comma to separate details.', 'writetext-ai' ) ); ?></div>
-													</label>
+							<div class="postbox-content inside" > 
 
-													<div class="wtai-otherproddetails-container" >
-														<?php echo wp_kses( wtai_get_field_template( 0, 'otherproductdetails', '', '', '', isset( $global_rule_fields['maxOtherDetailsLength'] ) ? $global_rule_fields['maxOtherDetailsLength'] : 0 ), wtai_kses_allowed_html() ); ?>
-													</div>
-												</li>
-											<?php endif; ?>
-										</ul>
-									</div>
-							<?php endif; ?>
+								<div class="wtai-product-attr-image-wrap <?php echo esc_attr( $post_attr_class ); ?>" ></div>
+
+								<div class="wtai-product-attr-product-research-wrap <?php echo esc_attr( $post_attr_class ); ?>" ></div>
+
+								<ul class="wtai-post-data <?php echo esc_attr( $post_attr_class ); ?>" data-postfield="product_attr">
+									<li class="text wtai-char-count-parent-wrap wtai-other-product-details-main-wrap <?php echo esc_attr( $post_attr_other_product_details_class ); ?>">
+										<input type="checkbox"  id="wtai-other-product-details" class="wtai-attr-checkboxes wtai-post-data" data-postfield="otherproductdetails_checked" data-apiname="otherproductdetails" value="1" />
+										
+										<label class="wtai-details">
+											<strong><?php echo wp_kses_post( __( 'Other product details', 'writetext-ai' ) ); ?></strong>
+											<div class="wtai-details-subtext"><?php echo wp_kses_post( __( 'Use a comma to separate details.', 'writetext-ai' ) ); ?></div>
+										</label>
+
+										<div class="wtai-otherproddetails-container" >
+											<?php echo wp_kses( wtai_get_field_template( 0, 'otherproductdetails', '', '', '', isset( $global_rule_fields['maxOtherDetailsLength'] ) ? $global_rule_fields['maxOtherDetailsLength'] : 0 ), wtai_kses_allowed_html() ); ?>
+										</div>
+									</li>
+								</ul>
+							</div>
 						</div>
 
 						<!-- Start: Additional prompt field -->
@@ -194,7 +205,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 								</div>
 								<div class="handle-actions hide-if-no-js"><a type="button" class="handlediv" aria-expanded="false"><span class="toggle-indicator" aria-hidden="true"></span></a></div>
 							</div>
-							<div class="postbox-content inside" >
+							<div class="postbox-content inside <?php echo esc_attr( $post_attr_other_product_details_class ); ?>" >
 								<div class="wtai-additional-prompt-wrap" >
 									<textarea id="wtai-additional-prompt-field" class="wtai-max-length-field wtai-additional-prompt-field" maxlength="<?php echo esc_attr( $max_other_product_length ); ?>" ></textarea>
 							
@@ -308,7 +319,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 											}
 											?>
 
-											<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) { ?>
+											<?php if ( wtai_current_user_can( 'writeai_generate_text' ) || wtai_has_user_role_access_viewer() ) { ?>
 												<?php
 												$min_output_words = $global_rule_fields['minOutputWords'];
 												$max_output_words = $global_rule_fields['maxOutputWords'];
@@ -459,6 +470,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 	<input type="hidden" class="wtai-keyword-analysis-view" id="wtai-keyword-analysis-view" value="0" />
 	<input type="hidden" class="wtai-record-featured-image-id" id="wtai-record-featured-image-id" value="" />
 	<input type="hidden" class="wtai-record-gallery-image-ids" id="wtai-record-gallery-image-ids" value="" />
+	<input type="hidden" class="wtai-single-generate-request-id" id="wtai-single-generate-request-id" value="" />
 
 	<input type="hidden" class="wtai-feedback-nonce" value="<?php echo esc_attr( wp_create_nonce( 'wtai_feedback_nonce' ) ); ?>" />
 </form>

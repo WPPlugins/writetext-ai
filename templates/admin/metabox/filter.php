@@ -134,6 +134,7 @@ if ( 'product' === wtai_get_current_page_type() ) {
 				</div>
 			</div>
 
+			<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) { ?>
 			<div class="wtai-generate-wrapper wtai-postbox-process-wrapper wtai-flex-item">
 				<?php
 				$generate_type_selected = 'generate';
@@ -169,6 +170,7 @@ if ( 'product' === wtai_get_current_page_type() ) {
 					</div>
 				</div>
 			</div>
+			<?php } ?>
 		</div>		
 	</div>
 </div>

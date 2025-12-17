@@ -38,10 +38,14 @@ if ( defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) && WTAI_CREDIT_ACCOUNT_DETAILS ) {
 	<div class="wtai-footer-content-wrap" >
 		<div class="wtai-footer-left-wrap" >
 			<div class="wtai-footer-link-wrap" >
-				<div class="wtai-restore-global-settings-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
-					<a href="#" id="wtai-restore-global-settings" name="wtai-restore-global-settings" class="wtai-restore-global-settings" ><?php echo wp_kses_post( __( 'Restore global settings', 'writetext-ai' ) ); ?></a>
-				</div>
-				<div class="wtai-footer-separator wtai-credit-info-separator" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
+				<?php if ( wtai_current_user_can( 'writeai_settings_page' ) ) { ?>
+					<div class="wtai-restore-global-settings-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
+						<a href="#" id="wtai-restore-global-settings" name="wtai-restore-global-settings" class="wtai-restore-global-settings" ><?php echo wp_kses_post( __( 'Restore global settings', 'writetext-ai' ) ); ?></a>
+					</div>			
+
+					<div class="wtai-footer-separator wtai-credit-info-separator" style="<?php echo esc_attr( $hide_other_settings ); ?>" ></div>
+				<?php } ?>
+				
 				<div class="wtai-credit-info-wrap" style="<?php echo esc_attr( $hide_credit_settings ); ?>" >
 					<div class="wtai-credit-info-links-wrap" >
 						<a class="" href="https://writetext.ai/create-a-ticket" target="_blank" ><?php echo wp_kses_post( __( 'Send feedback', 'writetext-ai' ) ); ?></a>

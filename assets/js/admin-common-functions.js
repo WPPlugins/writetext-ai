@@ -458,3 +458,30 @@ function wtaiNormalizeHTML(html) {
     normalizeNodes(doc.body);
     return doc.body.innerHTML.trim();
 }
+
+function wtaiGetRecordIDFromKOID(koId) {
+    if (!koId) {
+        return '';
+    }
+    
+    // Convert to string to handle both string and number inputs
+    var koIdStr = String(koId);
+    
+    // If the string doesn't contain underscores, assume it's already a record ID
+    if (!koIdStr.includes('_')) {
+        return parseInt(koIdStr);
+    }
+
+    // Split by underscore and get the last part (recordId)
+    var parts = koIdStr.split('_');
+    
+    // Need at least 4 parts: type, storeId, language, recordId
+    if (parts.length < 4) {
+        return parseInt(koIdStr);
+    }
+
+    var recordId = parts[parts.length - 1];
+    recordId = parseInt(recordId);
+
+    return recordId;
+}

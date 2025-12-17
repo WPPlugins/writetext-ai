@@ -27,14 +27,19 @@ if ( ! wtai_should_welcome_v2_be_displayed() ) {
 				</div>
 
 				<div class="wtai-v2-popup-content-header-wrapper">
-					<div class="wtai-v2-popup-content-main-header-text"><?php echo wp_kses_post( __( 'Welcome to Version 3.5!', 'writetext-ai' ) ); ?></div>
+					<div class="wtai-v2-popup-content-main-header-text"><?php echo wp_kses_post( __( 'Welcome to version 3.7', 'writetext-ai' ) ); ?></div>
 				</div>
 				<div class="wtai-v2-popup-content-text-wrapper">
 					<p>
-						<?php echo wp_kses_post( __( 'WriteText.ai 3.5 brings a complete set of tools to help you scale and optimize content like never before. Build structured layouts with <strong>Templates</strong> and <strong>Custom Prompts</strong>, enrich product pages with <strong>Product Research</strong>, and streamline workflows end-to-end with <strong>Full Automation</strong>.', 'writetext-ai' ) ); ?>
+						<?php echo wp_kses_post( __( "You'll notice improvements to how bulk workflows and queues behave, along with small but meaningful usability updates such as:", 'writetext-ai' ) ); ?>
 					</p>
 					<p>
-						<?php echo wp_kses_post( __( "You'll also get <strong>advanced keyword analysis with negative keywords</strong> plus <strong>flexible layout and styling options</strong> to adapt content perfectly to your store design. All features work together to deliver richer, search-friendly, and fully customizable ecommerce content.", 'writetext-ai' ) ); ?>
+						<ul class="wtai-checked-list" >
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'Clearer statuses and progress feedback', 'writetext-ai' ) ); ?></span></li>
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'Improved bulk action handling', 'writetext-ai' ) ); ?></span></li>
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'Refined help text and general bug fixes', 'writetext-ai' ) ); ?></span></li>
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'UI and performance improvements', 'writetext-ai' ) ); ?></span></li>
+						</ul>
 					</p>
 				</div>
 				<div class="wtai-v2-popup-content-button-wrapper">

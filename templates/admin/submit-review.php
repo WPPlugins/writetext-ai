@@ -37,7 +37,7 @@ $wtai_nonce = wp_create_nonce( 'wtai-send-review-notice-nonce' );
 		?>
 		<p>
 			<strong><?php echo wp_kses( __( 'Want to continue testing beyond the free trial?', 'writetext-ai' ), 'post' ); ?></strong><br>
-			<?php echo wp_kses( __( '<a href="https://writetext.ai/discovery-call" target="_blank">Book a short call</a> with our team so we can understand your setup and enable additional testing where it makes sense.', 'writetext-ai' ), 'post' ); ?>
+			<?php echo wp_kses( __( '<a href="https://writetext.ai/discovery-call" target="_blank">Book a short call</a> with our team so we can understand your setup and help you test WriteText.ai in a way that fits your real use case. Depending on the setup, we may enable additional testing credits to support more thorough testing.', 'writetext-ai' ), 'post' ); ?>
 		</p>
 		<p><?php echo wp_kses( __( "If you've already had a chance to use WriteText.ai, we'd appreciate a quick review on <a href=\"https://wordpress.org/support/plugin/writetext-ai/reviews/#new-post\" target=\"_blank\">WordPress.org.</a>", 'writetext-ai' ), 'post' ); ?></p>
 		<?php

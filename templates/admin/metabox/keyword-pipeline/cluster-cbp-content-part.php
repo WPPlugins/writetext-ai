@@ -155,7 +155,26 @@ if ( $is_keyword_disabled && '' === $cbp_level_keyword && 'custom_new' !== $clus
 		</div>
 	</div>
 
-	<div class="wtai-cbp-keyword-edit-wrap wtai-cbp-keyword-edit-wrap-<?php echo esc_attr( $cbp_level_key ); ?>" data-state="initial" >
+	<?php
+	$edit_header_title = array();
+	if ( $primary_keyword === $cbp_level_keyword ) {
+		$edit_header_title[] = __( 'Primary keyword', 'writetext-ai' );
+	}
+
+	if ( $position > 0 ) {
+		$edit_header_title[] = __( 'Ranking in the SERP', 'writetext-ai' );
+	}
+
+	$edit_tooltip_class = '';
+	$edit_tooltip_text  = '';
+	if ( $edit_header_title ) {
+		$edit_tooltip_class = ' wtai-cbp-keyword-edit-wrap-has-tooltip ';
+		$edit_tooltip_text  = implode( '<br>', $edit_header_title );
+	}
+	?>
+	<div class="wtai-cbp-keyword-edit-wrap wtai-cbp-keyword-edit-wrap-<?php echo esc_attr( $cbp_level_key ); ?> <?php echo esc_attr( $edit_tooltip_class ); ?>" 
+		data-state="initial" 
+		data-tooltip-text="<?php echo esc_attr( $edit_tooltip_text ); ?>" >
 		<div class="wtai-cbp-keyword-edit-item-wrap wtai-cbp-keyword-edit-item-initial-wrap <?php echo esc_attr( $keyword_edit_class ); ?>" >
 			<div class="wtai-cbp-keyword-edit-item-keyword-wrap" >
 				<div  class="wtai-cbp-keyword-edit-item-header-wrap" >

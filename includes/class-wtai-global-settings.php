@@ -333,7 +333,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 					$value = 300;
 					break;
 				case 'wtai_no_of_cluster_based_pipeline':
-					$value = 2;
+					$value = 3;
 					break;
 				case 'wtai_no_of_cluster_based_pipeline_category':
 					$value = 4;

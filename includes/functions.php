@@ -10,41 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Sort data by index.
- *
- * @param array  $data_array    Array to sort.
- * @param string $field         Field to sort.
- * @param string $direction     Direction to sort.
- * @param string $numeric_value Numeric value.
- */
-function wtai_sort_by_index( $data_array, $field, $direction = 'asc', $numeric_value = '' ) {
-
-	usort(
-		$data_array,
-		function ( $a, $b ) use ( $field, $direction, $numeric_value ) {
-			if ( $numeric_value ) {
-				$a = is_numeric( $a[ $field ] ) ? $a[ $field ] : 0;
-				$a = is_numeric( $b[ $field ] ) ? $b[ $field ] : 0;
-			} else {
-				$a = $a[ $field ];
-				$b = $b[ $field ];
-			}
-
-			if ( $a === $b ) {
-				return 0;
-			}
-			if ( 'desc' === $direction ) {
-				return ( $a > $b ) ? -1 : 1;
-			} else {
-				return ( $a < $b ) ? -1 : 1;
-			}
-		}
-	);
-
-	return $data_array;
-}
-
-/**
  * Function to get product attribute.
  *
  * @param int $product_id Product ID.
@@ -155,22 +120,6 @@ function wtai_get_product_attr( $product_id = null ) {
 
 	return $product_attr;
 }
-
-/**
- * Get post meta data.
- *
- * @param int    $post_id      Post ID.
- * @param string $column_label Column label.
- * @param bool   $single       Single.
- */
-function wtai_get_post_meta( $post_id, $column_label, $single = true ) {
-	$result = '';
-	if ( $single && $column_label ) {
-		$result = get_post_meta( $post_id, $column_label, $single );
-	}
-	return $result;
-}
-
 
 /**
  * Get feedback template.
@@ -802,452 +751,6 @@ function wtai_direct_database_save( $product_id, $field_key, $field_value ) {
 }
 
 /**
- * Get country by code.
- *
- * @param string $code The country code.
- */
-function wtai_get_country_by_code( $code = '' ) {
-	$site_languages = array(
-		'bs'          => 'Bosnian',
-		'ee_TG'       => 'Ewe (Togo)',
-		'ms'          => 'Malay',
-		'kam_KE'      => 'Kamba (Kenya)',
-		'mt'          => 'Maltese',
-		'ha'          => 'Hausa',
-		'es_HN'       => 'Spanish (Honduras)',
-		'ml_IN'       => 'Malayalam (India)',
-		'ro_MD'       => 'Romanian (Moldova)',
-		'kab_DZ'      => 'Kabyle (Algeria)',
-		'he'          => 'Hebrew',
-		'es_CO'       => 'Spanish (Colombia)',
-		'my'          => 'Burmese',
-		'es_PA'       => 'Spanish (Panama)',
-		'az_Latn'     => 'Azerbaijani (Latin)',
-		'mer'         => 'Meru',
-		'en_NZ'       => 'English (New Zealand)',
-		'xog_UG'      => 'Soga (Uganda)',
-		'sg'          => 'Sango',
-		'fr_GP'       => 'French (Guadeloupe)',
-		'sr_Cyrl_BA'  => 'Serbian (Cyrillic, Bosnia and Herzegovina)',
-		'hi'          => 'Hindi',
-		'fil_PH'      => 'Filipino (Philippines)',
-		'lt_LT'       => 'Lithuanian (Lithuania)',
-		'si'          => 'Sinhala',
-		'en_MT'       => 'English (Malta)',
-		'si_LK'       => 'Sinhala (Sri Lanka)',
-		'luo_KE'      => 'Luo (Kenya)',
-		'it_CH'       => 'Italian (Switzerland)',
-		'teo'         => 'Teso',
-		'mfe'         => 'Morisyen',
-		'sk'          => 'Slovak',
-		'uz_Cyrl_UZ'  => 'Uzbek (Cyrillic, Uzbekistan)',
-		'sl'          => 'Slovenian',
-		'rm_CH'       => 'Romansh (Switzerland)',
-		'az_Cyrl_AZ'  => 'Azerbaijani (Cyrillic, Azerbaijan)',
-		'fr_GQ'       => 'French (Equatorial Guinea)',
-		'kde'         => 'Makonde',
-		'sn'          => 'Shona',
-		'cgg_UG'      => 'Chiga (Uganda)',
-		'so'          => 'Somali',
-		'fr_RW'       => 'French (Rwanda)',
-		'es_SV'       => 'Spanish (El Salvador)',
-		'mas_TZ'      => 'Masai (Tanzania)',
-		'en_MU'       => 'English (Mauritius)',
-		'sq'          => 'Albanian',
-		'hr'          => 'Croatian',
-		'sr'          => 'Serbian',
-		'en_PH'       => 'English (Philippines)',
-		'ca'          => 'Catalan',
-		'hu'          => 'Hungarian',
-		'mk_MK'       => 'Macedonian (Macedonia)',
-		'fr_TD'       => 'French (Chad)',
-		'nb'          => 'Norwegian Bokmål',
-		'sv'          => 'Swedish',
-		'kln_KE'      => 'Kalenjin (Kenya)',
-		'sw'          => 'Swahili',
-		'nd'          => 'North Ndebele',
-		'sr_Latn'     => 'Serbian (Latin)',
-		'el_GR'       => 'Greek (Greece)',
-		'hy'          => 'Armenian',
-		'ne'          => 'Nepali',
-		'el_CY'       => 'Greek (Cyprus)',
-		'es_CR'       => 'Spanish (Costa Rica)',
-		'fo_FO'       => 'Faroese (Faroe Islands)',
-		'pa_Arab_PK'  => 'Punjabi (Arabic, Pakistan)',
-		'seh'         => 'Sena',
-		'ar_YE'       => 'Arabic (Yemen)',
-		'ja_JP'       => 'Japanese (Japan)',
-		'ur_PK'       => 'Urdu (Pakistan)',
-		'pa_Guru'     => 'Punjabi (Gurmukhi)',
-		'gl_ES'       => 'Galician (Spain)',
-		'zh_Hant_HK'  => 'Chinese (Traditional Han, Hong Kong SAR China)',
-		'ar_EG'       => 'Arabic (Egypt)',
-		'nl'          => 'Dutch',
-		'th_TH'       => 'Thai (Thailand)',
-		'es_PE'       => 'Spanish (Peru)',
-		'fr_KM'       => 'French (Comoros)',
-		'nn'          => 'Norwegian Nynorsk',
-		'kk_Cyrl_KZ'  => 'Kazakh (Cyrillic, Kazakhstan)',
-		'kea'         => 'Kabuverdianu',
-		'lv_LV'       => 'Latvian (Latvia)',
-		'kln'         => 'Kalenjin',
-		'tzm_Latn'    => 'Central Morocco Tamazight (Latin)',
-		'yo'          => 'Yoruba',
-		'gsw_CH'      => 'Swiss German (Switzerland)',
-		'ha_Latn_GH'  => 'Hausa (Latin, Ghana)',
-		'is_IS'       => 'Icelandic (Iceland)',
-		'pt_BR'       => 'Portuguese (Brazil)',
-		'cs'          => 'Czech',
-		'en_PK'       => 'English (Pakistan)',
-		'fa_IR'       => 'Persian (Iran)',
-		'zh_Hans_SG'  => 'Chinese (Simplified Han, Singapore)',
-		'luo'         => 'Luo',
-		'ta'          => 'Tamil',
-		'fr_TG'       => 'French (Togo)',
-		'kde_TZ'      => 'Makonde (Tanzania)',
-		'mr_IN'       => 'Marathi (India)',
-		'ar_SA'       => 'Arabic (Saudi Arabia)',
-		'ka_GE'       => 'Georgian (Georgia)',
-		'mfe_MU'      => 'Morisyen (Mauritius)',
-		'id'          => 'Indonesian',
-		'fr_LU'       => 'French (Luxembourg)',
-		'de_LU'       => 'German (Luxembourg)',
-		'ru_MD'       => 'Russian (Moldova)',
-		'cy'          => 'Welsh',
-		'zh_Hans_HK'  => 'Chinese (Simplified Han, Hong Kong SAR China)',
-		'te'          => 'Telugu',
-		'bg_BG'       => 'Bulgarian (Bulgaria)',
-		'shi_Latn'    => 'Tachelhit (Latin)',
-		'ig'          => 'Igbo',
-		'ses'         => 'Koyraboro Senni',
-		'ii'          => 'Sichuan Yi',
-		'es_BO'       => 'Spanish (Bolivia)',
-		'th'          => 'Thai',
-		'ko_KR'       => 'Korean (South Korea)',
-		'ti'          => 'Tigrinya',
-		'it_IT'       => 'Italian (Italy)',
-		'shi_Latn_MA' => 'Tachelhit (Latin, Morocco)',
-		'pt_MZ'       => 'Portuguese (Mozambique)',
-		'ff_SN'       => 'Fulah (Senegal)',
-		'haw'         => 'Hawaiian',
-		'zh_Hans'     => 'Chinese (Simplified Han)',
-		'so_KE'       => 'Somali (Kenya)',
-		'bn_IN'       => 'Bengali (India)',
-		'en_UM'       => 'English (U.S. Minor Outlying Islands)',
-		'to'          => 'Tonga',
-		'id_ID'       => 'Indonesian (Indonesia)',
-		'uz_Cyrl'     => 'Uzbek (Cyrillic)',
-		'en_GU'       => 'English (Guam)',
-		'es_EC'       => 'Spanish (Ecuador)',
-		'en_US_POSIX' => 'English (United States, Computer)',
-		'sr_Latn_BA'  => 'Serbian (Latin, Bosnia and Herzegovina)',
-		'is'          => 'Icelandic',
-		'luy'         => 'Luyia',
-		'tr'          => 'Turkish',
-		'en_NA'       => 'English (Namibia)',
-		'it'          => 'Italian',
-		'da'          => 'Danish',
-		'bo_IN'       => 'Tibetan (India)',
-		'vun_TZ'      => 'Vunjo (Tanzania)',
-		'ar_SD'       => 'Arabic (Sudan)',
-		'uz_Latn_UZ'  => 'Uzbek (Latin, Uzbekistan)',
-		'az_Latn_AZ'  => 'Azerbaijani (Latin, Azerbaijan)',
-		'de'          => 'German',
-		'es_GQ'       => 'Spanish (Equatorial Guinea)',
-		'ta_IN'       => 'Tamil (India)',
-		'de_DE'       => 'German (Germany)',
-		'fr_FR'       => 'French (France)',
-		'rof_TZ'      => 'Rombo (Tanzania)',
-		'ar_LY'       => 'Arabic (Libya)',
-		'en_BW'       => 'English (Botswana)',
-		'asa'         => 'Asu',
-		'zh'          => 'Chinese',
-		'ha_Latn'     => 'Hausa (Latin)',
-		'fr_NE'       => 'French (Niger)',
-		'es_MX'       => 'Spanish (Mexico)',
-		'bem_ZM'      => 'Bemba (Zambia)',
-		'zh_Hans_CN'  => 'Chinese (Simplified Han, China)',
-		'bn_BD'       => 'Bengali (Bangladesh)',
-		'pt_GW'       => 'Portuguese (Guinea-Bissau)',
-		'om'          => 'Oromo',
-		'jmc'         => 'Machame',
-		'de_AT'       => 'German (Austria)',
-		'kk_Cyrl'     => 'Kazakh (Cyrillic)',
-		'sw_TZ'       => 'Swahili (Tanzania)',
-		'ar_OM'       => 'Arabic (Oman)',
-		'et_EE'       => 'Estonian (Estonia)',
-		'or'          => 'Oriya',
-		'da_DK'       => 'Danish (Denmark)',
-		'ro_RO'       => 'Romanian (Romania)',
-		'zh_Hant'     => 'Chinese (Traditional Han)',
-		'bm_ML'       => 'Bambara (Mali)',
-		'ja'          => 'Japanese',
-		'fr_CA'       => 'French (Canada)',
-		'naq'         => 'Nama',
-		'zu'          => 'Zulu',
-		'en_IE'       => 'English (Ireland)',
-		'ar_MA'       => 'Arabic (Morocco)',
-		'es_GT'       => 'Spanish (Guatemala)',
-		'uz_Arab_AF'  => 'Uzbek (Arabic, Afghanistan)',
-		'en_AS'       => 'English (American Samoa)',
-		'bs_BA'       => 'Bosnian (Bosnia and Herzegovina)',
-		'am_ET'       => 'Amharic (Ethiopia)',
-		'ar_TN'       => 'Arabic (Tunisia)',
-		'haw_US'      => 'Hawaiian (United States)',
-		'ar_JO'       => 'Arabic (Jordan)',
-		'fa_AF'       => 'Persian (Afghanistan)',
-		'uz_Latn'     => 'Uzbek (Latin)',
-		'en_BZ'       => 'English (Belize)',
-		'nyn_UG'      => 'Nyankole (Uganda)',
-		'ebu_KE'      => 'Embu (Kenya)',
-		'te_IN'       => 'Telugu (India)',
-		'cy_GB'       => 'Welsh (United Kingdom)',
-		'uk'          => 'Ukrainian',
-		'nyn'         => 'Nyankole',
-		'en_JM'       => 'English (Jamaica)',
-		'en_US'       => 'English (United States)',
-		'fil'         => 'Filipino',
-		'ar_KW'       => 'Arabic (Kuwait)',
-		'af_ZA'       => 'Afrikaans (South Africa)',
-		'en_CA'       => 'English (Canada)',
-		'fr_DJ'       => 'French (Djibouti)',
-		'ti_ER'       => 'Tigrinya (Eritrea)',
-		'ig_NG'       => 'Igbo (Nigeria)',
-		'en_AU'       => 'English (Australia)',
-		'ur'          => 'Urdu',
-		'fr_MC'       => 'French (Monaco)',
-		'pt_PT'       => 'Portuguese (Portugal)',
-		'pa'          => 'Punjabi',
-		'es_419'      => 'Spanish (Latin America)',
-		'fr_CD'       => 'French (Congo - Kinshasa)',
-		'en_SG'       => 'English (Singapore)',
-		'bo_CN'       => 'Tibetan (China)',
-		'kn_IN'       => 'Kannada (India)',
-		'sr_Cyrl_RS'  => 'Serbian (Cyrillic, Serbia)',
-		'lg_UG'       => 'Ganda (Uganda)',
-		'gu_IN'       => 'Gujarati (India)',
-		'ee'          => 'Ewe',
-		'nd_ZW'       => 'North Ndebele (Zimbabwe)',
-		'bem'         => 'Bemba',
-		'uz'          => 'Uzbek',
-		'sw_KE'       => 'Swahili (Kenya)',
-		'sq_AL'       => 'Albanian (Albania)',
-		'hr_HR'       => 'Croatian (Croatia)',
-		'mas_KE'      => 'Masai (Kenya)',
-		'el'          => 'Greek',
-		'ti_ET'       => 'Tigrinya (Ethiopia)',
-		'es_AR'       => 'Spanish (Argentina)',
-		'pl'          => 'Polish',
-		'en'          => 'English',
-		'eo'          => 'Esperanto',
-		'shi'         => 'Tachelhit',
-		'kok'         => 'Konkani',
-		'fr_CF'       => 'French (Central African Republic)',
-		'fr_RE'       => 'French (Réunion)',
-		'mas'         => 'Masai',
-		'rof'         => 'Rombo',
-		'ru_UA'       => 'Russian (Ukraine)',
-		'yo_NG'       => 'Yoruba (Nigeria)',
-		'dav_KE'      => 'Taita (Kenya)',
-		'gv_GB'       => 'Manx (United Kingdom)',
-		'pa_Arab'     => 'Punjabi (Arabic)',
-		'es'          => 'Spanish',
-		'teo_UG'      => 'Teso (Uganda)',
-		'ps'          => 'Pashto',
-		'es_PR'       => 'Spanish (Puerto Rico)',
-		'fr_MF'       => 'French (Saint Martin)',
-		'et'          => 'Estonian',
-		'pt'          => 'Portuguese',
-		'eu'          => 'Basque',
-		'ka'          => 'Georgian',
-		'rwk_TZ'      => 'Rwa (Tanzania)',
-		'nb_NO'       => 'Norwegian Bokmål (Norway)',
-		'fr_CG'       => 'French (Congo - Brazzaville)',
-		'cgg'         => 'Chiga',
-		'zh_Hant_TW'  => 'Chinese (Traditional Han, Taiwan)',
-		'sr_Cyrl_ME'  => 'Serbian (Cyrillic, Montenegro)',
-		'lag'         => 'Langi',
-		'ses_ML'      => 'Koyraboro Senni (Mali)',
-		'en_ZW'       => 'English (Zimbabwe)',
-		'ak_GH'       => 'Akan (Ghana)',
-		'vi_VN'       => 'Vietnamese (Vietnam)',
-		'sv_FI'       => 'Swedish (Finland)',
-		'to_TO'       => 'Tonga (Tonga)',
-		'fr_MG'       => 'French (Madagascar)',
-		'fr_GA'       => 'French (Gabon)',
-		'fr_CH'       => 'French (Switzerland)',
-		'de_CH'       => 'German (Switzerland)',
-		'es_US'       => 'Spanish (United States)',
-		'ki'          => 'Kikuyu',
-		'my_MM'       => 'Burmese (Myanmar [Burma])',
-		'vi'          => 'Vietnamese',
-		'ar_QA'       => 'Arabic (Qatar)',
-		'ga_IE'       => 'Irish (Ireland)',
-		'rwk'         => 'Rwa',
-		'bez'         => 'Bena',
-		'ee_GH'       => 'Ewe (Ghana)',
-		'kk'          => 'Kazakh',
-		'as_IN'       => 'Assamese (India)',
-		'ca_ES'       => 'Catalan (Spain)',
-		'kl'          => 'Kalaallisut',
-		'fr_SN'       => 'French (Senegal)',
-		'ne_IN'       => 'Nepali (India)',
-		'km'          => 'Khmer',
-		'ms_BN'       => 'Malay (Brunei)',
-		'ar_LB'       => 'Arabic (Lebanon)',
-		'ta_LK'       => 'Tamil (Sri Lanka)',
-		'kn'          => 'Kannada',
-		'ur_IN'       => 'Urdu (India)',
-		'fr_CI'       => 'French (Côte d’Ivoire)',
-		'ko'          => 'Korean',
-		'ha_Latn_NG'  => 'Hausa (Latin, Nigeria)',
-		'sg_CF'       => 'Sango (Central African Republic)',
-		'om_ET'       => 'Oromo (Ethiopia)',
-		'zh_Hant_MO'  => 'Chinese (Traditional Han, Macau SAR China)',
-		'uk_UA'       => 'Ukrainian (Ukraine)',
-		'fa'          => 'Persian',
-		'mt_MT'       => 'Maltese (Malta)',
-		'ki_KE'       => 'Kikuyu (Kenya)',
-		'luy_KE'      => 'Luyia (Kenya)',
-		'kw'          => 'Cornish',
-		'pa_Guru_IN'  => 'Punjabi (Gurmukhi, India)',
-		'en_IN'       => 'English (India)',
-		'kab'         => 'Kabyle',
-		'ar_IQ'       => 'Arabic (Iraq)',
-		'ff'          => 'Fulah',
-		'en_TT'       => 'English (Trinidad and Tobago)',
-		'bez_TZ'      => 'Bena (Tanzania)',
-		'es_NI'       => 'Spanish (Nicaragua)',
-		'uz_Arab'     => 'Uzbek (Arabic)',
-		'ne_NP'       => 'Nepali (Nepal)',
-		'fi'          => 'Finnish',
-		'khq'         => 'Koyra Chiini',
-		'gsw'         => 'Swiss German',
-		'zh_Hans_MO'  => 'Chinese (Simplified Han, Macau SAR China)',
-		'en_MH'       => 'English (Marshall Islands)',
-		'hu_HU'       => 'Hungarian (Hungary)',
-		'en_GB'       => 'English (United Kingdom)',
-		'fr_BE'       => 'French (Belgium)',
-		'de_BE'       => 'German (Belgium)',
-		'saq'         => 'Samburu',
-		'be_BY'       => 'Belarusian (Belarus)',
-		'sl_SI'       => 'Slovenian (Slovenia)',
-		'sr_Latn_RS'  => 'Serbian (Latin, Serbia)',
-		'fo'          => 'Faroese',
-		'fr'          => 'French',
-		'xog'         => 'Soga',
-		'fr_BF'       => 'French (Burkina Faso)',
-		'tzm'         => 'Central Morocco Tamazight',
-		'sk_SK'       => 'Slovak (Slovakia)',
-		'fr_ML'       => 'French (Mali)',
-		'he_IL'       => 'Hebrew (Israel)',
-		'ha_Latn_NE'  => 'Hausa (Latin, Niger)',
-		'ru_RU'       => 'Russian (Russia)',
-		'fr_CM'       => 'French (Cameroon)',
-		'teo_KE'      => 'Teso (Kenya)',
-		'seh_MZ'      => 'Sena (Mozambique)',
-		'kl_GL'       => 'Kalaallisut (Greenland)',
-		'fi_FI'       => 'Finnish (Finland)',
-		'kam'         => 'Kamba',
-		'es_ES'       => 'Spanish (Spain)',
-		'af'          => 'Afrikaans',
-		'asa_TZ'      => 'Asu (Tanzania)',
-		'cs_CZ'       => 'Czech (Czech Republic)',
-		'tr_TR'       => 'Turkish (Turkey)',
-		'es_PY'       => 'Spanish (Paraguay)',
-		'tzm_Latn_MA' => 'Central Morocco Tamazight (Latin, Morocco)',
-		'lg'          => 'Ganda',
-		'ebu'         => 'Embu',
-		'en_HK'       => 'English (Hong Kong SAR China)',
-		'nl_NL'       => 'Dutch (Netherlands)',
-		'en_BE'       => 'English (Belgium)',
-		'ms_MY'       => 'Malay (Malaysia)',
-		'es_UY'       => 'Spanish (Uruguay)',
-		'ar_BH'       => 'Arabic (Bahrain)',
-		'kw_GB'       => 'Cornish (United Kingdom)',
-		'ak'          => 'Akan',
-		'chr'         => 'Cherokee',
-		'dav'         => 'Taita',
-		'lag_TZ'      => 'Langi (Tanzania)',
-		'am'          => 'Amharic',
-		'so_DJ'       => 'Somali (Djibouti)',
-		'shi_Tfng_MA' => 'Tachelhit (Tifinagh, Morocco)',
-		'sr_Latn_ME'  => 'Serbian (Latin, Montenegro)',
-		'sn_ZW'       => 'Shona (Zimbabwe)',
-		'or_IN'       => 'Oriya (India)',
-		'ar'          => 'Arabic',
-		'as'          => 'Assamese',
-		'fr_BI'       => 'French (Burundi)',
-		'jmc_TZ'      => 'Machame (Tanzania)',
-		'chr_US'      => 'Cherokee (United States)',
-		'eu_ES'       => 'Basque (Spain)',
-		'saq_KE'      => 'Samburu (Kenya)',
-		'vun'         => 'Vunjo',
-		'lt'          => 'Lithuanian',
-		'naq_NA'      => 'Nama (Namibia)',
-		'ga'          => 'Irish',
-		'af_NA'       => 'Afrikaans (Namibia)',
-		'kea_CV'      => 'Kabuverdianu (Cape Verde)',
-		'es_DO'       => 'Spanish (Dominican Republic)',
-		'lv'          => 'Latvian',
-		'kok_IN'      => 'Konkani (India)',
-		'de_LI'       => 'German (Liechtenstein)',
-		'fr_BJ'       => 'French (Benin)',
-		'az'          => 'Azerbaijani',
-		'guz_KE'      => 'Gusii (Kenya)',
-		'rw_RW'       => 'Kinyarwanda (Rwanda)',
-		'mg_MG'       => 'Malagasy (Madagascar)',
-		'km_KH'       => 'Khmer (Cambodia)',
-		'gl'          => 'Galician',
-		'shi_Tfng'    => 'Tachelhit (Tifinagh)',
-		'ar_AE'       => 'Arabic (United Arab Emirates)',
-		'fr_MQ'       => 'French (Martinique)',
-		'rm'          => 'Romansh',
-		'sv_SE'       => 'Swedish (Sweden)',
-		'az_Cyrl'     => 'Azerbaijani (Cyrillic)',
-		'ro'          => 'Romanian',
-		'so_ET'       => 'Somali (Ethiopia)',
-		'en_ZA'       => 'English (South Africa)',
-		'ii_CN'       => 'Sichuan Yi (China)',
-		'fr_BL'       => 'French (Saint Barthélemy)',
-		'hi_IN'       => 'Hindi (India)',
-		'gu'          => 'Gujarati',
-		'mer_KE'      => 'Meru (Kenya)',
-		'nn_NO'       => 'Norwegian Nynorsk (Norway)',
-		'gv'          => 'Manx',
-		'ru'          => 'Russian',
-		'ar_DZ'       => 'Arabic (Algeria)',
-		'ar_SY'       => 'Arabic (Syria)',
-		'en_MP'       => 'English (Northern Mariana Islands)',
-		'nl_BE'       => 'Dutch (Belgium)',
-		'rw'          => 'Kinyarwanda',
-		'be'          => 'Belarusian',
-		'en_VI'       => 'English (U.S. Virgin Islands)',
-		'es_CL'       => 'Spanish (Chile)',
-		'bg'          => 'Bulgarian',
-		'mg'          => 'Malagasy',
-		'hy_AM'       => 'Armenian (Armenia)',
-		'zu_ZA'       => 'Zulu (South Africa)',
-		'guz'         => 'Gusii',
-		'mk'          => 'Macedonian',
-		'es_VE'       => 'Spanish (Venezuela)',
-		'ml'          => 'Malayalam',
-		'bm'          => 'Bambara',
-		'khq_ML'      => 'Koyra Chiini (Mali)',
-		'bn'          => 'Bengali',
-		'ps_AF'       => 'Pashto (Afghanistan)',
-		'so_SO'       => 'Somali (Somalia)',
-		'sr_Cyrl'     => 'Serbian (Cyrillic)',
-		'pl_PL'       => 'Polish (Poland)',
-		'fr_GN'       => 'French (Guinea)',
-		'bo'          => 'Tibetan',
-		'om_KE'       => 'Oromo (Kenya)',
-	);
-
-	return $code && isset( $site_languages[ $code ] ) ? $site_languages[ $code ] : $code;
-}
-
-/**
  * Get current user capability.
  *
  * @param string $type Capability type.
@@ -1337,7 +840,6 @@ function wtai_get_product_data_values( $post_id ) {
 	$row = array(
 		'wtai_id'            => $post_id,
 		'wtai_title'         => '<a href="' . get_permalink( $post_id ) . '" target="_blank" class="wtai-cwe-action-title">' . get_the_title( $post_id ) . '</a>',
-		'wtai_language'      => apply_filters( 'wtai_column_language', get_locale(), $post ),
 		'wtai_generate_date' => get_post_meta( $post_id, 'wtai_generate_date', true ),
 		'wtai_transfer_date' => get_post_meta( $post_id, 'wtai_transfer_date', true ),
 		'wtai_data'          => wp_json_encode( $post_return ),
@@ -1819,159 +1321,6 @@ add_action( 'admin_head', 'wtai_hide_update_messages' );
 /**
  * Get bulk generate jobs.
  *
- * @param bool $fetch_api                  Fetch API.
- * @param bool $consider_user_done_request Consider user done request.
- */
-function wtai_get_bulk_generate_jobs_v1( $fetch_api = true, $consider_user_done_request = true ) {
-	// Get generate jobs.
-
-	$all_bulk_requests = wtai_get_all_bulk_requests();
-
-	$all_bulk_current_user_done_requests = wtai_get_done_requests_for_current_user(); // done request for the current user.
-
-	$current_user_id = get_current_user_id();
-	$jobs            = array();
-	$own_job         = array();
-	foreach ( $all_bulk_requests as $user_id => $bulk_request ) {
-		$request_id            = $bulk_request['request_id'];
-		$product_ids           = $bulk_request['product_ids'];
-		$date_bulk_generated   = $bulk_request['date_bulk_generated'];
-		$is_doing_ko           = $bulk_request['is_doing_ko'];
-		$is_doing_bulk_ko_only = $bulk_request['is_doing_bulk_ko_only'];
-
-		$is_completed_by_user = false;
-		if ( $consider_user_done_request && $all_bulk_current_user_done_requests
-			&& in_array( $request_id, $all_bulk_current_user_done_requests, true )
-		) {
-			$is_completed_by_user = true;
-		}
-
-		if ( $is_completed_by_user ) {
-			continue; // Lets move on to the next record.
-		}
-
-		$request = array();
-		if ( $fetch_api ) {
-			$request = apply_filters( 'wtai_generate_product_bulk', array(), $request_id );
-
-			if ( 1 === count( $product_ids ) && 1 === intval( $request['error'] ) && 404 === intval( $request['http_header'] ) ) {
-				$request = array(
-					'id'           => $request_id,
-					'status'       => 'Completed',
-					'completedIds' => $product_ids,
-					'completed'    => count( $product_ids ),
-					'total'        => count( $product_ids ),
-					'api_results'  => $request,
-				);
-
-				// GET KO status.
-				if ( 1 === intval( $is_doing_ko ) || 1 === intval( $is_doing_bulk_ko_only ) ) {
-					// Lets check if item failed.
-					$ko_failed_product_ids = apply_filters( 'wtai_get_record_keyword_optimization_list', array(), 'product', array( 'failed' ), '', $product_ids );
-
-					$failed_total = 0;
-					$failed_ids   = array();
-					foreach ( $ko_failed_product_ids as $ko_failed_data ) {
-						++$failed_total;
-						$failed_ids[] = $ko_failed_data['recordId'];
-					}
-
-					$request['failed']    = $failed_total;
-					$request['failedIds'] = $failed_ids;
-				}
-			}
-
-			if ( 'Failed' === $request['status'] || 'Completed' === $request['status'] ) {
-				$finished_bulk_requests[] = $request_id;
-			}
-		}
-
-		if ( $current_user_id === $user_id ) {
-			$own_job = array(
-				'request_id'            => $request_id,
-				'user_id'               => $user_id,
-				'product_ids'           => $product_ids,
-				'request'               => $request,
-				'date_bulk_generated'   => $date_bulk_generated,
-				'type'                  => 'generate',
-				'is_doing_ko'           => $is_doing_ko,
-				'is_doing_bulk_ko_only' => $is_doing_bulk_ko_only,
-			);
-		} else {
-			$jobs[] = array(
-				'request_id'            => $request_id,
-				'user_id'               => $user_id,
-				'product_ids'           => $product_ids,
-				'request'               => $request,
-				'date_bulk_generated'   => $date_bulk_generated,
-				'type'                  => 'generate',
-				'is_doing_ko'           => $is_doing_ko,
-				'is_doing_bulk_ko_only' => $is_doing_bulk_ko_only,
-			);
-		}
-	}
-
-	// Get transfer jobs.
-	$transfer_product_jobs                = wtai_get_all_bulk_transfer_products();
-	$all_bulk_current_user_done_transfers = wtai_get_done_transfers_for_current_user(); // done request for the current user.
-
-	if ( $transfer_product_jobs ) {
-		foreach ( $transfer_product_jobs as $user_id => $data ) {
-			$product_ids = $data['product_ids'];
-			$product_ids = array_unique( $product_ids );
-			$product_ids = array_values( $product_ids );
-
-			$date_bulk_generated = $data['date_bulk_generated'];
-			$completed_ids       = $data['completed_ids'];
-
-			$is_completed_by_user = false;
-			if ( $consider_user_done_request && $all_bulk_current_user_done_transfers ) {
-				if ( in_array( $user_id, $all_bulk_current_user_done_transfers, true ) ) {
-					$is_completed_by_user = true;
-				}
-			}
-
-			if ( $is_completed_by_user ) {
-				continue; // lets move on to the next record.
-			}
-
-			if ( $current_user_id === $user_id ) {
-				$own_job = array(
-					'user_id'             => $user_id,
-					'product_ids'         => $product_ids,
-					'completed_ids'       => $completed_ids,
-					'date_bulk_generated' => $date_bulk_generated,
-					'type'                => 'transfer',
-				);
-			} else {
-				$jobs[] = array(
-					'user_id'             => $user_id,
-					'product_ids'         => $product_ids,
-					'completed_ids'       => $completed_ids,
-					'date_bulk_generated' => $date_bulk_generated,
-					'type'                => 'transfer',
-				);
-			}
-		}
-	}
-
-	if ( $jobs ) {
-		$columns = array_column( $jobs, 'date_bulk_generated' );
-		array_multisort( $columns, SORT_DESC, $jobs );
-
-		if ( $own_job ) {
-			array_unshift( $jobs, $own_job );
-		}
-	} elseif ( $own_job ) {
-		$jobs[] = $own_job;
-	}
-
-	return $jobs;
-}
-
-/**
- * Get bulk generate jobs.
- *
  * @return array Bulk generate jobs.
  */
 function wtai_get_bulk_generate_jobs() {
@@ -2020,20 +1369,6 @@ function wtai_get_bulk_generate_jobs() {
 }
 
 /**
- * Get bulk generate products.
- */
-function wtai_get_current_user_bulk_generation_products() {
-	$user_id       = get_current_user_id();
-	$generated_ids = wtai_get_user_meta( $user_id, 'wtai_bulk_generated_ids', true );
-
-	if ( ! $generated_ids ) {
-		$generated_ids = array();
-	}
-
-	return $generated_ids;
-}
-
-/**
  * Record current user bulk generated products.
  *
  * @param array $product_ids Product IDs.
@@ -2069,28 +1404,6 @@ function wtai_record_current_user_bulk_request_id( $request_id = '' ) {
 }
 
 /**
- * Get all bulk requests.
- */
-function wtai_get_all_bulk_requests() {
-	$user_id = get_current_user_id();
-
-	$current_requests = get_option( 'wtai_bulk_generate_request', array() );
-
-	if ( ! $current_requests ) {
-		$current_requests = array();
-	}
-
-	// get current user requests.
-	$current_user_request_id = wtai_get_current_user_bulk_request_id();
-	$current_user_products   = wtai_get_current_user_bulk_generation_products();
-	if ( $current_user_request_id && ! isset( $current_requests[ $user_id ] ) ) {
-		wtai_record_all_bulk_requests( $current_user_request_id, $current_user_products );
-	}
-
-	return $current_requests;
-}
-
-/**
  * Record all bulk requests.
  *
  * @param string $request_id  Request ID.
@@ -2118,21 +1431,6 @@ function wtai_record_all_bulk_requests( $request_id = '', $product_ids = array()
 	update_option( 'wtai_bulk_generate_request', $current_requests );
 
 	return $current_requests;
-}
-
-/**
- * Record bulk request and product ids.
- *
- * @param string $request_id  Request ID.
- * @param array  $product_ids Product IDs.
- * @param bool   $is_doing_ko Is doing keyword optimization.
- * @param bool   $is_doing_bulk_ko_only Is doing bulk keyword optimization.
- */
-function wtai_record_bulk_generation( $request_id, $product_ids, $is_doing_ko = false, $is_doing_bulk_ko_only = false ) {
-	wtai_record_all_bulk_requests( $request_id, $product_ids, $is_doing_ko, $is_doing_bulk_ko_only );
-	wtai_record_current_user_bulk_request_id( $request_id );
-	wtai_record_current_user_bulk_generation_products( $product_ids );
-	wtai_record_all_bulk_product_ids();
 }
 
 /**
@@ -2554,9 +1852,13 @@ function wtai_get_finished_products_ids( $jobs ) {
 			$has_transfer = 1;
 
 			$product_ids   = $job['product_ids'];
-			$completed_ids = $job['completed_ids'];
+			$completed_ids = $job['completedIds'];
 			if ( $completed_ids ) {
 				$completed_ids = array_unique( $completed_ids );
+			}
+
+			if ( ! $completed_ids ) {
+				$completed_ids = array();
 			}
 
 			$bulk_completed = count( $completed_ids );
@@ -4528,6 +3830,7 @@ function wtai_get_product_image( $product_id = 0, $include_featured_image = true
 	$gallery_max_limit  = isset( $global_rule_fields['maxImageAltTextPerRequest'] ) ? $global_rule_fields['maxImageAltTextPerRequest'] : 11;
 
 	$gallery_attachment_ids = get_post_meta( $product_id, '_product_image_gallery', true );
+
 	if ( $gallery_attachment_ids ) {
 		foreach ( explode( ',', $gallery_attachment_ids ) as $attachment_id ) {
 			if ( ! in_array( $attachment_id, $product_images, true ) ) {
@@ -4788,6 +4091,7 @@ function wtai_kses_allowed_html() {
 			'data-current-step'        => array(),
 			'data-step'                => array(),
 			'data-nonce'               => array(),
+			'data-proceed'             => array(),
 		),
 		'form'     => array(
 			'method'             => array(),
@@ -4966,6 +4270,7 @@ function wtai_kses_allowed_html() {
 			'data-image-id'   => array(),
 			'data-image-ids'  => array(),
 			'title'           => array(),
+			'selected'        => array(),
 		),
 		'tr'       => array(
 			'id'              => array(),
@@ -8756,7 +8061,7 @@ function wtai_get_in_progress_keyword_optimization_ids( $record_type = 'product'
 	}
 
 	// Get keyword optimization list.
-	$ko_processing_product_ids = apply_filters( 'wtai_get_record_keyword_optimization_list', array(), $record_type, array( 'in_progress' ), '' );
+	$ko_processing_product_ids = apply_filters( 'wtai_get_record_keyword_optimization_list', array(), $record_type, array( 'in_progress', 'pending' ), '' );
 
 	return $ko_processing_product_ids;
 }
@@ -10320,15 +9625,8 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 				$featured_image_width  = $featured_image_data[1];
 				$featured_image_height = $featured_image_data[2];
 
-				$full_image_url = wp_get_attachment_url( $thumbnail_id );
-
 				if ( $for_api ) {
 					$thumbnail_id = strval( $thumbnail_id );
-				}
-
-				// Temp handling for AVIF images.
-				if ( wtai_should_image_be_skipped( $full_image_url ) ) {
-					$thumbnail_id = '';
 				}
 
 				// Get image width and height.
@@ -10362,13 +9660,6 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 								$gallery_image_id = strval( $gallery_image_id );
 							}
 
-							$full_image_url = wp_get_attachment_url( $gallery_image_id );
-
-							// Temp handling for AVIF images.
-							if ( wtai_should_image_be_skipped( $full_image_url ) ) {
-								$gallery_image_id = '';
-							}
-
 							$gallery_image_urls[] = array(
 								'imageId'   => $gallery_image_id,
 								'url'       => $gallery_image_url,
@@ -10395,13 +9686,6 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 
 					if ( $for_api ) {
 						$category_image_id = strval( $category_image_id );
-					}
-
-					$full_image_url = wp_get_attachment_url( $category_image_id );
-
-					// Temp handling for AVIF images.
-					if ( wtai_should_image_be_skipped( $full_image_url ) ) {
-						$category_image_id = '';
 					}
 
 					$featured_image_urls = array(
@@ -10501,6 +9785,31 @@ function wtai_get_all_field_types_with_templates() {
 		'category_page_title',
 		'category_description',
 	);
+
+	return $templates_fields;
+}
+
+/**
+ * Get a list of all field types with templates.
+ *
+ * @param string $record_type Record type.
+ *
+ * @return array Templates.
+ */
+function wtai_get_field_types_with_templates_by_record_type( $record_type = 'product' ) {
+	$templates_fields = array();
+	if ( 'product' === $record_type ) {
+		$templates_fields = array(
+			'page_title'          => __( 'Meta title', 'writetext-ai' ),
+			'product_description' => __( 'Product description', 'writetext-ai' ),
+			'product_excerpt'     => __( 'Product short description', 'writetext-ai' ),
+		);
+	} elseif ( 'category' === $record_type ) {
+		$templates_fields = array(
+			'category_page_title'  => __( 'Meta title', 'writetext-ai' ),
+			'category_description' => __( 'Category description', 'writetext-ai' ),
+		);
+	}
 
 	return $templates_fields;
 }
@@ -10888,8 +10197,12 @@ function wtai_get_tier_banner_html( $account_credit_details = array() ) {
  * Get template option list.
  *
  * @param string $record_type Record Type.
+ * @param bool   $display_all_option Display all option.
+ * @param string $selected_option Selected option.
+ * @param string $selected_field_type Selected field type.
+ * @param string $no_template_option_value No template option value.
  */
-function wtai_get_template_option_list( $record_type = 'product' ) {
+function wtai_get_template_option_list( $record_type = 'product', $display_all_option = false, $selected_option = '', $selected_field_type = '', $no_template_option_value = '0' ) {
 	$field_templates            = wtai_get_field_api_templates();
 	$field_types_with_templates = wtai_get_all_field_types_with_templates();
 	if ( 'category' === $record_type ) {
@@ -10910,7 +10223,22 @@ function wtai_get_template_option_list( $record_type = 'product' ) {
 			$field_template_options = $field_templates[ $template_key ];
 
 			if ( $field_template_options && is_array( $field_template_options ) ) {
-				$option_list = '<option value="0" >' . wp_kses_post( __( 'No template', 'writetext-ai' ) ) . '</option>';
+				$selected_no_template_flag = '';
+				if ( $selected_option && $no_template_option_value === $selected_option && $selected_field_type === $template_key ) {
+					$selected_no_template_flag = 'selected';
+				}
+
+				$option_list = '<option value="' . esc_attr( $no_template_option_value ) . '" ' . esc_attr( $selected_no_template_flag ) . ' >' . wp_kses_post( __( 'No template', 'writetext-ai' ) ) . '</option>';
+
+				if ( $display_all_option ) {
+
+					$selected_all_flag = '';
+					if ( $selected_option && 'all' === $selected_option ) {
+						$selected_all_flag = 'selected';
+					}
+
+					$option_list .= '<option value="all" ' . esc_attr( $selected_all_flag ) . ' >' . wp_kses_post( __( 'All', 'writetext-ai' ) ) . '</option>';
+				}
 
 				$field_template_option_selections = $field_template_options['selections'];
 				foreach ( $field_template_option_selections as $field_template_option ) {
@@ -10918,15 +10246,20 @@ function wtai_get_template_option_list( $record_type = 'product' ) {
 					$field_template_option_name         = $field_template_option['name'];
 					$field_template_option_name_trimmed = wp_html_excerpt( $field_template_option_name, 50, '...' );
 
+					$selected_flag = '';
+					if ( $selected_option && $field_template_option_id === $selected_option ) {
+						$selected_flag = 'selected';
+					}
+
 					$field_title = $field_template_option_name !== $field_template_option_name_trimmed ? esc_attr( $field_template_option_name ) : '';
 
-					$option_list .= '<option value="' . esc_attr( $field_template_option_id ) . '" ';
+					$option_list .= '<option value="' . esc_attr( $field_template_option_id ) . '" ' . esc_attr( $selected_flag ) . ' ';
 					$option_list .= ' title="' . $field_title . '" >' . wp_kses_post( $field_template_option_name_trimmed ) . '&nbsp;</option>';
 				}
 
 				$option_list_array[ $template_key ] = $option_list;
 			} else {
-				$option_list_array[ $template_key ] = '<option value="0" >' . wp_kses_post( __( 'No template', 'writetext-ai' ) ) . '</option>';
+				$option_list_array[ $template_key ] = '<option value="' . esc_attr( $no_template_option_value ) . '" >' . wp_kses_post( __( 'No template', 'writetext-ai' ) ) . '</option>';
 			}
 		}
 	}
@@ -11672,6 +11005,31 @@ function wtai_get_language_code_from_locale( $locale = '' ) {
 }
 
 /**
+ * Check if the current user has the given role.
+ *
+ * @param string $user_role_to_check The role to check.
+ *
+ * @return bool
+ */
+function wtai_has_user_role_access( $user_role_to_check = 'administrator' ) {
+	if ( ! $user_role_to_check ) {
+		return false;
+	}
+
+	// Check if current user is logged in.
+	if ( ! is_user_logged_in() ) {
+		return false;
+	}
+
+	// Check if current user has the given role.
+	if ( in_array( $user_role_to_check, wp_get_current_user()->roles, true ) ) {
+		return true;
+	}
+
+	return false;
+}
+
+/**
  * Check if grid visited for the first time.
  *
  * @return bool
@@ -11898,6 +11256,23 @@ function wtai_is_development_environment() {
 }
 
 /**
+ * Get training models.
+ *
+ * @param array $params Params.
+ * @return array Training models.
+ */
+function wtai_get_training_model_options( $params = array() ) {
+	$training_models_results = apply_filters( 'wtai_get_training_models', array(), $params );
+
+	$options_html = '';
+	foreach ( $training_models_results as $training_model_result ) {
+		$options_html .= '<option value="' . $training_model_result['id'] . '">' . $training_model_result['name'] . '</option>';
+	}
+
+	return $options_html;
+}
+
+/**
  * Get REST ping status.
  *
  * @return string
@@ -11942,22 +11317,16 @@ function wtai_rest_ping_status() {
  * @return string
  */
 function wtai_get_rest_ping_error_message( $ip_whitelist = array() ) {
-	$message_token  = '<div class="wtai-rest-ping-error-notice">';
-	$message_token .= '<p>' . __( "We're having trouble connecting to your webshop right now.", 'writetext-ai' ) . '</p>';
-	$message_token .= '<p>';
-	$message_token .= __( 'Check if a plugin, firewall, or security tool has disabled the WordPress REST API.', 'writetext-ai' ) . '<br>';
-	$message_token .= __( 'Contact your hosting provider, and verify if IP restrictions are enabled. If needed, whitelist the following:', 'writetext-ai' );
-	$message_token .= '</p>';
-	$message_token .= '<ul>';
-
-	if ( $ip_whitelist ) {
-		/* translators: %s: IP whitelist */
-		$message_token .= '<li>' . sprintf( __( 'WriteText.ai IPs: %s', 'writetext-ai' ), implode( ', ', $ip_whitelist ) ) . '</li>';
+	if ( ! $ip_whitelist ) {
+		$ip_whitelist = array();
 	}
 
-	$message_token .= '<li>' . __( 'User agent containing the word "WriteTextAI"', 'writetext-ai' ) . '</li>';
-	$message_token .= '</ul>';
-
+	$message_token  = '<div class="wtai-rest-ping-error-notice">';
+	$message_token .= '<p><strong>' . __( "We couldn't start this bulk action.", 'writetext-ai' ) . '</strong></p>';
+	$message_token .= '<p>' . __( 'WriteText.ai is currently unable to communicate with your site through the so-called REST API. Bulk actions depend on this connection, so they cannot continue until the connection is allowed.', 'writetext-ai' ) . '</p>';
+	$message_token .= '<p>' . __( 'You can still do single-product actions, which do not rely on the REST API and continue to work normally.', 'writetext-ai' ) . '</p>';
+	$message_token .= '<p>' . __( 'For steps on how to allow WriteText.ai to communicate with your site, please see our troubleshooting guide: <a href="https://writetext.ai/using-writetext-ai/how-do-i-fix-writetext-ai-rest-api-communication-issues-for-bulk-actions/" target="_blank">View REST API connection troubleshooting guide →</a>', 'writetext-ai' ) . '</p>';
+	$message_token .= '<p>' . __( 'If you need help, your developer or hosting provider can assist, or you can <a href="https://writetext.ai/create-a-ticket/" target="_blank">create a support ticket</a>, and our team will be happy to help.', 'writetext-ai' ) . '</p>';
 	$message_token .= '</div>';
 
 	return $message_token;
@@ -11986,6 +11355,24 @@ function wtai_get_rest_current_token_id() {
 	}
 
 	return $rest_api_key_id;
+}
+
+/**
+ * Check if current user has viewer role access.
+ *
+ * @return bool
+ */
+function wtai_has_user_role_access_viewer() {
+	return wtai_has_user_role_access( 'writetext_ai_viewer' );
+}
+
+/**
+ * Check if current user has contributor role access.
+ *
+ * @return bool
+ */
+function wtai_has_user_role_access_contributor() {
+	return wtai_has_user_role_access( 'writetext_ai_contributor' );
 }
 
 /**
@@ -12021,26 +11408,83 @@ function wtai_get_current_language_locale() {
 }
 
 /**
- * Check if image should be skipped.
+ * Display country popup.
  *
- * @param string $image_url Image URL.
  * @return bool
  */
-function wtai_should_image_be_skipped( $image_url = '' ) {
-	$image_extension = '';
+function wtai_display_country_popup() {
+	$display_country_popup = false;
 
-	if ( $image_url ) {
-		$image_extension = pathinfo( $image_url, PATHINFO_EXTENSION );
-		$image_extension = strtolower( $image_extension );
+	$current_locale = wtai_get_current_language_locale();
+
+	$current_locale_array = explode( '_', $current_locale );
+
+	$current_lang    = isset( $current_locale_array[0] ) ? $current_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
+	$current_country = isset( $current_locale_array[1] ) ? $current_locale_array[1] : '';
+
+	$is_multilingual_plugin_active = wtai_is_multilingual_plugin_active();
+
+	if ( $is_multilingual_plugin_active && '' === $current_country ) {
+		$display_country_popup = true;
 	}
 
-	$skipped_image_extensions = array( 'avif' );
+	return $display_country_popup;
+}
 
-	$skip_image = false;
+/**
+ * Get cancelling text.
+ *
+ * @return string
+ */
+function wtai_get_cancelling_text() {
+	$cancelling_text      = '<div class="wtai-cancelling-text-container">';
+		$cancelling_text .= '<span class="wtai-cancelling-text">' . __( 'Cancelling pending items only...', 'writetext-ai' ) . '</span>';
+		$cancelling_text .= '<span class="wtai-cancelling-sub-text">' . __( 'Items already in progress will continue.', 'writetext-ai' ) . '</span>';
+	$cancelling_text     .= '</div>';
 
-	if ( in_array( $image_extension, $skipped_image_extensions, true ) ) {
-		$skip_image = true;
+	return $cancelling_text;
+}
+
+/**
+ * Get preparing for cancellation text.
+ *
+ * @return string
+ */
+function wtai_get_preparing_for_cancellation_text() {
+	$cancelling_text      = '<div class="wtai-cancelling-text-container">';
+		$cancelling_text .= '<span class="wtai-cancelling-text">' . __( 'Attempting to cancel bulk action…', 'writetext-ai' ) . '</span>';
+		$cancelling_text .= '<span class="wtai-cancelling-sub-text">' . __( 'Pending items will be cancelled. Items already in progress will continue.', 'writetext-ai' ) . '</span>';
+	$cancelling_text     .= '</div>';
+
+	return $cancelling_text;
+}
+
+/**
+ * Get queued bulk action text.
+ *
+ * @param string $bulk_action_type Bulk action type.
+ *
+ * @return string
+ */
+function wtai_get_queued_bulk_action_text( $bulk_action_type = '' ) {
+	$queued_bulk_action_text = '';
+	if ( 'generate' === $bulk_action_type ) {
+		$queued_bulk_action_text = __( 'Queued for text generation', 'writetext-ai' );
+	} elseif ( 'full_automation' === $bulk_action_type ) {
+		$queued_bulk_action_text = __( 'Queued for full automation', 'writetext-ai' );
+	} elseif ( 'keyword_analysis' === $bulk_action_type ) {
+		$queued_bulk_action_text = __( 'Queued for keyword analysis', 'writetext-ai' );
+	} elseif ( 'transfer' === $bulk_action_type ) {
+		$queued_bulk_action_text = __( 'Queued for transfer', 'writetext-ai' );
 	}
 
-	return $skip_image;
+	$queued_bulk_action_text_html = '';
+	if ( $queued_bulk_action_text ) {
+		$queued_bulk_action_text_html      = '<div class="wtai-queued-bulk-action-text-container">';
+			$queued_bulk_action_text_html .= '<span class="wtai-queued-bulk-action-text">' . $queued_bulk_action_text . '</span>';
+			$queued_bulk_action_text_html .= '<span class="wtai-queued-bulk-action-sub-text">' . __( 'Waiting for other processes to finish before starting.', 'writetext-ai' ) . '</span>';
+		$queued_bulk_action_text_html     .= '</div>';
+	}
+
+	return $queued_bulk_action_text_html;
 }

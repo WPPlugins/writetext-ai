@@ -40,6 +40,14 @@ $transfer_cb_disabled               = '';
 $transfer_cb_checked                = 'checked';
 $auto_transfer_publish_option_class = '';
 
+$transfer_no_access_state_class = '';
+if ( wtai_has_user_role_access_contributor() ) {
+	$transfer_cb_disabled_state_class = '';
+	$transfer_cb_disabled             = 'disabled';
+	$transfer_cb_checked              = '';
+	$transfer_no_access_state_class   = 'wtai-not-allowed-element';
+}
+
 $trigger_disabled_class        = '';
 $trigger_option_disabled_state = '';
 
@@ -116,7 +124,7 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 						</div>
 					</div>
 
-					<div class="wtai-full-automation-actions-item wtai-full-automation-actions-item-transfer <?php echo esc_attr( $transfer_cb_disabled_state_class ); ?>" >
+					<div class="wtai-full-automation-actions-item wtai-full-automation-actions-item-transfer <?php echo esc_attr( $transfer_cb_disabled_state_class ); ?> <?php echo esc_attr( $transfer_no_access_state_class ); ?>" >
 						<div class="wtai-full-automation-actions-item-label">
 							<?php echo wp_kses_post( __( 'Transfer', 'writetext-ai' ) ); ?>
 
@@ -189,7 +197,7 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 							<?php echo wp_kses_post( $bulk_tabs_array['keyword-optimization'] ); ?>
 						</div>
 
-						<div class="wtai-bulk-keyword-item-wrap wtai-bulk-keyword-sub-item-wrap" >
+						<div class="wtai-bulk-keyword-item-wrap wtai-bulk-keyword-sub-item-wrap" >							
 							<div class="wtai-bulk-keyword-item-search-intent-wrap" >
 								<label class="wtai-bulk-keyword-search-intent-label" >
 									<div class="wtai-bulk-keyword-search-intent-label-text" >
@@ -315,7 +323,13 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 							<?php echo wp_kses_post( $bulk_tabs_array['tone-style-audience'] ); ?>
 						</div>
 
-						<?php echo wp_kses( $style_and_tones_full_automation, wtai_kses_allowed_html() ); ?>
+						<div class="wtai-bulk-voice-style-wrap">
+							<div class="wtai-bulk-voice-style-inner-wrap">
+								<div class="wtai-bulk-voice-style-general-wrap">
+									<?php echo wp_kses( $style_and_tones_full_automation, wtai_kses_allowed_html() ); ?>
+								</div>
+							</div>							
+						</div>
 					</div>
 					<?php
 						$check          = '';
@@ -356,7 +370,7 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 						</div>
 
 						<div class="wtai-product-container wtai-product-attributes-container wtai-product-all-trigger wtai-bulk-prod-attribute-wrapper">
-							<span class="wtai-product-attr-title"><?php echo wp_kses_post( __( 'Product data', 'writetext-ai' ) ); ?></span>
+							<span class="wtai-product-attr-title wtai-tab-content-mobile-header-hidden-on-mobile"><?php echo wp_kses_post( __( 'Product data', 'writetext-ai' ) ); ?></span>
 
 							<div class="wtai-product-attr-description" >
 								<?php echo wp_kses_post( __( 'Product data includes Attributes, Custom Fields, your product image, and optional Product Research (up to 50 data fields per product at no extra cost).', 'writetext-ai' ) ); ?>
@@ -499,6 +513,8 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 		</div>
 
 		<div class="wtai-bulk-footer-right-wrap" >		
+			<?php do_action( 'wtai_no_template_warning', 'wtai-bulk-no-template-warning-wrap-full-automation' ); ?>
+			
 			<a class="button button-primary wtai-generate-bulk-btn wtai-generate-full-automation-bulk-btn" id="wtai-generate-bulk-btn" data-rewrite-proceed="0" 
 				onClick="wtaiBulkGenerate(this, event)" >
 				<span class="wtai-generate-bulk-txt-btn" >
