@@ -2351,7 +2351,8 @@ function wtai_record_product_last_activity( $product_id = 0, $type = 'generate' 
 	update_post_meta( $product_id, 'wtai_last_activity', $type );
 
 	if ( 'transfer' === $type ) {
-		update_post_meta( $product_id, 'wtai_transfer_date', $last_activity_date );
+		$last_activity_date_timestamp = strtotime( $last_activity_date );
+		update_post_meta( $product_id, 'wtai_transfer_date', $last_activity_date_timestamp );
 	}
 }
 
@@ -2372,7 +2373,8 @@ function wtai_record_category_last_activity( $category_id = 0, $type = 'generate
 	update_term_meta( $category_id, 'wtai_last_activity', $type );
 
 	if ( 'transfer' === $type ) {
-		update_term_meta( $category_id, 'wtai_transfer_date', $last_activity_date );
+		$last_activity_date_timestamp = strtotime( $last_activity_date );
+		update_term_meta( $category_id, 'wtai_transfer_date', $last_activity_date_timestamp );
 	}
 }
 

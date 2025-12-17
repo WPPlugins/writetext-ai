@@ -1312,8 +1312,12 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				}
 				if ( 'wtai_transfer_date' === $column_name ) {
 					$item_value = isset( $item['wtai_transfer_date'] ) ? $item['wtai_transfer_date'] : '';
+
+					// Check if the item value is not a timestamp, else convert it to a timestamp.
+					if ( $item_value && ! is_numeric( $item_value ) ) {
+						$item_value = strtotime( $item_value );
+					}
 				}
-				$item_value = $item[ $column_name ];
 
 				if ( ! empty( $item_value ) ) {
 					$t_time = sprintf(

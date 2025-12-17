@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [3.7.2] - 2025-12-17
+
+### Fixed
+
+- Resolved an issue where the "Last transferred to WooCommerce" column in the grid displayed the current date when the transfer was created from the single edit page.
+
 ## [3.7.1] - 2025-12-17
 
 ### Added
