@@ -928,7 +928,13 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$has_date_sorting = true;
 		}
 
+		$args['wtai_exclude_empty_titles'] = true;
+
+		add_filter( 'posts_where', array( $this, 'wtai_exclude_empty_titles' ), 10, 2 );
+
 		$products = new WP_Query( $args );
+
+		remove_filter( 'posts_where', array( $this, 'wtai_exclude_empty_titles' ), 10 );
 
 		$this->wtai_total_items   = $products->found_posts;
 		$this->wtai_max_num_pages = $products->max_num_pages;
@@ -1176,6 +1182,21 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		}
 
 		return $datas;
+	}
+
+	/**
+	 * Exclude products without a title.
+	 *
+	 * @param string   $where The WHERE clause of the query.
+	 * @param WP_Query $query The WP_Query instance.
+	 * @return string The modified WHERE clause.
+	 */
+	public function wtai_exclude_empty_titles( $where, $query ) {
+		global $wpdb;
+		if ( $query->get( 'wtai_exclude_empty_titles' ) ) {
+			$where .= " AND {$wpdb->posts}.post_title != '' ";
+		}
+		return $where;
 	}
 
 	/**

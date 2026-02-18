@@ -331,7 +331,7 @@ jQuery(document).ready(function($){
                 if( navLink == 'wtai-tbc-product-attributes' || navLink == 'wtai-tbc-desc-length' ){
                     visible_part = 0.8;
                 }
-                if( navLink == 'wtai-tbc-keyword-optimization' ){
+                if( navLink == 'wtai-tbc-keyword-optimization' || navLink == 'wtai-tbc-auto-transfer-time' ){
                     visible_part = 0.4;
                 }
 

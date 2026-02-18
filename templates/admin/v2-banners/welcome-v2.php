@@ -27,19 +27,14 @@ if ( ! wtai_should_welcome_v2_be_displayed() ) {
 				</div>
 
 				<div class="wtai-v2-popup-content-header-wrapper">
-					<div class="wtai-v2-popup-content-main-header-text"><?php echo wp_kses_post( __( 'Welcome to version 3.7', 'writetext-ai' ) ); ?></div>
+					<div class="wtai-v2-popup-content-main-header-text"><?php echo wp_kses_post( __( 'Welcome to WriteText.ai 4.0', 'writetext-ai' ) ); ?></div>
 				</div>
 				<div class="wtai-v2-popup-content-text-wrapper">
 					<p>
-						<?php echo wp_kses_post( __( "You'll notice improvements to how bulk workflows and queues behave, along with small but meaningful usability updates such as:", 'writetext-ai' ) ); ?>
+						<?php echo wp_kses_post( __( 'Introducing <strong>Brand Voice</strong>, a new way to keep your content consistent with how your brand actually writes. <a href="https://platform.writetext.ai/brand-voices/" target="_blank">Build your own custom brand voice</a> from your existing style guide or product content, and let WriteText.ai follow it when generating text.', 'writetext-ai' ) ); ?>
 					</p>
 					<p>
-						<ul class="wtai-checked-list" >
-							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'Clearer statuses and progress feedback', 'writetext-ai' ) ); ?></span></li>
-							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'Improved bulk action handling', 'writetext-ai' ) ); ?></span></li>
-							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'Refined help text and general bug fixes', 'writetext-ai' ) ); ?></span></li>
-							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( 'UI and performance improvements', 'writetext-ai' ) ); ?></span></li>
-						</ul>
+						<?php echo wp_kses_post( __( "Brand voice works alongside your templates, giving you more control over tone and style without changing your structure. It's a smarter, more consistent way to scale your content.", 'writetext-ai' ) ); ?>
 					</p>
 				</div>
 				<div class="wtai-v2-popup-content-button-wrapper">

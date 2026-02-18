@@ -9,6 +9,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [4.0.1] - 2026-02-18
+
+### Added
+
+– Brand voice: Create custom brand voices from existing products, CSV uploads, or brand guideline PDFs to ensure all generated content matches your brand's unique tone and style. 
+– Link brand voices to one or more webshops for centralized brand management across multiple stores. 
+– Overall template instructions for setting global guidance across all template sections. 
+– Basic and advanced web research options for customizable content enrichment. 
+- Invalid image > "Do not show this message again" checkbox.
+- Invalid image > include in the payload the image URL without the imageID that is used in the template.
+
 ## [3.7.2] - 2025-12-17
 
 ### Fixed

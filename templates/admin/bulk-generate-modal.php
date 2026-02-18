@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $bulk_tabs_array = array(
 	'templates'           => __( 'Templates', 'writetext-ai' ),
-	'tone-style-audience' => __( 'Tones, Style, Audiences', 'writetext-ai' ),
+	'tone-style-audience' => __( 'Voice & Style', 'writetext-ai' ),
 	'attributes'          => __( 'Product data', 'writetext-ai' ),
 	'text-length'         => __( 'Text length', 'writetext-ai' ),
 );
@@ -136,11 +136,58 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 
 						<div class="wtai-bulk-voice-style-wrap">
 							<div class="wtai-bulk-voice-style-inner-wrap">
-								<div class="wtai-bulk-voice-style-general-wrap">
-									<?php echo wp_kses( $style_and_tones, wtai_kses_allowed_html() ); ?>
+								<div class="wtai-bulk-voice-style-instruction-wrap">
+									<?php echo wp_kses_post( __( 'Choose one method.', 'writetext-ai' ) ); ?>
+								</div>
+
+								<div class="wtai-bulk-voice-style-trained-ai-model-wrap">
+									<!-- Start: Trained model -->
+									<div class="wtai-bulk-trained-ai-model-wrap wtai-bulk-voice-style-type-wrap" >
+										<div class="wtai-bulk-voice-type-radio-wrap wtai-trained-model-tooltip-event-wrap">
+											<input type="radio" class="wtai-bulk-voice-type-radio" name="wtai_bulk_voice_type" id="wtai-bulk-voice-type-radio-trained-ai-model-generate" value="trained-ai-model" <?php echo WTAI_PREMIUM ? '' : 'disabled'; ?> />
+											<label class="wtai-bulk-trained-ai-model-cb-label" for="wtai-bulk-voice-type-radio-trained-ai-model-generate">
+												<span class="wtai-bulk-trained-ai-model-cb-text"><?php echo wp_kses_post( __( 'Brand voice', 'writetext-ai' ) ); ?></span>
+											</label>
+										</div>
+
+										<div class="wtai-bulk-trained-ai-model-select-wrap wtai-trained-model-tooltip-event-wrap" >
+											<select name="wtai_bulk_trained_ai_model_select_generate" id="wtai-bulk-trained-ai-model-select-generate" class="wtai-bulk-trained-ai-model-select" <?php echo WTAI_PREMIUM ? '' : 'disabled'; ?> >
+												<option value="0" ><?php echo wp_kses_post( __( 'Select...', 'writetext-ai' ) ); ?></option>
+												<?php echo wp_kses( $training_models_options_html, wtai_kses_allowed_html() ); ?>
+											</select>
+										</div>		
+										
+										<div class="wtai-trained-ai-model-tooltip wtai-trained-ai-model-tooltip-bulk wtai-tooltip">
+											<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+											<div class="wtai-tooltiptext">
+												<div class="wtai-tooltip-arrow"></div>
+												<?php
+												echo wp_kses_post( wtai_get_brand_voice_tooltip_text() );
+												?>
+											</div>	
+										</div>
+									</div>
+									<!-- End: Trained model -->
+								</div>
+
+								<div class="wtai-bulk-voice-style-general-wrap wtai-bulk-voice-style-type-wrap wtai-bulk-voice-style-active">
+									<div class="wtai-bulk-voice-style-general-text-wrap">
+										<div class="wtai-bulk-voice-type-radio-wrap">
+											<input type="radio" class="wtai-bulk-voice-type-radio" name="wtai_bulk_voice_type" id="wtai-bulk-voice-type-radio-general-generate" value="general" checked />
+											<label for="wtai-bulk-voice-type-radio-general-generate">
+												<?php echo wp_kses_post( __( 'Configure tones, style, audiences', 'writetext-ai' ) ); ?>
+											</label>
+										</div>
+									</div>
+
+									<div class="wtai-bulk-voice-style-general-options-wrap">
+										<?php echo wp_kses( $style_and_tones, wtai_kses_allowed_html() ); ?>
+									</div>
+
+									<div class="wtai-bulk-voice-style-type-clicker-wrap" data-type="general" ></div>
 								</div>
 							</div>							
-						</div>						
+						</div>					
 					</div>
 					<?php
 						$check          = '';
@@ -321,7 +368,7 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 	
 	<div class="wtai-footer-modal wtai-footer-modal-generate wtai-d-flex" >
 		<div class="wtai-bulk-footer-left-wrap" >
-			<a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" ><?php echo wp_kses_post( __( 'How is credit cost calculated?', 'writetext-ai' ) ); ?></a>
+			<a href="https://writetext.ai/knowledge-base/plans-pricing/how-is-credit-cost-calculated" target="_blank" ><?php echo wp_kses_post( __( 'How is credit cost calculated?', 'writetext-ai' ) ); ?></a>
 		</div>
 
 		<div class="wtai-bulk-footer-right-wrap" >

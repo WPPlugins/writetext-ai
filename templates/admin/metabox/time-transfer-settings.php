@@ -33,11 +33,6 @@ if ( ! $cron_status ) {
 	$transfer_time_disabled             = 'disabled';
 }
 
-$tooltip_ko_content_text = '';
-if ( ! WTAI_PREMIUM ) {
-	$tooltip_ko_content_text = esc_attr( __( 'These settings are enabled for Professional and Enterprise accounts only.', 'writetext-ai' ) );
-}
-
 $max_bulk_limit = WTAI_MAX_BULK_PRODUCTS_PER_QUEUE;
 $max_bulk_limit = number_format( $max_bulk_limit );
 ?>
@@ -47,17 +42,25 @@ $max_bulk_limit = number_format( $max_bulk_limit );
 	<div class="wtai-card wtai-card-details-wrapper wtai-tbc-auto-transfer-time-wrapper">
 		<div class="wtai-step-title">
 			<?php echo wp_kses_post( __( 'Automation settings', 'writetext-ai' ) ); ?>
-
-			<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-auto-transfer-time-settings' ); ?>
 		</div>
-		<div class="wtai-content wtai-auto-transfer-time-content <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature'; ?>"
-			title="<?php echo esc_attr( $tooltip_ko_content_text ); ?>" >
+		<div class="wtai-content wtai-auto-transfer-time-content" >
 			
 			<div class="wtai-time-transfer-main-wrapper">
-				<h3><?php echo wp_kses_post( __( 'Set cron time for daily new product detection', 'writetext-ai' ) ); ?></h3>
+				<h3><?php echo wp_kses_post( __( 'Set cron time for daily product detection and sync', 'writetext-ai' ) ); ?></h3>
 
-				<p><?php echo wp_kses_post( __( 'At the selected time, WriteText.ai will check your connected webshop(s) for newly added products and send you an email notification if any are found. This lets you decide whether to generate content for these products — individually, in bulk, or through a Full Automation run.', 'writetext-ai' ) ); ?></p>
-				<p><?php echo wp_kses_post( __( 'Detection is scheduled once per day to balance performance and reliability, preventing unnecessary load on your webshop while ensuring you stay updated on new product additions.', 'writetext-ai' ) ); ?></p>
+				<p><?php echo wp_kses_post( __( 'At the selected time, WriteText.ai may run two separate automated processes:', 'writetext-ai' ) ); ?></p>
+
+				<p>
+					<strong><?php echo wp_kses_post( __( 'Daily product detection (PRO)', 'writetext-ai' ) ); ?></strong><br/>
+					<?php echo wp_kses_post( __( 'WriteText.ai checks your connected webshop(s) for newly added products and sends you an email notification when new products are found. You can then go to a filtered view where you can decide whether to generate content for these products individually, in bulk, or through a Full Automation run.', 'writetext-ai' ) ); ?>
+				</p>
+
+				<p>
+					<strong><?php echo wp_kses_post( __( 'Daily product sync', 'writetext-ai' ) ); ?></strong><br/>
+					<?php echo wp_kses_post( __( 'WriteText.ai checks for any product updates since the last sync and updates them in your backend. These synced products can then be selected as source content when building your brand voice.', 'writetext-ai' ) ); ?>
+				</p>
+
+				<p><?php echo wp_kses_post( __( 'Both processes run once per day using the same automation time to balance performance, reliability, and server load while keeping your data up to date.', 'writetext-ai' ) ); ?></p>
 				<p><?php echo wp_kses_post( __( 'Make sure your server can handle scheduled tasks efficiently. We recommend verifying the following minimum PHP settings with your hosting provider:', 'writetext-ai' ) ); ?></p>
 
 				<div class="wtai-time-transfer-ul-wrap">
@@ -91,7 +94,8 @@ $max_bulk_limit = number_format( $max_bulk_limit );
 				<?php if ( ! $cron_status ) : ?>
 					<div class="wtai-time-transfer-content-wrap wtai-time-transfer-notice-content-wrap">
 						<div class="wtai-time-transfer-notice-label">
-							<?php echo wp_kses_post( __( 'Website cron jobs have been disabled. This setting requires a cron job to function properly. Please enable it to ensure proper operation. You may need to contact your hosting provider or developer regarding this.', 'writetext-ai' ) ); ?>
+							<p><?php echo wp_kses_post( __( "No WordPress cron activity has been detected in the last 24 hours, so daily automatic product detection isn't running.", 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( "Make sure WordPress cron is enabled or being triggered correctly. If you're unsure, your developer or hosting provider can help verify the setup.", 'writetext-ai' ) ); ?></p>
 						</div>
 					</div>
 				<?php endif; ?>

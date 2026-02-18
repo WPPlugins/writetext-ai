@@ -1180,13 +1180,17 @@
 	width: 30%;
 	position: -webkit-sticky; /* For Safari */
     position: sticky;
-    top: 140px;
+    top: 160px;
     z-index: 1000; /* Optional: to ensure it stays above other content */
 	align-self: flex-start; /* <-- this is the fix */
 }
 
 .wtai-cart-install-wrapper.wtai-settings-setup.wtai-has-notice-message .wtai-global-settings-content-wrap .wtai-global-settings-content-left-wrap{
 	top: 225px; 
+}
+
+.wtai-cart-install-wrapper.wtai-settings-setup.wtai-has-notice-message.wtai-has-free-trial-notice-message .wtai-global-settings-content-wrap .wtai-global-settings-content-left-wrap{
+	top: 295px; 
 }
 
 .wtai-cart-install-wrapper.wtai-settings-setup.wtai-has-notice-message.wtai-has-rest-ping-error-notice-message .wtai-global-settings-content-wrap .wtai-global-settings-content-left-wrap{
@@ -1846,6 +1850,11 @@ select.wtai-auto-transfer-time{
 	position: relative;
 	padding-top: 0;
 }
+
+.wtai-time-transfer-main-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label p{
+	margin-top: 0
+}
+
 .wtai-time-transfer-main-wrapper .wtai-time-transfer-content-wrap.wtai-time-transfer-notice-content-wrap .wtai-time-transfer-notice-label:before{
 	content: '';
     background-image: url(../images/warning-icon.svg);

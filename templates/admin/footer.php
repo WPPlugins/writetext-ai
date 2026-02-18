@@ -61,7 +61,7 @@ if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option(
 							<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 							<div class="wtai-tooltiptext">
 								<div class="wtai-tooltip-arrow"></div>
-								<a class="" href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" ><?php echo wp_kses_post( __( 'How credit cost is calculated', 'writetext-ai' ) ); ?></a>
+								<a class="" href="https://writetext.ai/knowledge-base/plans-pricing/how-is-credit-cost-calculated" target="_blank" ><?php echo wp_kses_post( __( 'How credit cost is calculated', 'writetext-ai' ) ); ?></a>
 							</div>	
 						</div>						
 					</div>

@@ -382,11 +382,24 @@ class WTAI_Product_Category extends WTAI_Init {
 					)
 				);
 
+				// Brand voice script.
+				wp_enqueue_script( 'wtai-admin-brand-voice', WTAI_DIR_URL . 'assets/js/admin-brand-voice.js', array( 'jquery' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				wp_localize_script(
+					'wtai-admin-brand-voice',
+					'WTAI_BRAND_VOICE_OBJ',
+					array(
+						'ajax_url'                => admin_url( 'admin-ajax.php' ),
+						'selectPlaceholderText'   => __( 'Select...', 'writetext-ai' ),
+						/* translators: %s: Selected count */
+						'selectedPlaceholderText' => __( '%s selected', 'writetext-ai' ),
+					)
+				);
+
 				// Enqueue the media library.
 				wp_enqueue_media();
 
 				// Main category script.
-				wp_enqueue_script( 'wtai-admin-category', WTAI_DIR_URL . 'assets/js/admin-category.js', array( 'jquery', 'wtai-toolstipster', 'jquery-ui-datepicker', 'wtai-selectize', 'wp-tinymce', 'select2', 'wtai-admin-common-functions', 'wtai-admin-filter', 'wtai-admin-keywords', 'wtai-admin-streaming' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
+				wp_enqueue_script( 'wtai-admin-category', WTAI_DIR_URL . 'assets/js/admin-category.js', array( 'jquery', 'wtai-toolstipster', 'jquery-ui-datepicker', 'wtai-selectize', 'wp-tinymce', 'select2', 'wtai-admin-common-functions', 'wtai-admin-filter', 'wtai-admin-keywords', 'wtai-admin-streaming', 'wtai-admin-brand-voice' ), $cache_buster_version ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter
 
 				$current_user_can_generate = wtai_current_user_can( 'writeai_generate_text' ) ? '1' : '0';
 
@@ -483,6 +496,8 @@ class WTAI_Product_Category extends WTAI_Init {
 						'maxPageLimitGrid'               => wtai_get_max_page_limit(),
 						'preparingGenerationText'        => __( 'Preparing for text generation...', 'writetext-ai' ),
 						'preparingKOText'                => __( 'Preparing for keyword analysis...', 'writetext-ai' ),
+						'emptyModelTooltip'              => wtai_get_empty_brand_voice_tooltip_text(),
+						'userIsViewer'                   => wtai_has_user_role_access_viewer() ? '1' : '0',
 					)
 				);
 
@@ -1061,6 +1076,9 @@ class WTAI_Product_Category extends WTAI_Init {
 				$wtai_date_format = get_option( 'date_format' );
 				$wtai_time_format = get_option( 'time_format' );
 
+				$training_model_id              = '';
+				$selected_field_training_models = array();
+
 				foreach ( $fields as $field ) {
 					$api_field_key = $field;
 
@@ -1097,6 +1115,20 @@ class WTAI_Product_Category extends WTAI_Init {
 
 					// Current template id for the field.
 					$result[ $field . '_template_id' ] = $template_id;
+
+					// Get training model id.
+					$temp_training_model_id = ( $api_results[ $category_id ][ $field ][0]['brandVoiceId'] ) ? $api_results[ $category_id ][ $field ][0]['brandVoiceId'] : 0;
+					$field_date_updated     = ( $api_results[ $category_id ][ $field ][0]['date'] ) ? $api_results[ $category_id ][ $field ][0]['date'] : '';
+
+					if ( '' !== $field_date_updated ) {
+						$field_date_updated = wtai_convert_api_date_to_mysql_datetime( $field_date_updated, true );
+
+						$selected_field_training_models[] = array(
+							'model_id'     => $temp_training_model_id,
+							'field'        => $field,
+							'date_updated' => $field_date_updated,
+						);
+					}
 
 					// Trim newlines, spaces, and non-breaking spaces from the end.
 					$result_api_field_value = wtai_render_template_text( $result_api_field_value, $field, $template_id );
@@ -1341,6 +1373,44 @@ class WTAI_Product_Category extends WTAI_Init {
 				$result['current_language']  = $current_language;
 				$result['category_language'] = $category_language;
 				$result['do_switch_back']    = $do_switch_back;
+
+				$training_models_options_output = wtai_get_training_model_options( array(), false, true );
+				$training_model_options_html    = $training_models_options_output['options_html'];
+				$training_models                = $training_models_options_output['training_models'];
+
+				$has_training_model = 0;
+				if ( $training_models && ! empty( $training_models ) ) {
+					$has_training_model = 1;
+					if ( $selected_field_training_models && ! empty( $selected_field_training_models ) ) {
+						// Sort by date_updated descending.
+						usort(
+							$selected_field_training_models,
+							function ( $a, $b ) {
+								return $b['date_updated'] - $a['date_updated'];
+							}
+						);
+
+						// Get the most recent training model id.
+						$training_model_id = $selected_field_training_models[0]['model_id'];
+
+						// Check if the training model id is in the list of training models.
+						if ( ! in_array( $training_model_id, array_column( $training_models, 'id' ), true ) ) {
+							$training_model_id = 0;
+						}
+					}
+				} else {
+					$training_model_id = 0;
+				}
+
+				$result['training_model_options_html']    = $training_model_options_html;
+				$result['has_training_model']             = $has_training_model;
+				$result['selected_field_training_models'] = $selected_field_training_models;
+
+				// Training model id.
+				$result['training_model_id'] = $training_model_id;
+
+				$do_not_show_image_invalid_popup           = wtai_do_not_show_image_invalid_popup();
+				$result['do_not_show_image_invalid_popup'] = $do_not_show_image_invalid_popup ? 1 : 0;
 
 				$success = 1;
 
@@ -1664,11 +1734,12 @@ class WTAI_Product_Category extends WTAI_Init {
 	public function preprocess_images() {
 		define( 'WTAI_DOING_AJAX', true );
 
-		$is_ajax             = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
-		$success             = 0;
-		$message             = '';
-		$results             = array();
-		$alt_image_error_ids = array();
+		$is_ajax                         = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
+		$success                         = 0;
+		$message                         = '';
+		$results                         = array();
+		$alt_image_error_ids             = array();
+		$do_not_show_image_invalid_popup = false;
 		if ( $is_ajax ) {
 			$current_user_id = get_current_user_id();
 
@@ -1846,6 +1917,8 @@ class WTAI_Product_Category extends WTAI_Init {
 				// Save success alt image ids.
 				wtai_update_user_meta( $current_user_id, 'wtai_upload_alt_image_ids_category_' . $upload_type, $success_alt_image_ids );
 
+				$do_not_show_image_invalid_popup = wtai_do_not_show_image_invalid_popup();
+
 				$success = 1;
 			} else {
 				$message = WTAI_INVALID_NONCE_MESSAGE;
@@ -1853,15 +1926,16 @@ class WTAI_Product_Category extends WTAI_Init {
 
 			echo wp_json_encode(
 				array(
-					'message'              => $message,
-					'success'              => $success,
-					'results'              => $results,
-					'success_ids'          => $success_alt_image_ids,
-					'error_process'        => $error_process,
-					'error_message'        => $error_message,
-					'image_ids_to_process' => $image_ids_to_process,
-					'alt_image_error_ids'  => $alt_image_error_ids,
-					'total_batches'        => 1,
+					'message'                         => $message,
+					'success'                         => $success,
+					'results'                         => $results,
+					'success_ids'                     => $success_alt_image_ids,
+					'error_process'                   => $error_process,
+					'error_message'                   => $error_message,
+					'image_ids_to_process'            => $image_ids_to_process,
+					'alt_image_error_ids'             => $alt_image_error_ids,
+					'total_batches'                   => 1,
+					'do_not_show_image_invalid_popup' => $do_not_show_image_invalid_popup ? 1 : 0,
 				)
 			);
 
@@ -2235,6 +2309,12 @@ class WTAI_Product_Category extends WTAI_Init {
 
 						$values['templateIds'] = $template_ids;
 
+						if ( isset( $_POST['training_model_id'] ) && '' !== $_POST['training_model_id'] ) {
+							$values['trainingModelId'] = sanitize_text_field( wp_unslash( $_POST['training_model_id'] ) );
+						} else {
+							$values['trainingModelId'] = 0;
+						}
+
 						$api_results = apply_filters( 'wtai_generate_category_options_text', array(), $category_ids, $values );
 
 						$wtai_date_format = get_option( 'date_format' );
@@ -2425,6 +2505,7 @@ class WTAI_Product_Category extends WTAI_Init {
 								/* Add alt attribute and srcset if it is available in the content */
 								$field_value = wtai_normalize_paragraph_spacing( $field_value );
 								$field_value = wtai_attach_image_data_to_content( $field_value, 'category', $category_id );
+								$field_value = wtai_ensure_centered_images_display_block( $field_value );
 							} else {
 								$field_value = $field_value;
 							}

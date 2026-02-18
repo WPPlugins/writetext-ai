@@ -171,6 +171,12 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 <input type="hidden" class="wtai-record-type" id="wtai-record-type" value="product" />
 <input type="hidden" class="wtai-bulk-request-id" id="wtai-bulk-request-id" value="" />
 
+<input type="hidden" class="wtai-bulk-current-voice-style" id="wtai-bulk-current-voice-style" value="" />
+<input type="hidden" class="wtai-bulk-current-voice-tone" id="wtai-bulk-current-voice-tone" value="" />
+<input type="hidden" class="wtai-bulk-current-voice-audience" id="wtai-bulk-current-voice-audience" value="" />
+<input type="hidden" class="wtai-bulk-current-custom-style-text" id="wtai-bulk-current-custom-style-text" value="" />
+<input type="hidden" class="wtai-bulk-current-custom-tone-text" id="wtai-bulk-current-custom-tone-text" value="" />
+
 <?php do_action( 'wtai_bulk_generate_loader' ); ?>
 <?php do_action( 'wtai_bulk_edit_generate_cancel' ); ?>
 <?php do_action( 'wtai_bulk_edit_cancel_and_exit' ); ?>

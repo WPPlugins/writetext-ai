@@ -129,6 +129,10 @@ if ( $has_notice_message ) {
 	$wrapper_class .= ' wtai-has-notice-message';
 }
 
+if ( wtai_is_free_trial() ) {
+	$wrapper_class .= ' wtai-has-free-trial-notice-message';
+}
+
 $styles_orig_values = '';
 ?>
 

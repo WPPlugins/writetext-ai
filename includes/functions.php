@@ -1036,12 +1036,35 @@ function wtai_preview_product_excerpt( $excerpt ) {
 	if ( isset( $_GET['wtai-preview'] ) && 'true' === $_GET['wtai-preview'] ) {
 		$fields = wtai_preview_changes();
 		if ( isset( $fields['product_excerpt'] ) ) {
-			$excerpt = wpautop( $fields['product_excerpt'] );
+			$excerpt = $fields['product_excerpt'];
 		}
 	}
 	return $excerpt;
 }
 add_filter( 'woocommerce_short_description', 'wtai_preview_product_excerpt' );
+
+/**
+ * Preview product short description from $product->get_short_description().
+ *
+ * @param string $short_description Product short description.
+ * @param object $product Product object.
+ */
+function wtai_preview_product_short_description( $short_description, $product ) {
+    // phpcs:ignore WordPress.Security.NonceVerification
+	if ( isset( $_GET['wtai-preview'] ) && 'true' === $_GET['wtai-preview'] ) {
+		if ( is_wp_error( $product ) || ! $product ) {
+			return $short_description;
+		}
+
+		$fields = wtai_preview_changes();
+
+		if ( isset( $fields['product_excerpt'] ) ) {
+			$short_description = $fields['product_excerpt'];
+		}
+	}
+	return $short_description;
+}
+add_filter( 'woocommerce_product_get_short_description', 'wtai_preview_product_short_description', 10, 2 );
 
 /**
  * Preview Category description.
@@ -4863,7 +4886,7 @@ function wtai_get_field_type_labels( $record_type = 'product' ) {
 			'page_description'     => __( 'Meta description', 'writetext-ai' ),
 			'category_description' => __( 'Category description', 'writetext-ai' ),
 			'open_graph'           => __( 'Open Graph text', 'writetext-ai' ),
-			'alt_text'             => __( 'Error encountered while uploading some category images.', 'writetext-ai' ),
+			'alt_text'             => __( 'Error encountered while uploading some images.', 'writetext-ai' ),
 		);
 	}
 
@@ -9013,9 +9036,11 @@ function wtai_get_cannibalization_notice_html() {
 /**
  * Get all available languages.
  *
+ * @param bool $match_language Match language.
+ *
  * @return array Array of language codes.
  */
-function wtai_get_available_languages() {
+function wtai_get_available_languages( $match_language = true ) {
 	$languages = array();
 
 	$languages = array();
@@ -9038,10 +9063,12 @@ function wtai_get_available_languages() {
 					foreach ( $countries as $country ) {
 						$languages[] = $locale . '-' . $country['country'];
 					}
+				} elseif ( $match_language ) {
+						$language_code = wtai_match_language_locale( $locale );
+						$language_code = str_replace( '_', '-', $language_code );
+						$languages[]   = $language_code;
 				} else {
-					$language_code = wtai_match_language_locale( $locale );
-					$language_code = str_replace( '_', '-', $language_code );
-					$languages[]   = $language_code;
+					$languages[] = $locale;
 				}
 			} else {
 				$languages[] = $locale;
@@ -9061,10 +9088,12 @@ function wtai_get_available_languages() {
 						foreach ( $countries as $country ) {
 							$languages[] = $locale . '-' . $country['country'];
 						}
+					} elseif ( $match_language ) {
+							$language_code = wtai_match_language_locale( $locale );
+							$language_code = str_replace( '_', '-', $language_code );
+							$languages[]   = $language_code;
 					} else {
-						$language_code = wtai_match_language_locale( $locale );
-						$language_code = str_replace( '_', '-', $language_code );
-						$languages[]   = $language_code;
+						$languages[] = $locale;
 					}
 				} else {
 					$languages[] = $locale;
@@ -10307,6 +10336,39 @@ function wtai_has_markdown_or_newline_without_html( $string_content = '' ) {
 }
 
 /**
+ * Add display: block to img elements that have margin-left: auto and margin-right: auto
+ * so that horizontal centering works (margin auto only works on block-level elements).
+ *
+ * @param string $content HTML content.
+ * @return string
+ */
+function wtai_ensure_centered_images_display_block( $content ) {
+	if ( empty( $content ) || strpos( $content, '<img' ) === false ) {
+		return $content;
+	}
+	return preg_replace_callback(
+		'/<img\s([^>]*?)>/is',
+		function ( $matches ) {
+			$attrs = $matches[1];
+			if ( ! preg_match( '/style\s*=\s*["\']([^"\']*)["\']/i', $attrs, $style_m ) ) {
+				return $matches[0];
+			}
+			$style             = $style_m[1];
+			$has_ml            = preg_match( '/margin-left\s*:\s*auto/i', $style );
+			$has_mr            = preg_match( '/margin-right\s*:\s*auto/i', $style );
+			$has_display_block = preg_match( '/display\s*:\s*block/i', $style );
+			if ( $has_ml && $has_mr && ! $has_display_block ) {
+				$new_style = trim( $style ) . '; display: block';
+				$attrs     = preg_replace( '/style\s*=\s*["\'][^"\']*["\']/i', 'style="' . esc_attr( $new_style ) . '"', $attrs );
+				return '<img ' . $attrs . '>';
+			}
+			return $matches[0];
+		},
+		$content
+	);
+}
+
+/**
  * Process rendered text.
  *
  * @param string $string_content String Content.
@@ -10326,6 +10388,9 @@ function wtai_render_template_text( $string_content = '', $field_type = '', $tem
 			$string_content = wtai_render_content_shortcodes( $string_content );
 			$string_content = wp_kses_post( $string_content );
 		}
+
+		// Ensure images with margin auto get display: block so centering works.
+		$string_content = wtai_ensure_centered_images_display_block( $string_content );
 	} else {
 		$string_content = nl2br( $string_content );
 	}
@@ -10744,6 +10809,19 @@ function wtai_get_product_custom_field_and_values_by_product_id( $product_id = 0
 
 	foreach ( $custom_fields as $custom_field ) {
 		$custom_field_value = get_post_meta( $product_id, $custom_field, true );
+
+		if ( is_array( $custom_field_value ) ) {
+			// Remove empty values.
+			$custom_field_value = array_filter(
+				$custom_field_value,
+				function ( $value ) {
+					return ! empty( $value );
+				}
+			);
+
+			$custom_field_value = implode( ', ', $custom_field_value );
+		}
+
 		if ( '' !== trim( $custom_field_value ) ) {
 			$product_custom_fields_data[ $custom_field ] = $custom_field_value;
 		}
@@ -10895,7 +10973,8 @@ function wtai_get_wpml_language_code_from_locale( $locale ) {
 		return false;
 	}
 
-	$locale = str_replace( '-', '_', $locale );
+	$locale          = str_replace( '-', '_', $locale );
+	$original_locale = $locale;
 
 	// Get all active languages.
 	$languages = apply_filters( 'wpml_active_languages', null );
@@ -10923,6 +11002,29 @@ function wtai_get_wpml_language_code_from_locale( $locale ) {
 			if ( isset( $language_data['default_locale'] ) && $language_data['default_locale'] === $locale ) {
 				$language_code = $language_data['language_code'];
 				break;
+			}
+		}
+	}
+
+	// Check in hidden languages.
+	if ( ! $language_code && function_exists( 'icl_get_languages' ) && ! function_exists( 'pll_the_languages' ) ) {
+		// Check for hidden languages.
+		global $sitepress;
+
+		if ( $sitepress ) {
+			// Get hidden language codes from WPML settings.
+			$hidden_lang_codes = $sitepress->get_setting( 'hidden_languages', array() );
+
+			if ( $hidden_lang_codes ) {
+				foreach ( $hidden_lang_codes as $hidden_lang_code ) {
+					// Get locale for the language code.
+					$hidden_language_locale = $sitepress->get_locale( $hidden_lang_code );
+
+					if ( $hidden_language_locale === $original_locale ) {
+						$language_code = $hidden_lang_code;
+						break;
+					}
+				}
 			}
 		}
 	}
@@ -11261,17 +11363,37 @@ function wtai_is_development_environment() {
  * Get training models.
  *
  * @param array $params Params.
+ * @param bool  $is_bulk Is bulk.
+ * @param bool  $include_default Include default training model.
  * @return array Training models.
  */
-function wtai_get_training_model_options( $params = array() ) {
+function wtai_get_training_model_options( $params = array(), $is_bulk = false, $include_default = false ) {
 	$training_models_results = apply_filters( 'wtai_get_training_models', array(), $params );
 
-	$options_html = '';
-	foreach ( $training_models_results as $training_model_result ) {
-		$options_html .= '<option value="' . $training_model_result['id'] . '">' . $training_model_result['name'] . '</option>';
+	$max_length = 48;
+	if ( $is_bulk ) {
+		$max_length = 28;
 	}
 
-	return $options_html;
+	$options_html = '';
+
+	if ( $include_default ) {
+		$options_html = '<option value="0">' . __( 'Select...', 'writetext-ai' ) . '</option>';
+	}
+
+	foreach ( $training_models_results as $training_model_result ) {
+		$tm_name         = $training_model_result['name'];
+		$tm_name_trimmed = wp_html_excerpt( $tm_name, $max_length, '...' );
+
+		$options_html .= '<option value="' . $training_model_result['id'] . '" title="' . esc_attr( $tm_name ) . '">' . $tm_name_trimmed . '</option>';
+	}
+
+	$output = array(
+		'options_html'    => $options_html,
+		'training_models' => $training_models_results,
+	);
+
+	return $output;
 }
 
 /**
@@ -11489,4 +11611,104 @@ function wtai_get_queued_bulk_action_text( $bulk_action_type = '' ) {
 	}
 
 	return $queued_bulk_action_text_html;
+}
+
+/**
+ * Check if image should be skipped.
+ *
+ * @param string $image_url Image URL.
+ * @return bool
+ */
+function wtai_should_image_be_skipped( $image_url = '' ) {
+	$image_extension = '';
+
+	if ( $image_url ) {
+		$image_extension = pathinfo( $image_url, PATHINFO_EXTENSION );
+		$image_extension = strtolower( $image_extension );
+	}
+
+	$skipped_image_extensions = array( 'avif' );
+
+	$skip_image = false;
+
+	if ( in_array( $image_extension, $skipped_image_extensions, true ) ) {
+		$skip_image = true;
+	}
+
+	return $skip_image;
+}
+
+/**
+ * Get empty trained AI model tooltip text.
+ *
+ * @return string
+ */
+function wtai_get_empty_brand_voice_tooltip_text() {
+	$empty_brand_voice_tooltip_text      = '';
+	$empty_brand_voice_tooltip_text     .= '<div class="wtai-empty-trained-ai-model-tooltip-content">';
+		$empty_brand_voice_tooltip_text .= '<div class="wtai-empty-brand-voice-tooltip-text">';
+		$empty_brand_voice_tooltip_text .= '<p><strong>' . __( 'No brand voice is assigned to this webshop.', 'writetext-ai' ) . '</strong></p>';
+		$empty_brand_voice_tooltip_text .= '<p>' . __( 'You can assign an existing brand voice or build a new one in the backend, then link it to this webshop to use it here.', 'writetext-ai' ) . '</p>';
+		$empty_brand_voice_tooltip_text .= '</div>';
+		$empty_brand_voice_tooltip_text .= '<div class="wtai-empty-brand-voice-tooltip-cta-wrapper"><a href="https://platform.writetext.ai/webshops" target="_blank" rel="noopener" class="wtai-empty-brand-voice-btn button button-primary">' . __( 'Assign brand voice in backend', 'writetext-ai' ) . '</a></div>';
+	$empty_brand_voice_tooltip_text     .= '</div>';
+
+	return $empty_brand_voice_tooltip_text;
+}
+
+/**
+ * Get brand voice tooltip text.
+ *
+ * @return string
+ */
+function wtai_get_brand_voice_tooltip_text() {
+	ob_start();
+	?>
+		<p><?php echo wp_kses_post( __( '<a href="https://platform.writetext.ai/brand-voices/" target="_blank" >Build your own custom brand voice</a> in the backend and link it to your webshop to make it available here.', 'writetext-ai' ) ); ?></p>
+		<p><?php echo wp_kses_post( __( "Upload PDFs or CSV files with brand guidelines or sample product text, or sync existing product content from your shop. WriteText.ai uses these samples to understand your brand's tone and writing style.", 'writetext-ai' ) ); ?></p>
+		<p><?php echo wp_kses_post( __( 'Brand voice guides how text is written. Structure, sections, headings, and formatting are still controlled by your templates.', 'writetext-ai' ) ); ?></p>
+		<p><?php echo wp_kses_post( __( 'Tone, Style, and Audience use general writing presets, while brand voice follows your own content. You can only use one or the other.', 'writetext-ai' ) ); ?></p>
+	<?php
+	$brand_voice_tooltip_text = ob_get_clean();
+
+	return $brand_voice_tooltip_text;
+}
+
+/**
+ * Convert API date to MySQL datetime.
+ *
+ * @param string $api_date API date.
+ * @param bool   $return_timestamp Return timestamp.
+ * @return string|int MySQL datetime or timestamp.
+ */
+function wtai_convert_api_date_to_mysql_datetime( $api_date = '', $return_timestamp = false ) {
+	if ( ! $api_date ) {
+		return '';
+	}
+
+	$api_date_timestamp = strtotime( get_date_from_gmt( $api_date, 'Y-m-d H:i:s' ) );
+
+	$date_return = $api_date_timestamp;
+	if ( ! $return_timestamp ) {
+		$date_return = gmdate( 'Y-m-d H:i:s', $api_date_timestamp );
+	}
+
+	return $api_date_timestamp;
+}
+
+/**
+ * Check if user has do not show image invalid popup.
+ *
+ * @return bool
+ */
+function wtai_do_not_show_image_invalid_popup() {
+	$user_id           = get_current_user_id();
+	$do_not_show_again = get_user_meta( $user_id, 'wtai_do_not_show_image_invalid_popup', true );
+
+	$return_value = false;
+	if ( 1 === intval( $do_not_show_again ) ) {
+		$return_value = true;
+	}
+
+	return $return_value;
 }

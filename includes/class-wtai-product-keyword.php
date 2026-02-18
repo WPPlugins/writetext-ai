@@ -1911,12 +1911,15 @@ class WTAI_Product_Keyword extends WTAI_Init {
 				$message = WTAI_INVALID_NONCE_MESSAGE;
 			}
 
+			$do_not_show_image_invalid_popup = wtai_do_not_show_image_invalid_popup();
+
 			$output = array(
-				'message'       => $message,
-				'access'        => $access,
-				'error'         => $error,
-				'error_message' => $error_message,
-				'results'       => $results,
+				'message'                         => $message,
+				'access'                          => $access,
+				'error'                           => $error,
+				'error_message'                   => $error_message,
+				'results'                         => $results,
+				'do_not_show_image_invalid_popup' => $do_not_show_image_invalid_popup ? 1 : 0,
 			);
 
 			echo wp_json_encode( $output );

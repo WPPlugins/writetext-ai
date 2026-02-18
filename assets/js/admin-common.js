@@ -9,7 +9,7 @@ console.log('%cAI-written, SEO-optimized content—for every product in your cat
     'color: #059669; font-size: 12px;'
 );
 
-console.log('WriteText.ai - Version: [3.7.2] - 2025-12-17 - 1');
+console.log('WriteText.ai - Version: [4.0.1] - 2026-02-18 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
@@ -386,7 +386,14 @@ jQuery( document ).ready( function( $ ){
                 else{
                     if ( $(this).val() == 'wtaCustom' ){
                         $(this).prop('checked', false);
+                        
+                        if( $(this).closest('.wtai-product-all-trigger').find('.wtai-custom-tone-text').length > 0 ){
+                            $(this).closest('.wtai-product-all-trigger').find('.wtai-custom-tone-text').val('');
+                        }
 
+                        if( $(this).closest('.wtai-product-all-trigger').find('.wtai-custom-style-text').length > 0 ){
+                            $(this).closest('.wtai-product-all-trigger').find('.wtai-custom-style-text').val('');
+                        }
                     } else {
                         $(this).prop('checked', true);
                     }
@@ -1640,6 +1647,10 @@ jQuery( document ).ready( function( $ ){
 
     $(document).on('click.wtai', '.wtai-send-review-notice .notice-dismiss', function(){
         $('.wtai-send-review-notice').remove();
+
+        if( $('.wtai-cart-install-wrapper.wtai-settings-setup').length > 0 ){
+            $('.wtai-cart-install-wrapper.wtai-settings-setup').removeClass('wtai-has-notice-message');
+        }
 
         $(window).trigger('resize');
 

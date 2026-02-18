@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 3.7.2
+ * Version: 4.0.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -51,7 +51,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '3.7.2' );
+		define( 'WTAI_VERSION', '4.0.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -545,6 +545,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
 					OR meta_key LIKE %s 
+					OR meta_key LIKE %s 
 					GROUP BY user_id',
 				'wtai_comparison_cb%',
 				'wtai_preselected_types%',
@@ -584,6 +585,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 				'wtai_domains_registered%',
 				'wtai_submit_review_notice_dismissed%',
 				'wtai_enable_product_research%',
+				'wtai_do_not_show_image_invalid_popup%',
 			)
 		);
 
@@ -625,6 +627,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 			wtai_delete_user_meta( $user->user_id, 'wtai_domains_registered', '' );
 			wtai_delete_user_meta( $user->user_id, 'wtai_submit_review_notice_dismissed', '' );
 			wtai_delete_user_meta( $user->user_id, 'wtai_enable_product_research', '' );
+			wtai_delete_user_meta( $user->user_id, 'wtai_do_not_show_image_invalid_popup', '' );
 
 			// Reset popup blocker dismiss option.
 			if ( 'deactivate' === $reset_type ) {

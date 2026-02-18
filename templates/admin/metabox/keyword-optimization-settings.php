@@ -70,7 +70,7 @@ if ( ! $cron_status ) {
 			title="<?php echo esc_attr( $tooltip_ko_content_text ); ?>" >
 			<?php if ( ! $is_setup_page ) { ?>
 				<p>
-					<?php echo wp_kses_post( __( 'Customize how WriteText.ai optimizes your pages by setting the number of target keywords per page, choosing between automatic rewriting or flagging for review, and defining triggers based on ranking or time. You can also specify which text types to optimize. These settings apply globally unless customized for specific pages.', 'writetext-ai' ) ); ?>
+					<?php echo wp_kses_post( __( 'Customize how WriteText.ai optimizes your pages by setting the number of target keywords per page, choosing between automatic regeneration or flagging for review, and defining triggers based on ranking or time. You can also specify which text types to optimize. These settings apply globally unless customized for specific pages.', 'writetext-ai' ) ); ?>
 				</p>
 			<?php } ?>
 

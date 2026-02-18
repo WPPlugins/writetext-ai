@@ -128,6 +128,48 @@ class WTAI_Rest {
 				),
 			)
 		);
+
+		// Store ids and languages list endpoint.
+		register_rest_route(
+			$namespace,
+			'/stores-languages',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_stores_languages' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+
+		// Product endpoint for training model.
+		register_rest_route(
+			$namespace,
+			'/product',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_products' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+
+		// Category endpoint for training model.
+		register_rest_route(
+			$namespace,
+			'/category',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_categories' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
 	}
 
 	/**
@@ -477,7 +519,7 @@ class WTAI_Rest {
 		// Debug logging.
 		if ( $this->is_logging_enabled() ) {
 			$this->log(
-				'Rate limit check - Key: ' . substr( $consumer_key, -7 ) . ', Requests: ' . $requests . ', Limit: ' . $rate_limit_per_hour . ', Expires in: ' . round( $time_until_expiration / 60, 1 ) . ' minutes',
+				'Rate limit check - Key: ' . substr( $client_ip, -7 ) . ', Requests: ' . $requests . ', Limit: ' . $rate_limit_per_hour . ', Expires in: ' . round( $time_until_expiration / 60, 1 ) . ' minutes',
 				$this->log_file
 			);
 		}
@@ -791,6 +833,7 @@ class WTAI_Rest {
 								/* Add alt attribute and srcset if it is available in the content */
 								$field_value = wtai_normalize_paragraph_spacing( $field_value );
 								$field_value = wtai_attach_image_data_to_content( $field_value, 'product', $record_id );
+								$field_value = wtai_ensure_centered_images_display_block( $field_value );
 							} else {
 								$field_value = $field_value;
 							}
@@ -902,6 +945,7 @@ class WTAI_Rest {
 								/* Add alt attribute and srcset if it is available in the content */
 								$field_value = wtai_normalize_paragraph_spacing( $field_value );
 								$field_value = wtai_attach_image_data_to_content( $field_value, 'category', $record_id );
+								$field_value = wtai_ensure_centered_images_display_block( $field_value );
 							} else {
 								$field_value = $field_value;
 							}
@@ -1536,7 +1580,7 @@ class WTAI_Rest {
 		$current_store_id = wtai_get_store_id();
 		if ( $store_id !== $current_store_id ) {
 			if ( $do_logging ) {
-				$this->log( 'Invalid store ID ' . $store_id . ' for user ' . $user_email, $log_file );
+				$this->log( 'Invalid store ID ' . $store_id . ' for record ID ' . $record_id, $log_file );
 			}
 
 			return new WP_Error(
@@ -1780,6 +1824,470 @@ class WTAI_Rest {
 		$ips = explode( ',', $ip );
 
 		return $ips[0];
+	}
+
+	/**
+	 * Get stores and languages list
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Response object.
+	 */
+	public function get_stores_languages( $request ) {
+		if ( ! $request ) {
+			$request = null;
+		}
+
+		$log_file   = 'writextai-rest-stores-languages.log';
+		$do_logging = $this->is_logging_enabled();
+
+		$stores_languages = array();
+
+		// Check if using wpml, if yes get all available languages.
+		$languages = wtai_get_available_languages( false );
+
+		$current_store_id = wtai_get_store_id();
+
+		$output = array(
+			'storeIds'  => array( $current_store_id ),
+			'languages' => $languages,
+		);
+
+		return new WP_REST_Response( $output, 200 );
+	}
+
+	/**
+	 * Get products
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Response object.
+	 */
+	public function get_products( $request ) {
+		// Sorted by created date asc.
+
+		$log_file   = 'writextai-rest-product.log';
+		$do_logging = $this->is_logging_enabled();
+
+		$page      = intval( $request->get_param( 'page' ) );
+		$page_size = intval( $request->get_param( 'pageSize' ) );
+		$from_date = sanitize_text_field( $request->get_param( 'fromDate' ) );
+		$store_id  = sanitize_text_field( $request->get_param( 'storeId' ) );
+		$language  = sanitize_text_field( $request->get_param( 'language' ) );
+
+		$current_store_id = wtai_get_store_id();
+
+		if ( $page <= 0 ) {
+			$page = 1;
+		}
+
+		if ( $page_size <= 0 ) {
+			$page_size = 20;
+		}
+
+		if ( $do_logging ) {
+			$this->log( 'Page: ' . $page . ' Page Size: ' . $page_size . ' From Date: ' . $from_date . ' Store ID: ' . $store_id . ' Language: ' . $language, $log_file );
+		}
+
+		if ( $store_id !== $current_store_id ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid store ID ' . $store_id, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_store_id',
+				__( 'Invalid store ID.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! $language ) {
+			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		// Check if using wpml, if yes get all available languages.
+		$languages = wtai_get_available_languages( false );
+
+		if ( ! in_array( $language, $languages, true ) ) {
+			return new WP_Error( 'wtai_language_not_found', __( 'Language not found.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$do_switch_back = false;
+		$language_code  = '';
+		$is_wpml        = false;
+		$is_polylang    = false;
+		if ( wtai_is_multilingual_plugin_active() ) {
+			$language_code = wtai_get_language_code_from_locale( $language );
+
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $language_code );
+
+				$is_polylang = true;
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				global $sitepress;
+
+				$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $language_code );
+
+				$is_wpml = true;
+			}
+
+			$do_switch_back = true;
+		}
+
+		$post_statuses = array( 'publish', 'draft', 'private', 'future', 'pending' );
+
+		$results = array();
+		$error   = array();
+
+		if ( $is_wpml ) {
+			global $wpdb;
+
+			// Build complete query with pagination.
+			$offset = ( $page - 1 ) * $page_size;
+
+			$query = "
+				SELECT p.ID
+				FROM {$wpdb->posts} p
+				INNER JOIN {$wpdb->prefix}icl_translations icl ON p.ID = icl.element_id
+				WHERE p.post_type = 'product' 
+				AND p.post_status IN ('" . implode( "','", array_map( 'esc_sql', $post_statuses ) ) . "')
+				AND icl.language_code = %s
+				AND icl.element_type = 'post_product'
+			";
+
+			if ( $from_date ) {
+				$from_date_converted = $this->convert_from_date_to_mysql_datetime( $from_date );
+
+				$query .= $wpdb->prepare( ' AND p.post_modified > %s', $from_date_converted );
+			}
+
+			// Assign the query to the count query without the LIMIT and OFFSET.
+			$count_query = $query;
+
+			$query .= ' ORDER BY p.post_modified ASC LIMIT %d OFFSET %d';
+
+			//phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+			$product_ids = $wpdb->get_col( $wpdb->prepare( $query, $language_code, $page_size, $offset ) );
+
+			// Get total count for pagination.
+			$count_query = str_replace( 'SELECT p.ID', 'SELECT COUNT(p.ID)', $count_query );
+
+			//phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+			$total       = $wpdb->get_var( $wpdb->prepare( $count_query, $language_code ) );
+			$total_pages = ceil( $total / $page_size );
+		} else {
+			$query_args = array(
+				'post_type'      => 'product',
+				'post_status'    => $post_statuses,
+				'posts_per_page' => $page_size,
+				'paged'          => $page,
+				'orderby'        => 'modified',
+				'order'          => 'ASC',
+				'fields'         => 'ids',
+			);
+
+			if ( $from_date ) {
+				$from_date_converted = $this->convert_from_date_to_mysql_datetime( $from_date );
+
+				$query_args['date_query'] = array(
+					'after'     => $from_date_converted,
+					'column'    => 'post_modified',
+					'inclusive' => false,
+				);
+			}
+
+			if ( $is_polylang ) {
+				$query_args['lang'] = $language_code;
+			}
+
+			$products = new WP_Query( $query_args );
+
+			$product_ids = $products->get_posts();
+
+			$total_pages = $products->max_num_pages;
+		}
+
+		$fields = apply_filters( 'wtai_fields', array() );
+		$fields = array_keys( $fields );
+
+		if ( $product_ids ) {
+			foreach ( $product_ids as $product_id ) {
+				$product = wc_get_product( $product_id );
+
+				$product_name       = $product->get_name();
+				$sku                = $product->get_sku();
+				$last_modified_date = $product->get_date_modified();
+				$date_created       = $product->get_date_created();
+
+				$date = $last_modified_date ? $last_modified_date : $date_created;
+
+				$date_gmt = get_gmt_from_date( $date, 'Y-m-d\TH:i:s.v\Z' );
+
+				$product_url  = $product->get_permalink();
+				$category_ids = $product->get_category_ids();
+
+				// Make the category ids as an array of strings.
+				$category_ids_strings = array_map( 'strval', $category_ids );
+
+				$product_language = apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $product_id ), false );
+				$product_language = str_replace( '_', '-', str_replace( '_formal', '', $product_language ) );
+				$product_language = str_replace( '_', '-', str_replace( '_informal', '', $product_language ) );
+
+				$product_values = wtai_get_meta_values( $product_id, $fields );
+
+				$page_title          = isset( $product_values['page_title'] ) ? $product_values['page_title'] : '';
+				$page_description    = isset( $product_values['page_description'] ) ? $product_values['page_description'] : '';
+				$product_excerpt     = isset( $product_values['product_excerpt'] ) ? $product_values['product_excerpt'] : '';
+				$product_description = isset( $product_values['product_description'] ) ? $product_values['product_description'] : '';
+				$open_graph_text     = isset( $product_values['open_graph'] ) ? $product_values['open_graph'] : '';
+
+				$results[] = array(
+					'recordId'           => strval( $product_id ),
+					'language'           => $product_language,
+					'storeId'            => $current_store_id,
+					'name'               => $product_name,
+					'pageTitle'          => $page_title,
+					'pageDescription'    => $page_description,
+					'excerpt'            => $product_excerpt,
+					'openGraphText'      => $open_graph_text,
+					'productDescription' => $product_description,
+					'sku'                => $sku,
+					'url'                => $product_url,
+					'categoryRecordIds'  => $category_ids_strings,
+					'date'               => $date_gmt,
+				);
+			}
+		}
+
+		if ( $do_switch_back ) {
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $locale_language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				$switch_lang->restore_lang();
+			}
+		}
+
+		$output = array(
+			'data'      => $results,
+			'pageCount' => $total_pages,
+		);
+
+		if ( $error ) {
+			$output['error'] = $error;
+		}
+
+		return new WP_REST_Response( $output, 200 );
+	}
+
+	/**
+	 * Get categories
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response Response object.
+	 */
+	public function get_categories( $request ) {
+		// Sorted by created date asc.
+
+		$log_file   = 'writextai-rest-category.log';
+		$do_logging = $this->is_logging_enabled();
+
+		$page      = intval( $request->get_param( 'page' ) );
+		$page_size = intval( $request->get_param( 'pageSize' ) );
+		$store_id  = sanitize_text_field( $request->get_param( 'storeId' ) );
+		$language  = sanitize_text_field( $request->get_param( 'language' ) );
+
+		$current_store_id = wtai_get_store_id();
+
+		if ( $page <= 0 ) {
+			$page = 1;
+		}
+
+		if ( $page_size <= 0 ) {
+			$page_size = 20;
+		}
+
+		if ( $do_logging ) {
+			$this->log( 'Page: ' . $page . ' Page Size: ' . $page_size . ' Store ID: ' . $store_id . ' Language: ' . $language, $log_file );
+		}
+
+		if ( $store_id !== $current_store_id ) {
+			if ( $do_logging ) {
+				$this->log( 'Invalid store ID ' . $store_id, $log_file );
+			}
+
+			return new WP_Error(
+				'wtai_invalid_store_id',
+				__( 'Invalid store ID.', 'writetext-ai' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! $language ) {
+			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		// Check if using wpml, if yes get all available languages.
+		$languages = wtai_get_available_languages( false );
+
+		if ( ! in_array( $language, $languages, true ) ) {
+			return new WP_Error( 'wtai_language_not_found', __( 'Language not found.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$do_switch_back = false;
+		$language_code  = '';
+		$is_wpml        = false;
+		$is_polylang    = false;
+		if ( wtai_is_multilingual_plugin_active() ) {
+			$language_code = wtai_get_language_code_from_locale( $language );
+
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $language_code );
+
+				$is_polylang = true;
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				global $sitepress;
+
+				$switch_lang = new WPML_Temporary_Switch_Language( $sitepress, $language_code );
+
+				$is_wpml = true;
+			}
+
+			$do_switch_back = true;
+		}
+
+		$results = array();
+		$error   = array();
+
+		if ( $is_wpml ) {
+			global $wpdb;
+
+			// Build complete query with pagination.
+			$offset = ( $page - 1 ) * $page_size;
+
+			$query = "
+				SELECT t.term_id
+				FROM {$wpdb->terms} t
+				INNER JOIN {$wpdb->term_taxonomy} tt ON t.term_id = tt.term_id
+				INNER JOIN {$wpdb->prefix}icl_translations icl ON t.term_id = icl.element_id
+				WHERE tt.taxonomy = 'product_cat'
+				AND icl.language_code = %s
+				AND icl.element_type = 'tax_product_cat'
+			";
+
+			// Assign the query to the count query without the LIMIT and OFFSET.
+			$count_query = $query;
+
+			$query .= ' ORDER BY t.term_id ASC LIMIT %d OFFSET %d';
+
+			// Prepare parameters - adjust if you add date filtering.
+			//phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+			$term_ids = $wpdb->get_col( $wpdb->prepare( $query, $language_code, $page_size, $offset ) );
+
+			// Get total count for pagination.
+			$count_query = str_replace( 'SELECT t.term_id', 'SELECT COUNT(DISTINCT t.term_id)', $count_query );
+
+			$count_params = array( $language_code );
+
+			//phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+			$total       = $wpdb->get_var( $wpdb->prepare( $count_query, $language_code ) );
+			$total_pages = ceil( $total / $page_size );
+		} else {
+			$query_args = array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => false,
+				'number'     => $page_size,
+				'offset'     => ( $page - 1 ) * $page_size,
+				'orderby'    => 'term_id',
+				'order'      => 'ASC',
+				'fields'     => 'ids',
+			);
+
+			if ( $is_polylang ) {
+				$query_args['lang'] = $language_code;
+			}
+
+			$term_query = new WP_Term_Query( $query_args );
+			$term_ids   = $term_query->get_terms();
+
+			// Calculate total pages.
+			$count_args = $query_args;
+			unset( $count_args['number'], $count_args['offset'] );
+			$count_args['fields'] = 'count';
+			$count_query          = new WP_Term_Query( $count_args );
+			$total                = $count_query->get_terms();
+			$total                = is_array( $total ) ? count( $total ) : 0;
+			$total_pages          = ceil( $total / $page_size );
+		}
+
+		$fields = apply_filters( 'wtai_category_fields', array() );
+		$fields = array_keys( $fields );
+
+		if ( $term_ids ) {
+			foreach ( $term_ids as $term_id ) {
+				$term = get_term( $term_id, 'product_cat' );
+
+				$category_name = $term->name;
+				$term_url      = get_term_link( intval( $term_id ), 'product_cat' );
+
+				if ( is_wp_error( $term_url ) ) {
+					$term_url = '';
+				}
+
+				$category_language = apply_filters( 'wtai_language_code_by_category', wtai_get_site_language(), $term_id, false );
+				$category_language = str_replace( '_', '-', str_replace( '_formal', '', $category_language ) );
+				$category_language = str_replace( '_', '-', str_replace( '_informal', '', $category_language ) );
+
+				$category_values = wtai_get_category_values( $term_id );
+
+				$page_title           = isset( $category_values['page_title'] ) ? $category_values['page_title'] : '';
+				$page_description     = isset( $category_values['page_description'] ) ? $category_values['page_description'] : '';
+				$category_description = isset( $product_values['category_description'] ) ? $product_values['category_description'] : '';
+				$open_graph_text      = isset( $product_values['open_graph'] ) ? $product_values['open_graph'] : '';
+
+				$results[] = array(
+					'recordId'            => strval( $term_id ),
+					'language'            => $category_language,
+					'storeId'             => $current_store_id,
+					'name'                => $category_name,
+					'pageTitle'           => $page_title,
+					'pageDescription'     => $page_description,
+					'openGraphText'       => $open_graph_text,
+					'categoryDescription' => $category_description,
+					'url'                 => $term_url,
+					'date'                => null,
+				);
+			}
+		}
+
+		if ( $do_switch_back ) {
+			if ( function_exists( 'pll_the_languages' ) ) {
+				wtai_switch_polylang_language( $locale_language_code );
+			} elseif ( function_exists( 'icl_get_languages' ) ) {
+				$switch_lang->restore_lang();
+			}
+		}
+
+		$output = array(
+			'data'      => $results,
+			'pageCount' => $total_pages,
+		);
+
+		if ( $error ) {
+			$output['error'] = $error;
+		}
+
+		return new WP_REST_Response( $output, 200 );
+	}
+
+	/**
+	 * Convert from date to MySQL datetime.
+	 *
+	 * @param string $from_date From date.
+	 * @return string MySQL datetime.
+	 */
+	private function convert_from_date_to_mysql_datetime( $from_date ) {
+		$from_date_timestamp = strtotime( get_date_from_gmt( $from_date, 'Y-m-d H:i:s' ) );
+		$from_date_converted = gmdate( 'Y-m-d H:i:s', $from_date_timestamp );
+
+		return $from_date_converted;
 	}
 }
 

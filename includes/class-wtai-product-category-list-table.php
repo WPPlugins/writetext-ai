@@ -282,7 +282,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $this->callback_args['orderby'] ) && ! isset( $_GET['wtai_bulk_category_ids'] ) ) {
+		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $this->callback_args['orderby'] ) && ! isset( $_GET['wtai_bulk_category_ids'] ) && ! $this->has_filter ) {
 			if ( ! empty( $this->callback_args['search'] ) ) {// Ignore children on searches.
 				$children = array();
 			} else {

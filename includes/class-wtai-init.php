@@ -58,7 +58,7 @@ class WTAI_Init {
 
 		add_action( 'wtai_hide_notices', array( $this, 'hide_notices' ) );
 
-		add_filter( 'wtai_language_code_by_category', array( $this, 'get_product_cat_term_locale' ), 10, 2 );
+		add_filter( 'wtai_language_code_by_category', array( $this, 'get_product_cat_term_locale' ), 10, 3 );
 
 		// Archive generation for record.
 		add_action( 'wp_trash_post', array( $this, 'archive_generate_record_product' ), 10, 1 );
@@ -886,7 +886,7 @@ class WTAI_Init {
 					$select_all_suffix_id   = '-bulk';
 				}
 
-				$html .= '<div class="wtai-label-select-all-wrap"><label for="wtai-select-all-' . $type . $select_all_suffix_id . '"><input type="checkbox" name="wtai_select_all_' . $type . $select_all_suffix_name . '" id="wtai-select-all-' . $type . $select_all_suffix_id . '" class="wtai-product-cb-all" />' . __( 'Select all', 'writetext-ai' ) . '</label></div>';
+				$html .= '<div class="wtai-label-select-all-wrap"><label for="wtai-select-all-' . $type . $select_all_suffix_id . '"><input type="checkbox" name="wtai_select_all_' . $type . $select_all_suffix_name . '" id="wtai-select-all-' . $type . $select_all_suffix_id . '" class="wtai-product-cb-all" data-type="' . $type . '" />' . __( 'Select all', 'writetext-ai' ) . '</label></div>';
 			}
 
 			if ( 'form_audience' === $form ) {
@@ -1490,12 +1490,11 @@ class WTAI_Init {
 	 *
 	 * @param string $language_code Language code.
 	 * @param int    $term_id Term ID.
+	 * @param bool   $do_language_mapping Do language mapping.
 	 *
 	 * @return string
 	 */
-	public function get_product_cat_term_locale( $language_code = '', $term_id = 0 ) {
-		$do_language_mapping = true;
-
+	public function get_product_cat_term_locale( $language_code = '', $term_id = 0, $do_language_mapping = true ) {
 		$taxonomy = 'product_cat';
 
 		// Polylang.

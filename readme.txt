@@ -2,8 +2,8 @@
 Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
-Tested up to: 6.9
-Stable tag: 3.7.2
+Tested up to: 6.9.1
+Stable tag: 4.0.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -17,25 +17,26 @@ WooCommerce AI for SEO & AEO. Automate product content creation with smart templ
 
 WriteText.ai combines **AI content generation, SEO automation, and Answer Engine Optimization (AEO)** to make your WooCommerce products rank higher and appear in **AI-powered search results**, chatbots, and voice assistants.
 
-With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, and reusable content templates, WriteText.ai turns manual content work into an AI-powered production line.
+With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, and reusable content templates, WriteText.ai turns manual content work into an AI-powered production line that maintains your unique brand tone and style.
 
-== Key Highlights in Version 3.7 ==
+== Key Highlights in Version 4.0 ==
 
-* ✅ **Clearer bulk workflows:** Status updates now clearly show what is queued and what is actively running
-* ✅ **Improved queue handling:** Bulk actions and bulk transfers can now be cancelled while queued
-* ✅ **Keyword optimization clarity:** PRO badge added to search intent and clearer behavior when using automatic regeneration
-* ✅ **Usability refinements:** Smarter template filtering based on the last generation, improved pagination, and responsive UI fixes
-* ✅ **Stability and maintenance:** General bug fixes, clearer help text, API enhancements, and performance optimizations
+* ✅ **Brand voice:** Generate on-brand content at scale – Create custom brand voices from existing products, CSV uploads, or brand guideline PDFs. Link them to one or more stores so all generated content consistently matches your brand's tone, style, and writing approach.
+* ✅ **Seamless integration with existing workflows:** Brand voice works with templates, custom prompts, automation, and multilingual generation — maintaining your brand identity across all 29 languages.
+* ✅ **Overall template instructions:** Set global instructions for entire templates alongside section-based prompts for even more control over generated content.
+* ✅ **Enhanced web research options:** Choose between basic and advanced web research settings to enrich your content with the right level of detail.
 
 == Why Choose WriteText.ai? ==
 
-WriteText.ai is built for **real ecommerce operations**, not just copy generation.  
-It’s the first WooCommerce plugin that automates **the entire content lifecycle** — from keyword research to generation to transfer — across thousands of products.
+WriteText.ai is built for **real ecommerce operations**, not just copy generation. 
 
-You’ll get:  
+It’s the first WooCommerce plugin that automates **the entire content lifecycle** — from keyword research to generation to transfer — across thousands of products **while maintaining your brand's authentic voice**.
+
+You’ll get:
+* 🎨 *Brand voice consistency:* Create custom brand voices that ensure every product sounds authentically like your brand.
 * 🔍 *Smarter SEO:* Keyword pipelines that evolve from easy-to-rank terms to high-value targets.  
 * 🤖 *Full automation:* Detect new products, analyze keywords, generate, and publish automatically.  
-* 🏗️ *Custom templates:* Structured layouts with reusable blocks (introductions, features, FAQs, images).  
+* 🏗️ *Custom templates:* Structured layouts with reusable blocks (introductions, features, FAQs, images) and overall instructions for complete control.  
 * 🌍 *Multilingual power:* 29 languages with cultural tone and phrasing adjustments.  
 * ⚙️ *Enterprise-level reliability:* Background processing up to 5,000 products via REST with auto-resume and connectivity checks.  
 
@@ -53,10 +54,22 @@ Set and forget. Automatically detect new products, run keyword analysis, generat
 
 Create visually structured, SEO-optimized layouts that match your brand’s tone.
 
+* Overall template instructions for global guidance across all sections
 * Section-based prompts (e.g., Features, FAQs, Specs, Image captions)  
 * HTML and CSS-ready output  
-* Custom variables (`{custom1}`, `{custom2}`) mapped to product data fields  
 * Integrated image blocks with automatic alt text  
+* Web research options (basic and advanced) for content enrichment
+
+
+= 🎨 Brand Voice for Authentic Content =
+
+Create custom brand voices that define how all your generated content should sound—ensuring consistency across every product, category, and store.
+
+* Select up to 5 representative products from your connected webshops or upload product data via CSV 
+* Provide brand documents, marketing copy, or style guides as PDFs for AI analysis 
+* Connect brand voices to one or more stores for centralized brand management 
+* Brand voice integrates seamlessly with templates, automation, multilingual generation, and bulk processing 
+
 
 = 🧩 Bulk AI Content Generation =
 
@@ -114,25 +127,25 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 
 - WordPress 6.7 or later. Tested up to 6.9.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 10.3.6.
+- WooCommerce 7.0.0 or later. Tested up to 10.5.0.
 
 Any one of these SEO plugins
 
-- Yoast SEO 20.7 or later. Tested up to 26.5.
-- All in One SEO 4.3.9 or later. Tested up to 4.9.1.1.
-- Rank Math SEO 1.0.114 or later. Tested up to 1.0.259.
+- Yoast SEO 20.7 or later. Tested up to 26.9.
+- All in One SEO 4.3.9 or later. Tested up to 4.9.3.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.263.
 
 Any one of these language plugins 
 
-- Polylang 3.3.2 or later. Tested up to 3.7.5.
+- Polylang 3.3.2 or later. Tested up to 3.7.7.
 - WPML Multilingual CMS 4.6.2 or later. Tested up to 4.8.6.
 
 == Plans & Credits ==
 
-* **Free plan:** One-time 35 credits to test all features.  
+* **Free plan:** 35 credits within 14 days to test all features.  
 * **Starter:** Pay-as-you-go with limited automation.  
 * **Pro:** Advanced SEO automation and bulk tools.  
-* **Enterprise:** Full catalog automation and API-level control.  
+* **Managed Setup:** Guided onboarding and custom setup.  
 
 == Frequently Asked Questions ==
 
@@ -189,13 +202,20 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 3. Apply custom prompts and insert image blocks to create richer, more tailored templates.  
 4. Configure bulk generation with shared tone, style, audience, and special instructions.
 5. Edit single products with options for additional prompts, product details, and keyword settings.
-6. Run AI-powered keyword analysis to discover and apply high-potential keywords.
+6. Create and manage custom brand voices from products, CSV uploads, or brand guideline PDFs.
 7. Configure the keyword optimization pipeline to plan how your products scale in SEO.
 8. Get notified by email when keyword analysis or automated content updates are complete.
 9. Enable full automation to go from keyword analysis to content generation and transfer into WooCommerce.
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 4.0.1 2026-02-18 =
+
+* Add – Brand voice: Create custom brand voices from existing products, CSV uploads, or brand guideline PDFs to ensure all generated content matches your brand's unique tone and style. 
+* Add – Link brand voices to one or more webshops for centralized brand management across multiple stores. 
+* Add – Overall template instructions for setting global guidance across all template sections. 
+* Add – Basic and advanced web research options for customizable content enrichment. 
 
 = 3.7.2 2025-12-17 =
 
@@ -527,6 +547,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 3.7.2 =
+= 4.0.1 =
 
 Please upgrade, to ensure all plugin features works as expected.

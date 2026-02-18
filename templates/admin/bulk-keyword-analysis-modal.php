@@ -182,7 +182,7 @@ $trigger_option_disabled_state = '';
 	
 	<div class="wtai-footer-modal wtai-d-flex" >
 		<div class="wtai-bulk-footer-left-wrap" >
-			<a href="https://writetext.ai/credits" target="_blank" ><?php echo wp_kses_post( __( 'How is credit cost calculated?', 'writetext-ai' ) ); ?></a>
+			<a href="https://writetext.ai/knowledge-base/plans-pricing/how-is-credit-cost-calculated" target="_blank" ><?php echo wp_kses_post( __( 'How is credit cost calculated?', 'writetext-ai' ) ); ?></a>
 		</div>
 
 		<div class="wtai-bulk-footer-right-wrap" >
