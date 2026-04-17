@@ -283,10 +283,14 @@ class WTAI_Product_Keyword extends WTAI_Init {
 						'clusters' => $no_of_clusters,
 					);
 
+					do_action( 'wtai_before_single_keyword_analysis', $record_id, $record_type, $keywords_array, $other_params );
+
 					$api_results     = apply_filters( 'wtai_do_keyword_optimization', array(), $record_id, $record_type, $keywords_array, $other_params );
 					$api_result_data = array();
 					if ( 200 === intval( $api_results['http_header'] ) ) {
 						$api_result_data = json_decode( $api_results['result'], true );
+
+						do_action( 'wtai_after_single_keyword_analysis', $api_results, $record_id, $record_type, $keywords_array, $other_params );
 					} else {
 						$api_result_data = json_decode( $api_results['result'], true );
 

@@ -90,7 +90,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 											<div id="minor-publishing-actions">
 												<div id="save-action">
 													<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) : ?> 
-														<a class="button wtai-button-interchange wtai-bulk-button-text disabled" data-typesave="bulk_generated" value="<?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?>"><?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?></a>
+														<a class="button wtai-button-interchange wtai-bulk-button-text wtai-bulk-button-save-text disabled" data-typesave="bulk_generated" value="<?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?>"><?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?></a>
 													<?php endif; ?>
 												</div>
 												<div id="wtai-preview-action-setup">
@@ -109,6 +109,9 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 											<div class="misc-pub-section misc-pub-post-status"><?php echo wp_kses_post( __( 'Status:', 'writetext-ai' ) ); ?> <span id="post-status-display" class="wtai-post-data-json" data-postfield="status"></span></div>
 											<div class="misc-pub-section misc-pub-visibility" id="visibility"><?php echo wp_kses_post( __( 'Visibility:', 'writetext-ai' ) ); ?> <span id="post-visibility-display" class="wtai-post-data-json" data-postfield="post_visibility" ></span></div>
 											<div class="misc-pub-section curtime misc-pub-curtime"><span id="timestamp" class="wtai-post-data-json" data-postfield="post_timedate"></span></div>
+											<div class="misc-pub-section wtai-product-info wtai-product-type"><span class="dashicons dashicons-products"></span> <?php echo wp_kses_post( __( 'Product Type:', 'writetext-ai' ) ); ?> <span id="wtai-post-product-type-display" class="wtai-post-data-json wtai-product-info-value" data-postfield="product_type"></span></div>
+											<div class="misc-pub-section wtai-product-info wtai-product-virtual"><span class="dashicons dashicons-desktop"></span> <?php echo wp_kses_post( __( 'Virtual:', 'writetext-ai' ) ); ?> <span id="wtai-post-virtual-product-display" class="wtai-post-data-json wtai-product-info-value" data-postfield="virtual_product"></span></div>
+											<div class="misc-pub-section wtai-product-info wtai-product-downloadable"><span class="dashicons dashicons-download"></span> <?php echo wp_kses_post( __( 'Downloadable:', 'writetext-ai' ) ); ?> <span id="wtai-post-downloadable-product-display" class="wtai-post-data-json wtai-product-info-value" data-postfield="downloadable_product"></span></div>
 											<div class="clear"></div>
 										</div>
 									</div>
@@ -116,7 +119,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 									<?php if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) : ?>
 										<div id="major-publishing-actions">
 											<div id="publishing-action">
-												<a class="button button-primary button-large  wtai-button-interchange wtai-bulk-button-text disabled" data-typesave="bulk_transfer" >
+												<a class="button button-primary button-large  wtai-button-interchange wtai-bulk-button-text wtai-bulk-button-transfer-text disabled" data-typesave="bulk_transfer" >
 													<?php echo wp_kses_post( __( 'Transfer selected to WooCommerce', 'writetext-ai' ) ); ?>
 												</a>												
 											</div>											
@@ -186,6 +189,8 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 								</ul>
 							</div>
 						</div>
+
+						<div class="wtai-children-products-placeholder-wrap" ></div>
 
 						<!-- Start: Additional prompt field -->
 						<div id="wtai-additional-prompt-metabox" class="postbox wtai-metabox">

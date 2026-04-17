@@ -145,31 +145,9 @@ if ( wtai_has_user_role_access_viewer() ) {
 
 	<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) { ?>
 		<div class="wtai-generate-wrapper wtai-postbox-process-wrapper wtai-flex-item">
-			<?php
-			$generate_type_selected = 'generate';
-			?>
-
 			<div class="wtai-generate-cta-radio-wrap" >
 				<div class="wtai-step-6-container-wrap wtai-step-generate-container-wrap" >
 					<span class="wtai-step-guideline wtai-step-guideline-6" ><?php echo wp_kses_post( __( 'Step 5', 'writetext-ai' ) ); ?></span>
-				</div>
-				<div class="wtai-cta-radio-container-wrap" >
-					<div class="wtai-cta-radio-option-wrap" >
-						<label class="wtai-cta-radio-label" >
-							<input type="radio" <?php echo checked( $generate_type_selected, 'generate' ); ?> id="wtai-cta-generate-type-generate" name="wtai_cta_generate_type" value="generate" class="wtai-cta-radio wtai-cta-generate-type" /> <?php echo wp_kses_post( __( 'Generate new text', 'writetext-ai' ) ); ?>
-						</label>
-
-						<div class="wtai-generating-cta-overlay wtai-generating-cta-overlay-generate" title="<?php echo wp_kses_post( __( 'Generation ongoing', 'writetext-ai' ) ); ?>" ></div>
-					</div>
-					<div class="wtai-cta-radio-option-wrap" >
-						<label class="wtai-cta-radio-label-rewrite wtai-cta-radio-label wtai-cta-radio-option-label <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature wtai-disable-premium-feature-beige'; ?>" >
-							<input type="radio" <?php echo checked( $generate_type_selected, 'rewrite' ); ?> id="wtai-cta-generate-type-rewrite" name="wtai_cta_generate_type" value="rewrite" class="wtai-cta-radio wtai-cta-generate-type" /> <?php echo wp_kses_post( __( 'Rewrite existing', 'writetext-ai' ) ); ?>
-
-							<?php do_action( 'wtai_product_single_premium_badge', 'wtai-premium-rewrite' ); ?>
-						</label>
-
-						<div class="wtai-generating-cta-overlay wtai-generating-cta-overlay-rewrite" title="<?php echo wp_kses_post( __( 'Generation ongoing', 'writetext-ai' ) ); ?>" ></div>
-					</div>				
 				</div>
 			</div>
 			<div class="wtai-generate-cta-wrap" >

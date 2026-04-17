@@ -181,7 +181,7 @@ $styles_orig_values = '';
 			
 			<div class="wtai-card-title-wrapper">
 				<div class="wtai-site-title">
-					<img class="wtai-logo" width="200" src="<?php echo esc_url( WTAI_DIR_URL . 'assets/images/logo_writetext.svg' ); ?>" alt="logo" />
+					<img class="wtai-logo" width="200" src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/logo_writetext.svg' ) ); ?>" alt="logo" />
 				</div>
 				<div class="wtai-plugin-setup-guide"><?php echo wp_kses_post( __( 'Global settings', 'writetext-ai' ) ); ?></div>
 			</div>

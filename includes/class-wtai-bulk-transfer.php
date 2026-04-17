@@ -546,7 +546,7 @@ class WTAI_Bulk_Transfer extends WTAI_Init {
 					array(
 						'timeout'    => 0.01,
 						'blocking'   => false,
-						'sslverify'  => false,
+						'sslverify'  => true,
 						'user-agent' => 'WordPress/' . get_bloginfo( 'version' ) . '; ' . home_url(),
 					)
 				);

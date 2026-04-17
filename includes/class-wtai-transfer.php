@@ -392,6 +392,8 @@ class WTAI_Transfer extends WTAI_Init {
 			return array();
 		}
 
+		do_action( 'wtai_before_transfer_save_alt_texts', $alt_text_data, $record_id );
+
 		global $wpdb;
 
 		$alt_text_data_to_insert = array();
@@ -406,6 +408,8 @@ class WTAI_Transfer extends WTAI_Init {
 
 		$time = strtotime( current_time( 'mysql' ) );
 		update_post_meta( $record_id, 'wtai_transfer_date', $time );
+
+		do_action( 'wtai_after_transfer_save_alt_texts', $alt_text_data, $record_id );
 	}
 
 	/**

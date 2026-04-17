@@ -1317,8 +1317,10 @@ body.wtai-premium-badge-displayed .wtai-checkboxes-alt-text-all:disabled {
 .writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-product-research-enabled,
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-field-form-wrap.wtai-product-attribute-wrapper .wtai-product-attr-container .wtai-product-attr-item.wtai-product-attr-item-featured-image,
 .wtai-card-container-wrapper .wtai-product-attr-item-featured-image,
-.writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-featured-image {
-	width: 100%;
+.writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-featured-image,
+.wtai-card-container-wrapper .wtai-product-attr-item-product-tags,
+.writetext-ai_page_write-text-ai-settings .wtai-product-attr-item-product-tags {
+	width: calc( 50% - 10px );
 }
 
 .wtai-card-container-wrapper .wtai-product-attr-item-product-research-enabled .wtai-product-attribute-sub-text,
@@ -2050,6 +2052,10 @@ div.updated.wtai-popup-blocker-notice,
 	margin-left: 80px;
 }
 
+.wtai-v2-popup-wrapper.wtai-v2-popup-wide-wrapper {
+	width: 720px;
+}
+
 body.folded .wtai-v2-popup-wrapper {
 	margin-left: 18px;
 }
@@ -2064,7 +2070,7 @@ body.folded .wtai-v2-popup-wrapper {
 }
 
 .wtai-v2-popup-content-inner-wrapper-left {
-	width: 240px;
+	width: 220px;
 	position: relative;
 }
 
@@ -2171,6 +2177,14 @@ body.folded .wtai-v2-popup-wrapper {
 
 .wtai-v2-popup-content-button-wrapper .wtai-v2-popup-content-button.button{
 	min-height: 32px
+}
+
+@media screen and (max-width: 960px) {
+	.wtai-v2-popup-wrapper,
+	.wtai-v2-popup-wrapper.wtai-v2-popup-wide-wrapper {
+		width: 75%;
+		margin-left: 0
+	}
 }
 
 @media screen and (max-width: 767px) {
@@ -2473,6 +2487,10 @@ body.wtai-installtion-setup-page .tooltipster-sidetip.tooltipster-top .tooltipst
 	gap: 10px;
 }
 
+.wtai-checked-list.wtai-checked-list-top li {
+	align-items: flex-start;
+}
+
 .wtai-checked-list li .wtai-checked-list-icon {
 	width: 20px;
 	height: 20px;
@@ -2480,6 +2498,10 @@ body.wtai-installtion-setup-page .tooltipster-sidetip.tooltipster-top .tooltipst
 	background-repeat: no-repeat;
 	background-size: contain;
 	display: block;
+}
+
+.wtai-checked-list.wtai-checked-list-top li .wtai-checked-list-icon{
+	margin-top: 5px;
 }
 
 .wtai-checked-list li .wtai-checked-list-text {

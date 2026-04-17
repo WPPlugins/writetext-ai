@@ -37,7 +37,7 @@ if ( wtai_has_user_role_access_viewer() ) {
 	</div>
 	<div id="wtai-imaginary-div-topheader"></div>
 	<div class="wtai-title-header wtai-page-title-header-wrap">
-		<img class="wtai-logo" width="200" src="<?php echo esc_url( WTAI_DIR_URL . 'assets/images/logo_writetext.svg' ); ?>" alt="logo">
+		<img class="wtai-logo" width="200" src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/logo_writetext.svg' ) ); ?>" alt="logo">
 		<h1 class="wtai-page-title-header" ><?php echo wp_kses_post( __( 'Categories', 'writetext-ai' ) ); ?></h1>
 	</div>
 	<?php

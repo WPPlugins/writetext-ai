@@ -6,12 +6,20 @@ msgstr ""
 "Language: \n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-01-13 04:15+0000\n"
+"POT-Creation-Date: 2026-04-13 02:31+0000\n"
 "X-Generator: Loco https://localise.biz/"
 
+#: includes/functions-product.php:1943
+msgid " (Bundle)"
+msgstr ""
+
+#: includes/functions-product.php:1929
+msgid " (Simple)"
+msgstr ""
+
 #. %s: Failed text
-#: includes/class-wtai-api-services.php:1108
-#: includes/class-wtai-api-services.php:1111
+#: includes/class-wtai-api-services.php:1095
+#: includes/class-wtai-api-services.php:1098
 #, php-format
 msgid ""
 " <span class=\"wtai-bulk-and-txt\">and</span> <span class=\"wtai-bulk-ko-"
@@ -19,21 +27,22 @@ msgid ""
 msgstr ""
 
 #. %s: Failed text
-#: includes/class-wtai-product-dashboard.php:315
-#: includes/class-wtai-product-category.php:222
+#: includes/class-wtai-product-dashboard.php:308
+#: includes/class-wtai-product-category.php:227
 #, php-format
 msgid ""
 " and <span class=\"wtai-bulk-ko-failed-count wtai-bulk-ko-failed-count-"
 "stat4\">%s failed</span>"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:380
-#: includes/class-wtai-init.php:998 includes/class-wtai-init.php:1041
-#: includes/class-wtai-init.php:1061 includes/functions.php:220
-#: includes/functions.php:264 includes/class-wtai-product-category.php:143
-#: templates/admin/bulk-generate-modal.php:267
-#: templates/admin/bulk-full-automation-modal.php:453
-#: templates/admin/category.php:287 templates/admin/post.php:217
+#: includes/class-wtai-product-dashboard.php:375
+#: includes/class-wtai-init.php:1178 includes/class-wtai-init.php:1221
+#: includes/class-wtai-init.php:1241 includes/class-wtai-init.php:1385
+#: includes/class-wtai-init.php:1519 includes/functions.php:108
+#: includes/functions.php:152 includes/class-wtai-product-category.php:148
+#: templates/admin/bulk-generate-modal.php:239
+#: templates/admin/bulk-full-automation-modal.php:405
+#: templates/admin/category.php:290 templates/admin/post.php:222
 #: templates/admin/metabox/keyword.php:160
 #: templates/admin/metabox/popin-keyword.php:337
 #: templates/admin/metabox/keyword-pipeline/cluster-cbp-content-part.php:217
@@ -41,21 +50,21 @@ msgstr ""
 msgid " Char"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:381 includes/functions.php:264
-#: includes/class-wtai-product-category.php:144
+#: includes/class-wtai-product-dashboard.php:376 includes/functions.php:152
+#: includes/class-wtai-product-category.php:149
 msgid " word/s"
 msgstr ""
 
 #. %s: Invalid character for the keyword
 #. %s: Invalid character
-#: includes/class-wtai-product-dashboard.php:489
-#: includes/class-wtai-product-category.php:345
+#: includes/class-wtai-product-dashboard.php:484
+#: includes/class-wtai-product-category.php:350
 #, php-format
 msgid "\"%s\" is an invalid character."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:436
-#: includes/class-wtai-product-category.php:286
+#: includes/class-wtai-product-dashboard.php:431
+#: includes/class-wtai-product-category.php:291
 msgid ""
 "\"Highlight potentially incorrect pronouns\" is only available when "
 "\"Formal\" tone is selected."
@@ -67,35 +76,31 @@ msgstr ""
 #. Publish box date string. 1: Date, 2: Time. See https://www.php.net/manual/datetime.format.php
 #. %1$s date %2$s time
 #. %1$s: Date, %2$s: Time
-#: includes/class-wtai-product-dashboard.php:2308
-#: includes/class-wtai-product-dashboard.php:2336
-#: includes/class-wtai-product-dashboard.php:2345
-#: includes/class-wtai-product-dashboard.php:2723
-#: includes/class-wtai-product-dashboard.php:2926
-#: includes/class-wtai-product-dashboard.php:6599
-#: includes/class-wtai-product-dashboard.php:6839
-#: includes/class-wtai-product-dashboard.php:6911
-#: includes/class-wtai-product-dashboard.php:7290
-#: includes/class-wtai-product-dashboard.php:7298
-#: includes/class-wtai-product-dashboard.php:8003
-#: includes/class-wtai-product-dashboard.php:8232
-#: includes/class-wtai-product-dashboard.php:8283
-#: includes/class-wtai-product-dashboard.php:8350
-#: includes/class-wtai-product-dashboard.php:9830
-#: includes/class-wtai-product-category-list-table.php:577
-#: includes/class-wtai-product-list-table.php:1032
-#: includes/class-wtai-product-list-table.php:1325
-#: includes/class-wtai-product-list-table.php:1943 includes/functions.php:812
-#: includes/functions.php:4413 includes/functions.php:7391
-#: includes/functions.php:8424 includes/class-wtai-bulk-transfer.php:320
-#: includes/class-wtai-product-category.php:1245
-#: includes/class-wtai-product-category.php:2382
-#: includes/class-wtai-product-category.php:2407
-#: includes/class-wtai-product-category.php:2545
-#: includes/class-wtai-product-category.php:2555
-#: includes/class-wtai-product-category.php:2765
-#: includes/class-wtai-product-category.php:2972
-#: includes/class-wtai-product-keyword.php:2751
+#: includes/class-wtai-product-dashboard.php:2244
+#: includes/class-wtai-product-dashboard.php:2275
+#: includes/class-wtai-product-dashboard.php:2675
+#: includes/class-wtai-product-dashboard.php:2881
+#: includes/class-wtai-product-dashboard.php:6371
+#: includes/class-wtai-product-dashboard.php:6382
+#: includes/class-wtai-product-dashboard.php:7094
+#: includes/class-wtai-product-dashboard.php:7354
+#: includes/class-wtai-product-dashboard.php:7376
+#: includes/class-wtai-product-dashboard.php:7446
+#: includes/class-wtai-product-dashboard.php:8916
+#: includes/class-wtai-product-dashboard.php:8949
+#: includes/class-wtai-product-category-list-table.php:579
+#: includes/class-wtai-product-list-table.php:1103
+#: includes/class-wtai-product-list-table.php:1413
+#: includes/class-wtai-product-list-table.php:2035
+#: includes/functions-product.php:645 includes/functions-keyword.php:1033
+#: includes/functions.php:1061 includes/class-wtai-bulk-transfer.php:320
+#: includes/class-wtai-product-category.php:1269
+#: includes/class-wtai-product-category.php:2563
+#: includes/class-wtai-product-category.php:2575
+#: includes/class-wtai-product-category.php:2795
+#: includes/class-wtai-product-category.php:3005
+#: includes/class-wtai-product-keyword.php:2755
+#: includes/functions-extension.php:51
 #: templates/admin/metabox/keywords-serp.php:43
 #: templates/admin/metabox/keyword-pipeline/keyword-more-data.php:46
 #, php-format
@@ -103,27 +108,27 @@ msgid "%1$s at %2$s"
 msgstr ""
 
 #. %1$s: Processed image ids, %2$s: total alt text images passed
-#: includes/class-wtai-product-dashboard.php:7910
+#: includes/class-wtai-product-dashboard.php:7001
 #, php-format
 msgid "%1$s out of %2$s image alt text/s were generated."
 msgstr ""
 
 #. %char%: Character count placeholder
-#: includes/class-wtai-product-dashboard.php:598
-#: includes/class-wtai-product-dashboard.php:764
-#: includes/class-wtai-product-category.php:441
-#: includes/class-wtai-product-category.php:547
+#: includes/class-wtai-product-dashboard.php:596
+#: includes/class-wtai-product-dashboard.php:768
+#: includes/class-wtai-product-category.php:446
+#: includes/class-wtai-product-category.php:555
 msgid "%char% Char"
 msgstr ""
 
 #. %s: Credit count
-#: includes/functions.php:4903
+#: includes/functions-api.php:504
 #, php-format
 msgid "%s credit available"
 msgstr ""
 
 #. %s: Credit count
-#: includes/functions.php:4900 includes/functions.php:4906
+#: includes/functions-api.php:501 includes/functions-api.php:507
 #, php-format
 msgid "%s credits available"
 msgstr ""
@@ -131,14 +136,14 @@ msgstr ""
 #. %s: failed count
 #. %s: Failed text
 #. %s: Processed text
-#: includes/class-wtai-product-dashboard.php:334
-#: includes/class-wtai-api-services.php:809
-#: includes/class-wtai-api-services.php:1105
-#: includes/class-wtai-api-services.php:1181
-#: includes/class-wtai-api-services.php:1188
+#: includes/class-wtai-product-dashboard.php:328
+#: includes/class-wtai-api-services.php:796
+#: includes/class-wtai-api-services.php:1092
+#: includes/class-wtai-api-services.php:1168
+#: includes/class-wtai-api-services.php:1175
 #: includes/class-wtai-bulk-transfer.php:755
 #: includes/class-wtai-bulk-transfer.php:760
-#: includes/class-wtai-product-category.php:241
+#: includes/class-wtai-product-category.php:246
 #, php-format
 msgid "%s failed"
 msgstr ""
@@ -159,27 +164,27 @@ msgid ""
 msgstr ""
 
 #. %s: Processed text
-#: includes/class-wtai-api-services.php:1049
+#: includes/class-wtai-api-services.php:1036
 #, php-format
 msgid "%s processed"
 msgstr ""
 
 #. %s: Processed text
-#: includes/class-wtai-api-services.php:1058
+#: includes/class-wtai-api-services.php:1045
 #, php-format
 msgid "%s processed and successful"
 msgstr ""
 
 #. %s: number of products selected
-#: includes/class-wtai-product-list-table.php:2133
+#: includes/class-wtai-product-list-table.php:2232
 #, php-format
 msgid "%s product/s selected across pages."
 msgstr ""
 
 #. %s: Selected count
 #. %s: selected item count
-#: includes/class-wtai-product-dashboard.php:539
-#: includes/class-wtai-product-category.php:394
+#: includes/class-wtai-product-dashboard.php:534
+#: includes/class-wtai-product-category.php:399
 #: templates/admin/metabox/keyword-pipeline/pool.php:46
 #: templates/admin/metabox/keyword-pipeline/pool.php:73
 #, php-format
@@ -189,13 +194,13 @@ msgstr ""
 #. %s: successful count
 #. %s: Processed text
 #. %s: Completed text
-#: includes/class-wtai-product-dashboard.php:336
-#: includes/class-wtai-api-services.php:1038
-#: includes/class-wtai-api-services.php:1188
-#: includes/class-wtai-api-services.php:1205
+#: includes/class-wtai-product-dashboard.php:330
+#: includes/class-wtai-api-services.php:1025
+#: includes/class-wtai-api-services.php:1175
+#: includes/class-wtai-api-services.php:1192
 #: includes/class-wtai-bulk-transfer.php:353
 #: includes/class-wtai-bulk-transfer.php:763
-#: includes/class-wtai-product-category.php:243
+#: includes/class-wtai-product-category.php:248
 #, php-format
 msgid "%s successful"
 msgstr ""
@@ -207,8 +212,8 @@ msgid "%s successful and "
 msgstr ""
 
 #. %words%: Words count placeholder
-#: includes/class-wtai-product-dashboard.php:600
-#: includes/class-wtai-product-category.php:443
+#: includes/class-wtai-product-dashboard.php:598
+#: includes/class-wtai-product-category.php:448
 msgid "%words% word/s"
 msgstr ""
 
@@ -218,19 +223,20 @@ msgstr ""
 msgid "&copy; %s"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3071
-#: includes/class-wtai-init.php:717 includes/functions.php:10101
-#: templates/admin/category.php:212
+#: includes/class-wtai-product-dashboard.php:3031
+#: includes/class-wtai-init.php:732 includes/class-wtai-init.php:817
+#: includes/functions.php:1854 templates/admin/category.php:215
 msgid "(AI-powered research to improve writing accuracy)"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3067
-#: includes/class-wtai-init.php:707 includes/functions.php:4008
+#: includes/class-wtai-product-dashboard.php:3027
+#: includes/class-wtai-init.php:724 includes/class-wtai-init.php:812
+#: includes/functions-image.php:155
 #: templates/admin/metabox/category-image.php:34
 msgid "(Analyze image to generate more relevant text)"
 msgstr ""
 
-#: templates/admin/category.php:348
+#: templates/admin/category.php:351
 msgid "(field not supported by SEO plugin)"
 msgstr ""
 
@@ -248,30 +254,32 @@ msgid ""
 "comes first."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2934
+#: includes/class-wtai-product-dashboard.php:2889
 msgid "-"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:785
-#: includes/class-wtai-product-list-table.php:1842
+#: includes/class-wtai-product-category-list-table.php:787
+#: includes/class-wtai-product-list-table.php:1934
 msgid "- Keyword/s applied in text"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:794
-#: includes/class-wtai-product-list-table.php:1851
+#: includes/class-wtai-product-category-list-table.php:796
+#: includes/class-wtai-product-list-table.php:1943
 msgid "- Keyword/s applied in text and transferred to WooCommerce"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:776
-#: includes/class-wtai-product-list-table.php:1833
+#: includes/class-wtai-product-category-list-table.php:778
+#: includes/class-wtai-product-list-table.php:1925
 msgid "- Keyword/s not applied in text"
 msgstr ""
 
-#: includes/functions.php:7603 templates/admin/metabox/popin-keyword.php:33
+#: includes/functions-keyword.php:1245
+#: templates/admin/metabox/popin-keyword.php:33
 msgid "0 - 10,000"
 msgstr ""
 
-#: includes/functions.php:7602 templates/admin/metabox/popin-keyword.php:32
+#: includes/functions-keyword.php:1244
+#: templates/admin/metabox/popin-keyword.php:32
 msgid "10,001 - 50,000"
 msgstr ""
 
@@ -279,7 +287,8 @@ msgstr ""
 msgid "1902 Software"
 msgstr ""
 
-#: includes/functions.php:7601 templates/admin/metabox/popin-keyword.php:31
+#: includes/functions-keyword.php:1243
+#: templates/admin/metabox/popin-keyword.php:31
 msgid "50,001 and over"
 msgstr ""
 
@@ -292,26 +301,26 @@ msgid ""
 msgstr ""
 
 #. %s: Premium url
-#: includes/class-wtai-global-settings.php:464
+#: includes/class-wtai-global-settings.php:498
 #, php-format
 msgid ""
 "<a href=\"%s\" target=\"_blank\" >Premium</a> is required to do this action."
 msgstr ""
 
 #. %s: settings url
-#: includes/class-wtai-init.php:1436
+#: includes/class-wtai-init.php:1692
 #, php-format
 msgid "<a href=\"%s\">Settings</a>"
 msgstr ""
 
-#: includes/functions.php:11595
+#: includes/functions.php:2098
 msgid ""
 "<a href=\"https://platform.writetext.ai/brand-voices/\" target=\"_blank\" >"
 "Build your own custom brand voice</a> in the backend and link it to your "
 "webshop to make it available here."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:613
+#: includes/class-wtai-product-dashboard.php:611
 msgid ""
 "<a href=\"https://writetext.ai/\" target=\"_blank\" >WriteText.ai</a> is "
 "done generating text for your selected products."
@@ -333,15 +342,15 @@ msgid ""
 msgstr ""
 
 #. %s: Completed text
-#: includes/class-wtai-product-dashboard.php:319
-#: includes/class-wtai-api-services.php:1079
-#: includes/class-wtai-product-category.php:226
+#: includes/class-wtai-product-dashboard.php:312
+#: includes/class-wtai-api-services.php:1066
+#: includes/class-wtai-product-category.php:231
 #, php-format
 msgid "<span class=\"wtai-bulk-ko-completed-count\">%s</span> successful"
 msgstr ""
 
 #. %1$d: Processed text, %2$d: Total text
-#: includes/class-wtai-api-services.php:1086
+#: includes/class-wtai-api-services.php:1073
 #, php-format
 msgid ""
 "<span class=\"wtai-bulk-ko-processed-count\">%1$d</span> / <span "
@@ -349,9 +358,9 @@ msgid ""
 msgstr ""
 
 #. %1$d: Processed text, %2$d: Total text
-#: includes/class-wtai-product-dashboard.php:317
-#: includes/class-wtai-api-services.php:1069
-#: includes/class-wtai-product-category.php:224
+#: includes/class-wtai-product-dashboard.php:310
+#: includes/class-wtai-api-services.php:1056
+#: includes/class-wtai-product-category.php:229
 #, php-format
 msgid ""
 "<span class=\"wtai-bulk-ko-processed-count\">%1$d</span> / <span "
@@ -359,19 +368,19 @@ msgid ""
 msgstr ""
 
 #. %1$d: Processed text
-#: includes/class-wtai-api-services.php:1072
+#: includes/class-wtai-api-services.php:1059
 #, php-format
 msgid "<span class=\"wtai-bulk-ko-processed-count\">%1$d</span> processed, "
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1437
-#: includes/class-wtai-product-dashboard.php:3608
+#: includes/class-wtai-product-dashboard.php:1445
+#: includes/class-wtai-product-dashboard.php:3425
 msgid ""
 "<span class=\"wtai-bulk-ko-processed-count\">0</span> / <span class=\"wtai-"
 "bulk-ko-total-count\" >{{endProductCount}}</span> processed "
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3668
+#: includes/class-wtai-product-dashboard.php:3485
 msgid ""
 "<span class=\"wtai-bulk-ko-processed-count\">{{startProductCount}}</span> / "
 "<span class=\"wtai-bulk-ko-total-count\" >{{endProductCount}}</span> "
@@ -382,6 +391,19 @@ msgstr ""
 msgid ""
 "<strong>(Optional)</strong> In the Starter plan, you can manually add target "
 "keywords to guide content generation."
+msgstr ""
+
+#: templates/admin/v2-banners/welcome-v2.php:39
+msgid ""
+"<strong>Add People Also Ask (PAA) questions</strong> as individual content "
+"blocks or FAQ basis, each with a focused answer structured for direct answer "
+"formats and AI-generated results for AEO and GEO visibility."
+msgstr ""
+
+#: templates/admin/v2-banners/welcome-v2.php:40
+msgid ""
+"<strong>And more:</strong> save global settings in one click, edit brand "
+"voices and include product tags as a data source."
 msgstr ""
 
 #: templates/admin/metabox/premium-modal.php:51
@@ -398,8 +420,14 @@ msgid ""
 "<strong>Full Automation</strong> - generate, analyze, and publish in one go"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1346
-#: includes/class-wtai-product-dashboard.php:1358
+#: templates/admin/v2-banners/welcome-v2.php:38
+msgid ""
+"<strong>Get content suited to each product type:</strong> simple, bundled, "
+"grouped, variable, virtual, and downloadable."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:1354
+#: includes/class-wtai-product-dashboard.php:1366
 msgid ""
 "<strong>Important:</strong> Depending on the type of bulk action, some "
 "processes can continue in the background, while others require you to keep "
@@ -412,13 +440,6 @@ msgid ""
 "<strong>Important:</strong> Having more than one active SEO plugin can cause "
 "conflicts or duplicate SEO tags. Be sure to double-check before deactivating "
 "to avoid losing any data."
-msgstr ""
-
-#: templates/admin/bulk-modal-guide.php:20
-#: templates/admin/v2-banners/bulk-modal-guide.php:20
-msgid ""
-"<strong>Important:</strong> Once you click Transfer, the process cannot be "
-"canceled or undone."
 msgstr ""
 
 #: templates/admin/metabox/premium-modal.php:43
@@ -442,7 +463,7 @@ msgid ""
 "WriteText.ai—you can start generating text right away once you're back."
 msgstr ""
 
-#: includes/class-wtai-api-services.php:3380
+#: includes/class-wtai-api-services.php:3431
 msgid ""
 "<strong>Payload too large.</strong> You have exceeded the maximum allowed "
 "payload. This could be due to the number of product data you have selected "
@@ -450,14 +471,14 @@ msgid ""
 "for the bulk processing and try again."
 msgstr ""
 
-#: writetext-ai.php:220
+#: writetext-ai.php:230
 msgid ""
 "A system error has occurred. Please click the \"Start AI-powered analysis\" "
 "button again. If the issue persists, please contact our support team at "
 "support@writetext.ai."
 msgstr ""
 
-#: writetext-ai.php:212
+#: writetext-ai.php:222
 msgid ""
 "A system error has occurred. Please try again. If the issue persists, please "
 "contact our support team at support@writetext.ai."
@@ -467,9 +488,9 @@ msgstr ""
 msgid "Ability to do full automation"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:451
-#: includes/class-wtai-product-dashboard.php:581
-#: includes/class-wtai-product-category.php:307
+#: includes/class-wtai-product-dashboard.php:446
+#: includes/class-wtai-product-dashboard.php:578
+#: includes/class-wtai-product-category.php:312
 msgid "Access denied"
 msgstr ""
 
@@ -485,9 +506,9 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:469
-#: includes/class-wtai-product-dashboard.php:688
-#: includes/class-wtai-product-category.php:325
+#: includes/class-wtai-product-dashboard.php:464
+#: includes/class-wtai-product-dashboard.php:686
+#: includes/class-wtai-product-category.php:330
 msgid "Add as target keyword"
 msgstr ""
 
@@ -495,13 +516,13 @@ msgstr ""
 msgid "Add keywords"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:479
-#: includes/class-wtai-product-category.php:335
+#: includes/class-wtai-product-dashboard.php:474
+#: includes/class-wtai-product-category.php:340
 #: templates/admin/metabox/popin-keyword.php:323
 msgid "Add your own keyword here..."
 msgstr ""
 
-#: templates/admin/category.php:265 templates/admin/post.php:195
+#: templates/admin/category.php:268 templates/admin/post.php:200
 msgid "Additional prompt"
 msgstr ""
 
@@ -514,12 +535,12 @@ msgid "Advanced template and workflow customization"
 msgstr ""
 
 #. %s: no of days
-#: includes/functions.php:6609 includes/functions.php:6624
+#: includes/functions-keyword.php:251 includes/functions-keyword.php:266
 #, php-format
 msgid "After %s day/s"
 msgstr ""
 
-#: includes/functions.php:6642
+#: includes/functions-keyword.php:284
 msgid "After [WTAI_NO_DAYS_INPUT] day/s"
 msgstr ""
 
@@ -527,36 +548,38 @@ msgstr ""
 msgid "After a certain number of days"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:594
+#: includes/class-wtai-product-dashboard.php:592
 msgid ""
 "AI-powered keyword analysis may take a while to complete with how extensive "
 "the process is, so doing bulk keyword analysis is encouraged. <a "
-"href=\"https://writetext.ai/why-keyword-analysis-takes-time/\" "
-"target=\"_blank\" >Understand why it takes time</a>. You will receive an "
-"email once bulk processing is done. Email notification settings can be "
-"configured in your account at <a href=\"https://platform.writetext.ai/email-"
-"notifications/\" target=\"_blank\" >platform.writetext.ai</a>."
+"href=\"https://writetext.ai/knowledge-base/seo-geo-aeo/why-does-keyword-"
+"analysis-take-so-much-time/\" target=\"_blank\" >Understand why it takes "
+"time</a>. You will receive an email once bulk processing is done. Email "
+"notification settings can be configured in your account at <a href=\"https:"
+"//platform.writetext.ai/email-notifications/\" target=\"_blank\" >platform."
+"writetext.ai</a>."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1621 includes/functions.php:7600
-#: includes/functions.php:10248 templates/admin/grid-filter.php:101
-#: templates/admin/grid-filter.php:218 templates/admin/grid-filter.php:260
+#: includes/class-wtai-product-list-table.php:1709
+#: includes/functions-keyword.php:1242 includes/functions-templates.php:72
+#: templates/admin/grid-filter.php:101 templates/admin/grid-filter.php:218
+#: templates/admin/grid-filter.php:261
 #: templates/admin/metabox/popin-keyword.php:30
 msgid "All"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1675
+#: includes/class-wtai-product-list-table.php:1763
 msgid "All categories"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:770
+#: includes/class-wtai-product-category-list-table.php:772
 msgid ""
 "All categories where you have done AI-powered keyword analysis and currently "
 "have a keyword optimization pipeline. Within this selection, you can further "
 "filter categories with:"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:806
+#: includes/class-wtai-product-category-list-table.php:808
 msgid ""
 "All categories where you have not done AI-powered keyword analysis yet, and "
 "currently do not have a keyword optimization pipeline."
@@ -567,14 +590,14 @@ msgstr ""
 msgid "All difficulty"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1827
+#: includes/class-wtai-product-list-table.php:1919
 msgid ""
 "All products where you have done AI-powered keyword analysis and currently "
 "have a keyword optimization pipeline. Within this selection, you can further "
 "filter products with:"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1863
+#: includes/class-wtai-product-list-table.php:1955
 msgid ""
 "All products where you have not done AI-powered keyword analysis yet, and "
 "currently do not have a keyword optimization pipeline."
@@ -585,6 +608,13 @@ msgstr ""
 msgid "All search volume"
 msgstr ""
 
+#: includes/functions-product.php:2009
+msgid ""
+"All variations attached to this product are shown in this list. If a "
+"variation you expect to see is missing, check that it has been added to the "
+"product in your product settings before returning to this screen."
+msgstr ""
+
 #: templates/admin/metabox/keyword.php:70
 msgid ""
 "Allow you to create your own custom pipelines to set specific keywords and "
@@ -592,7 +622,7 @@ msgid ""
 msgstr ""
 
 #. %s: max open graph limit
-#: templates/admin/post.php:432
+#: templates/admin/post.php:437
 #, php-format
 msgid ""
 "Analyze your product image and automatically generate an alt image text "
@@ -605,22 +635,19 @@ msgid ""
 "listing will be included."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:349
-#: includes/class-wtai-api-services.php:1197
-#: includes/class-wtai-api-services.php:1213
-#: includes/class-wtai-product-category.php:255
+#: includes/class-wtai-product-dashboard.php:344
+#: includes/class-wtai-api-services.php:1184
+#: includes/class-wtai-product-category.php:260
 msgid "and"
 msgstr ""
 
 #. %s: Completed text
-#: includes/class-wtai-api-services.php:1092
+#: includes/class-wtai-api-services.php:1079
 #, php-format
 msgid "and <span class=\"wtai-bulk-ko-completed-count\">%s</span> successful"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1440
-#: includes/class-wtai-product-dashboard.php:3611
-#: includes/class-wtai-product-dashboard.php:3671
+#: includes/class-wtai-product-dashboard.php:3428
 msgid "and <span class=\"wtai-bulk-ko-completed-count\">0</span> successful"
 msgstr ""
 
@@ -629,20 +656,21 @@ msgstr ""
 msgid "Any edits you make are automatically saved as a custom pipeline."
 msgstr ""
 
-#: includes/class-wtai-rest.php:438
+#: includes/class-wtai-rest.php:440
 msgid "API key not authorized for this plugin."
 msgstr ""
 
 #. %s: Login url
-#: includes/class-wtai-product-dashboard.php:583
+#: includes/class-wtai-product-dashboard.php:580
 #, php-format
 msgid ""
 "API token has expired. Please <a href=\\\"%s\\\" target=\\\"_blank\\\">log "
 "in again</a>"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:517 includes/functions.php:8032
-#: includes/class-wtai-product-category.php:372
+#: includes/class-wtai-product-dashboard.php:512
+#: includes/functions-keyword.php:1541
+#: includes/class-wtai-product-category.php:377
 msgid "Applied in text"
 msgstr ""
 
@@ -652,10 +680,6 @@ msgstr ""
 
 #: templates/admin/metabox/keyword-pipeline/trigger-action-options.php:237
 msgid "Apply to all"
-msgstr ""
-
-#: includes/functions.php:6591
-msgid "Apply to all products or categories"
 msgstr ""
 
 #: templates/admin/metabox/keyword-optimization-settings.php:359
@@ -698,11 +722,11 @@ msgid ""
 "pipeline gradually recommends optimizing for higher-difficulty keywords."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5232
+#: includes/class-wtai-product-dashboard.php:4742
 msgid "asset/s"
 msgstr ""
 
-#: includes/functions.php:11581
+#: includes/functions.php:2084
 msgid "Assign brand voice in backend"
 msgstr ""
 
@@ -717,27 +741,27 @@ msgid ""
 "At the selected time, WriteText.ai may run two separate automated processes:"
 msgstr ""
 
-#: includes/functions.php:11507
+#: includes/functions.php:2035
 msgid "Attempting to cancel bulk action…"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:654
+#: includes/class-wtai-product-dashboard.php:652
 msgid "Attention"
 msgstr ""
 
-#: includes/class-wtai-init.php:1306
+#: includes/class-wtai-init.php:1562
 #: templates/admin/metabox/category-filter.php:105
 #: templates/admin/metabox/filter.php:113
 msgid "Audience"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:428
-#: includes/class-wtai-product-dashboard.php:660
-#: includes/class-wtai-product-category.php:278
+#: includes/class-wtai-product-dashboard.php:423
+#: includes/class-wtai-product-dashboard.php:658
+#: includes/class-wtai-product-category.php:283
 msgid "Audience is unavailable when reference product is selected."
 msgstr ""
 
-#: includes/class-wtai-rest.php:278
+#: includes/class-wtai-rest.php:280
 msgid "Authorization header is required."
 msgstr ""
 
@@ -745,33 +769,33 @@ msgstr ""
 msgid "Authorized user for API access"
 msgstr ""
 
-#: includes/functions.php:6729
+#: includes/functions-keyword.php:371
 msgid "Auto regenerate and transfer"
 msgstr ""
 
-#: includes/functions.php:6728
+#: includes/functions-keyword.php:370
 msgid "Auto regenerate with updated keywords"
 msgstr ""
 
-#: includes/functions.php:7614
+#: includes/functions-keyword.php:1256
 msgid "Auto-arrange by difficulty"
 msgstr ""
 
-#: includes/functions.php:7615
+#: includes/functions-keyword.php:1257
 msgid "Auto-arrange by volume"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2748
-#: includes/class-wtai-product-dashboard.php:2972
-#: includes/class-wtai-product-category.php:2810
-#: includes/class-wtai-product-category.php:2997
+#: includes/class-wtai-product-dashboard.php:2700
+#: includes/class-wtai-product-dashboard.php:2927
+#: includes/class-wtai-product-category.php:2840
+#: includes/class-wtai-product-category.php:3030
 msgid "Auto-generated by"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2738
-#: includes/class-wtai-product-dashboard.php:2962
-#: includes/class-wtai-product-category.php:2800
-#: includes/class-wtai-product-category.php:2987
+#: includes/class-wtai-product-dashboard.php:2690
+#: includes/class-wtai-product-dashboard.php:2917
+#: includes/class-wtai-product-category.php:2830
+#: includes/class-wtai-product-category.php:3020
 msgid "Auto-transferred to WooCommerce by"
 msgstr ""
 
@@ -780,7 +804,7 @@ msgid "Automated monthly content updates"
 msgstr ""
 
 #: templates/admin/bulk-keyword-analysis-modal.php:146
-#: templates/admin/bulk-full-automation-modal.php:283
+#: templates/admin/bulk-full-automation-modal.php:263
 #: templates/admin/metabox/keyword-optimization-settings.php:280
 #: templates/admin/metabox/keyword-pipeline/trigger-action-options.php:121
 msgid "Automatic text optimization in the pipeline"
@@ -842,65 +866,62 @@ msgid ""
 msgstr ""
 
 #: templates/admin/bulk-generate-modal.php:149
-#: templates/admin/bulk-full-automation-modal.php:339
+#: templates/admin/bulk-full-automation-modal.php:319
 #: templates/admin/metabox/category-filter.php:50
 #: templates/admin/metabox/filter.php:58
 msgid "Brand voice"
 msgstr ""
 
-#: includes/functions.php:11597
+#: includes/functions.php:2100
 msgid ""
 "Brand voice guides how text is written. Structure, sections, headings, and "
 "formatting are still controlled by your templates."
-msgstr ""
-
-#: templates/admin/v2-banners/welcome-v2.php:37
-msgid ""
-"Brand voice works alongside your templates, giving you more control over "
-"tone and style without changing your structure. It's a smarter, more "
-"consistent way to scale your content."
 msgstr ""
 
 #: templates/admin/metabox/keyword-pipeline/cluster-custom-header-part.php:115
 msgid "Build cluster-based pipeline"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:343
-#: includes/class-wtai-product-dashboard.php:631
-#: includes/class-wtai-product-dashboard.php:1323
-#: includes/class-wtai-product-category.php:249
+#: includes/class-wtai-product-dashboard.php:337
+#: includes/class-wtai-product-dashboard.php:629
+#: includes/class-wtai-product-dashboard.php:1331
+#: includes/class-wtai-product-category.php:254
 msgid "Bulk actions completed"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:342
-#: includes/class-wtai-product-dashboard.php:630
-#: includes/class-wtai-product-dashboard.php:1314
-#: includes/class-wtai-product-category.php:248
+#: includes/class-wtai-product-dashboard.php:336
+#: includes/class-wtai-product-dashboard.php:628
+#: includes/class-wtai-product-dashboard.php:1322
+#: includes/class-wtai-product-category.php:253
 msgid "Bulk actions ongoing"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:586
-#: includes/class-wtai-product-list-table.php:1402
-#: includes/class-wtai-product-list-table.php:2047
+#: includes/class-wtai-product-dashboard.php:583
+#: includes/class-wtai-product-list-table.php:1490
+#: includes/class-wtai-product-list-table.php:2139
 msgid "Bulk generate"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:588
-#: includes/class-wtai-product-dashboard.php:738
-#: includes/class-wtai-product-list-table.php:1396
-#: includes/class-wtai-product-list-table.php:2041
+#: includes/class-wtai-product-dashboard.php:585
+#: includes/class-wtai-product-dashboard.php:736
+#: includes/class-wtai-product-list-table.php:1484
+#: includes/class-wtai-product-list-table.php:2133
 msgid "Bulk keyword analysis"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:739
-#: includes/class-wtai-product-list-table.php:1398
+#: includes/class-wtai-product-dashboard.php:737
+#: includes/class-wtai-product-list-table.php:1486
 msgid "Bulk keyword analysis (PRO)"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:587
-#: includes/class-wtai-product-list-table.php:1406
-#: includes/class-wtai-product-list-table.php:2049
+#: includes/class-wtai-product-dashboard.php:584
+#: includes/class-wtai-product-list-table.php:1494
+#: includes/class-wtai-product-list-table.php:2141
 msgid "Bulk transfer"
+msgstr ""
+
+#: includes/functions-product.php:2018
+msgid "Bundled products"
 msgstr ""
 
 #: templates/admin/v2-banners/free-to-freemium.php:28
@@ -922,20 +943,21 @@ msgid ""
 "administrator."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:604
-#: includes/class-wtai-product-dashboard.php:618
-#: includes/class-wtai-product-dashboard.php:1470
-#: includes/class-wtai-product-dashboard.php:1491
-#: includes/class-wtai-product-dashboard.php:1512
-#: includes/class-wtai-product-dashboard.php:3580
-#: includes/class-wtai-product-dashboard.php:3701
-#: includes/class-wtai-product-dashboard.php:5243
-#: includes/class-wtai-product-dashboard.php:5280
-#: includes/class-wtai-product-dashboard.php:5284
-#: includes/class-wtai-product-dashboard.php:5315
-#: includes/class-wtai-api-services.php:769
-#: includes/class-wtai-api-services.php:1250
-#: includes/class-wtai-product-category.php:449
+#: includes/class-wtai-product-dashboard.php:602
+#: includes/class-wtai-product-dashboard.php:616
+#: includes/class-wtai-product-dashboard.php:1477
+#: includes/class-wtai-product-dashboard.php:1498
+#: includes/class-wtai-product-dashboard.php:1519
+#: includes/class-wtai-product-dashboard.php:3397
+#: includes/class-wtai-product-dashboard.php:3517
+#: includes/class-wtai-product-dashboard.php:4753
+#: includes/class-wtai-product-dashboard.php:4790
+#: includes/class-wtai-product-dashboard.php:4794
+#: includes/class-wtai-product-dashboard.php:4825
+#: includes/class-wtai-api-services.php:756
+#: includes/class-wtai-api-services.php:1236
+#: includes/class-wtai-product-category.php:454
+#: templates/admin/dashboard.php:174
 #: templates/admin/single-edit-progress-bar.php:32
 #: templates/admin/settings.php:151
 #: templates/admin/metabox/restart-ko-popup.php:19
@@ -944,38 +966,38 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:332
-#: includes/class-wtai-api-services.php:991
+#: includes/class-wtai-product-dashboard.php:326
+#: includes/class-wtai-api-services.php:978
 #: includes/class-wtai-bulk-transfer.php:708
-#: includes/class-wtai-product-category.php:239
+#: includes/class-wtai-product-category.php:244
 msgid "Cancelled"
 msgstr ""
 
-#: includes/functions.php:11493
+#: includes/functions.php:2021
 msgid "Cancelling pending items only..."
 msgstr ""
 
-#: includes/functions.php:8962 includes/class-wtai-product-category.php:565
+#: includes/functions.php:1462 includes/class-wtai-product-category.php:577
 #: templates/admin/dashboard-category.php:41
 msgid "Categories"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:788
+#: includes/class-wtai-product-category-list-table.php:790
 msgid "Categories with keyword/s that are applied in the generated text."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:779
+#: includes/class-wtai-product-category-list-table.php:781
 msgid "Categories with keyword/s that are not yet applied in text."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:797
+#: includes/class-wtai-product-category-list-table.php:799
 msgid ""
 "Categories with keyword/s that are used in the text transferred to "
 "WooCommerce."
 msgstr ""
 
-#: includes/class-wtai-init.php:298 includes/functions.php:4864
-#: includes/functions.php:9818 templates/admin/settings.php:364
+#: includes/class-wtai-init.php:298 includes/functions.php:768
+#: includes/functions.php:1783 templates/admin/settings.php:364
 msgid "Category description"
 msgstr ""
 
@@ -988,7 +1010,7 @@ msgstr ""
 msgid "Category name"
 msgstr ""
 
-#: includes/functions.php:3952
+#: includes/functions-image.php:99
 msgid "char"
 msgstr ""
 
@@ -1032,7 +1054,7 @@ msgid ""
 msgstr ""
 
 #: templates/admin/bulk-generate-modal.php:140
-#: templates/admin/bulk-full-automation-modal.php:329
+#: templates/admin/bulk-full-automation-modal.php:309
 msgid "Choose one method."
 msgstr ""
 
@@ -1048,7 +1070,7 @@ msgid ""
 "additional fields. Empty or unused fields are ignored."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2137
+#: includes/class-wtai-product-list-table.php:2236
 msgid "Clear selection"
 msgstr ""
 
@@ -1066,29 +1088,29 @@ msgid ""
 "of the SERP, difficulty, search volume, traffic potential, and intent."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:472
-#: includes/class-wtai-product-dashboard.php:691
-#: includes/class-wtai-product-category.php:328
+#: includes/class-wtai-product-dashboard.php:467
+#: includes/class-wtai-product-dashboard.php:689
+#: includes/class-wtai-product-category.php:333
 #: templates/admin/metabox/popin-keyword.php:216
 msgid "Click the \"Start AI-powered keyword analysis\" button to get started."
 msgstr ""
 
-#: includes/functions.php:8971
+#: includes/functions.php:1471
 msgid ""
 "Click the following links to view products or categories that are ranking "
 "for the same keyword:"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:478
-#: includes/class-wtai-product-dashboard.php:697
-#: includes/class-wtai-product-category.php:334
+#: includes/class-wtai-product-dashboard.php:473
+#: includes/class-wtai-product-dashboard.php:695
+#: includes/class-wtai-product-category.php:339
 #: templates/admin/metabox/popin-keyword.php:413
 msgid ""
 "Click the “Start AI-powered keyword analysis” button to get data for your "
 "manually typed keywords (keyword ideas, search volume, and difficulty)."
 msgstr ""
 
-#: includes/class-wtai-product-category.php:331
+#: includes/class-wtai-product-category.php:336
 msgid ""
 "Click the “Start AI-powered keyword analysis” button to get started. If "
 "there are no keywords you are currently ranking for or selected keywords to "
@@ -1096,8 +1118,8 @@ msgid ""
 "you may have based on your category name."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:475
-#: includes/class-wtai-product-dashboard.php:694
+#: includes/class-wtai-product-dashboard.php:470
+#: includes/class-wtai-product-dashboard.php:692
 #: templates/admin/metabox/popin-keyword.php:275
 msgid ""
 "Click the “Start AI-powered keyword analysis” button to get started. If "
@@ -1127,11 +1149,11 @@ msgstr ""
 msgid "Collapse"
 msgstr ""
 
-#: includes/functions.php:4454
+#: includes/functions-extension.php:92
 msgid "Comments"
 msgstr ""
 
-#: includes/functions.php:6741
+#: includes/functions-keyword.php:383
 msgid "commercial"
 msgstr ""
 
@@ -1169,7 +1191,7 @@ msgstr ""
 msgid "Completed"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:593
+#: includes/class-wtai-product-dashboard.php:591
 msgid ""
 "Configure how you want full automation to run for your selected products. "
 "Once set, WriteText.ai will handle everything from keyword research to "
@@ -1179,7 +1201,7 @@ msgid ""
 "notifications/\" target=\"_blank\" >platform.writetext.ai</a>."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:592
+#: includes/class-wtai-product-dashboard.php:590
 msgid ""
 "Configure how you want your text to be generated. For Attributes, note that "
 "selecting a product attribute does not guarantee that it will appear in the "
@@ -1191,7 +1213,7 @@ msgid ""
 msgstr ""
 
 #: templates/admin/bulk-generate-modal.php:178
-#: templates/admin/bulk-full-automation-modal.php:365
+#: templates/admin/bulk-full-automation-modal.php:345
 msgid "Configure tones, style, audiences"
 msgstr ""
 
@@ -1203,20 +1225,20 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:4626
+#: includes/class-wtai-product-dashboard.php:4129
 #: templates/admin/dashboard.php:27 templates/admin/dashboard-category.php:27
 #: templates/admin/metabox/keyword-locale.php:22
 #: templates/admin/metabox/popin-keyword.php:83
 msgid "Country"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:635
+#: includes/class-wtai-product-dashboard.php:633
 msgid "credit"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:636
-#: templates/admin/metabox/category-filter.php:177
-#: templates/admin/metabox/filter.php:193
+#: includes/class-wtai-product-dashboard.php:634
+#: templates/admin/metabox/category-filter.php:155
+#: templates/admin/metabox/filter.php:172
 msgid "credits"
 msgstr ""
 
@@ -1228,10 +1250,12 @@ msgstr ""
 msgid "Currently viewing"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:481
-#: includes/class-wtai-init.php:993 includes/class-wtai-init.php:1036
-#: includes/functions.php:6967 includes/class-wtai-product-category.php:337
-#: includes/class-wtai-product-keyword.php:1018
+#: includes/class-wtai-product-dashboard.php:476
+#: includes/class-wtai-init.php:1173 includes/class-wtai-init.php:1216
+#: includes/class-wtai-init.php:1380 includes/class-wtai-init.php:1514
+#: includes/functions-keyword.php:609
+#: includes/class-wtai-product-category.php:342
+#: includes/class-wtai-product-keyword.php:1022
 #: templates/admin/metabox/keyword-pipeline/clusters.php:291
 #: templates/admin/metabox/keyword-pipeline/clusters-swappable.php:264
 msgid "Custom"
@@ -1262,14 +1286,16 @@ msgstr ""
 msgid "Daily product sync"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:718
+#: includes/class-wtai-product-dashboard.php:716
 #: includes/class-wtai-product-category-list-table.php:407
-#: includes/class-wtai-product-list-table.php:1075 includes/functions.php:6880
-#: includes/functions.php:7464 includes/functions.php:8242
+#: includes/class-wtai-product-list-table.php:1146
+#: includes/functions-keyword.php:522 includes/functions-keyword.php:1106
+#: includes/functions-keyword.php:1726
 msgid "Data available in Pro"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1236 includes/functions.php:4446
+#: includes/class-wtai-product-list-table.php:1322
+#: includes/functions-extension.php:84
 msgid "Date"
 msgstr ""
 
@@ -1281,7 +1307,7 @@ msgstr ""
 msgid "Dedicated onboarding and priority support"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:637
+#: includes/class-wtai-product-dashboard.php:635
 msgid "Default tone is not selected in the settings."
 msgstr ""
 
@@ -1289,9 +1315,9 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:471
-#: includes/class-wtai-product-dashboard.php:690
-#: includes/class-wtai-product-category.php:327
+#: includes/class-wtai-product-dashboard.php:466
+#: includes/class-wtai-product-dashboard.php:688
+#: includes/class-wtai-product-category.php:332
 msgid "Delete keyword"
 msgstr ""
 
@@ -1299,18 +1325,18 @@ msgstr ""
 msgid "Deploy WriteText.ai to your own private cloud (optional)"
 msgstr ""
 
-#: includes/functions.php:1020
+#: includes/class-wtai-frontend.php:119
 msgid "Description"
 msgstr ""
 
-#: templates/admin/post.php:146
+#: templates/admin/post.php:149
 msgid ""
 "Details help guide the AI, but there's no guarantee every item will appear "
 "in the final output."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:484
-#: includes/class-wtai-product-category.php:340
+#: includes/class-wtai-product-dashboard.php:479
+#: includes/class-wtai-product-category.php:345
 #: templates/admin/metabox/keyword-pipeline/keyword-more-data.php:129
 #: templates/admin/metabox/keyword-pipeline/keyword-pool-more-data-single.php:29
 msgid "Difficulty"
@@ -1338,46 +1364,55 @@ msgstr ""
 msgid "Dismiss this notice."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:710
-#: includes/class-wtai-product-category.php:482
+#: includes/class-wtai-product-dashboard.php:708
+#: includes/class-wtai-product-category.php:487
 msgid "Displaying keyword optimization results..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5275
+#: includes/class-wtai-product-dashboard.php:4785
 msgid "Do not show this message again."
 msgstr ""
 
 #. %s: link to the backend
 #: templates/admin/bulk-generate-modal.php:90
-#: templates/admin/bulk-full-automation-modal.php:174
+#: templates/admin/bulk-full-automation-modal.php:154
 msgid ""
 "Don't see any templates? You can create and assign them in <a href='https:"
 "//platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a>"
 " Assigned templates will appear here."
 msgstr ""
 
-#: includes/functions.php:4471
+#: includes/functions-extension.php:109
 msgid "Done"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:346
-#: includes/class-wtai-api-services.php:1162
+#: includes/class-wtai-product-dashboard.php:340
+#: includes/class-wtai-api-services.php:1149
 #: includes/class-wtai-bulk-transfer.php:350
-#: includes/class-wtai-product-category.php:252
+#: includes/class-wtai-product-category.php:257
 msgid "Done transferring text for your selected products."
 msgstr ""
 
-#: templates/admin/category.php:436 templates/admin/post.php:351
+#: templates/admin/category.php:439 templates/admin/post.php:356
 msgid ""
 "Don’t see any templates? You can create and assign them in <a href='https:"
 "//platform.writetext.ai/webshops' target='_blank' >platform.writetext.ai.</a>"
 " Assigned templates will appear here."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2364
-#: includes/class-wtai-product-list-table.php:1010
-#: includes/class-wtai-product-list-table.php:1624 includes/functions.php:790
-#: includes/functions.php:3674 includes/functions.php:6194
+#: includes/functions-product.php:1934 includes/functions-product.php:1948
+msgid "Downloadable"
+msgstr ""
+
+#: templates/admin/post.php:114
+msgid "Downloadable:"
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:2298
+#: includes/class-wtai-product-list-table.php:1081
+#: includes/class-wtai-product-list-table.php:1712
+#: includes/functions-product.php:623 includes/functions-product.php:884
+#: includes/functions-product.php:1100
 msgid "Draft"
 msgstr ""
 
@@ -1405,7 +1440,7 @@ msgid ""
 "keyword analysis."
 msgstr ""
 
-#: templates/admin/post.php:147
+#: templates/admin/post.php:150
 msgid ""
 "Each product can use up to 50 data fields (attributes and custom fields) at "
 "no extra cost. If more apply, an additional 1 credit per product is charged "
@@ -1413,13 +1448,13 @@ msgid ""
 "sent."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:621
-#: includes/class-wtai-product-list-table.php:1446
+#: includes/class-wtai-product-category-list-table.php:623
+#: includes/class-wtai-product-list-table.php:1534
 msgid "Edit"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:708
-#: includes/class-wtai-product-list-table.php:1764
+#: includes/class-wtai-product-category-list-table.php:710
+#: includes/class-wtai-product-list-table.php:1856
 #: templates/admin/grid-filter.php:123
 msgid "Edited"
 msgstr ""
@@ -1456,15 +1491,15 @@ msgid ""
 "text rewriting."
 msgstr ""
 
-#: templates/admin/category.php:272 templates/admin/post.php:202
+#: templates/admin/category.php:275 templates/admin/post.php:207
 msgid ""
 "Enter any additional instructions for the AI to follow when generating text. "
 "These instructions will be added to the prompt that the AI uses to generate "
 "text."
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:256
-#: templates/admin/bulk-full-automation-modal.php:442
+#: templates/admin/bulk-generate-modal.php:228
+#: templates/admin/bulk-full-automation-modal.php:394
 msgid ""
 "Enter other details or instructions that you would like WriteText.ai to "
 "consider in generating text for the products you selected (e.g., add "
@@ -1484,38 +1519,38 @@ msgid ""
 "keyword."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1387
-#: includes/class-wtai-product-dashboard.php:1529
+#: includes/class-wtai-product-dashboard.php:1395
+#: includes/class-wtai-product-dashboard.php:1536
 msgid "Error encountered while generating the following text:"
 msgstr ""
 
 #. %fields%: wta text fields
-#: includes/class-wtai-product-dashboard.php:648
+#: includes/class-wtai-product-dashboard.php:646
 msgid "Error encountered while generating the following text: %fields%."
 msgstr ""
 
-#: includes/functions.php:4866
+#: includes/functions.php:770
 msgid "Error encountered while uploading some images."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1538
+#: includes/class-wtai-product-dashboard.php:1545
 msgid "Error encountered while uploading some product images."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:331
-#: includes/class-wtai-product-dashboard.php:701
-#: includes/class-wtai-api-services.php:993
-#: includes/class-wtai-api-services.php:997
-#: includes/class-wtai-api-services.php:1002
-#: includes/class-wtai-api-services.php:1160
+#: includes/class-wtai-product-dashboard.php:324
+#: includes/class-wtai-product-dashboard.php:699
+#: includes/class-wtai-api-services.php:980
+#: includes/class-wtai-api-services.php:984
+#: includes/class-wtai-api-services.php:989
+#: includes/class-wtai-api-services.php:1147
 #: includes/class-wtai-bulk-transfer.php:790
-#: includes/class-wtai-product-category.php:238
+#: includes/class-wtai-product-category.php:243
 msgid "Error encountered."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:337
-#: includes/class-wtai-api-services.php:591
-#: includes/class-wtai-product-category.php:244
+#: includes/class-wtai-product-dashboard.php:331
+#: includes/class-wtai-api-services.php:578
+#: includes/class-wtai-product-category.php:249
 msgid "Estimated time remaining"
 msgstr ""
 
@@ -1536,13 +1571,13 @@ msgstr ""
 msgid "Expand all"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:347
-#: includes/class-wtai-api-services.php:1198
-#: includes/class-wtai-product-category.php:253
+#: includes/class-wtai-product-dashboard.php:341
+#: includes/class-wtai-api-services.php:1185
+#: includes/class-wtai-product-category.php:258
 msgid "failed"
 msgstr ""
 
-#: includes/class-wtai-rest.php:1166
+#: includes/class-wtai-rest.php:1182
 msgid "Failed to create API key."
 msgstr ""
 
@@ -1550,7 +1585,7 @@ msgstr ""
 msgid "Failed uploading image for keyword optimization."
 msgstr ""
 
-#: includes/class-wtai-product-keyword.php:1837
+#: includes/class-wtai-product-keyword.php:1841
 msgid "Failed uploading image."
 msgstr ""
 
@@ -1558,36 +1593,40 @@ msgstr ""
 msgid "Featured snippet"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:765
-#: includes/class-wtai-product-category.php:548
+#: includes/class-wtai-product-dashboard.php:769
+#: includes/class-wtai-product-category.php:556
 msgid "Feedback on generated text (optional)"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:251
-#: includes/class-wtai-product-dashboard.php:804
+#: includes/class-wtai-product-dashboard.php:244
+#: includes/class-wtai-product-dashboard.php:808
 #: templates/admin/metabox/keyword-optimization-settings.php:399
 #: templates/admin/metabox/keyword-pipeline/trigger-action-options.php:194
 msgid "Field not supported by SEO plugin"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:666
-#: includes/class-wtai-product-list-table.php:1723
+#: includes/class-wtai-product-category-list-table.php:668
+#: includes/class-wtai-product-list-table.php:1815
 #: templates/admin/dashboard.php:103 templates/admin/dashboard-category.php:99
 #: templates/admin/metabox/popin-history.php:35
 msgid "Filter"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:755
-#: includes/class-wtai-product-list-table.php:1812
+#: includes/class-wtai-product-category-list-table.php:757
+#: includes/class-wtai-product-list-table.php:1904
 msgid "Filter by keyword status"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1700
+#: includes/functions-product.php:1918
+msgid "Filter by product type"
+msgstr ""
+
+#: includes/class-wtai-product-list-table.php:1792
 msgid "Filter by stock status"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:677
-#: includes/class-wtai-product-list-table.php:1733
+#: includes/class-wtai-product-category-list-table.php:679
+#: includes/class-wtai-product-list-table.php:1825
 msgid "Filter by text status"
 msgstr ""
 
@@ -1600,7 +1639,7 @@ msgstr ""
 msgid "Filter by WriteText.ai status"
 msgstr ""
 
-#: includes/functions.php:6727
+#: includes/functions-keyword.php:369
 msgid "Flag for manual review"
 msgstr ""
 
@@ -1613,19 +1652,21 @@ msgid ""
 "see the status of the product in this box."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:673 includes/functions.php:4433
-#: includes/functions.php:4437 includes/functions.php:4480
-#: includes/functions.php:4484 templates/admin/grid-filter.php:158
+#: includes/class-wtai-product-dashboard.php:671
+#: includes/functions-extension.php:71 includes/functions-extension.php:75
+#: includes/functions-extension.php:118 includes/functions-extension.php:122
+#: templates/admin/grid-filter.php:158
 msgid "For fact checking"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:672 includes/functions.php:4429
-#: includes/functions.php:4437 includes/functions.php:4480
-#: includes/functions.php:4482 templates/admin/grid-filter.php:154
+#: includes/class-wtai-product-dashboard.php:670
+#: includes/functions-extension.php:67 includes/functions-extension.php:75
+#: includes/functions-extension.php:118 includes/functions-extension.php:120
+#: templates/admin/grid-filter.php:154
 msgid "For rewrite"
 msgstr ""
 
-#: includes/functions.php:11380
+#: includes/functions-rest.php:66
 msgid ""
 "For steps on how to allow WriteText.ai to communicate with your site, please "
 "see our troubleshooting guide: <a href=\"https://writetext.ai/using-"
@@ -1634,36 +1675,32 @@ msgid ""
 "guide →</a>"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:589
-#: includes/class-wtai-product-dashboard.php:736
-#: includes/class-wtai-product-list-table.php:1387
-#: includes/class-wtai-product-list-table.php:2039
+#: includes/class-wtai-product-dashboard.php:586
+#: includes/class-wtai-product-dashboard.php:734
+#: includes/class-wtai-product-list-table.php:1475
+#: includes/class-wtai-product-list-table.php:2131
 msgid "Full automation"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:737
-#: includes/class-wtai-product-list-table.php:1389
+#: includes/class-wtai-product-dashboard.php:735
+#: includes/class-wtai-product-list-table.php:1477
 msgid "Full automation (PRO)"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1491
-#: includes/class-wtai-product-dashboard.php:1512
+#: includes/class-wtai-product-dashboard.php:1498
+#: includes/class-wtai-product-dashboard.php:1519
 #: templates/admin/bulk-generate-modal.php:53
 #: templates/admin/bulk-full-automation-modal.php:92
 msgid "Generate"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2048
+#: includes/class-wtai-product-list-table.php:2140
 msgid ""
 "Generate multiple or all product text types at once for the products you "
 "have selected."
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:381
 #: templates/admin/bulk-full-automation-modal.php:101
-#: templates/admin/bulk-full-automation-modal.php:111
-#: templates/admin/metabox/category-filter.php:159
-#: templates/admin/metabox/filter.php:174
 msgid "Generate new text"
 msgstr ""
 
@@ -1673,56 +1710,49 @@ msgid ""
 "with AI-powered product research—at your own pace, no subscription needed."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:430
-#: includes/class-wtai-product-dashboard.php:655
-#: includes/class-wtai-product-category.php:280
-#: templates/admin/bulk-generate-modal.php:400
-#: templates/admin/metabox/category-filter.php:177
-#: templates/admin/metabox/filter.php:193
+#: includes/class-wtai-product-dashboard.php:425
+#: includes/class-wtai-product-dashboard.php:653
+#: includes/class-wtai-product-category.php:285
+#: templates/admin/bulk-generate-modal.php:352
+#: templates/admin/metabox/category-filter.php:155
+#: templates/admin/metabox/filter.php:172
 msgid "Generate selected"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:699
-#: includes/class-wtai-product-list-table.php:1755 includes/functions.php:6841
-#: templates/admin/grid-filter.php:119
+#: includes/class-wtai-product-category-list-table.php:701
+#: includes/class-wtai-product-list-table.php:1847
+#: includes/functions-keyword.php:483 templates/admin/grid-filter.php:119
 msgid "Generated"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:657 includes/functions.php:3912
-#: includes/class-wtai-product-category.php:445
+#: includes/class-wtai-product-dashboard.php:655
+#: includes/functions-image.php:59 includes/class-wtai-product-category.php:450
 msgid "generated"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2750
-#: includes/class-wtai-product-dashboard.php:2974
-#: includes/class-wtai-product-category.php:2812
-#: includes/class-wtai-product-category.php:2999
+#: includes/class-wtai-product-dashboard.php:2702
+#: includes/class-wtai-product-dashboard.php:2929
+#: includes/class-wtai-product-category.php:2842
+#: includes/class-wtai-product-category.php:3032
 msgid "Generated by"
 msgstr ""
 
-#: includes/class-wtai-api-services.php:980
+#: includes/class-wtai-api-services.php:967
 msgid "Generating text"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:320
-#: includes/class-wtai-product-dashboard.php:496
-#: includes/class-wtai-product-dashboard.php:706
-#: includes/class-wtai-api-services.php:722
-#: includes/class-wtai-product-category.php:227
-#: includes/class-wtai-product-category.php:352
-#: includes/class-wtai-product-category.php:479
+#: includes/class-wtai-product-dashboard.php:313
+#: includes/class-wtai-product-dashboard.php:491
+#: includes/class-wtai-product-dashboard.php:704
+#: includes/class-wtai-api-services.php:709
+#: includes/class-wtai-product-category.php:232
+#: includes/class-wtai-product-category.php:357
+#: includes/class-wtai-product-category.php:484
 msgid "Generating text..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3713
+#: includes/class-wtai-product-dashboard.php:3529
 msgid "Generating text... 8"
-msgstr ""
-
-#: templates/admin/metabox/category-filter.php:162
-#: templates/admin/metabox/category-filter.php:171
-#: templates/admin/metabox/filter.php:177
-#: templates/admin/metabox/filter.php:186
-msgid "Generation ongoing"
 msgstr ""
 
 #. %s - Freemium credit count
@@ -1745,12 +1775,12 @@ msgid ""
 "24 hours of signing up!"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:456
-#: includes/class-wtai-product-dashboard.php:463
+#: includes/class-wtai-product-dashboard.php:451
+#: includes/class-wtai-product-dashboard.php:458
+#: includes/class-wtai-product-dashboard.php:678
 #: includes/class-wtai-product-dashboard.php:680
-#: includes/class-wtai-product-dashboard.php:682
-#: includes/class-wtai-product-category.php:312
-#: includes/class-wtai-product-category.php:319
+#: includes/class-wtai-product-category.php:317
+#: includes/class-wtai-product-category.php:324
 msgid "Getting results ready..."
 msgstr ""
 
@@ -1758,7 +1788,7 @@ msgstr ""
 msgid "Global settings"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:4834
+#: includes/class-wtai-product-dashboard.php:4344
 msgid "Global settings restored"
 msgstr ""
 
@@ -1768,7 +1798,7 @@ msgstr ""
 
 #: templates/admin/v2-banners/professional-unlocked.php:46
 #: templates/admin/v2-banners/enterprise-unlocked.php:41
-#: templates/admin/v2-banners/welcome-v2.php:41
+#: templates/admin/v2-banners/welcome-v2.php:45
 #: templates/admin/v2-banners/free-trial-pro-access.php:43
 #: templates/admin/v2-banners/starter-unlocked.php:39
 msgid "Got it"
@@ -1779,6 +1809,10 @@ msgid ""
 "Great! You already have a compatible SEO plugin installed and activated. "
 "This is where WriteText.ai will transfer the SEO texts (meta title, meta "
 "description, Open Graph text) that it generates."
+msgstr ""
+
+#: includes/functions-product.php:2014
+msgid "Grouped products"
 msgstr ""
 
 #: templates/admin/keyword-cannibalization-splash.php:27
@@ -1805,7 +1839,7 @@ msgid ""
 "fits your overall SEO and content strategy."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1370
+#: includes/class-wtai-product-dashboard.php:1378
 #: templates/admin/single-edit-progress-bar.php:60
 #: templates/admin/single-edit-progress-bar.php:60
 msgid "Hide"
@@ -1815,18 +1849,19 @@ msgstr ""
 msgid "Hide step guides"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:641 includes/functions.php:6754
+#: includes/class-wtai-product-dashboard.php:639
+#: includes/functions-keyword.php:396
 #: templates/admin/metabox/popin-keyword.php:22
 msgid "HIGH"
 msgstr ""
 
-#: includes/class-wtai-init.php:1079 includes/class-wtai-init.php:1183
-#: includes/class-wtai-init.php:1278
+#: includes/class-wtai-init.php:1259 includes/class-wtai-init.php:1401
+#: includes/class-wtai-init.php:1534
 msgid "Highlight potentially incorrect pronouns"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1231
-#: includes/class-wtai-product-category.php:697
+#: includes/class-wtai-product-dashboard.php:1239
+#: includes/class-wtai-product-category.php:709
 #: templates/admin/dashboard.php:32 templates/admin/dashboard.php:88
 #: templates/admin/dashboard-category.php:32
 #: templates/admin/dashboard-category.php:83
@@ -1838,9 +1873,9 @@ msgstr ""
 msgid "How credit cost is calculated"
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:371
+#: templates/admin/bulk-generate-modal.php:343
 #: templates/admin/bulk-keyword-analysis-modal.php:185
-#: templates/admin/bulk-full-automation-modal.php:556
+#: templates/admin/bulk-full-automation-modal.php:508
 msgid "How is credit cost calculated?"
 msgstr ""
 
@@ -1901,19 +1936,11 @@ msgid ""
 "generate a new API key for the newly assigned user."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:4610
+#: includes/class-wtai-product-dashboard.php:4113
 msgid ""
 "If you change the country, the existing generated text, history, and saved "
 "keywords linked to this language will no longer be visible. This data is "
 "specific to each language–country combination."
-msgstr ""
-
-#: templates/admin/bulk-generate-modal.php:211
-#: templates/admin/bulk-full-automation-modal.php:397
-msgid ""
-"If you have already edited a certain product’s texts to fit the specific "
-"style and structure that you want, you can set it as a “Reference product” "
-"which WriteText.ai will use as the basis for generating text."
 msgstr ""
 
 #: templates/admin/metabox/popin-keyword.php:138
@@ -1923,7 +1950,7 @@ msgid ""
 "search volume, and difficulty."
 msgstr ""
 
-#: includes/functions.php:11381
+#: includes/functions-rest.php:67
 msgid ""
 "If you need help, your developer or hosting provider can assist, or you can "
 "<a href=\"https://writetext.ai/create-a-ticket/\" target=\"_blank\">create a "
@@ -1965,39 +1992,40 @@ msgid ""
 "ai/reviews/#new-post\" target=\"_blank\">WordPress.org.</a>"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3166 includes/functions.php:4858
-#: includes/functions.php:6571 templates/admin/bulk-generate-modal.php:43
+#: includes/class-wtai-product-dashboard.php:3139
+#: includes/functions-product.php:1149 includes/functions.php:762
+#: templates/admin/bulk-generate-modal.php:43
 #: templates/admin/grid-filter.php:35
 #: templates/admin/bulk-full-automation-modal.php:57
-#: templates/admin/post.php:429
+#: templates/admin/post.php:434
 msgid "Image alt text"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:748
+#: includes/class-wtai-product-dashboard.php:746
 msgid ""
 "Image alt text can't run alone due to a technical limit. Please include "
 "another text type."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:674
+#: includes/class-wtai-product-dashboard.php:672
 msgid ""
 "Image alt text generation failed because there are no images uploaded to the "
 "products selected. Upload images first before generating."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1544
+#: includes/class-wtai-product-dashboard.php:1551
 msgid ""
 "Image analysis and alt text will be skipped for products with invalid images,"
 " and image descriptions may be missing."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1548
+#: includes/class-wtai-product-dashboard.php:1555
 msgid ""
 "Image analysis will be skipped for categories or representative products "
 "with invalid images, and image descriptions may be missing."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1482
+#: includes/class-wtai-rest.php:1504
 msgid "Image not found."
 msgstr ""
 
@@ -2048,8 +2076,8 @@ msgid ""
 "range."
 msgstr ""
 
-#: templates/admin/category.php:313 templates/admin/post.php:243
-#: templates/admin/post.php:249
+#: templates/admin/category.php:316 templates/admin/post.php:248
+#: templates/admin/post.php:254
 msgid ""
 "Indicate your target length by setting a minimum and maximum word count. "
 "WriteText.ai will aim to generate text within the number you set, but it may "
@@ -2059,22 +2087,22 @@ msgid ""
 "don't have a template selected."
 msgstr ""
 
-#: includes/functions.php:6743
+#: includes/functions-keyword.php:385
 msgid "informational"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:617
-#: includes/class-wtai-product-category.php:448
+#: includes/class-wtai-product-dashboard.php:615
+#: includes/class-wtai-product-category.php:453
 msgid "Insert"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:733
-#: includes/class-wtai-product-category.php:494
+#: includes/class-wtai-product-dashboard.php:731
+#: includes/class-wtai-product-category.php:499
 msgid "Insert media"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:616
-#: includes/class-wtai-product-category.php:447
+#: includes/class-wtai-product-dashboard.php:614
+#: includes/class-wtai-product-category.php:452
 msgid "Insert/Edit link"
 msgstr ""
 
@@ -2082,79 +2110,70 @@ msgstr ""
 msgid "Install and activate"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:487
-#: includes/class-wtai-product-category.php:343
+#: includes/class-wtai-product-dashboard.php:482
+#: includes/class-wtai-product-category.php:348
 #: templates/admin/metabox/keyword-pipeline/keyword-more-data.php:153
 #: templates/admin/metabox/keyword-pipeline/keyword-pool-more-data-single.php:53
 msgid "Intent"
 msgstr ""
 
-#: templates/admin/v2-banners/welcome-v2.php:34
-msgid ""
-"Introducing <strong>Brand Voice</strong>, a new way to keep your content "
-"consistent with how your brand actually writes. <a href=\"https://platform."
-"writetext.ai/brand-voices/\" target=\"_blank\">Build your own custom brand "
-"voice</a> from your existing style guide or product content, and let "
-"WriteText.ai follow it when generating text."
-msgstr ""
-
-#: includes/class-wtai-rest.php:293 includes/class-wtai-rest.php:308
-#: includes/class-wtai-rest.php:323 includes/class-wtai-rest.php:400
-#: includes/class-wtai-rest.php:413 includes/class-wtai-rest.php:468
+#: includes/class-wtai-rest.php:295 includes/class-wtai-rest.php:310
+#: includes/class-wtai-rest.php:325 includes/class-wtai-rest.php:402
+#: includes/class-wtai-rest.php:415 includes/class-wtai-rest.php:470
 msgid "Invalid authentication credentials."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1476
+#: includes/class-wtai-rest.php:1498
 msgid "Invalid image ID."
 msgstr ""
 
-#: includes/class-wtai-rest.php:690 includes/class-wtai-rest.php:1337
-#: includes/class-wtai-rest.php:1592 includes/class-wtai-rest.php:1901
-#: includes/class-wtai-rest.php:2122
+#: includes/class-wtai-rest.php:692 includes/class-wtai-rest.php:1353
+#: includes/class-wtai-rest.php:1614 includes/class-wtai-rest.php:1986
+#: includes/class-wtai-rest.php:2207
 msgid "Invalid language."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1072
+#: includes/class-wtai-rest.php:1088
 msgid "Invalid nonce."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1080
+#: includes/class-wtai-rest.php:1096
 msgid "Invalid page to allow API key access."
 msgstr ""
 
-#: includes/class-wtai-rest.php:421 includes/class-wtai-rest.php:429
-#: includes/class-wtai-rest.php:447
+#: includes/class-wtai-rest.php:423 includes/class-wtai-rest.php:431
+#: includes/class-wtai-rest.php:449
 msgid "Invalid permissions for API key."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1616
+#: includes/class-wtai-rest.php:1640
 msgid "Invalid product."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1329 includes/class-wtai-rest.php:1574
+#: includes/class-wtai-rest.php:1345 includes/class-wtai-rest.php:1596
 msgid "Invalid record ID."
 msgstr ""
 
-#: includes/class-wtai-rest.php:656 includes/class-wtai-rest.php:1333
-#: includes/class-wtai-rest.php:1568
+#: includes/class-wtai-rest.php:658 includes/class-wtai-rest.php:1349
+#: includes/class-wtai-rest.php:1590
 msgid "Invalid record type."
 msgstr ""
 
-#: includes/class-wtai-rest.php:684 includes/class-wtai-rest.php:1349
-#: includes/class-wtai-rest.php:1586 includes/class-wtai-rest.php:1895
-#: includes/class-wtai-rest.php:2116
+#: includes/class-wtai-rest.php:686 includes/class-wtai-rest.php:1365
+#: includes/class-wtai-rest.php:1608 includes/class-wtai-rest.php:1980
+#: includes/class-wtai-rest.php:2201
 msgid "Invalid store ID."
 msgstr ""
 
-#: includes/class-wtai-rest.php:670
+#: includes/class-wtai-rest.php:672
 msgid "Invalid user email address."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1100
+#: includes/class-wtai-rest.php:1116
 msgid "Invalid user ID."
 msgstr ""
 
-#: includes/functions.php:11494
+#: includes/functions.php:2022
 msgid "Items already in progress will continue."
 msgstr ""
 
@@ -2162,13 +2181,13 @@ msgstr ""
 msgid "Iterative content refinement:"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3686
+#: includes/class-wtai-product-dashboard.php:3502
 #: includes/class-wtai-bulk-transfer.php:358
 msgid "Keep this tab open and active to ensure uninterrupted transfer."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:483
-#: includes/class-wtai-product-category.php:339
+#: includes/class-wtai-product-dashboard.php:478
+#: includes/class-wtai-product-category.php:344
 msgid "Keyword already exists."
 msgstr ""
 
@@ -2195,51 +2214,51 @@ msgid ""
 "analysis."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:330
-#: includes/class-wtai-api-services.php:999
-#: includes/class-wtai-product-category.php:237
+#: includes/class-wtai-product-dashboard.php:323
+#: includes/class-wtai-api-services.php:986
+#: includes/class-wtai-product-category.php:242
 msgid "Keyword analysis completed."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:351
-#: includes/class-wtai-product-dashboard.php:502
-#: includes/class-wtai-product-dashboard.php:714
-#: includes/class-wtai-product-category-list-table.php:1564
-#: includes/class-wtai-product-list-table.php:1061
-#: includes/class-wtai-product-category.php:257
-#: includes/class-wtai-product-category.php:357
-#: includes/class-wtai-product-category.php:486
+#: includes/class-wtai-product-dashboard.php:346
+#: includes/class-wtai-product-dashboard.php:497
+#: includes/class-wtai-product-dashboard.php:712
+#: includes/class-wtai-product-category-list-table.php:1566
+#: includes/class-wtai-product-list-table.php:1132
+#: includes/class-wtai-product-category.php:262
+#: includes/class-wtai-product-category.php:362
+#: includes/class-wtai-product-category.php:491
 msgid "Keyword analysis currently in progress"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:322
-#: includes/class-wtai-product-dashboard.php:493
-#: includes/class-wtai-product-dashboard.php:711
-#: includes/class-wtai-api-services.php:711
-#: includes/class-wtai-product-category.php:229
-#: includes/class-wtai-product-category.php:349
-#: includes/class-wtai-product-category.php:483
+#: includes/class-wtai-product-dashboard.php:315
+#: includes/class-wtai-product-dashboard.php:488
+#: includes/class-wtai-product-dashboard.php:709
+#: includes/class-wtai-api-services.php:698
+#: includes/class-wtai-product-category.php:234
+#: includes/class-wtai-product-category.php:354
+#: includes/class-wtai-product-category.php:488
 msgid "Keyword analysis currently in progress..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:464
-#: includes/class-wtai-product-dashboard.php:683
-#: includes/class-wtai-product-category.php:320
+#: includes/class-wtai-product-dashboard.php:459
+#: includes/class-wtai-product-dashboard.php:681
+#: includes/class-wtai-product-category.php:325
 msgid "Keyword analysis is already in progress..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:353
-#: includes/class-wtai-product-dashboard.php:504
-#: includes/class-wtai-product-dashboard.php:716
-#: includes/class-wtai-product-category.php:259
-#: includes/class-wtai-product-category.php:359
-#: includes/class-wtai-product-category.php:488
+#: includes/class-wtai-product-dashboard.php:348
+#: includes/class-wtai-product-dashboard.php:499
+#: includes/class-wtai-product-dashboard.php:714
+#: includes/class-wtai-product-category.php:264
+#: includes/class-wtai-product-category.php:364
+#: includes/class-wtai-product-category.php:493
 msgid "Keyword analysis processing failed"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:455
-#: includes/class-wtai-product-dashboard.php:622
-#: includes/class-wtai-product-category.php:311
+#: includes/class-wtai-product-dashboard.php:450
+#: includes/class-wtai-product-dashboard.php:620
+#: includes/class-wtai-product-category.php:316
 msgid ""
 "Keyword data are refreshed at the start of every month. The data you’re "
 "seeing might have changed since you last requested it. Click the “Start AI-"
@@ -2266,7 +2285,7 @@ msgstr ""
 msgid "Keyword optimization currently refreshing"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:730
+#: includes/class-wtai-product-dashboard.php:728
 msgid "Keyword optimization is enabled by default for Full Automation."
 msgstr ""
 
@@ -2304,7 +2323,7 @@ msgstr ""
 msgid "Keywords to be included in your text"
 msgstr ""
 
-#: includes/class-wtai-product-keyword.php:3515
+#: includes/class-wtai-product-keyword.php:3519
 #: templates/admin/metabox/keyword-pipeline/clusters.php:499
 #: templates/admin/metabox/keyword-pipeline/clusters-swappable.php:481
 msgid "Keywords you are currently ranking for"
@@ -2327,21 +2346,21 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: includes/class-wtai-rest.php:1908 includes/class-wtai-rest.php:2129
+#: includes/class-wtai-rest.php:1993 includes/class-wtai-rest.php:2214
 msgid "Language not found."
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:495
-#: includes/class-wtai-product-list-table.php:1234
-msgid "Last edited in WriteText.ai"
+#: includes/class-wtai-product-list-table.php:1320
+msgid "Last activity in WriteText.ai"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1963 includes/functions.php:8444
+#: includes/class-wtai-product-list-table.php:2055 includes/functions.php:1081
 msgid "Last Modified"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:496
-#: includes/class-wtai-product-list-table.php:1235
+#: includes/class-wtai-product-list-table.php:1321
 msgid "Last transferred to WooCommerce"
 msgstr ""
 
@@ -2351,7 +2370,7 @@ msgstr ""
 msgid "Last updated %s"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1471
+#: includes/class-wtai-product-dashboard.php:1478
 #: templates/admin/settings.php:152
 msgid "Leave"
 msgstr ""
@@ -2362,13 +2381,13 @@ msgid ""
 "your product data."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1227
-#: includes/class-wtai-product-category.php:693
+#: includes/class-wtai-product-dashboard.php:1235
+#: includes/class-wtai-product-category.php:705
 msgid "Link preview"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:619
-#: includes/class-wtai-product-category.php:450
+#: includes/class-wtai-product-dashboard.php:617
+#: includes/class-wtai-product-category.php:455
 msgid "Link text"
 msgstr ""
 
@@ -2381,52 +2400,59 @@ msgid ""
 "generating text."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:620
-#: includes/class-wtai-product-category.php:451
+#: includes/class-wtai-product-dashboard.php:618
+#: includes/class-wtai-product-category.php:456
 msgid "Link URL"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:601
-#: includes/class-wtai-product-category.php:464
+#: includes/class-wtai-product-dashboard.php:599
+#: includes/class-wtai-product-category.php:469
 msgid "Load more"
 msgstr ""
 
+#: includes/class-wtai-product-dashboard.php:751
 #: templates/admin/metabox/keyword-pipeline/pool.php:237
 msgid "Load more..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:585
-#: includes/class-wtai-product-dashboard.php:761
+#: includes/class-wtai-product-dashboard.php:582
+#: includes/class-wtai-product-dashboard.php:765
+#: includes/class-wtai-product-category-list-table.php:438
+#: includes/class-wtai-product-list-table.php:1199
+#: includes/class-wtai-product-list-table.php:1233
+#: includes/class-wtai-product-category.php:439
+#: includes/class-wtai-product-category.php:552
+msgid "Loading"
+msgstr ""
+
 #: includes/class-wtai-product-category-list-table.php:403
 #: includes/class-wtai-product-category-list-table.php:404
-#: includes/class-wtai-product-category-list-table.php:438
-#: includes/class-wtai-product-list-table.php:1071
-#: includes/class-wtai-product-list-table.php:1072
-#: includes/class-wtai-product-list-table.php:1128
-#: includes/class-wtai-product-list-table.php:1162
-#: includes/class-wtai-product-category.php:434
-#: includes/class-wtai-product-category.php:544
-msgid "Loading"
+#: includes/class-wtai-product-category-list-table.php:561
+#: includes/class-wtai-product-list-table.php:1142
+#: includes/class-wtai-product-list-table.php:1143
+#: includes/class-wtai-product-list-table.php:1395
+msgid "Loading..."
 msgstr ""
 
 #: templates/admin/install.php:154
 msgid "Log in / Register"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:642 includes/functions.php:6758
+#: includes/class-wtai-product-dashboard.php:640
+#: includes/functions-keyword.php:400
 #: templates/admin/metabox/popin-keyword.php:20
 msgid "LOW"
 msgstr ""
 
-#: includes/functions.php:6769
+#: includes/functions-keyword.php:411
 msgid "LOW - LOW MID"
 msgstr ""
 
-#: includes/functions.php:6757
+#: includes/functions-keyword.php:399
 msgid "LOW MID"
 msgstr ""
 
-#: includes/functions.php:6770
+#: includes/functions-keyword.php:412
 msgid "LOW MID - MID"
 msgstr ""
 
@@ -2455,71 +2481,71 @@ msgstr ""
 msgid "Mark as reviewed"
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:316
-#: templates/admin/bulk-generate-modal.php:350
-#: templates/admin/bulk-full-automation-modal.php:501
-#: templates/admin/bulk-full-automation-modal.php:535
-#: templates/admin/category.php:466 templates/admin/post.php:380
+#: templates/admin/bulk-generate-modal.php:288
+#: templates/admin/bulk-generate-modal.php:322
+#: templates/admin/bulk-full-automation-modal.php:453
+#: templates/admin/bulk-full-automation-modal.php:487
+#: templates/admin/category.php:469 templates/admin/post.php:385
 #: templates/admin/settings.php:312 templates/admin/settings.php:347
 #: templates/admin/settings.php:382
 msgid "Max"
 msgstr ""
 
-#: includes/functions.php:8986
+#: includes/functions.php:1486
 msgid ""
 "Meanwhile, the following URLs <strong>have not been identified as product or "
 "category pages</strong>. Please review them manually:"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:643
+#: includes/class-wtai-product-dashboard.php:641
 #: templates/admin/metabox/popin-keyword.php:21
 msgid "MEDIUM"
 msgstr ""
 
 #: includes/class-wtai-init.php:280 includes/class-wtai-init.php:297
-#: includes/functions.php:4854 includes/functions.php:4863
+#: includes/functions.php:758 includes/functions.php:767
 msgid "Meta description"
 msgstr ""
 
 #: includes/class-wtai-init.php:279 includes/class-wtai-init.php:296
-#: includes/functions.php:4853 includes/functions.php:4862
-#: includes/functions.php:9811 includes/functions.php:9817
+#: includes/functions.php:757 includes/functions.php:766
+#: includes/functions.php:1776 includes/functions.php:1782
 msgid "Meta title"
 msgstr ""
 
-#: includes/functions.php:6756
+#: includes/functions-keyword.php:398
 msgid "MID"
 msgstr ""
 
-#: includes/functions.php:6771
+#: includes/functions-keyword.php:413
 msgid "MID - MID HIGH"
 msgstr ""
 
-#: includes/functions.php:6755
+#: includes/functions-keyword.php:397
 msgid "MID HIGH"
 msgstr ""
 
-#: includes/functions.php:6772
+#: includes/functions-keyword.php:414
 msgid "MID HIGH - HIGH"
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:306
-#: templates/admin/bulk-generate-modal.php:340
-#: templates/admin/bulk-full-automation-modal.php:491
-#: templates/admin/bulk-full-automation-modal.php:525
-#: templates/admin/category.php:456 templates/admin/post.php:370
+#: templates/admin/bulk-generate-modal.php:278
+#: templates/admin/bulk-generate-modal.php:312
+#: templates/admin/bulk-full-automation-modal.php:443
+#: templates/admin/bulk-full-automation-modal.php:477
+#: templates/admin/category.php:459 templates/admin/post.php:375
 #: templates/admin/settings.php:302 templates/admin/settings.php:337
 #: templates/admin/settings.php:372
 msgid "Min"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:338
-#: includes/class-wtai-api-services.php:762
-#: includes/class-wtai-product-category.php:245
+#: includes/class-wtai-product-dashboard.php:332
+#: includes/class-wtai-api-services.php:749
+#: includes/class-wtai-product-category.php:250
 msgid "minute/s"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1958 includes/functions.php:8439
+#: includes/class-wtai-product-list-table.php:2050 includes/functions.php:1076
 msgid "Missed schedule"
 msgstr ""
 
@@ -2533,15 +2559,15 @@ msgid ""
 "optimized with the keyword."
 msgstr ""
 
-#: includes/functions.php:3699
+#: includes/functions.php:324
 msgid "more..."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1196
+#: includes/class-wtai-product-list-table.php:1282
 msgid "Name"
 msgstr ""
 
-#: includes/functions.php:6742
+#: includes/functions-keyword.php:384
 msgid "navigational"
 msgstr ""
 
@@ -2549,53 +2575,59 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: includes/functions.php:11578
+#: includes/class-wtai-product-dashboard.php:2306
+#: includes/class-wtai-product-dashboard.php:2307
+msgid "No"
+msgstr ""
+
+#: includes/functions.php:2081
 msgid "No brand voice is assigned to this webshop."
 msgstr ""
 
 #. %s: formatted date and time
-#: includes/class-wtai-product-dashboard.php:477
-#: includes/class-wtai-product-dashboard.php:696
-#: includes/class-wtai-product-category.php:333
+#: includes/class-wtai-product-dashboard.php:472
+#: includes/class-wtai-product-dashboard.php:694
+#: includes/class-wtai-product-category.php:338
 #, php-format
 msgid ""
 "No competitor keywords found as of %s. <br><br>Select or manually type other "
 "keywords and try again."
 msgstr ""
 
-#: includes/functions.php:4670 includes/class-wtai-product-category.php:462
+#: includes/functions-product.php:1068
+#: includes/class-wtai-product-category.php:467
 #: templates/admin/category.php:176
 #: templates/admin/metabox/category-image.php:40
 msgid "No image found."
 msgstr ""
 
-#: includes/class-wtai-product-keyword.php:1899
+#: includes/class-wtai-product-keyword.php:1903
 msgid "No image id."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:803
-#: includes/class-wtai-product-list-table.php:1860
+#: includes/class-wtai-product-category-list-table.php:805
+#: includes/class-wtai-product-list-table.php:1952
 #: templates/admin/grid-filter.php:243
 msgid "No keyword analysis"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:454
-#: includes/class-wtai-product-dashboard.php:615
-#: includes/class-wtai-product-category.php:310
+#: includes/class-wtai-product-dashboard.php:449
+#: includes/class-wtai-product-dashboard.php:613
+#: includes/class-wtai-product-category.php:315
 msgid ""
 "No keyword data received from the API. Check for misspellings in your "
 "keyword, check your country selection, or use a different keyword and try "
 "again."
 msgstr ""
 
-#: includes/class-wtai-api-services.php:5045
+#: includes/class-wtai-api-services.php:5082
 msgid "No keyword ideas"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:490
-#: includes/class-wtai-product-dashboard.php:703
-#: includes/class-wtai-product-category.php:346
-#: includes/class-wtai-product-category.php:476
+#: includes/class-wtai-product-dashboard.php:485
+#: includes/class-wtai-product-dashboard.php:701
+#: includes/class-wtai-product-category.php:351
+#: includes/class-wtai-product-category.php:481
 msgid "No keywords"
 msgstr ""
 
@@ -2609,57 +2641,69 @@ msgid ""
 "keywords have been removed from this pipeline."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:698
-#: includes/class-wtai-product-category.php:473
+#: includes/class-wtai-product-dashboard.php:696
+#: includes/class-wtai-product-category.php:478
 msgid "No log found."
 msgstr ""
 
-#: includes/class-wtai-product-keyword.php:1976
+#: includes/class-wtai-product-keyword.php:1980
 msgid "No pipeline id provided."
 msgstr ""
 
-#: includes/class-wtai-product-category.php:1484
-#: templates/admin/category.php:224
+#: includes/class-wtai-product-category.php:1511
+#: templates/admin/category.php:227
 #: templates/admin/metabox/category-product-list-dropdown.php:101
 #: templates/admin/metabox/category-product-list-dropdown.php:119
 msgid "No product/s found."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:7383
-#: includes/class-wtai-product-category.php:2614
+#: includes/functions-product.php:2000
+msgid "No products found in this bundle."
+msgstr ""
+
+#: includes/functions-product.php:1997
+msgid "No products found in this group."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:6474
+#: includes/class-wtai-product-category.php:2641
 msgid ""
 "No record found yet for the text fields. Please generate text first before "
 "saving."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:7385
-#: includes/class-wtai-product-category.php:2616
+#: includes/class-wtai-product-dashboard.php:6476
+#: includes/class-wtai-product-category.php:2643
 msgid ""
 "No record found yet for the text fields. Please generate text first before "
 "transferring."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:640
+#: includes/class-wtai-product-dashboard.php:638
 msgid "No result found."
 msgstr ""
 
-#: includes/class-wtai-api-services.php:3522
+#: includes/class-wtai-api-services.php:3573
 msgid "No suggestions found"
 msgstr ""
 
-#: includes/functions.php:10239 includes/functions.php:10270
-#: templates/admin/category.php:431 templates/admin/post.php:346
+#: includes/functions-templates.php:63 includes/functions-templates.php:94
+#: templates/admin/category.php:434 templates/admin/post.php:351
 msgid "No template"
 msgstr ""
 
-#: includes/functions.php:182 includes/functions.php:211
-#: includes/functions.php:3946
+#: includes/functions.php:70 includes/functions.php:99
+#: includes/functions-image.php:93
 msgid "No text generated yet."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:6531
-#: includes/class-wtai-product-dashboard.php:7080
+#: includes/class-wtai-product-dashboard.php:5919
+#: includes/class-wtai-product-dashboard.php:6128
 msgid "No valid product/s found."
+msgstr ""
+
+#: includes/functions-product.php:1994
+msgid "No variations found."
 msgstr ""
 
 #: templates/admin/metabox/time-transfer-settings.php:97
@@ -2673,36 +2717,37 @@ msgid "No. of target keywords per category <i>(cluster-based pipelines)</i>"
 msgstr ""
 
 #: templates/admin/bulk-keyword-analysis-modal.php:114
-#: templates/admin/bulk-full-automation-modal.php:251
+#: templates/admin/bulk-full-automation-modal.php:231
 #: templates/admin/metabox/keyword-optimization-settings.php:82
 msgid "No. of target keywords per product <i>(cluster-based pipelines)</i>"
 msgstr ""
 
-#: includes/functions.php:6610 includes/functions.php:6625
-#: includes/functions.php:6643
+#: includes/functions-keyword.php:252 includes/functions-keyword.php:267
+#: includes/functions-keyword.php:285
 msgid "None"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:518 includes/functions.php:8031
-#: includes/class-wtai-product-category.php:373
+#: includes/class-wtai-product-dashboard.php:513
+#: includes/functions-keyword.php:1540
+#: includes/class-wtai-product-category.php:378
 msgid "Not applied in text"
 msgstr ""
 
-#: includes/functions.php:7006 includes/functions.php:7345
-#: includes/class-wtai-product-keyword.php:835
-#: includes/class-wtai-product-keyword.php:2132
+#: includes/functions-keyword.php:648 includes/functions-keyword.php:987
+#: includes/class-wtai-product-keyword.php:839
+#: includes/class-wtai-product-keyword.php:2136
 #: templates/admin/metabox/keyword-pipeline/keyword-more-data.php:122
 msgid "Not available"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:690
-#: includes/class-wtai-product-list-table.php:1746
+#: includes/class-wtai-product-category-list-table.php:692
+#: includes/class-wtai-product-list-table.php:1838
 #: templates/admin/grid-filter.php:105
 msgid "Not generated"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:658 includes/functions.php:3910
-#: includes/class-wtai-product-category.php:446
+#: includes/class-wtai-product-dashboard.php:656
+#: includes/functions-image.php:57 includes/class-wtai-product-category.php:451
 msgid "not generated"
 msgstr ""
 
@@ -2710,43 +2755,36 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
-#: includes/functions.php:6838 includes/functions.php:7023
-#: includes/class-wtai-product-keyword.php:2149
+#: includes/functions-keyword.php:480 includes/functions-keyword.php:665
+#: includes/class-wtai-product-keyword.php:2153
 msgid "Not optimized"
 msgstr ""
 
-#: includes/functions.php:168 includes/functions.php:191
-#: includes/functions.php:3933
+#: includes/functions.php:56 includes/functions.php:79
+#: includes/functions-image.php:80
 msgid "Not transferred"
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:213
-#: templates/admin/bulk-full-automation-modal.php:399
-msgid ""
-"Note that image alt text generation will not be affected by the reference "
-"product."
-msgstr ""
-
-#: includes/class-wtai-product-category-list-table.php:746
+#: includes/class-wtai-product-category-list-table.php:748
 msgid ""
 "Note that WriteText.ai status is based on the last action done in the "
 "category."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1802
+#: includes/class-wtai-product-list-table.php:1894
 msgid ""
 "Note that WriteText.ai status is based on the last action done in the "
 "product."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2052
+#: includes/class-wtai-product-list-table.php:2144
 #: templates/admin/category.php:93 templates/admin/post.php:82
 msgid ""
 "Note: Any media or shortcode you have inserted in your current WooCommerce "
 "text will be overwritten when you transfer from WriteText.ai."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3110
+#: includes/class-wtai-product-dashboard.php:3077
 msgid ""
 "Note: Selecting the product image to be considered in generating text might "
 "result in a significantly longer time to complete your bulk generation, This "
@@ -2756,31 +2794,31 @@ msgid ""
 "for multiple products."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:665
-#: includes/class-wtai-product-category.php:458
+#: includes/class-wtai-product-dashboard.php:663
+#: includes/class-wtai-product-category.php:463
 msgid "Nothing to transfer / Already transferred"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5580
-#: includes/class-wtai-product-category.php:3296
+#: includes/class-wtai-product-dashboard.php:5100
+#: includes/class-wtai-product-category.php:3329
 msgid "Number of items per page:"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:327
-#: includes/class-wtai-product-dashboard.php:603
-#: includes/class-wtai-product-dashboard.php:1414
-#: includes/class-wtai-product-dashboard.php:1450
-#: includes/class-wtai-product-dashboard.php:1570
-#: includes/class-wtai-product-dashboard.php:3702
-#: includes/class-wtai-product-dashboard.php:4835
-#: includes/class-wtai-product-dashboard.php:5281
-#: includes/class-wtai-product-dashboard.php:5316
-#: includes/class-wtai-api-services.php:772
-#: includes/class-wtai-api-services.php:781
-#: includes/class-wtai-api-services.php:802
-#: includes/class-wtai-api-services.php:812
-#: includes/class-wtai-api-services.php:1251
-#: includes/class-wtai-product-category.php:234
+#: includes/class-wtai-product-dashboard.php:320
+#: includes/class-wtai-product-dashboard.php:601
+#: includes/class-wtai-product-dashboard.php:1422
+#: includes/class-wtai-product-dashboard.php:1457
+#: includes/class-wtai-product-dashboard.php:1577
+#: includes/class-wtai-product-dashboard.php:3518
+#: includes/class-wtai-product-dashboard.php:4345
+#: includes/class-wtai-product-dashboard.php:4791
+#: includes/class-wtai-product-dashboard.php:4826
+#: includes/class-wtai-api-services.php:759
+#: includes/class-wtai-api-services.php:768
+#: includes/class-wtai-api-services.php:789
+#: includes/class-wtai-api-services.php:799
+#: includes/class-wtai-api-services.php:1237
+#: includes/class-wtai-product-category.php:239
 #: templates/admin/dashboard.php:130 templates/admin/dashboard.php:139
 #: templates/admin/dashboard.php:153
 msgid "OK"
@@ -2796,6 +2834,20 @@ msgid ""
 "generating text. (Click WriteText.ai from the left sidebar menu.)"
 msgstr ""
 
+#: includes/functions-product.php:2017
+msgid ""
+"Only published or private products in the bundle are shown in this list. If "
+"a product you expect to see is missing, check that its status is set to "
+"published or private in your product catalog before returning to this screen."
+msgstr ""
+
+#: includes/functions-product.php:2013
+msgid ""
+"Only published or private products in the group are shown in this list. If a "
+"product you expect to see is missing, check that its status is set to "
+"published or private in your product catalog before returning to this screen."
+msgstr ""
+
 #: templates/admin/metabox/bulk-trigger-rewrite-fields.php:28
 #: templates/admin/metabox/keyword-optimization-settings.php:316
 #: templates/admin/metabox/keyword-optimization-settings.php:364
@@ -2806,13 +2858,13 @@ msgid ""
 msgstr ""
 
 #: includes/class-wtai-init.php:283 includes/class-wtai-init.php:299
-#: includes/functions.php:4857 includes/functions.php:4865
-#: templates/admin/category.php:488 templates/admin/post.php:403
+#: includes/functions.php:761 includes/functions.php:769
+#: templates/admin/category.php:491 templates/admin/post.php:408
 msgid "Open Graph text"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:621
-#: includes/class-wtai-product-category.php:452
+#: includes/class-wtai-product-dashboard.php:619
+#: includes/class-wtai-product-category.php:457
 msgid "Open link in new window"
 msgstr ""
 
@@ -2820,8 +2872,9 @@ msgstr ""
 msgid "Optimize"
 msgstr ""
 
-#: includes/functions.php:6842 includes/functions.php:7025
-#: includes/functions.php:8034 includes/class-wtai-product-keyword.php:2151
+#: includes/functions-keyword.php:484 includes/functions-keyword.php:667
+#: includes/functions-keyword.php:1543
+#: includes/class-wtai-product-keyword.php:2155
 msgid "Optimized"
 msgstr ""
 
@@ -2834,41 +2887,44 @@ msgstr ""
 msgid "or"
 msgstr ""
 
-#: templates/admin/category.php:248
+#: templates/admin/category.php:251
 msgid "Other details"
 msgstr ""
 
-#: templates/admin/post.php:178
+#: templates/admin/post.php:181
 msgid "Other product details"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2054
-#: includes/class-wtai-product-list-table.php:1020 includes/functions.php:800
+#: includes/class-wtai-product-dashboard.php:1956
+#: includes/class-wtai-product-list-table.php:1091
+#: includes/functions-product.php:633
 msgid "Password protected"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1003
-#: includes/class-wtai-product-list-table.php:1625
+#: includes/class-wtai-product-list-table.php:1074
+#: includes/class-wtai-product-list-table.php:1713
 msgid "Pending"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:505
-#: includes/class-wtai-product-dashboard.php:612
-#: includes/class-wtai-product-dashboard.php:719 includes/functions.php:6877
-#: includes/functions.php:6878 includes/functions.php:8262
-#: includes/functions.php:8263 includes/class-wtai-product-category.php:360
-#: includes/class-wtai-product-category.php:490
+#: includes/class-wtai-product-dashboard.php:500
+#: includes/class-wtai-product-dashboard.php:610
+#: includes/class-wtai-product-dashboard.php:717
+#: includes/functions-keyword.php:519 includes/functions-keyword.php:520
+#: includes/functions-keyword.php:1746 includes/functions-keyword.php:1747
+#: includes/class-wtai-product-category.php:365
+#: includes/class-wtai-product-category.php:495
 msgid "Pending analysis"
 msgstr ""
 
-#: includes/functions.php:11508
+#: includes/functions.php:2036
 msgid ""
 "Pending items will be cancelled. Items already in progress will continue."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2360
-#: includes/class-wtai-product-list-table.php:1006 includes/functions.php:786
-#: includes/functions.php:3670 includes/functions.php:6190
+#: includes/class-wtai-product-dashboard.php:2294
+#: includes/class-wtai-product-list-table.php:1077
+#: includes/functions-product.php:619 includes/functions-product.php:880
+#: includes/functions-product.php:1096
 msgid "Pending Review"
 msgstr ""
 
@@ -2885,7 +2941,7 @@ msgstr ""
 msgid "PHP time limit: 1800 seconds"
 msgstr ""
 
-#: templates/admin/post.php:241
+#: templates/admin/post.php:246
 msgid ""
 "Please check your website to see if you are using the product description or "
 "the product short description field (or both) to ensure that you are "
@@ -2893,7 +2949,7 @@ msgid ""
 "product is displayed in the box on the right for your reference only."
 msgstr ""
 
-#: templates/admin/post.php:247
+#: templates/admin/post.php:252
 msgid ""
 "Please check your website to see if you are using the product description or "
 "the product short description field (or both) to ensure that you are "
@@ -2905,17 +2961,17 @@ msgstr ""
 msgid "Please enter a value less than or equal to 365 days."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:491
-#: includes/class-wtai-product-dashboard.php:492
-#: includes/class-wtai-product-dashboard.php:704
-#: includes/class-wtai-product-dashboard.php:705
-#: includes/class-wtai-product-dashboard.php:3622
-#: includes/class-wtai-product-dashboard.php:3680
-#: includes/class-wtai-product-dashboard.php:5228
-#: includes/class-wtai-product-category.php:347
-#: includes/class-wtai-product-category.php:348
-#: includes/class-wtai-product-category.php:477
-#: includes/class-wtai-product-category.php:478
+#: includes/class-wtai-product-dashboard.php:486
+#: includes/class-wtai-product-dashboard.php:487
+#: includes/class-wtai-product-dashboard.php:702
+#: includes/class-wtai-product-dashboard.php:703
+#: includes/class-wtai-product-dashboard.php:3439
+#: includes/class-wtai-product-dashboard.php:3496
+#: includes/class-wtai-product-dashboard.php:4738
+#: includes/class-wtai-product-category.php:352
+#: includes/class-wtai-product-category.php:353
+#: includes/class-wtai-product-category.php:482
+#: includes/class-wtai-product-category.php:483
 #: templates/admin/single-edit-progress-bar.php:22
 msgid ""
 "Please keep this page open and avoid reloading, closing, switching tabs, or "
@@ -2928,26 +2984,25 @@ msgid ""
 "data faster."
 msgstr ""
 
-#: templates/admin/bulk-modal-guide.php:21
-#: templates/admin/v2-banners/bulk-modal-guide.php:21
+#: templates/admin/bulk-modal-guide.php:20
 msgid ""
 "Please make sure you've reviewed all generated texts before proceeding. Any "
 "changes will overwrite existing content in WooCommerce."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1407
-#: includes/class-wtai-product-dashboard.php:1563
+#: includes/class-wtai-product-dashboard.php:1415
+#: includes/class-wtai-product-dashboard.php:1570
 msgid ""
 "Please remember to check the output for any factual mistakes or inaccuracies "
 "before you publish the text to your live site."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:742
+#: includes/class-wtai-product-dashboard.php:740
 msgid "Please select some products first."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5084
-#: includes/class-wtai-product-category.php:1860
+#: includes/class-wtai-product-dashboard.php:4594
+#: includes/class-wtai-product-category.php:1887
 msgid "Please upload a different image and try again."
 msgstr ""
 
@@ -2959,44 +3014,44 @@ msgstr ""
 msgid "Position"
 msgstr ""
 
-#: includes/class-wtai-product-category.php:489
+#: includes/class-wtai-product-category.php:494
 msgid "Premium only"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:491
-#: includes/class-wtai-product-dashboard.php:704
-#: includes/class-wtai-product-dashboard.php:5228
-#: includes/class-wtai-product-category.php:347
-#: includes/class-wtai-product-category.php:477
+#: includes/class-wtai-product-dashboard.php:486
+#: includes/class-wtai-product-dashboard.php:702
+#: includes/class-wtai-product-dashboard.php:4738
+#: includes/class-wtai-product-category.php:352
+#: includes/class-wtai-product-category.php:482
 #: templates/admin/single-edit-progress-bar.php:22
 msgid "Preparing assets for generation."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:492
-#: includes/class-wtai-product-dashboard.php:705
-#: includes/class-wtai-product-category.php:348
-#: includes/class-wtai-product-category.php:478
+#: includes/class-wtai-product-dashboard.php:487
+#: includes/class-wtai-product-dashboard.php:703
+#: includes/class-wtai-product-category.php:353
+#: includes/class-wtai-product-category.php:483
 msgid "Preparing assets for keyword ideas generation."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:744
+#: includes/class-wtai-product-dashboard.php:742
 msgid "Preparing for full automation..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:526
-#: includes/class-wtai-product-dashboard.php:745
-#: includes/class-wtai-product-category.php:381
-#: includes/class-wtai-product-category.php:498
+#: includes/class-wtai-product-dashboard.php:521
+#: includes/class-wtai-product-dashboard.php:743
+#: includes/class-wtai-product-category.php:386
+#: includes/class-wtai-product-category.php:503
 msgid "Preparing for keyword analysis..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:743
-#: includes/class-wtai-product-dashboard.php:3601
-#: includes/class-wtai-product-category.php:497
+#: includes/class-wtai-product-dashboard.php:741
+#: includes/class-wtai-product-dashboard.php:3418
+#: includes/class-wtai-product-category.php:502
 msgid "Preparing for text generation..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:746
+#: includes/class-wtai-product-dashboard.php:744
 msgid "Preparing for transfer..."
 msgstr ""
 
@@ -3009,35 +3064,38 @@ msgstr ""
 msgid "Preview changes"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2285 includes/functions.php:56
+#: includes/class-wtai-product-dashboard.php:2214
+#: includes/functions-product.php:115
 msgid "Price"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:511
-#: includes/class-wtai-product-category.php:366
+#: includes/class-wtai-product-dashboard.php:506
+#: includes/class-wtai-product-category.php:371
 #: templates/admin/metabox/keyword-pipeline/cluster-cbp-content-part.php:72
 #: templates/admin/metabox/keyword-pipeline/cluster-custom-content-part.php:94
 #: templates/admin/metabox/keyword-pipeline/cluster-ranking-keywords-content-part.php:93
 msgid "PRIMARY"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:524
-#: includes/class-wtai-product-category.php:379
+#: includes/class-wtai-product-dashboard.php:519
+#: includes/class-wtai-product-category.php:384
 #: templates/admin/metabox/keyword-pipeline/cluster-cbp-content-part.php:161
 #: templates/admin/metabox/keyword-pipeline/cluster-custom-content-part.php:188
 #: templates/admin/metabox/keyword-pipeline/cluster-ranking-keywords-content-part.php:187
 msgid "Primary keyword"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2051
-#: includes/class-wtai-product-list-table.php:1017
-#: includes/class-wtai-product-list-table.php:1626 includes/functions.php:797
+#: includes/class-wtai-product-dashboard.php:1953
+#: includes/class-wtai-product-list-table.php:1088
+#: includes/class-wtai-product-list-table.php:1714
+#: includes/functions-product.php:630
 msgid "Private"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2351
-#: includes/class-wtai-product-list-table.php:994 includes/functions.php:777
-#: includes/functions.php:3661 includes/functions.php:6181
+#: includes/class-wtai-product-dashboard.php:2285
+#: includes/class-wtai-product-list-table.php:1065
+#: includes/functions-product.php:610 includes/functions-product.php:871
+#: includes/functions-product.php:1087
 msgid "Privately Published"
 msgstr ""
 
@@ -3058,95 +3116,106 @@ msgid ""
 "rankings."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5279
-#: includes/class-wtai-product-dashboard.php:5283
-#: includes/class-wtai-product-dashboard.php:5314
+#: includes/class-wtai-product-dashboard.php:4789
+#: includes/class-wtai-product-dashboard.php:4793
+#: includes/class-wtai-product-dashboard.php:4824
+#: templates/admin/dashboard.php:175
 #: templates/admin/metabox/restart-ko-popup.php:20
 #: templates/admin/metabox/keyword-pipeline/loader.php:58
 msgid "Proceed"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:350
-#: includes/class-wtai-api-services.php:1194
-#: includes/class-wtai-api-services.php:1211
-#: includes/class-wtai-product-category.php:256
+#: includes/class-wtai-product-dashboard.php:345
+#: includes/class-wtai-api-services.php:1181
+#: includes/class-wtai-api-services.php:1198
+#: includes/class-wtai-product-category.php:261
 msgid "processed"
 msgstr ""
 
 #: templates/admin/bulk-generate-modal.php:15
-#: templates/admin/bulk-generate-modal.php:231
+#: templates/admin/bulk-generate-modal.php:203
 #: templates/admin/bulk-keyword-analysis-modal.php:14
 #: templates/admin/bulk-full-automation-modal.php:16
-#: templates/admin/bulk-full-automation-modal.php:417
-#: templates/admin/post.php:138
+#: templates/admin/bulk-full-automation-modal.php:369
+#: templates/admin/post.php:141
 msgid "Product data"
 msgstr ""
 
-#: templates/admin/post.php:145
+#: templates/admin/post.php:148
 msgid ""
 "Product Data includes Attributes, Custom Fields, your main Product Image, "
 "and optional Product Research. Select the data you want WriteText.ai to "
 "consider when generating text."
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:234
-#: templates/admin/bulk-full-automation-modal.php:420
+#: templates/admin/bulk-generate-modal.php:206
+#: templates/admin/bulk-full-automation-modal.php:372
 msgid ""
 "Product data includes Attributes, Custom Fields, your product image, and "
 "optional Product Research (up to 50 data fields per product at no extra cost)"
 "."
 msgstr ""
 
-#: includes/class-wtai-init.php:281 includes/functions.php:4855
-#: includes/functions.php:9812 templates/admin/bulk-generate-modal.php:297
-#: templates/admin/bulk-full-automation-modal.php:482
+#: includes/class-wtai-init.php:281 includes/functions.php:759
+#: includes/functions.php:1777 templates/admin/bulk-generate-modal.php:269
+#: templates/admin/bulk-full-automation-modal.php:434
 #: templates/admin/settings.php:294
 msgid "Product description"
 msgstr ""
 
+#: templates/admin/metabox/product-children.php:66
+msgid "Product ID"
+msgstr ""
+
 #. %s: Image ctr
-#: includes/class-wtai-product-dashboard.php:3067
-#: includes/class-wtai-init.php:707 includes/functions.php:4008
-#: includes/functions.php:4608
+#: includes/class-wtai-product-dashboard.php:3027
+#: includes/functions-product.php:1006 includes/class-wtai-init.php:724
+#: includes/class-wtai-init.php:812 includes/functions-image.php:155
 msgid "Product image"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3071
-#: includes/class-wtai-init.php:717 includes/functions.php:10101
-#: templates/admin/category.php:212
+#: includes/class-wtai-product-dashboard.php:3031
+#: includes/class-wtai-init.php:732 includes/class-wtai-init.php:817
+#: includes/functions.php:1854 templates/admin/category.php:215
 msgid "Product research"
 msgstr ""
 
-#: includes/class-wtai-init.php:282 includes/functions.php:4856
-#: includes/functions.php:9813 templates/admin/bulk-generate-modal.php:331
-#: templates/admin/bulk-full-automation-modal.php:516
+#: includes/class-wtai-init.php:282 includes/functions.php:760
+#: includes/functions.php:1778 templates/admin/bulk-generate-modal.php:303
+#: templates/admin/bulk-full-automation-modal.php:468
 #: templates/admin/settings.php:329
 msgid "Product short description"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3719
-#: includes/class-wtai-product-dashboard.php:3738
+#: includes/class-wtai-product-dashboard.php:2181
+#: includes/class-wtai-product-dashboard.php:3035
+#: includes/class-wtai-init.php:739 includes/class-wtai-init.php:822
+msgid "Product tags"
+msgstr ""
+
+#: templates/admin/post.php:112
+msgid "Product Type:"
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:3535
+#: includes/class-wtai-product-dashboard.php:3554
 msgid "product/s"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:879 includes/functions.php:8943
+#: includes/class-wtai-product-dashboard.php:887 includes/functions.php:1443
 #: templates/admin/dashboard.php:43
 msgid "Products"
 msgstr ""
 
-#: includes/functions.php:6592
-msgid "Products or categories not yet optimized"
-msgstr ""
-
-#: includes/class-wtai-product-list-table.php:1845
+#: includes/class-wtai-product-list-table.php:1937
 msgid "Products with keyword/s that are applied in the generated text."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1836
+#: includes/class-wtai-product-list-table.php:1928
 msgid "Products with keyword/s that are not yet applied in text."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1854
+#: includes/class-wtai-product-list-table.php:1946
 msgid ""
 "Products with keyword/s that are used in the text transferred to WooCommerce."
 msgstr ""
@@ -3161,78 +3230,83 @@ msgid ""
 "search intent"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2060
-#: includes/class-wtai-product-list-table.php:1026 includes/functions.php:806
+#: includes/class-wtai-product-dashboard.php:1962
+#: includes/class-wtai-product-list-table.php:1097
+#: includes/functions-product.php:639
 msgid "Public"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2057
-#: includes/class-wtai-product-list-table.php:1023 includes/functions.php:803
+#: includes/class-wtai-product-dashboard.php:1959
+#: includes/class-wtai-product-list-table.php:1094
+#: includes/functions-product.php:636
 msgid "Public, Sticky"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2317
-#: includes/class-wtai-product-list-table.php:1041 includes/functions.php:823
+#: includes/class-wtai-product-dashboard.php:2253
+#: includes/class-wtai-product-list-table.php:1112
+#: includes/functions-product.php:656
 msgid "Publish <b>immediately</b>"
 msgstr ""
 
 #. %s: datetime
 #. Post date information. %s: Date on which the post is to be published.
-#: includes/class-wtai-product-dashboard.php:2323
-#: includes/class-wtai-product-list-table.php:1047 includes/functions.php:829
+#: includes/class-wtai-product-dashboard.php:2259
+#: includes/class-wtai-product-list-table.php:1118
+#: includes/functions-product.php:662
 #, php-format
 msgid "Publish on: %s"
 msgstr ""
 
 #. Post time format. See https://www.php.net/manual/datetime.format.php
-#: includes/class-wtai-product-dashboard.php:2354
-#: includes/class-wtai-product-list-table.php:997
-#: includes/class-wtai-product-list-table.php:1622
-#: includes/class-wtai-product-list-table.php:1955 includes/functions.php:780
-#: includes/functions.php:3664 includes/functions.php:6184
-#: includes/functions.php:7023 includes/functions.php:8436
-#: includes/class-wtai-product-keyword.php:2149
+#: includes/class-wtai-product-dashboard.php:2288
+#: includes/class-wtai-product-list-table.php:1068
+#: includes/class-wtai-product-list-table.php:1710
+#: includes/class-wtai-product-list-table.php:2047
+#: includes/functions-product.php:613 includes/functions-product.php:874
+#: includes/functions-product.php:1090 includes/functions-keyword.php:665
+#: includes/functions.php:1073 includes/class-wtai-product-keyword.php:2153
 msgid "Published"
 msgstr ""
 
 #. %s: datetime
 #. Post date information. %s: Date on which the post was published.
-#: includes/class-wtai-product-dashboard.php:2315
-#: includes/class-wtai-product-list-table.php:1039 includes/functions.php:821
+#: includes/class-wtai-product-dashboard.php:2251
+#: includes/class-wtai-product-list-table.php:1110
+#: includes/functions-product.php:654
 #, php-format
 msgid "Published on: %s"
 msgstr ""
 
-#: includes/functions.php:11526
+#: includes/functions.php:2054
 msgid "Queued for full automation"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:352
-#: includes/class-wtai-product-dashboard.php:503
-#: includes/class-wtai-product-dashboard.php:715 includes/functions.php:11528
-#: includes/class-wtai-product-category.php:258
-#: includes/class-wtai-product-category.php:358
-#: includes/class-wtai-product-category.php:487
+#: includes/class-wtai-product-dashboard.php:347
+#: includes/class-wtai-product-dashboard.php:498
+#: includes/class-wtai-product-dashboard.php:713 includes/functions.php:2056
+#: includes/class-wtai-product-category.php:263
+#: includes/class-wtai-product-category.php:363
+#: includes/class-wtai-product-category.php:492
 msgid "Queued for keyword analysis"
 msgstr ""
 
-#: includes/functions.php:6840
+#: includes/functions-keyword.php:482
 msgid "Queued for review"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:325 includes/functions.php:11524
-#: includes/class-wtai-product-category.php:232
+#: includes/class-wtai-product-dashboard.php:318 includes/functions.php:2052
+#: includes/class-wtai-product-category.php:237
 msgid "Queued for text generation"
 msgstr ""
 
-#: includes/functions.php:11530
+#: includes/functions.php:2058
 msgid "Queued for transfer"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2753
-#: includes/class-wtai-product-dashboard.php:2977
-#: includes/class-wtai-product-category.php:2815
-#: includes/class-wtai-product-category.php:3002
+#: includes/class-wtai-product-dashboard.php:2705
+#: includes/class-wtai-product-dashboard.php:2932
+#: includes/class-wtai-product-category.php:2845
+#: includes/class-wtai-product-category.php:3035
 msgid "Queued for transfer to WooCommerce by"
 msgstr ""
 
@@ -3241,7 +3315,7 @@ msgid "Rank"
 msgstr ""
 
 #. %s: ranking position
-#: includes/functions.php:6622
+#: includes/functions-keyword.php:264
 #, php-format
 msgid "Ranking 1 - %s"
 msgstr ""
@@ -3250,29 +3324,22 @@ msgstr ""
 msgid "Ranking history"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:525
-#: includes/class-wtai-product-category.php:380
+#: includes/class-wtai-product-dashboard.php:520
+#: includes/class-wtai-product-category.php:385
 #: templates/admin/metabox/keyword-pipeline/cluster-cbp-content-part.php:165
 #: templates/admin/metabox/keyword-pipeline/cluster-custom-content-part.php:192
 #: templates/admin/metabox/keyword-pipeline/cluster-ranking-keywords-content-part.php:191
 msgid "Ranking in the SERP"
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:206
-#: templates/admin/bulk-full-automation-modal.php:392
-msgid "Reference product"
-msgstr ""
-
-#: includes/class-wtai-product-dashboard.php:429
-#: includes/class-wtai-product-dashboard.php:661
-#: includes/class-wtai-product-category.php:279
-#: templates/admin/bulk-generate-modal.php:195
-#: templates/admin/bulk-full-automation-modal.php:381
+#: includes/class-wtai-product-dashboard.php:424
+#: includes/class-wtai-product-dashboard.php:659
+#: includes/class-wtai-product-category.php:284
 msgid "Reference product is unavailable when doing rewrite."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:377
-#: includes/class-wtai-product-category.php:140
+#: includes/class-wtai-product-dashboard.php:372
+#: includes/class-wtai-product-category.php:145
 msgid "Reference: "
 msgstr ""
 
@@ -3292,13 +3359,13 @@ msgstr ""
 msgid "Refreshing data"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:462
-#: includes/class-wtai-product-dashboard.php:681
-#: includes/class-wtai-product-category.php:318
+#: includes/class-wtai-product-dashboard.php:457
+#: includes/class-wtai-product-dashboard.php:679
+#: includes/class-wtai-product-category.php:323
 msgid "Refreshing data..."
 msgstr ""
 
-#: includes/class-wtai-init.php:1064 includes/class-wtai-init.php:1381
+#: includes/class-wtai-init.php:1244 includes/class-wtai-init.php:1637
 msgid "Regenerate"
 msgstr ""
 
@@ -3306,15 +3373,15 @@ msgstr ""
 msgid "Reload page"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:470
-#: includes/class-wtai-product-dashboard.php:689
-#: includes/class-wtai-product-category.php:326
+#: includes/class-wtai-product-dashboard.php:465
+#: includes/class-wtai-product-dashboard.php:687
+#: includes/class-wtai-product-category.php:331
 msgid "Remove as target keyword"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:467
-#: includes/class-wtai-product-dashboard.php:686
-#: includes/class-wtai-product-category.php:323
+#: includes/class-wtai-product-dashboard.php:462
+#: includes/class-wtai-product-dashboard.php:684
+#: includes/class-wtai-product-category.php:328
 msgid ""
 "Remove this keyword from the \"Keywords to be included in your text\" before "
 "deleting it."
@@ -3324,10 +3391,10 @@ msgstr ""
 msgid "Representative products"
 msgstr ""
 
-#: includes/class-wtai-init.php:893 includes/class-wtai-init.php:1087
-#: includes/class-wtai-init.php:1131 includes/class-wtai-init.php:1191
-#: includes/class-wtai-init.php:1230 includes/class-wtai-init.php:1286
-#: includes/class-wtai-init.php:1333 templates/admin/grid-filter.php:297
+#: includes/class-wtai-init.php:1073 includes/class-wtai-init.php:1267
+#: includes/class-wtai-init.php:1317 includes/class-wtai-init.php:1409
+#: includes/class-wtai-init.php:1454 includes/class-wtai-init.php:1542
+#: includes/class-wtai-init.php:1589 templates/admin/grid-filter.php:296
 msgid "Reset"
 msgstr ""
 
@@ -3340,13 +3407,13 @@ msgstr ""
 msgid "Restart AI-powered keyword analysis"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:590
+#: includes/class-wtai-product-dashboard.php:587
 #: templates/admin/footer-mobile.php:43 templates/admin/footer.php:73
 msgid "Restore global settings"
 msgstr ""
 
 #: templates/admin/bulk-keyword-analysis-modal.php:83
-#: templates/admin/bulk-full-automation-modal.php:220
+#: templates/admin/bulk-full-automation-modal.php:200
 #: templates/admin/metabox/keyword.php:263
 msgid "Review negative keywords"
 msgstr ""
@@ -3355,64 +3422,56 @@ msgstr ""
 msgid "Review status"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:717
-#: includes/class-wtai-product-list-table.php:1773
+#: includes/class-wtai-product-category-list-table.php:719
+#: includes/class-wtai-product-list-table.php:1865
 #: templates/admin/grid-filter.php:127
 msgid "Reviewed"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2743
-#: includes/class-wtai-product-dashboard.php:2967 includes/functions.php:4442
-#: includes/class-wtai-product-category.php:2805
-#: includes/class-wtai-product-category.php:2992
+#: includes/class-wtai-product-dashboard.php:2695
+#: includes/class-wtai-product-dashboard.php:2922
+#: includes/class-wtai-product-category.php:2835
+#: includes/class-wtai-product-category.php:3025
+#: includes/functions-extension.php:80
 msgid "Reviewed by"
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:389
-#: templates/admin/bulk-full-automation-modal.php:119
-#: templates/admin/metabox/category-filter.php:166
-#: templates/admin/metabox/filter.php:181
-msgid "Rewrite existing"
-msgstr ""
-
-#: includes/class-wtai-product-dashboard.php:435
-#: includes/class-wtai-product-dashboard.php:663
-#: includes/class-wtai-product-category.php:285
-#: includes/class-wtai-product-category.php:466
+#: includes/class-wtai-product-dashboard.php:430
+#: includes/class-wtai-product-dashboard.php:661
+#: includes/class-wtai-product-category.php:290
+#: includes/class-wtai-product-category.php:471
 msgid "Rewrite is unavailable when no WooCommerce text is found."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:434
-#: includes/class-wtai-product-dashboard.php:662
-#: includes/class-wtai-product-category.php:284
-#: templates/admin/bulk-generate-modal.php:386
-#: templates/admin/bulk-full-automation-modal.php:116
+#: includes/class-wtai-product-dashboard.php:429
+#: includes/class-wtai-product-dashboard.php:660
+#: includes/class-wtai-product-category.php:289
 msgid "Rewrite is unavailable when reference product is selected."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:431
-#: includes/class-wtai-product-dashboard.php:656
-#: includes/class-wtai-product-category.php:281
+#: includes/class-wtai-product-dashboard.php:426
+#: includes/class-wtai-product-dashboard.php:654
+#: includes/class-wtai-product-category.php:286
 msgid "Rewrite selected"
 msgstr ""
 
-#: includes/functions.php:6839
+#: includes/functions-keyword.php:481
 msgid "Rewritten"
 msgstr ""
 
-#: templates/admin/bulk-full-automation-modal.php:565
+#: templates/admin/bulk-full-automation-modal.php:517
 msgid "Run full automation"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:321
-#: includes/class-wtai-product-dashboard.php:497
-#: includes/class-wtai-product-dashboard.php:707
-#: includes/class-wtai-api-services.php:717
-#: includes/class-wtai-product-category.php:228
+#: includes/class-wtai-product-dashboard.php:314
+#: includes/class-wtai-product-dashboard.php:492
+#: includes/class-wtai-product-dashboard.php:705
+#: includes/class-wtai-api-services.php:704
+#: includes/class-wtai-product-category.php:233
 msgid "Running full automation..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:4668
+#: includes/class-wtai-product-dashboard.php:4171
 #: templates/admin/category.php:107 templates/admin/category.php:107
 #: templates/admin/post.php:93 templates/admin/post.php:93
 msgid "Save"
@@ -3426,43 +3485,49 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
+#: includes/class-wtai-product-dashboard.php:588
+msgid "Save to global settings"
+msgstr ""
+
 #: templates/admin/category.php:116 templates/admin/post.php:101
 msgid "Save your changes to preview how they will look on your website."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2745
-#: includes/class-wtai-product-dashboard.php:2969
-#: includes/class-wtai-product-category.php:2807
-#: includes/class-wtai-product-category.php:2994
+#: includes/class-wtai-product-dashboard.php:2697
+#: includes/class-wtai-product-dashboard.php:2924
+#: includes/class-wtai-product-category.php:2837
+#: includes/class-wtai-product-category.php:3027
 msgid "Saved by"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:709
-#: includes/class-wtai-product-category.php:481
+#: includes/class-wtai-product-dashboard.php:707
+#: includes/class-wtai-product-category.php:486
 msgid "Saving text..."
 msgstr ""
 
 #. %s: datetime
 #. Post date information. %s: Date on which the post is to be published.
-#: includes/class-wtai-product-dashboard.php:2320
-#: includes/class-wtai-product-list-table.php:1044 includes/functions.php:826
+#: includes/class-wtai-product-dashboard.php:2256
+#: includes/class-wtai-product-list-table.php:1115
+#: includes/functions-product.php:659
 #, php-format
 msgid "Schedule for: %s"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2357
-#: includes/class-wtai-product-list-table.php:1000
-#: includes/class-wtai-product-list-table.php:1623
-#: includes/class-wtai-product-list-table.php:1960 includes/functions.php:783
-#: includes/functions.php:3667 includes/functions.php:6187
-#: includes/functions.php:8441
+#: includes/class-wtai-product-dashboard.php:2291
+#: includes/class-wtai-product-list-table.php:1071
+#: includes/class-wtai-product-list-table.php:1711
+#: includes/class-wtai-product-list-table.php:2052
+#: includes/functions-product.php:616 includes/functions-product.php:877
+#: includes/functions-product.php:1093 includes/functions.php:1078
 msgid "Scheduled"
 msgstr ""
 
 #. %s: datetime
 #. Post date information. %s: Date on which the post is currently scheduled to be published.
-#: includes/class-wtai-product-dashboard.php:2312
-#: includes/class-wtai-product-list-table.php:1036 includes/functions.php:818
+#: includes/class-wtai-product-dashboard.php:2248
+#: includes/class-wtai-product-list-table.php:1107
+#: includes/functions-product.php:651
 #, php-format
 msgid "Scheduled for: %s"
 msgstr ""
@@ -3477,7 +3542,7 @@ msgid "Search Engine Results Page (SERP) Overview"
 msgstr ""
 
 #: templates/admin/bulk-keyword-analysis-modal.php:69
-#: templates/admin/bulk-full-automation-modal.php:204
+#: templates/admin/bulk-full-automation-modal.php:184
 #: templates/admin/metabox/keyword.php:203
 msgid "Search intent"
 msgstr ""
@@ -3504,8 +3569,8 @@ msgstr ""
 msgid "Search products:"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:485
-#: includes/class-wtai-product-category.php:341
+#: includes/class-wtai-product-dashboard.php:480
+#: includes/class-wtai-product-category.php:346
 msgid "Search Volume"
 msgstr ""
 
@@ -3514,13 +3579,13 @@ msgstr ""
 msgid "Search volume"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:339
-#: includes/class-wtai-api-services.php:755
-#: includes/class-wtai-product-category.php:246
+#: includes/class-wtai-product-dashboard.php:333
+#: includes/class-wtai-api-services.php:742
+#: includes/class-wtai-product-category.php:251
 msgid "second/s"
 msgstr ""
 
-#: writetext-ai.php:208
+#: writetext-ai.php:218
 msgid "Security nonce verification failed. Reload this page to try again."
 msgstr ""
 
@@ -3532,13 +3597,13 @@ msgstr ""
 msgid "See current pipeline"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3756
+#: includes/class-wtai-product-dashboard.php:3572
 msgid "See less"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3723
-#: includes/class-wtai-product-dashboard.php:3741
-#: includes/class-wtai-product-dashboard.php:3753
+#: includes/class-wtai-product-dashboard.php:3539
+#: includes/class-wtai-product-dashboard.php:3557
+#: includes/class-wtai-product-dashboard.php:3569
 msgid "See more"
 msgstr ""
 
@@ -3548,13 +3613,13 @@ msgid ""
 "ranking information."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3207
-#: includes/class-wtai-init.php:688 includes/class-wtai-init.php:889
-#: includes/class-wtai-init.php:1128 includes/class-wtai-init.php:1330
-#: templates/admin/bulk-generate-modal.php:57
-#: templates/admin/bulk-generate-modal.php:240
-#: templates/admin/bulk-full-automation-modal.php:183
-#: templates/admin/bulk-full-automation-modal.php:426
+#: includes/class-wtai-product-dashboard.php:3180
+#: includes/class-wtai-init.php:703 includes/class-wtai-init.php:868
+#: includes/class-wtai-init.php:1069 includes/class-wtai-init.php:1314
+#: includes/class-wtai-init.php:1586 templates/admin/bulk-generate-modal.php:57
+#: templates/admin/bulk-generate-modal.php:212
+#: templates/admin/bulk-full-automation-modal.php:163
+#: templates/admin/bulk-full-automation-modal.php:378
 #: templates/admin/metabox/bulk-trigger-rewrite-fields.php:42
 #: templates/admin/metabox/keyword-optimization-settings.php:331
 #: templates/admin/metabox/keyword-optimization-settings.php:384
@@ -3564,12 +3629,27 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:747
+#: includes/class-wtai-product-category.php:506
+msgid "Select at least one representative product to enable product research."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:752
+#: includes/class-wtai-product-category.php:507
+msgid "Select at least one text field to generate text."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:753
+#: includes/class-wtai-product-category.php:508
+msgid ""
+"Select at least one text field with generated content to enable transfer."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:745
 #: templates/admin/dashboard.php:127 templates/admin/dashboard.php:136
 msgid "Select at least two items to perform a bulk action."
 msgstr ""
 
-#: includes/class-wtai-init.php:766
+#: includes/class-wtai-init.php:929
 msgid "Select audiences"
 msgstr ""
 
@@ -3601,17 +3681,15 @@ msgid ""
 "in order to ensure a consistent voice throughout your entire website."
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:207
-#: templates/admin/bulk-full-automation-modal.php:393
-#: templates/admin/category.php:220
+#: templates/admin/category.php:223
 msgid "Select or enter product name"
 msgstr ""
 
-#: includes/class-wtai-init.php:765
+#: includes/class-wtai-init.php:928
 msgid "Select style"
 msgstr ""
 
-#: templates/admin/grid-filter.php:284
+#: templates/admin/grid-filter.php:285
 msgid "Select template"
 msgstr ""
 
@@ -3641,25 +3719,24 @@ msgid ""
 msgstr ""
 
 #: templates/admin/bulk-modal-guide.php:18
-#: templates/admin/v2-banners/bulk-modal-guide.php:18
 msgid "Select the text types you want to transfer to WooCommerce."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:739
+#: includes/class-wtai-product-category-list-table.php:741
 msgid ""
 "Select this box to see categories without any activity (i.e., generating "
 "text, editing, reviewing, and transferring to WordPress) for the past number "
 "of days as defined in the field."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1795
+#: includes/class-wtai-product-list-table.php:1887
 msgid ""
 "Select this box to see products without any activity (i.e., generating text, "
 "editing, reviewing, and transferring to WooCommerce) for the past number of "
 "days as defined in the field."
 msgstr ""
 
-#: includes/class-wtai-init.php:764
+#: includes/class-wtai-init.php:927
 msgid "Select tones"
 msgstr ""
 
@@ -3668,8 +3745,9 @@ msgstr ""
 #, php-format
 msgid ""
 "Select up to %s products that best represent this category. WriteText.ai "
-"will use available data from these products—such as product names, "
-"descriptions, and images—as reference when generating the category text."
+"will use available data from these products — such as product names, "
+"descriptions, and images — as reference when generating the category text. "
+"Only products with a published or private status are available for selection."
 msgstr ""
 
 #: templates/admin/metabox/time-transfer-settings.php:120
@@ -3680,14 +3758,14 @@ msgstr ""
 msgid "Select your preferred SEO plugin:"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:4601
+#: includes/class-wtai-product-dashboard.php:4104
 msgid "Select your target country"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:537 includes/functions.php:11309
-#: includes/class-wtai-product-category.php:392
+#: includes/class-wtai-product-dashboard.php:532 includes/functions-api.php:875
+#: includes/class-wtai-product-category.php:397
 #: templates/admin/bulk-generate-modal.php:155
-#: templates/admin/bulk-full-automation-modal.php:345
+#: templates/admin/bulk-full-automation-modal.php:325
 #: templates/admin/metabox/category-filter.php:55
 #: templates/admin/metabox/filter.php:64
 msgid "Select..."
@@ -3700,8 +3778,8 @@ msgstr ""
 msgid "Selected"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:767
-#: includes/class-wtai-product-category.php:550
+#: includes/class-wtai-product-dashboard.php:771
+#: includes/class-wtai-product-category.php:558
 #: templates/admin/footer-mobile.php:51 templates/admin/footer.php:100
 msgid "Send feedback"
 msgstr ""
@@ -3726,7 +3804,7 @@ msgstr ""
 msgid "Set daily automation time"
 msgstr ""
 
-#: includes/class-wtai-init.php:773 templates/admin/settings.php:75
+#: includes/class-wtai-init.php:936 templates/admin/settings.php:75
 #: templates/admin/settings.php:248
 msgid "Set default audiences"
 msgstr ""
@@ -3735,7 +3813,7 @@ msgstr ""
 msgid "Set default product data"
 msgstr ""
 
-#: includes/class-wtai-init.php:772 templates/admin/settings.php:71
+#: includes/class-wtai-init.php:935 templates/admin/settings.php:71
 #: templates/admin/settings.php:235
 msgid "Set default style"
 msgstr ""
@@ -3744,13 +3822,13 @@ msgstr ""
 msgid "Set default target length"
 msgstr ""
 
-#: includes/class-wtai-init.php:771 templates/admin/settings.php:67
+#: includes/class-wtai-init.php:934 templates/admin/settings.php:67
 #: templates/admin/settings.php:223
 msgid "Set default tones"
 msgstr ""
 
-#: includes/class-wtai-global-settings.php:49
-#: includes/class-wtai-global-settings.php:50
+#: includes/class-wtai-global-settings.php:53
+#: includes/class-wtai-global-settings.php:54
 msgid "Settings"
 msgstr ""
 
@@ -3759,11 +3837,11 @@ msgstr ""
 msgid "Show"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:736
+#: includes/class-wtai-product-category-list-table.php:738
 msgid "Show categories without activity"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1792
+#: includes/class-wtai-product-list-table.php:1884
 msgid "Show products without activity"
 msgstr ""
 
@@ -3784,18 +3862,23 @@ msgid ""
 "them into your site."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1197
+#: includes/class-wtai-product-dashboard.php:342
+msgid "skipped"
+msgstr ""
+
+#: includes/class-wtai-product-list-table.php:1283
+#: templates/admin/metabox/product-children.php:53
 msgid "SKU"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5079
-#: includes/class-wtai-product-category.php:1855
-#: includes/class-wtai-product-keyword.php:1861
+#: includes/class-wtai-product-dashboard.php:4589
+#: includes/class-wtai-product-category.php:1882
+#: includes/class-wtai-product-keyword.php:1865
 msgid "Some images could not be processed:"
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:250
-#: templates/admin/bulk-full-automation-modal.php:436
+#: templates/admin/bulk-generate-modal.php:222
+#: templates/admin/bulk-full-automation-modal.php:388
 msgid "Special instructions"
 msgstr ""
 
@@ -3812,7 +3895,7 @@ msgstr ""
 msgid "Start AI-powered keyword analysis"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2042
+#: includes/class-wtai-product-list-table.php:2134
 msgid ""
 "Start AI-powered keyword analysis for multiple products simultaneously. "
 "WriteText.ai will generate seed keywords based on product names, featured "
@@ -3835,9 +3918,9 @@ msgstr ""
 msgid "Starter Plan"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:461
-#: includes/class-wtai-product-dashboard.php:679
-#: includes/class-wtai-product-category.php:317
+#: includes/class-wtai-product-dashboard.php:456
+#: includes/class-wtai-product-dashboard.php:677
+#: includes/class-wtai-product-category.php:322
 #: templates/admin/metabox/popin-keyword.php:117
 #: templates/admin/metabox/popin-keyword.php:162
 #: templates/admin/metabox/popin-keyword.php:262
@@ -3854,7 +3937,7 @@ msgstr ""
 msgid "Starting with low-difficulty keywords:"
 msgstr ""
 
-#: includes/functions.php:4450
+#: includes/functions-extension.php:88
 #: templates/admin/metabox/keyword-pipeline/keyword-more-data.php:67
 msgid "Status"
 msgstr ""
@@ -3868,7 +3951,7 @@ msgid "Step 1"
 msgstr ""
 
 #: templates/admin/install.php:174 templates/admin/category.php:157
-#: templates/admin/post.php:137
+#: templates/admin/post.php:140
 msgid "Step 2"
 msgstr ""
 
@@ -3881,7 +3964,7 @@ msgstr ""
 msgid "Step 4"
 msgstr ""
 
-#: templates/admin/post.php:71 templates/admin/metabox/category-filter.php:154
+#: templates/admin/post.php:71 templates/admin/metabox/category-filter.php:150
 #: templates/admin/metabox/filter.php:34
 msgid "Step 5"
 msgstr ""
@@ -3890,18 +3973,17 @@ msgstr ""
 msgid "Step 6"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2281 includes/functions.php:57
+#: includes/class-wtai-product-dashboard.php:2210
+#: includes/functions-product.php:116
 msgid "Stock status"
 msgstr ""
 
-#: includes/functions.php:3791
+#: includes/functions-api.php:415
 msgid "Stop seeing ads"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:348
-#: includes/class-wtai-api-services.php:1197
-#: includes/class-wtai-api-services.php:1213
-#: includes/class-wtai-product-category.php:254
+#: includes/class-wtai-product-dashboard.php:343
+#: includes/class-wtai-product-category.php:259
 msgid "successful"
 msgstr ""
 
@@ -3922,7 +4004,7 @@ msgid "Suggested keywords"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:468
-#: includes/class-wtai-product-list-table.php:1199
+#: includes/class-wtai-product-list-table.php:1285
 #: templates/admin/metabox/keyword.php:31
 #: templates/admin/metabox/keyword.php:45
 msgid "Target keywords"
@@ -3934,20 +4016,20 @@ msgid ""
 "specific search terms. How you can use them depends on your plan."
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:300
-#: templates/admin/bulk-generate-modal.php:334
-#: templates/admin/bulk-full-automation-modal.php:485
-#: templates/admin/bulk-full-automation-modal.php:519
-#: templates/admin/category.php:454 templates/admin/post.php:368
+#: templates/admin/bulk-generate-modal.php:272
+#: templates/admin/bulk-generate-modal.php:306
+#: templates/admin/bulk-full-automation-modal.php:437
+#: templates/admin/bulk-full-automation-modal.php:471
+#: templates/admin/category.php:457 templates/admin/post.php:373
 #: templates/admin/settings.php:297 templates/admin/settings.php:332
 #: templates/admin/settings.php:367
 msgid "Target length (in words)"
 msgstr ""
 
 #. %s: backend login link
-#: templates/admin/bulk-generate-modal.php:285
-#: templates/admin/bulk-full-automation-modal.php:470
-#: templates/admin/category.php:399 templates/admin/post.php:314
+#: templates/admin/bulk-generate-modal.php:257
+#: templates/admin/bulk-full-automation-modal.php:422
+#: templates/admin/category.php:402 templates/admin/post.php:319
 #: templates/admin/settings.php:285
 #, php-format
 msgid ""
@@ -3956,21 +4038,21 @@ msgid ""
 "target=\"_blank\" >platform.writetext.ai</a> account."
 msgstr ""
 
-#: templates/admin/category.php:312 templates/admin/post.php:242
-#: templates/admin/post.php:248
+#: templates/admin/category.php:315 templates/admin/post.php:247
+#: templates/admin/post.php:253
 msgid "Target length<br/>"
 msgstr ""
 
-#: includes/class-wtai-init.php:1063 includes/class-wtai-init.php:1380
+#: includes/class-wtai-init.php:1243 includes/class-wtai-init.php:1636
 msgid "Target market (optional)"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:766
-#: includes/class-wtai-product-category.php:549
+#: includes/class-wtai-product-dashboard.php:770
+#: includes/class-wtai-product-category.php:557
 msgid "Tell us what we can improve"
 msgstr ""
 
-#: templates/admin/category.php:426 templates/admin/post.php:342
+#: templates/admin/category.php:429 templates/admin/post.php:347
 msgid "Template"
 msgstr ""
 
@@ -3979,8 +4061,8 @@ msgstr ""
 msgid "Templates"
 msgstr ""
 
-#: templates/admin/category.php:314 templates/admin/post.php:244
-#: templates/admin/post.php:250
+#: templates/admin/category.php:317 templates/admin/post.php:249
+#: templates/admin/post.php:255
 msgid "Templates<br/>"
 msgstr ""
 
@@ -3992,9 +4074,9 @@ msgstr ""
 msgid "Test Reconnect SignalR"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:638
-#: includes/class-wtai-product-dashboard.php:1382
-#: includes/class-wtai-product-dashboard.php:1523
+#: includes/class-wtai-product-dashboard.php:636
+#: includes/class-wtai-product-dashboard.php:1390
+#: includes/class-wtai-product-dashboard.php:1530
 msgid "Text generation completed."
 msgstr ""
 
@@ -4004,7 +4086,7 @@ msgstr ""
 msgid "Text length"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:639
+#: includes/class-wtai-product-dashboard.php:637
 msgid "Text rewrite completed."
 msgstr ""
 
@@ -4016,54 +4098,43 @@ msgstr ""
 msgid "Text type & Templates"
 msgstr ""
 
-#: includes/class-wtai-product-category.php:321
+#: includes/class-wtai-product-category.php:326
 msgid ""
 "The category name is considered by default in generating text. Please add a "
 "different keyword."
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:214
-#: templates/admin/bulk-full-automation-modal.php:400
-msgid ""
-"The credit cost for generating text using a reference product will depend on "
-"the length of the reference text and any formatting (e.g., bold, italics, "
-"numbered or bulleted lists) applied to it. For a more detailed explanation, "
-"you may read our FAQ section on <a href=\"https://writetext.ai/frequently-"
-"asked-questions#credit-cost\" target=\"_blank\" >how credit cost is "
-"calculated.</a>."
-msgstr ""
-
-#: templates/admin/category.php:311
+#: templates/admin/category.php:314
 msgid ""
 "The current category description saved for the category is displayed in the "
 "box on the right for your reference only."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:453
-#: includes/class-wtai-product-dashboard.php:614
-#: includes/class-wtai-product-category.php:309
+#: includes/class-wtai-product-dashboard.php:448
+#: includes/class-wtai-product-dashboard.php:612
+#: includes/class-wtai-product-category.php:314
 msgid "The entered keyword already exists."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:734
+#: includes/class-wtai-product-dashboard.php:732
 msgid "The following image/s are invalid:"
 msgstr ""
 
 #. %s: Failed image filenames
-#: includes/class-wtai-product-dashboard.php:7922
+#: includes/class-wtai-product-dashboard.php:7013
 #, php-format
 msgid ""
 "The following image/s are invalid: \"%s\". Please upload a different image "
 "and try again."
 msgstr ""
 
-#: includes/functions.php:8988
+#: includes/functions.php:1488
 msgid ""
 "The following URLs <strong>have not been identified as product or category "
 "pages</strong>. Please review them manually:"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2115
+#: includes/class-wtai-product-list-table.php:2214
 msgid ""
 "The list of products you're trying to view cannot be retrieved. This may "
 "happen if the link has expired or if there's a typo in the URL. Please "
@@ -4072,18 +4143,18 @@ msgstr ""
 
 #. %s: Maximum number of products.
 #. %s: Premium url
-#: includes/class-wtai-product-dashboard.php:4996
-#: includes/class-wtai-product-dashboard.php:5983
+#: includes/class-wtai-product-dashboard.php:4506
+#: includes/class-wtai-product-dashboard.php:5366
 #, php-format
 msgid "The maximum limit for bulk generation is %s products."
 msgstr ""
 
 #. %s: Maximum number of products.
 #. %s: maximum limit for bulk processing
+#: includes/class-wtai-product-dashboard.php:720
 #: includes/class-wtai-product-dashboard.php:722
 #: includes/class-wtai-product-dashboard.php:724
 #: includes/class-wtai-product-dashboard.php:726
-#: includes/class-wtai-product-dashboard.php:728
 #: templates/admin/dashboard.php:148
 #, php-format
 msgid "The maximum limit for bulk processing is %s products."
@@ -4095,39 +4166,39 @@ msgid ""
 "potential."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:495
-#: includes/class-wtai-product-category.php:351
+#: includes/class-wtai-product-dashboard.php:490
+#: includes/class-wtai-product-category.php:356
 #: templates/admin/metabox/keyword.php:326
 msgid ""
 "The previous keyword analysis processing failed, you can restart to try "
 "again."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3621
-#: includes/class-wtai-product-dashboard.php:3679
+#: includes/class-wtai-product-dashboard.php:3438
+#: includes/class-wtai-product-dashboard.php:3495
 msgid ""
 "The process is starting and may take a few minutes before you see activity."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:3687
+#: includes/class-wtai-product-dashboard.php:3503
 #: includes/class-wtai-bulk-transfer.php:359
 msgid ""
 "The process will pause if the tab is closed or goes idle, and resume "
 "automatically when reopened or reactivated."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:465
-#: includes/class-wtai-product-dashboard.php:684
+#: includes/class-wtai-product-dashboard.php:460
+#: includes/class-wtai-product-dashboard.php:682
 msgid ""
 "The product name is considered by default in generating text. Please add a "
 "different keyword."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:6628
+#: includes/class-wtai-product-dashboard.php:6019
 msgid "The selected product/s already have completed keyword analysis."
 msgstr ""
 
-#: writetext-ai.php:216
+#: writetext-ai.php:226
 msgid ""
 "The server is currently handling a lot of requests. Please retry after a few "
 "minutes."
@@ -4143,12 +4214,12 @@ msgstr ""
 #: templates/admin/single-edit-progress-bar.php:55
 msgid ""
 "There is a very logical reason why keyword analysis takes time. <a "
-"href=\"https://writetext.ai/why-keyword-analysis-takes-time/\" "
-"target=\"_blank\">Read to learn more.</a>"
+"href=\"https://writetext.ai/knowledge-base/seo-geo-aeo/why-does-keyword-"
+"analysis-take-so-much-time/\" target=\"_blank\">Read to learn more.</a>"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1177
-#: includes/class-wtai-product-category.php:3118
+#: includes/class-wtai-product-dashboard.php:1185
+#: includes/class-wtai-product-category.php:3151
 msgid ""
 "There is an error encountered while saving review status to the API. Please "
 "try again later."
@@ -4172,38 +4243,38 @@ msgid ""
 "These settings are enabled for Professional and Enterprise accounts only."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:717
+#: includes/class-wtai-product-dashboard.php:715
 msgid ""
 "These settings are linked to the checkbox above. Enable the checkbox to "
 "configure these options."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:758
+#: includes/class-wtai-product-category-list-table.php:760
 msgid ""
 "This filter lets you sort your categories based on the progress of their "
 "keyword optimization pipeline."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:680
+#: includes/class-wtai-product-category-list-table.php:682
 msgid ""
 "This filter lets you sort your categories based on the progress of their "
 "text generation and optimization."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1815
+#: includes/class-wtai-product-list-table.php:1907
 msgid ""
 "This filter lets you sort your products based on the progress of their "
 "keyword optimization pipeline."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1736
+#: includes/class-wtai-product-list-table.php:1828
 msgid ""
 "This filter lets you sort your products based on the progress of their text "
 "generation and optimization."
 msgstr ""
 
 #. %s: max open graph limit
-#: templates/admin/category.php:319
+#: templates/admin/category.php:322
 #, php-format
 msgid ""
 "This is the text that appears in the preview when you share the category "
@@ -4214,7 +4285,7 @@ msgid ""
 msgstr ""
 
 #. %s: max open graph limit
-#: templates/admin/post.php:255
+#: templates/admin/post.php:260
 #, php-format
 msgid ""
 "This is the text that appears in the preview when you share the product page "
@@ -4224,32 +4295,32 @@ msgid ""
 "the box on the right for your reference only."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:507
-#: includes/class-wtai-product-category.php:362
+#: includes/class-wtai-product-dashboard.php:502
+#: includes/class-wtai-product-category.php:367
 msgid "This keyword has already been used for optimization."
 msgstr ""
 
-#: includes/class-wtai-product-category.php:322
+#: includes/class-wtai-product-category.php:327
 msgid ""
 "This keyword is the same as the category name and is already considered by "
 "default when generating text. Please add a different keyword."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:466
-#: includes/class-wtai-product-dashboard.php:685
+#: includes/class-wtai-product-dashboard.php:461
+#: includes/class-wtai-product-dashboard.php:683
 msgid ""
 "This keyword is the same as the product name and is already considered by "
 "default when generating text. Please add a different keyword."
 msgstr ""
 
-#: templates/admin/bulk-full-automation-modal.php:289
+#: templates/admin/bulk-full-automation-modal.php:269
 msgid "This option is disabled when trigger action selected is \"None\"."
 msgstr ""
 
 #. %s: formatted date and time
-#: includes/class-wtai-product-dashboard.php:474
-#: includes/class-wtai-product-dashboard.php:693
-#: includes/class-wtai-product-category.php:330
+#: includes/class-wtai-product-dashboard.php:469
+#: includes/class-wtai-product-dashboard.php:691
+#: includes/class-wtai-product-category.php:335
 #, php-format
 msgid ""
 "This page is not ranking for any keywords as of %s. <br><br>You may click "
@@ -4259,15 +4330,15 @@ msgid ""
 "results."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:508
-#: includes/class-wtai-product-category.php:363
+#: includes/class-wtai-product-dashboard.php:503
+#: includes/class-wtai-product-category.php:368
 msgid ""
 "This pipeline is currently locked. Click to unlock the keyword pipeline to "
 "allow updates and adjustments based on the latest search data trends."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:509
-#: includes/class-wtai-product-category.php:364
+#: includes/class-wtai-product-dashboard.php:504
+#: includes/class-wtai-product-category.php:369
 msgid ""
 "This pipeline is currently unlocked. Click to lock the entire pipeline to "
 "preserve its current structure  and prevent changes, regardless of monthly "
@@ -4297,14 +4368,14 @@ msgid ""
 "pipelines you may have created. Do you want to continue?"
 msgstr ""
 
-#: includes/class-wtai-api-services.php:536
-#: includes/class-wtai-api-services.php:558
+#: includes/class-wtai-api-services.php:523
+#: includes/class-wtai-api-services.php:545
 msgid ""
 "This WriteText.ai plugin version is outdated. Please update to the latest "
 "version."
 msgstr ""
 
-#: templates/admin/category.php:315
+#: templates/admin/category.php:318
 msgid ""
 "To better customize how descriptions are structured or written, you can set "
 "up a template for category descriptions in the backend under Templates. If "
@@ -4316,7 +4387,7 @@ msgid ""
 "sections included."
 msgstr ""
 
-#: templates/admin/post.php:245
+#: templates/admin/post.php:250
 msgid ""
 "To better customize how descriptions are structured or written, you can set "
 "up a template for product descriptions in the backend under Templates. If "
@@ -4328,7 +4399,7 @@ msgid ""
 "sections included."
 msgstr ""
 
-#: templates/admin/post.php:251
+#: templates/admin/post.php:256
 msgid ""
 "To better customize how descriptions are structured or written, you can set "
 "up a template for product short descriptions in the backend under Templates. "
@@ -4350,7 +4421,7 @@ msgstr ""
 msgid "To continue, please activate the detected plugin."
 msgstr ""
 
-#: templates/admin/category.php:304
+#: templates/admin/category.php:307
 msgid ""
 "To customize how titles are structured or written, you can set up a template "
 "for meta titles in the backend under Templates. If you have not set up or "
@@ -4358,7 +4429,7 @@ msgid ""
 "default approach using your category data."
 msgstr ""
 
-#: templates/admin/post.php:234
+#: templates/admin/post.php:239
 msgid ""
 "To customize how titles are structured or written, you can set up a template "
 "for meta titles in the backend under Templates. If you have not set up or "
@@ -4366,7 +4437,7 @@ msgid ""
 "default approach using your product data."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2051
+#: includes/class-wtai-product-list-table.php:2143
 msgid ""
 "To see the current status of your product, click on Edit and look for the "
 "\"Transfer to WooCommerce\" box in the upper right corner of the page."
@@ -4378,13 +4449,13 @@ msgid ""
 "upgrading your plan."
 msgstr ""
 
-#: includes/functions.php:11598
+#: includes/functions.php:2101
 msgid ""
 "Tone, Style, and Audience use general writing presets, while brand voice "
 "follows your own content. You can only use one or the other."
 msgstr ""
 
-#: includes/class-wtai-init.php:1107
+#: includes/class-wtai-init.php:1289
 msgid "Tones"
 msgstr ""
 
@@ -4393,9 +4464,9 @@ msgstr ""
 msgid "Tones & Style"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:427
-#: includes/class-wtai-product-dashboard.php:659
-#: includes/class-wtai-product-category.php:277
+#: includes/class-wtai-product-dashboard.php:422
+#: includes/class-wtai-product-dashboard.php:657
+#: includes/class-wtai-product-category.php:282
 msgid "Tones and styles are unavailable when reference product is selected."
 msgstr ""
 
@@ -4403,32 +4474,32 @@ msgstr ""
 msgid "Tones, Style, Audiences"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:486
-#: includes/class-wtai-product-category.php:342
+#: includes/class-wtai-product-dashboard.php:481
+#: includes/class-wtai-product-category.php:347
 msgid "Traffic Potential"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:467
-#: includes/class-wtai-product-list-table.php:1198
+#: includes/class-wtai-product-list-table.php:1284
 #: templates/admin/metabox/keyword-pipeline/keyword-more-data.php:145
 #: templates/admin/metabox/keyword-pipeline/keyword-pool-more-data-single.php:45
 msgid "Traffic potential"
 msgstr ""
 
-#: includes/functions.php:6740
+#: includes/functions-keyword.php:382
 msgid "transactional"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:664
-#: includes/class-wtai-product-dashboard.php:9719
-#: includes/class-wtai-product-category-list-table.php:543
-#: includes/class-wtai-product-list-table.php:1291
-#: includes/class-wtai-product-category.php:457
-#: templates/admin/bulk-full-automation-modal.php:129
+#: includes/class-wtai-product-dashboard.php:662
+#: includes/class-wtai-product-dashboard.php:8805
+#: includes/class-wtai-product-category-list-table.php:542
+#: includes/class-wtai-product-list-table.php:1376
+#: includes/class-wtai-product-category.php:462
+#: templates/admin/bulk-full-automation-modal.php:109
 msgid "Transfer"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2050
+#: includes/class-wtai-product-list-table.php:2142
 msgid ""
 "Transfer content to WooCommerce. Transferring your text  will either save it "
 "as a draft or publish it on the website, depending on the current status of "
@@ -4439,64 +4510,62 @@ msgid ""
 "text live."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:6930
-#: includes/class-wtai-product-dashboard.php:6934
+#: includes/class-wtai-product-dashboard.php:325
 msgid ""
-"Transfer failed because there are no generated texts yet for some of the "
-"products selected. Generate text first before transferring."
+"Transfer failed because there are no generated texts yet for the products "
+"selected. <br/>Generate text first before transferring."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:7153
+#: includes/class-wtai-product-dashboard.php:6206
 msgid ""
 "Transfer failed because there are no generated texts yet for the products "
 "selected. Generate text first before transferring."
 msgstr ""
 
-#: templates/admin/category.php:128 templates/admin/post.php:120
+#: templates/admin/category.php:128 templates/admin/post.php:123
 msgid "Transfer selected to WooCommerce"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:584
-#: includes/class-wtai-product-list-table.php:1453
-#: includes/class-wtai-product-category.php:459
-#: templates/admin/bulk-full-automation-modal.php:139
+#: includes/class-wtai-product-dashboard.php:581
+#: includes/class-wtai-product-list-table.php:1541
+#: includes/class-wtai-product-category.php:464
+#: templates/admin/bulk-full-automation-modal.php:119
 #: templates/admin/category.php:84 templates/admin/post.php:73
 msgid "Transfer to WooCommerce"
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:727
-#: includes/class-wtai-product-list-table.php:1783
+#: includes/class-wtai-product-category-list-table.php:729
+#: includes/class-wtai-product-list-table.php:1875
 #: templates/admin/grid-filter.php:131
 msgid "Transferred"
 msgstr ""
 
-#: includes/functions.php:8033
+#: includes/functions-keyword.php:1542
 msgid "Transferred to WooCommerce"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2740
-#: includes/class-wtai-product-dashboard.php:2964
-#: includes/class-wtai-product-category.php:2802
-#: includes/class-wtai-product-category.php:2989
+#: includes/class-wtai-product-dashboard.php:2692
+#: includes/class-wtai-product-dashboard.php:2919
+#: includes/class-wtai-product-category.php:2832
+#: includes/class-wtai-product-category.php:3022
 msgid "Transferred to WooCommerce by"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1433
+#: includes/class-wtai-product-dashboard.php:1441
 msgid "Transferring text"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:344
-#: includes/class-wtai-product-dashboard.php:708
-#: includes/class-wtai-product-dashboard.php:3733
-#: includes/class-wtai-api-services.php:1169
+#: includes/class-wtai-product-dashboard.php:338
+#: includes/class-wtai-product-dashboard.php:706
+#: includes/class-wtai-product-dashboard.php:3549
+#: includes/class-wtai-api-services.php:1156
 #: includes/class-wtai-bulk-transfer.php:344
-#: includes/class-wtai-product-category.php:250
-#: includes/class-wtai-product-category.php:480
+#: includes/class-wtai-product-category.php:255
+#: includes/class-wtai-product-category.php:485
 msgid "Transferring text..."
 msgstr ""
 
 #: templates/admin/bulk-modal-guide.php:19
-#: templates/admin/v2-banners/bulk-modal-guide.php:19
 msgid ""
 "Transferring your text to WooCommerce will either save it as a draft or "
 "publish it on the website, depending on the current status of your product."
@@ -4510,7 +4579,7 @@ msgstr ""
 msgid "Trigger"
 msgstr ""
 
-#: includes/class-wtai-api-services.php:986
+#: includes/class-wtai-api-services.php:973
 #: templates/admin/metabox/keyword-pipeline/loader.php:77
 msgid "Try again"
 msgstr ""
@@ -4519,8 +4588,8 @@ msgstr ""
 msgid "Type a keyword..."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:516
-#: includes/class-wtai-product-category.php:371
+#: includes/class-wtai-product-dashboard.php:511
+#: includes/class-wtai-product-category.php:376
 #: templates/admin/metabox/keyword-pipeline/cluster-cbp-content-part.php:226
 #: templates/admin/metabox/keyword-pipeline/cluster-custom-content-part.php:258
 #: templates/admin/metabox/keyword-pipeline/cluster-custom-header-part.php:97
@@ -4534,19 +4603,19 @@ msgid ""
 msgstr ""
 
 #. %s: combination label
-#: includes/functions.php:3037
+#: includes/functions-api.php:353
 #, php-format
 msgid "Unavailable when the \"%s\" audience is selected."
 msgstr ""
 
 #. %s: combination label
-#: includes/functions.php:3031
+#: includes/functions-api.php:347
 #, php-format
 msgid "Unavailable when the \"%s\" style is selected."
 msgstr ""
 
 #. %s: combination label
-#: includes/functions.php:3034
+#: includes/functions-api.php:350
 #, php-format
 msgid "Unavailable when the \"%s\" tone is selected."
 msgstr ""
@@ -4561,7 +4630,7 @@ msgid ""
 "support to power your content at scale."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1938 includes/functions.php:8419
+#: includes/class-wtai-product-list-table.php:2030 includes/functions.php:1056
 msgid "Unpublished"
 msgstr ""
 
@@ -4569,7 +4638,7 @@ msgstr ""
 msgid "Upgrade now"
 msgstr ""
 
-#: includes/functions.php:11596
+#: includes/functions.php:2099
 msgid ""
 "Upload PDFs or CSV files with brand guidelines or sample product text, or "
 "sync existing product content from your shop. WriteText.ai uses these "
@@ -4580,10 +4649,10 @@ msgstr ""
 msgid "Uploading image for keyword analysis..."
 msgstr ""
 
-#: templates/admin/bulk-generate-modal.php:265
-#: templates/admin/bulk-full-automation-modal.php:451
-#: templates/admin/category.php:249 templates/admin/category.php:284
-#: templates/admin/post.php:179 templates/admin/post.php:214
+#: templates/admin/bulk-generate-modal.php:237
+#: templates/admin/bulk-full-automation-modal.php:403
+#: templates/admin/category.php:252 templates/admin/category.php:287
+#: templates/admin/post.php:182 templates/admin/post.php:219
 msgid "Use a comma to separate details."
 msgstr ""
 
@@ -4591,33 +4660,41 @@ msgstr ""
 msgid "Use the Ranking History section to track progress over time."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:515
-#: includes/class-wtai-product-category.php:370
+#: includes/class-wtai-product-dashboard.php:510
+#: includes/class-wtai-product-category.php:375
 msgid ""
 "Users aim to complete a transaction, such as making a purchase or signing up "
 "for a service."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:514
-#: includes/class-wtai-product-category.php:369
+#: includes/class-wtai-product-dashboard.php:509
+#: includes/class-wtai-product-category.php:374
 msgid ""
 "Users are researching products or services with the intention of making a "
 "purchase decision soon."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:513
-#: includes/class-wtai-product-category.php:368
+#: includes/class-wtai-product-dashboard.php:508
+#: includes/class-wtai-product-category.php:373
 #: templates/admin/metabox/keyword.php:229
 msgid ""
 "Users have a specific website or web page in mind and are using search "
 "engines to navigate there directly."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:512
-#: includes/class-wtai-product-category.php:367
+#: includes/class-wtai-product-dashboard.php:507
+#: includes/class-wtai-product-category.php:372
 #: templates/admin/metabox/keyword.php:232
 msgid ""
 "Users seek information on a specific topic, intending to learn something."
+msgstr ""
+
+#: templates/admin/metabox/product-children.php:64
+msgid "Variation ID"
+msgstr ""
+
+#: includes/functions-product.php:2010
+msgid "Variations"
 msgstr ""
 
 #. %s: wta version
@@ -4626,9 +4703,16 @@ msgstr ""
 msgid "version %s"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1330
-#: includes/class-wtai-product-category-list-table.php:623
-#: includes/class-wtai-product-list-table.php:1449 includes/functions.php:4007
+#: templates/admin/v2-banners/welcome-v2.php:34
+msgid ""
+"Version 4.3 brings full support for different product types, integrated "
+"People Also Ask data, and a set of configuration and workflow improvements."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:1338
+#: includes/class-wtai-product-category-list-table.php:625
+#: includes/class-wtai-product-list-table.php:1537
+#: includes/functions-image.php:154
 #: templates/admin/metabox/category-product-list-dropdown.php:47
 #: templates/admin/metabox/category-product-list-dropdown.php:87
 #: templates/admin/metabox/category-representative-products.php:44
@@ -4637,8 +4721,16 @@ msgstr ""
 msgid "View"
 msgstr ""
 
-#: includes/functions.php:3927
+#: includes/functions-image.php:74
 msgid "View image"
+msgstr ""
+
+#: includes/functions-product.php:1938 includes/functions-product.php:1952
+msgid "Virtual"
+msgstr ""
+
+#: templates/admin/post.php:113
+msgid "Virtual:"
 msgstr ""
 
 #: templates/admin/post.php:110
@@ -4650,9 +4742,10 @@ msgstr ""
 msgid "Voice & Style"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:510 includes/functions.php:6950
-#: includes/class-wtai-product-category.php:365
-#: includes/class-wtai-product-keyword.php:1648
+#: includes/class-wtai-product-dashboard.php:505
+#: includes/functions-keyword.php:592
+#: includes/class-wtai-product-category.php:370
+#: includes/class-wtai-product-keyword.php:1652
 msgid "Volume"
 msgstr ""
 
@@ -4667,7 +4760,7 @@ msgstr ""
 msgid "Volume %s"
 msgstr ""
 
-#: includes/functions.php:11537
+#: includes/functions.php:2065
 msgid "Waiting for other processes to finish before starting."
 msgstr ""
 
@@ -4685,7 +4778,7 @@ msgstr ""
 msgid "We couldn't find any items in this category."
 msgstr ""
 
-#: includes/functions.php:11377
+#: includes/functions-rest.php:63
 msgid "We couldn't start this bulk action."
 msgstr ""
 
@@ -4730,47 +4823,38 @@ msgid ""
 "exactly where to transfer the SEO text it generates."
 msgstr ""
 
-#: templates/admin/bulk-full-automation-modal.php:131
+#: templates/admin/bulk-full-automation-modal.php:111
 msgid ""
 "Website cron jobs have been disabled. This setting requires a cron job to "
 "function properly. Please enable it to ensure proper operation. You may need "
 "to contact your hosting provider or developer regarding this"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:2283 includes/functions.php:58
+#: includes/class-wtai-product-dashboard.php:2212
+#: includes/functions-product.php:117
 msgid "Weight"
 msgstr ""
 
 #: templates/admin/v2-banners/welcome-v2.php:30
-msgid "Welcome to WriteText.ai 4.0"
+msgid "Welcome to WriteText.ai 4.3"
 msgstr ""
 
-#: includes/functions.php:6607 includes/functions.php:8175
-#: includes/class-wtai-product-keyword.php:2908
+#: includes/functions-keyword.php:249 includes/functions-keyword.php:1659
+#: includes/class-wtai-product-keyword.php:2912
 msgid "When page is ranking"
 msgstr ""
 
-#: includes/functions.php:6641
+#: includes/functions-keyword.php:283
 msgid ""
 "When page is ranking within position 1 - [WTAI_RANK_POSITION_INPUT] in the "
 "SERP"
 msgstr ""
 
 #: templates/admin/bulk-keyword-analysis-modal.php:148
-#: templates/admin/bulk-full-automation-modal.php:285
+#: templates/admin/bulk-full-automation-modal.php:265
 #: templates/admin/metabox/keyword-optimization-settings.php:283
 #: templates/admin/metabox/keyword-pipeline/trigger-action-options.php:124
 msgid "When trigger is met in the pipeline..."
-msgstr ""
-
-#: templates/admin/bulk-generate-modal.php:212
-#: templates/admin/bulk-full-automation-modal.php:398
-msgid ""
-"When using a reference product, the individual settings for tone, style, and "
-"audience will be ignored, unless the specific text type you’re generating "
-"does not have a counterpart in your reference product, in which case "
-"WriteText.ai will revert to the individual settings for tone, style, and "
-"audience."
 msgstr ""
 
 #: templates/admin/post.php:80
@@ -4794,23 +4878,24 @@ msgid ""
 "(recommended); or"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1351
+#: includes/class-wtai-product-dashboard.php:1359
 msgid ""
 "While process(es) are running, product editing for affected items is "
 "temporarily disabled. Cancellation may be limited during initial processing "
 "or once an item is already in progress."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1363
+#: includes/class-wtai-product-dashboard.php:1371
 msgid ""
 "While process(es) are running, product editing for affected items is "
 "temporarily disabled. Cancellation may be limited during initial processing "
 "or once an item is already in progress. Keyword analysis may take 3-10 "
-"minutes per product — <a href=\"https://writetext.ai/why-keyword-analysis-"
-"takes-time\" target=\"_blank\" >learn why it takes time →</a>"
+"minutes per product — <a href=\"https://writetext.ai/knowledge-base/seo-geo-"
+"aeo/why-does-keyword-analysis-take-so-much-time\" target=\"_blank\" >learn "
+"why it takes time →</a>"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:2040
+#: includes/class-wtai-product-list-table.php:2132
 msgid ""
 "With full automation, you can streamline your entire content creation "
 "workflow for your selected products. Automatically run keyword analysis, "
@@ -4821,8 +4906,8 @@ msgid ""
 "and scaling content across large product catalogs."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:767
-#: includes/class-wtai-product-list-table.php:1824
+#: includes/class-wtai-product-category-list-table.php:769
+#: includes/class-wtai-product-list-table.php:1916
 #: templates/admin/grid-filter.php:223
 msgid "With keyword analysis"
 msgstr ""
@@ -4832,7 +4917,7 @@ msgid "Without activity for the last "
 msgstr ""
 
 #. %s: column label
-#: includes/functions.php:257
+#: includes/functions.php:145
 msgid "WooCommerce"
 msgstr ""
 
@@ -4840,42 +4925,42 @@ msgstr ""
 msgid "WooCommerce category description"
 msgstr ""
 
-#: includes/functions.php:3968
+#: includes/functions-image.php:115
 msgid "WooCommerce image alt text"
 msgstr ""
 
-#: includes/class-wtai-rest.php:1109
+#: includes/class-wtai-rest.php:1125
 msgid "WooCommerce is not active"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:478
-#: includes/class-wtai-product-list-table.php:1213
+#: includes/class-wtai-product-list-table.php:1299
 msgid "WooCommerce meta description"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:475
-#: includes/class-wtai-product-list-table.php:1210
+#: includes/class-wtai-product-list-table.php:1296
 msgid "WooCommerce meta title"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:484
-#: includes/class-wtai-product-list-table.php:1222
+#: includes/class-wtai-product-list-table.php:1308
 msgid "WooCommerce Open Graph text"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1216
+#: includes/class-wtai-product-list-table.php:1302
 msgid "WooCommerce product description"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1219
+#: includes/class-wtai-product-list-table.php:1305
 msgid "WooCommerce product short description"
 msgstr ""
 
-#: includes/class-wtai-rest.php:371
+#: includes/class-wtai-rest.php:373
 msgid "WooCommerce REST API not available."
 msgstr ""
 
-#: includes/functions.php:3952
+#: includes/functions-image.php:99
 msgid "word/s"
 msgstr ""
 
@@ -4884,40 +4969,40 @@ msgstr ""
 msgid "Write your own keyword..."
 msgstr ""
 
-#: includes/class-wtai-init.php:1023
+#: includes/class-wtai-init.php:1203 includes/class-wtai-init.php:1510
 msgid "Write your specific style..."
 msgstr ""
 
-#: includes/class-wtai-init.php:1060 includes/class-wtai-init.php:1379
+#: includes/class-wtai-init.php:1240 includes/class-wtai-init.php:1635
 msgid "Write your specific target market here"
 msgstr ""
 
-#: includes/class-wtai-init.php:979
+#: includes/class-wtai-init.php:1159 includes/class-wtai-init.php:1369
 msgid "Write your specific tone..."
 msgstr ""
 
 #. %s: column label
 #. Name of the plugin
-#: includes/class-wtai-product-dashboard.php:866
-#: includes/class-wtai-product-dashboard.php:867 includes/functions.php:168
-#: includes/functions.php:191 templates/admin/install.php:65
+#: includes/class-wtai-product-dashboard.php:874
+#: includes/class-wtai-product-dashboard.php:875 includes/functions.php:56
+#: includes/functions.php:79 templates/admin/install.php:65
 msgid "WriteText.ai"
 msgstr ""
 
-#: includes/class-wtai-product-category.php:564
+#: includes/class-wtai-product-category.php:576
 msgid "WriteText.ai - Categories"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:878
+#: includes/class-wtai-product-dashboard.php:886
 msgid "WriteText.ai - Products"
 msgstr ""
 
-#: includes/class-wtai-init.php:489
+#: includes/class-wtai-init.php:484
 msgid "WriteText.ai Administrator"
 msgstr ""
 
 #. %s: max meta description limit
-#: templates/admin/category.php:308
+#: templates/admin/category.php:311
 #, php-format
 msgid ""
 "WriteText.ai aims to generate a description with around %s characters, based "
@@ -4926,7 +5011,7 @@ msgid ""
 msgstr ""
 
 #. %s: max meta description limit
-#: templates/admin/post.php:238
+#: templates/admin/post.php:243
 #, php-format
 msgid ""
 "WriteText.ai aims to generate a description with around %s characters, based "
@@ -4935,7 +5020,7 @@ msgid ""
 msgstr ""
 
 #. %s: max meta title limit
-#: templates/admin/category.php:303
+#: templates/admin/category.php:306
 #, php-format
 msgid ""
 "WriteText.ai aims to generate a title with around %s characters, based on "
@@ -4944,7 +5029,7 @@ msgid ""
 msgstr ""
 
 #. %s: max meta title limit
-#: templates/admin/post.php:233
+#: templates/admin/post.php:238
 #, php-format
 msgid ""
 "WriteText.ai aims to generate a title with around %s characters, based on "
@@ -4991,7 +5076,7 @@ msgid ""
 "these products individually, in bulk, or through a Full Automation run."
 msgstr ""
 
-#: includes/class-wtai-init.php:530
+#: includes/class-wtai-init.php:527
 msgid "WriteText.ai Contributor"
 msgstr ""
 
@@ -5002,59 +5087,59 @@ msgid ""
 "visibility."
 msgstr ""
 
-#: includes/class-wtai-init.php:510
+#: includes/class-wtai-init.php:506
 msgid "WriteText.ai Editor"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:329
-#: includes/class-wtai-api-services.php:1006
-#: includes/class-wtai-product-category.php:236
+#: includes/class-wtai-product-dashboard.php:322
+#: includes/class-wtai-api-services.php:993
+#: includes/class-wtai-product-category.php:241
 msgid "WriteText.ai has completed full automation for your selected products."
 msgstr ""
 
-#: includes/functions.php:3933
+#: includes/functions-image.php:80
 msgid "WriteText.ai image alt text"
 msgstr ""
 
-#: includes/class-wtai-api-services.php:983
+#: includes/class-wtai-api-services.php:970
 msgid ""
 "WriteText.ai is currently experiencing a high volume of requests and has "
 "timed out."
 msgstr ""
 
-#: includes/functions.php:11378
+#: includes/functions-rest.php:64
 msgid ""
 "WriteText.ai is currently unable to communicate with your site through the "
 "so-called REST API. Bulk actions depend on this connection, so they cannot "
 "continue until the connection is allowed."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:328
-#: includes/class-wtai-api-services.php:1004
-#: includes/class-wtai-product-category.php:235
+#: includes/class-wtai-product-dashboard.php:321
+#: includes/class-wtai-api-services.php:991
+#: includes/class-wtai-product-category.php:240
 msgid "WriteText.ai is done generating text for your selected products."
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:479
-#: includes/class-wtai-product-list-table.php:1214
+#: includes/class-wtai-product-list-table.php:1300
 msgid "WriteText.ai meta description"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:476
-#: includes/class-wtai-product-list-table.php:1211
+#: includes/class-wtai-product-list-table.php:1297
 msgid "WriteText.ai meta title"
 msgstr ""
 
 #: includes/class-wtai-product-category-list-table.php:485
-#: includes/class-wtai-product-list-table.php:1223
+#: includes/class-wtai-product-list-table.php:1309
 msgid "WriteText.ai Open Graph text"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1217
+#: includes/class-wtai-product-list-table.php:1303
 msgid "WriteText.ai product description"
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1220
+#: includes/class-wtai-product-list-table.php:1306
 msgid "WriteText.ai product short description"
 msgstr ""
 
@@ -5062,14 +5147,19 @@ msgstr ""
 msgid "WriteText.ai status"
 msgstr ""
 
-#: includes/class-wtai-init.php:548
+#: includes/class-wtai-init.php:546
 msgid "WriteText.ai Viewer"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:4605
+#: includes/class-wtai-product-dashboard.php:4108
 msgid ""
 "WriteText.ai will attempt to localize the generated text for your selected "
 "country."
+msgstr ""
+
+#: includes/class-wtai-product-dashboard.php:2306
+#: includes/class-wtai-product-dashboard.php:2307
+msgid "Yes"
 msgstr ""
 
 #: templates/admin/metabox/search-intent-notice.php:27
@@ -5082,7 +5172,7 @@ msgid ""
 "here and clicking the + sign."
 msgstr ""
 
-#: includes/functions.php:11579
+#: includes/functions.php:2082
 msgid ""
 "You can assign an existing brand voice or build a new one in the backend, "
 "then link it to this webshop to use it here."
@@ -5107,7 +5197,7 @@ msgid ""
 msgstr ""
 
 #. %s: Max keyword length
-#: includes/class-wtai-product-category.php:414 templates/admin/category.php:24
+#: includes/class-wtai-product-category.php:419 templates/admin/category.php:24
 #, php-format
 msgid ""
 "You can only add up to %s products. Please remove an existing product to add "
@@ -5115,8 +5205,8 @@ msgid ""
 msgstr ""
 
 #. %s: Max keyword length
-#: includes/class-wtai-product-dashboard.php:395
-#: includes/class-wtai-product-category.php:291
+#: includes/class-wtai-product-dashboard.php:390
+#: includes/class-wtai-product-category.php:296
 #, php-format
 msgid ""
 "You can only add up to %s. Remove a keyword to add a new one to the "
@@ -5125,32 +5215,32 @@ msgstr ""
 
 #. %s: Max keyword length
 #. %s: Max keyword allowed.
-#: includes/class-wtai-product-dashboard.php:398
-#: includes/class-wtai-product-category.php:294
+#: includes/class-wtai-product-dashboard.php:393
+#: includes/class-wtai-product-category.php:299
 #: templates/admin/metabox/keyword.php:144
 #: templates/admin/metabox/popin-keyword.php:316
 #, php-format
 msgid "You can only add up to %s. Remove a keyword to add a new one."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5086
-#: includes/class-wtai-product-category.php:1862
-#: includes/class-wtai-product-keyword.php:1865
+#: includes/class-wtai-product-dashboard.php:4596
+#: includes/class-wtai-product-category.php:1889
+#: includes/class-wtai-product-keyword.php:1869
 msgid ""
 "You can proceed with Keyword analysis without the invalid product image "
 "being taken into consideration, or cancel and upload a different image to "
 "try again."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:5088
-#: includes/class-wtai-product-category.php:1864
+#: includes/class-wtai-product-dashboard.php:4598
+#: includes/class-wtai-product-category.php:1891
 msgid ""
 "You can proceed with text generation without the invalid image(s) being "
 "taken into consideration, or cancel and upload a different image to try "
 "again."
 msgstr ""
 
-#: includes/functions.php:11379
+#: includes/functions-rest.php:65
 msgid ""
 "You can still do single-product actions, which do not rely on the REST API "
 "and continue to work normally."
@@ -5162,12 +5252,12 @@ msgid ""
 "without credits."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:482
-#: includes/class-wtai-product-category.php:338
+#: includes/class-wtai-product-dashboard.php:477
+#: includes/class-wtai-product-category.php:343
 msgid "You can't add a keyword that exists in another pipeline."
 msgstr ""
 
-#: includes/class-wtai-rest.php:1076
+#: includes/class-wtai-rest.php:1092
 msgid "You do not have permission to create REST API tokens."
 msgstr ""
 
@@ -5185,39 +5275,39 @@ msgid ""
 "dashboard after setting this up."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:711
+#: includes/class-wtai-product-category-list-table.php:713
 msgid ""
 "You have generated and edited at least one text type for these categories, "
 "but you have not yet marked any of them as \"Reviewed\"."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1767
+#: includes/class-wtai-product-list-table.php:1859
 msgid ""
 "You have generated and edited at least one text type for these products, but "
 "you have not yet marked any of them as \"Reviewed\"."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:702
+#: includes/class-wtai-product-category-list-table.php:704
 msgid ""
 "You have generated at least one text type (meta title, meta description, "
 "category description, or Open Graph text) for these categories, but you have "
 "not yet done any editing to the text."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1758
+#: includes/class-wtai-product-list-table.php:1850
 msgid ""
 "You have generated at least one text type (meta title, meta description, "
 "product description, product short description, or Open Graph text) for "
 "these products, but you have not yet done any editing to the text."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:720
+#: includes/class-wtai-product-category-list-table.php:722
 msgid ""
 "You have marked these categories as \"Reviewed\" using the checkbox in the "
 "individual category editing page."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1776
+#: includes/class-wtai-product-list-table.php:1868
 msgid ""
 "You have marked these products as \"Reviewed\" using the checkbox in the "
 "individual product editing page."
@@ -5229,13 +5319,13 @@ msgid ""
 "template the output may not be formatted according to your expectations."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:693
+#: includes/class-wtai-product-category-list-table.php:695
 msgid ""
 "You have not yet generated any text for these categories. Basically, these "
 "are the categories that are \"untouched\" by WriteText.ai."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1749
+#: includes/class-wtai-product-list-table.php:1841
 msgid ""
 "You have not yet generated any text for these products. Basically, these are "
 "the products that are \"untouched\" by WriteText.ai."
@@ -5249,20 +5339,20 @@ msgid ""
 "the pool, set an existing pipeline to edit mode."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:457
-#: includes/class-wtai-product-dashboard.php:675
-#: includes/class-wtai-product-category.php:313
-#: includes/class-wtai-product-category.php:454
+#: includes/class-wtai-product-dashboard.php:452
+#: includes/class-wtai-product-dashboard.php:673
+#: includes/class-wtai-product-category.php:318
+#: includes/class-wtai-product-category.php:459
 msgid "You have selected the maximum number of semantic keywords."
 msgstr ""
 
-#: includes/class-wtai-product-category-list-table.php:730
+#: includes/class-wtai-product-category-list-table.php:732
 msgid ""
 "You have transferred the text from WriteText.ai (whether edited by you or "
 "not) to WooCommerce."
 msgstr ""
 
-#: includes/class-wtai-product-list-table.php:1786
+#: includes/class-wtai-product-list-table.php:1878
 msgid ""
 "You have transferred the text from WriteText.ai (whether edited by you or "
 "not) to WooCommerce. Transferred does not automatically mean published on "
@@ -5271,33 +5361,33 @@ msgid ""
 "transferring publishes the text changes."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:605
-#: includes/class-wtai-product-dashboard.php:1466
-#: includes/class-wtai-product-category.php:463
+#: includes/class-wtai-product-dashboard.php:603
+#: includes/class-wtai-product-dashboard.php:1473
+#: includes/class-wtai-product-category.php:468
 #: templates/admin/settings.php:147
 msgid "You have unsaved changes. Are you sure you want to leave this page?"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1487
-#: includes/class-wtai-product-dashboard.php:1508
+#: includes/class-wtai-product-dashboard.php:1494
+#: includes/class-wtai-product-dashboard.php:1515
 msgid ""
 "You have unsaved changes. Are you sure you want to regenerate and replace "
 "text?"
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:1182
-#: includes/class-wtai-product-category.php:3123
+#: includes/class-wtai-product-dashboard.php:1190
+#: includes/class-wtai-product-category.php:3156
 msgid "You haven't generated any text yet."
 msgstr ""
 
-#: includes/class-wtai-product-dashboard.php:506
-#: includes/class-wtai-product-dashboard.php:702
-#: includes/class-wtai-product-category.php:361
-#: includes/class-wtai-product-category.php:475
+#: includes/class-wtai-product-dashboard.php:501
+#: includes/class-wtai-product-dashboard.php:700
+#: includes/class-wtai-product-category.php:366
+#: includes/class-wtai-product-category.php:480
 msgid "You need at least one search intent."
 msgstr ""
 
-#: writetext-ai.php:273
+#: writetext-ai.php:283
 msgid ""
 "You need WordPress version 6.0 or higher to install and use Writetext.ai."
 msgstr ""
@@ -5378,8 +5468,14 @@ msgstr ""
 msgid "Your own keywords (optional)"
 msgstr ""
 
-#: templates/admin/category.php:231
+#: templates/admin/category.php:234
 msgid "Your selected product/s will display here."
+msgstr ""
+
+#: templates/admin/dashboard.php:171
+msgid ""
+"Your selection includes products not shown in the current filter. Do you "
+"want to continue with the bulk action?"
 msgstr ""
 
 #: templates/admin/install.php:108

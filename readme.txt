@@ -2,29 +2,33 @@
 Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
-Tested up to: 6.9.1
-Stable tag: 4.0.1
+Tested up to: 6.9.4
+Stable tag: 4.3.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
 WC requires at least: 7.0.0
 
-WooCommerce AI for SEO & AEO. Automate product content creation with smart templates, bulk generation, and full-site optimization.
+WooCommerce AI for SEO, AEO & GEO. Automate product content creation with smart templates, bulk generation, and full-site optimization.
 
 == Description ==
 
 **Generate, optimize, and publish SEO-rich product content automatically — titles, descriptions, meta tags, Open Graph data, and image alt text — all in one powerful plugin.**
 
-WriteText.ai combines **AI content generation, SEO automation, and Answer Engine Optimization (AEO)** to make your WooCommerce products rank higher and appear in **AI-powered search results**, chatbots, and voice assistants.
+WriteText.ai combines **AI content generation, SEO automation, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO)** to make your WooCommerce products rank higher and appear in **AI-powered search results**, chatbots, and voice assistants, and get cited by generative AI systems.
 
-With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, and reusable content templates, WriteText.ai turns manual content work into an AI-powered production line that maintains your unique brand tone and style.
+With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, reusable content templates, product type support, and FAQ and People Also Ask question blocks with the option to source FAQ questions directly from PAA data, WriteText.ai turns manual content work into an AI-powered production line that maintains your unique brand tone and style.
 
-== Key Highlights in Version 4.0 ==
 
-* ✅ **Brand voice:** Generate on-brand content at scale – Create custom brand voices from existing products, CSV uploads, or brand guideline PDFs. Link them to one or more stores so all generated content consistently matches your brand's tone, style, and writing approach.
-* ✅ **Seamless integration with existing workflows:** Brand voice works with templates, custom prompts, automation, and multilingual generation — maintaining your brand identity across all 29 languages.
-* ✅ **Overall template instructions:** Set global instructions for entire templates alongside section-based prompts for even more control over generated content.
-* ✅ **Enhanced web research options:** Choose between basic and advanced web research settings to enrich your content with the right level of detail.
+== Key Highlights in Version 4.3 ==
+
+* ✅ **People Also Ask question blocks:** Add PAA questions sourced from search data as individual content blocks in your templates, each generating a focused answer in paragraph or bullet format with an optional heading.
+* ✅ **FAQ questions sourced from PAA data:** The FAQ block can now draw from PAA data when generating questions, so the content reflects what people are actively searching for rather than being inferred from the product information alone. 
+* ✅ **Product type support:** WriteText.ai now generates content suited to how each product is structured and sold, including bundled, grouped, variable, virtual, and downloadable products. 
+* ✅ **Brand voice editing:** Brand voices can now be edited directly within the platform at any point after they are built, allowing you to update tone, vocabulary, or style instructions as your approach evolves.
+* ✅ **Quick save to global settings:** Configure settings on a single product or in bulk and save them as global defaults in one click, from any point in the plugin. 
+* ✅ **Product tags as a data source:** Include product tags alongside attributes and meta fields during content generation; enable or disable tags in your data source settings. 
+
 
 == Why Choose WriteText.ai? ==
 
@@ -34,11 +38,13 @@ It’s the first WooCommerce plugin that automates **the entire content lifecycl
 
 You’ll get:
 * 🎨 *Brand voice consistency:* Create custom brand voices that ensure every product sounds authentically like your brand.
-* 🔍 *Smarter SEO:* Keyword pipelines that evolve from easy-to-rank terms to high-value targets.  
+* 🔍 *Smarter SEO, AEO, and GEO:* Keyword pipelines that evolve from easy-to-rank terms to high-value targets, with structured content for answer engines and generative AI systems.  
 * 🤖 *Full automation:* Detect new products, analyze keywords, generate, and publish automatically.  
 * 🏗️ *Custom templates:* Structured layouts with reusable blocks (introductions, features, FAQs, images) and overall instructions for complete control.  
 * 🌍 *Multilingual power:* 29 languages with cultural tone and phrasing adjustments.  
 * ⚙️ *Enterprise-level reliability:* Background processing up to 5,000 products via REST with auto-resume and connectivity checks.  
+* 📦 *Product type support:* Generate content suited to how each product is structured and sold, including bundled, grouped, variable, virtual, and downloadable products.
+
 
 == Main Features ==
 
@@ -59,7 +65,8 @@ Create visually structured, SEO-optimized layouts that match your brand’s tone
 * HTML and CSS-ready output  
 * Integrated image blocks with automatic alt text  
 * Web research options (basic and advanced) for content enrichment
-
+* People Also Ask (PAA) question blocks: add PAA questions sourced from search data as individual content blocks, each generating a focused answer in paragraph or bullet format with an optional heading
+* FAQ questions can now be sourced from PAA data, so the questions generated reflect real search behavior rather than being inferred from the product information alone
 
 = 🎨 Brand Voice for Authentic Content =
 
@@ -69,7 +76,15 @@ Create custom brand voices that define how all your generated content should sou
 * Provide brand documents, marketing copy, or style guides as PDFs for AI analysis 
 * Connect brand voices to one or more stores for centralized brand management 
 * Brand voice integrates seamlessly with templates, automation, multilingual generation, and bulk processing 
+* Edit existing brand voices at any point to update tone, vocabulary, or style instructions as your approach evolves
 
+=  📦Product type support =
+
+WriteText.ai recognizes the product type it is generating content for and adjusts its output accordingly.
+
+* Supported product types: simple. bundled, grouped, variable, virtual, and downloadable 
+* Descriptions and meta fields are generated to match how each product type is structured and sold 
+* No additional setup is required. WriteText.ai reads the product type from your store automatically
 
 = 🧩 Bulk AI Content Generation =
 
@@ -77,14 +92,18 @@ Generate descriptions, meta tags, Open Graph text, and image alt text in one pas
 
 * Multi-selection across filters and pages  
 * Bulk keyword optimization and generation modes  
+* Quick save to global settings: Configure settings on a single product or in bulk and save them as global defaults in one click, from any point in the plugin 
+* Product tags as a data source: Include product tags alongside attributes and meta fields during content generation; enable or disable tags in your data source settings 
 * Smart retries and handling for failed transfers  
 * Background processing with REST API reliability  
 
-= 🔑 SEO & AEO Optimization =
+= 🔑 SEO, AEO & GEO Optimization =
 
-Built for both **Search Engine Optimization (SEO)** and **Answer Engine Optimization (AEO):**
+Built for both **Search Engine Optimization (SEO)**, **Answer Engine Optimization (AEO)**, and **Generative Engine Optimization (GEO)**:
 
 * Structured Q&A and FAQ sections for higher AI visibility  
+* People Also Ask (PAA) question blocks for targeted answer content in templates
+* FAQ questions sourced from PAA data for FAQs grounded in real search behavior
 * Keyword and negative keyword management  
 * Intent-based optimization for voice and AI search  
 * Competitor and traffic potential insights  
@@ -99,10 +118,11 @@ Enrich your content visually with AI image analysis and alt text generation.
 
 = 🌐 Multi-Language & Collaboration =
 
-* Supports **29 languages**  
+* Supports [**29 languages**](https://writetext.ai/supported-languages)  
 * Role-based permissions for teams and agencies  
 * Readability scoring and auto-regeneration  
 * Multi-store management under one WriteText.ai account  
+
 
 = Other Details =
 
@@ -122,23 +142,6 @@ SignalR is a third-party JS file used in WriteText.ai to provide asynchronous no
 
 The user only needs their WriteText.ai account at [https://platform.writetext.ai](https://platform.writetext.ai) in order to connect to this service. [raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE](https://raw.githubusercontent.com/stefanpenner/es6-promise/master/LICENSE) points to the license text for SignalR and is required to be included in the plugin as part of the license conditions.
 
-== Installation ==
-= Minimum Requirements =
-
-- WordPress 6.7 or later. Tested up to 6.9.
-- PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 10.5.0.
-
-Any one of these SEO plugins
-
-- Yoast SEO 20.7 or later. Tested up to 26.9.
-- All in One SEO 4.3.9 or later. Tested up to 4.9.3.
-- Rank Math SEO 1.0.114 or later. Tested up to 1.0.263.
-
-Any one of these language plugins 
-
-- Polylang 3.3.2 or later. Tested up to 3.7.7.
-- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.8.6.
 
 == Plans & Credits ==
 
@@ -146,6 +149,31 @@ Any one of these language plugins
 * **Starter:** Pay-as-you-go with limited automation.  
 * **Pro:** Advanced SEO automation and bulk tools.  
 * **Managed Setup:** Guided onboarding and custom setup.  
+
+== Installation ==
+
+= Minimum Requirements =
+
+- WordPress 6.7 or later. Tested up to 6.9.
+- PHP version 7.4 or later.
+- WooCommerce 7.0.0 or later. Tested up to 10.6.2.
+
+Any one of these SEO plugins
+
+- Yoast SEO 20.7 or later. Tested up to 27.3.
+- All in One SEO 4.3.9 or later. Tested up to 4.9.3.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.265.
+
+Any one of these language plugins 
+
+- Polylang 3.3.2 or later. Tested up to 3.8.
+- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.8.6.
+
+Product bundles
+
+If your store uses product bundles, WriteText.ai requires the WooCommerce Product Bundles extension to recognize the bundle product type during text generation. Other bundling plugins are not supported. WriteText.ai will not detect that a product is a bundle or identify the individual products included in it, which means generated text will treat the bundle as a standard product.
+
+- Product Bundles for WooCommerce 8.5.5 or later. Tested up to 8.5.5.
 
 == Frequently Asked Questions ==
 
@@ -163,6 +191,7 @@ If you only click “Generate,” WriteText.ai will still produce text based on 
 Core inputs include:
 * **Product name (required)** – The minimum input needed for generation.
 * **Product data (optional but recommended)** – Details such as color, size, material, and specs.
+* **Product tags (optional)** – Tags can be included alongside attributes and meta fields as an additional data source if available.
 * **Featured image (optional but recommended)** – Analyzed with AI image recognition to add visual context and fill missing details.
 * **Other product details (optional)** – Extra facts you provide for single product generation.
 * **Keywords (optional but recommended)** – Enter manually (Starter) or generate via AI keyword analysis (Pro). Keywords are naturally integrated into the content.
@@ -171,13 +200,13 @@ Optional enrichment (credit-based):
 * **Product research** – Searches the web for credible, up-to-date details when store data is incomplete.
 * **AI-powered keyword analysis (Pro)** – Finds high-potential keywords and expands coverage.
 
-= How does WriteText.ai help with SEO and AEO? =
+= How does WriteText.ai help with SEO, AEO and GEO? =
 
-For SEO, WriteText.ai uses keyword analysis, competitor insights, negative keywords, and intent detection to ensure strong rankings. For AEO (Answer Engine Optimization), it generates structured layouts with headings, bullet points, FAQs, and Q&A sections, making your product pages easier to surface in AI chatbots, voice assistants, and search engine answer boxes.
+For SEO, WriteText.ai uses keyword analysis, competitor insights, negative keywords, and intent detection to ensure strong rankings. For AEO (Answer Engine Optimization), it generates structured layouts with headings, bullet points, FAQs, Q&A sections, and People Also Ask question blocks, making your product pages easier to surface in AI chatbots, voice assistants, and search engine answer boxes. FAQ questions can also be sourced from PAA data, so the questions in your content reflect what people are actively searching for rather than being generated from product information alone. For GEO (Generative Engine Optimization), it structures content so that your product pages are more likely to be cited or summarized accurately by generative AI systems.
 
 = Can I customize the look and feel of the generated content? =
 
-Yes. WriteText.ai lets you build reusable templates with structured sections such as introductions, features, specs, usage tips, FAQs, and image blocks. Each section is wrapped in a CSS class, so you can apply your own styling or map sections to page builder elements. This ensures generated text aligns with your brand’s visual identity.
+Yes. WriteText.ai lets you build reusable templates with structured sections such as introductions, features, specs, usage tips, FAQs, People Also Ask question blocks, and image blocks. Each section is wrapped in a CSS class, so you can apply your own styling or map sections to page builder elements. This ensures generated text aligns with your brand’s visual identity.
 
 = How accurate is the AI-generated text? =
 
@@ -198,9 +227,9 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 == Screenshots ==
 
 1. Get an overview of your products and their corresponding texts.
-2. Build reusable templates with structured sections such as intros, features, specs and FAQs.  
+2. Build reusable templates with structured sections such as intros, features, specs, FAQs, and People Also Ask question blocks.
 3. Apply custom prompts and insert image blocks to create richer, more tailored templates.  
-4. Configure bulk generation with shared tone, style, audience, and special instructions.
+4. Configure bulk generation with shared brand voice or tone and style, audience, and special instructions.
 5. Edit single products with options for additional prompts, product details, and keyword settings.
 6. Create and manage custom brand voices from products, CSV uploads, or brand guideline PDFs.
 7. Configure the keyword optimization pipeline to plan how your products scale in SEO.
@@ -209,6 +238,16 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 4.3.1 2026-04-13 =
+
+* Add – People Also Ask question blocks for templates: add PAA questions sourced from search data as individual content blocks, each generating a focused answer in paragraph or bullet format with an optional heading.
+* Add – FAQ questions sourced from PAA data: The FAQ block can now draw from PAA data when generating questions, with a fallback to product information when PAA data is not available.
+* Add – Product type support: WriteText.ai now generates content suited to bundled, grouped, variable, virtual, and downloadable products, reading the product type from your store automatically with no additional setup. 
+* Add – Quick save to global settings: Settings configured on a single product or in bulk can now be saved as global defaults in one click from any point in the plugin. 
+* Add – Product tags as a data source: Product tags can now be included alongside attributes and meta fields when generating content, with the option to enable or disable tags in data source settings. 
+* Add – Category filtering in the bulk generation grid for Magento. WooCommerce and Shopify support category filtering natively. 
+* Update – Brand voice is now editable: brand voices can now be edited directly within the platform at any point after they are built, allowing you to update tone, vocabulary, or style instructions as your approach evolves.
 
 = 4.0.1 2026-02-18 =
 
@@ -547,6 +586,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 4.0.1 =
+= 4.3.1 =
 
 Please upgrade, to ensure all plugin features works as expected.

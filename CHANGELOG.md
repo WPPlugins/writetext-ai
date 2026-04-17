@@ -9,6 +9,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [4.3.1] - 2026-04-13
+
+### Added
+
+– People Also Ask question blocks for templates: add PAA questions sourced from search data as individual content blocks, each generating a focused answer in paragraph or bullet format with an optional heading.
+– FAQ questions sourced from PAA data: The FAQ block can now draw from PAA data when generating questions, with a fallback to product information when PAA data is not available.
+– Product type support: WriteText.ai now generates content suited to bundled, grouped, variable, virtual, and downloadable products, reading the product type from your store automatically with no additional setup. 
+– Quick save to global settings: Settings configured on a single product or in bulk can now be saved as global defaults in one click from any point in the plugin. 
+– Product tags as a data source: Product tags can now be included alongside attributes and meta fields when generating content, with the option to enable or disable tags in data source settings. 
+– Category filtering in the bulk generation grid for Magento. WooCommerce and Shopify support category filtering natively. 
+
+### Changed
+
+– Brand voice is now editable: brand voices can now be edited directly within the platform at any point after they are built, allowing you to update tone, vocabulary, or style instructions as your approach evolves.
+
 ## [4.0.1] - 2026-02-18
 
 ### Added

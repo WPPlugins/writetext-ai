@@ -21,10 +21,12 @@ body.wtai-popup-banner-displayed #adminmenuwrap {
 	z-index: 999999;
 }
 
-/*body.wtai-popup-banner-displayed ul#adminmenu a.wp-has-current-submenu:after{
-	border-right-color: #000;
-	opacity: 0.25;
-}*/
+body.wtai-open-single-slider #adminmenuwrap{
+	overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 100vh;
+	padding-bottom: 40px;
+}
 
 /*Defaults*/
 body.wtai-page-list ul {
@@ -210,7 +212,7 @@ body.wtai-keyword-open .quicklinks ul#wp-admin-bar-top-secondary {
 	align-items: center;
 }
 
-.woocommerce_page_write-text-ai .wtai-footer-modal.end {
+.woocommerce_page_write-text-ai .wtai-footer-modal.wtai-end {
 	justify-content: end;
 }
 
@@ -259,7 +261,7 @@ body.wtai-keyword-open .quicklinks ul#wp-admin-bar-top-secondary {
 }
 
 @media (min-width:0px) and (max-width: 359px) {
-	.button.bulk-generate-action {
+	.button.wtai-bulk-generate-action {
 		padding: 0 7px !important;
 	}
 
@@ -267,7 +269,7 @@ body.wtai-keyword-open .quicklinks ul#wp-admin-bar-top-secondary {
 		margin-right: 0;
 	}
 
-	.button.bulk-generate-action {
+	.button.wtai-bulk-generate-action {
 		margin: 0px 3px 0px 0px !important;
 	}
 }
@@ -2729,7 +2731,7 @@ input:focus, textarea:focus, select:focus {
 
 .wtai-tb-window-modal-generate #TB_title #TB_ajaxWindowTitle {
 	width: 100% !important;
-	padding-top: 25px
+	padding-top: 30px
 }
 
 #TB_title #TB_ajaxWindowTitle h2 {
@@ -3252,13 +3254,13 @@ input:focus, textarea:focus, select:focus {
 	}
 
 	#TB_window.wtai-tb-window-modal-transfer {
-		height: 615px !important;
+		height: auto !important;
 		margin-top: 0 !important;
         transform: translateY(-50%);
 	}
 
 	.locale-da-dk #TB_window.wtai-tb-window-modal-transfer {
-		height: 615px !important;
+		height: auto !important;
 	}
 
 	#TB_window.wtai-tb-window-modal-transfer #TB_ajaxWindowTitle p {
@@ -3413,7 +3415,7 @@ input:focus, textarea:focus, select:focus {
 	}
 }
 
-.button.bulk-generate-action {
+.button.wtai-bulk-generate-action {
 	margin: 0px 8px 0px 0px;
 	text-align: center;
 }
@@ -6411,7 +6413,7 @@ table thead tr.wtai-border-bottom th {
 	}
 }
 
-@media (max-width: 1540px) {
+@media (max-width: 1660px) {
 	.wtai-status-checkbox-options {
 		left: auto;
 		right: 0;
@@ -8951,12 +8953,19 @@ tr.wtai-ko-processing .wtai_title .transfer a:focus{
 .wtai-ai-logo {
 	max-height: initial;
 	margin-right: auto;
-	width: 125px;
+	width: 170px;
 	height: auto;
 	margin-left: 10px;
 	opacity: 1;
 	visibility: visible;
 	transition: opacity 0.1s ease-in-out, visibility 0.1s ease-in-out;
+	display: flex;
+    align-items: center;
+}
+
+.wtai-ai-logo img{
+	width: 100%;
+	height: auto
 }
 
 .wtai-ai-logo.wtai-hide {
@@ -10122,16 +10131,15 @@ div[contenteditable] {
 }
 
 @media (min-width: 1280px) {
-
-
 	.wp-core-ui .bulkactions .button, #wtai-filter-submit, p.wtai-search-box input[type=submit] {
 		min-width: 65px !important;
 	}
+}
 
+@media (min-width: 1480px) {
 	.wtai-table-list-wrapper .tablenav .wtai-wp-table-list-filter {
 		margin-left: 19px;
 	}
-
 }
 
 @media (min-width: 1650px) {
@@ -10332,10 +10340,6 @@ div[contenteditable] {
 	width: 30%;
 	word-break: break-word;
 	align-self: flex-start;
-}
-
-.wtai-metabox .misc-pub-section.misc-pub-curtime {
-	min-height: 52px
 }
 
 .wtai-wp-filter.wtai-filter-main-wrap .wtai-postbox-process {
@@ -13761,7 +13765,8 @@ body.wtai-keyword-open .wtai-ai-logo {
 	font-weight: 600;
 	letter-spacing: -0.02em;
 	text-align: left;
-	color: #002B55
+	color: #002B55;
+	padding-top: 6px;
 }
 
 .wtai-no-history-found {
@@ -13771,7 +13776,7 @@ body.wtai-keyword-open .wtai-ai-logo {
 }
 
 .wtai-wp-table-list-filter select#wtai-product-cat {
-	max-width: 140px;
+	max-width: 150px;
 }
 
 .wtai-page-list #screen-meta {
@@ -13921,6 +13926,13 @@ body.wtai-keyword-open .wtai-ai-logo {
 	flex: 1
 }
 
+.wtai-bulk-restore-global-settings-wrap{
+	display: flex;
+	align-items: center;
+	gap: 10px
+}
+
+.wtai-bulk-generate-h2 .wtai-bulk-save-to-global-settings-cta,
 .wtai-bulk-generate-h2 .wtai-bulk-restore-global-settings-cta {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	font-size: 14px;
@@ -13966,6 +13978,7 @@ body.wtai-keyword-open .wtai-ai-logo {
 	position: relative;
 	border-color: #CCCCCC;
 	font-weight: 600;
+	border-bottom-color: #fff;
 }
 
 .wtai-bulk-generate-tab-main-wrapper .wtai-bulk-generate-tab-link-wrapper .wtai-bulk-generate-tab-link-list-wrapper .wtai-bulk-generate-tab-link-item.wtai-active-tab:after {
@@ -15609,6 +15622,10 @@ input[type="text"].wtai-keyword-pipeline-snapshot-datepicker:focus,
 	box-shadow: none
 }
 
+.wtai-keyword-pipeline-cbp-pool-list-load-more-button:hover {
+	text-decoration: underline;
+}
+
 .wtai-keyword-pipeline-cbp-pool-list-item,
 .wtai-cbp-keyword-subtext-details-main-wrap {
 	position: relative
@@ -16904,10 +16921,11 @@ input[type="text"].wtai-keyword-pipeline-snapshot-datepicker:focus,
 
 	.wtai-table-list-wrapper .wtai-wp-table-list-filter .wtai-checkbox-dropdown{
 		max-width: 100%;
+		min-width: 300px;
 	}
 
 	.wtai-wp-table-list-filter select#wtai-product-cat {
-		max-width: 140px;
+		max-width: 300px;
 	}
 }
 
@@ -20266,6 +20284,221 @@ body.wtai-dragging-active .tooltipster-base {
 	display: none;
 }
 
+.wtai-product-data-header-wrap{
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+}
+
+.wtai-product-data-header-wrap .wtai-save-to-global-settings-link-wrap{
+	width: auto!important
+}
+
 .wtai-trained-ai-model-tooltip.wtai-trained-ai-model-tooltip-bulk .wtai-tooltiptext p{
 	margin-bottom: 10px;
+}
+
+.wtai-bulk-selection-filter-modal{
+	width: 507px;
+    left: 50%;
+	transform: translateX(-50%);
+	top: 40px;
+}
+
+.wtai-bulk-selection-filter-modal .wtai-footer-modal {
+	display: flex;
+	justify-content: center;
+	gap: 10px;
+	padding-top: 10px;
+}
+
+.wtai-bulk-selection-filter-modal .wtai-attention-modal-container p{
+	margin-top: 0
+}
+
+.wtai-bulk-selection-filter-modal .wtai-footer-modal .button {
+	min-width: 80px;
+}
+
+.misc-pub-section.wtai-product-info .dashicons{
+	color: #8c8f94
+}
+
+.misc-pub-section.wtai-product-info .wtai-product-info-value{
+	font-weight: 600
+}
+
+.wtai-product-info.wtai-product-downloadable,
+.wtai-product-info.wtai-product-virtual{
+	display: none
+}
+
+.wtai-product-type-items-container-wrap{
+	padding: 12px
+}
+
+.wtai-product-type-empty-message{
+	font-size: 13px;
+	text-align: center;
+	padding: 15px 0;
+}
+
+.wtai-product-type-list-items-wrap{
+	gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+	border: 1px solid #8C8F94;
+	padding: 10px;
+	border-radius: 3px;
+	max-height: 160px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.wtai-product-type-list-items-wrap .wtai-product-type-list-item{
+	border-radius: 4px;
+    padding: 3px 10px;
+    box-shadow: 0px 2px 4px 0px #0000004D;
+    background: #DDDDDD;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+	cursor: pointer;
+	max-width: 230px;
+	border: 1px solid transparent;
+}
+
+.wtai-product-type-list-item-title{
+	text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    line-height: 1.5;
+}
+
+/* Children products: hide items beyond 3 rows (JS adds this class) */
+.wtai-product-type-list-items-wrap .wtai-product-type-list-item.wtai-hidden {
+	display: none;
+}
+  
+/* "Load more..." row inside the bordered flex box */
+.wtai-product-type-list-items-wrap .wtai-product-type-load-more-wrap {
+	flex: 0 0 100%;
+	margin-top: 3px;
+}
+  
+.wtai-product-type-list-items-wrap .wtai-product-type-load-more {
+	color: #2271b1;
+	text-decoration: none;
+	font-weight: 600;
+	font-size: 13px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+.wtai-product-type-list-items-wrap .wtai-product-type-load-more:hover {
+	text-decoration: underline;
+}
+
+/* Make each pill the positioning context */
+.wtai-product-type-list-items-wrap .wtai-product-type-list-item{
+	position: relative; /* required for the hover card */
+}
+
+/* Hide by default */
+.wtai-child-info-tooltip{
+	position: fixed;
+	margin-top: 6px;
+	background: #DDD;
+	border-radius: 4px;
+	padding: 5px;
+	min-width: 230px;
+	max-width: 230px;
+	box-shadow: 0px 2px 8px 0px #00000033;
+	z-index: 999999;
+}
+
+.wtai-product-type-list-item-info-wrap{
+	display: none !important;
+}
+
+/* Optional: format label/value rows like your screenshot */
+.wtai-product-type-list-item-info-item{
+	display: flex;
+	gap: 10px;
+	margin-top: 6px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+.wtai-product-type-list-item-info-item:first-child{
+	margin-top: 0;
+}
+
+.wtai-product-type-list-item-info-item-label{
+	font-weight: 600;
+	min-width: 80px;
+	font-size: 12px;
+}
+
+.wtai-product-type-list-item-info-item-label-name{
+	min-width: 0;
+	font-size: 13px;
+	line-height: 1.3;
+}
+
+.wtai-product-type-list-item-info-item-value{
+	font-weight: 400;
+	font-size: 12px;
+	line-height: 1.3;
+	overflow-wrap: anywhere;  /* breaks long “words” like SKUs */
+  	word-break: break-word;   /* fallback */
+}
+
+.wtai-bulk-restore-global-settings-wrap .wtai-separator-gray{
+	display: block;
+	width: 1px;
+	height: 19px;
+	background-color: #D9D9D9;
+}
+
+.wtai-templates-options-wrap.wtai-loading{
+	position: relative;
+}
+
+.wtai-templates-options-wrap.wtai-loading::before{
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 100%;
+	height: 100%;
+	background-color: #fff;
+	opacity: 0.5;
+	z-index: 1;
+}
+
+.wtai-templates-options-wrap.wtai-loading::after {
+	position: absolute;
+	top: 0;
+	right: 0;
+	content: '';
+	display: block;
+	text-align: center;	
+	background-image: url(../images/spinner-1s-20px.gif);
+	background-size: auto;
+	width: 100%;
+	height: 100%;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-blend-mode: overlay;
+	mix-blend-mode: multiply;
+}
+
+.wtai-checkbox-dropdown.wtai-disabled{
+	opacity: 0.5;
+	pointer-events: none;
 }

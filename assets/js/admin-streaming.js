@@ -166,7 +166,7 @@ jQuery(document).ready(function( $ ){
         }
 
         function createMessageEntry(encodedName, encodedMsg) {
-            encodedMsg = jQuery.parseJSON( encodedMsg );
+            encodedMsg = JSON.parse( encodedMsg );
     
             var entry = {
                 'encodedName' : encodedName,
@@ -313,6 +313,11 @@ jQuery(document).ready(function( $ ){
                 var streamData = window.wtaStreamData;     
 
                 var enableStreamingDebug = '1';
+
+                if( WTAI_STREAMING_OBJ.storeID != streamStoreId ){
+                    console.log('store id mismatch: ' + WTAI_STREAMING_OBJ.storeID + ' != ' + streamStoreId);
+                    return;
+                }
 
                 if( streamType == '0' ){         
                     if( enableStreamingDebug == '1' ){                    
@@ -708,6 +713,9 @@ jQuery(document).ready(function( $ ){
                                             });
                                         }
 
+                                        // Update bulk progress bar status.
+                                        setBulkProgressBarStatus( messageEntry );
+
                                         // Update single generate label.
                                         setSingleGenerateLabel( messageEntry );                                        
                                     }
@@ -717,6 +725,9 @@ jQuery(document).ready(function( $ ){
                                         setBulkGenerateCountsForOtherUser( messageEntry, streamSubType );
                                     } else {
                                         console.log('skipped, doing single generate');
+
+                                        // Update bulk progress bar status.
+                                        setBulkProgressBarStatus( messageEntry );
 
                                         // Update single generate label.
                                         setSingleGenerateLabel( messageEntry );
@@ -1306,6 +1317,8 @@ jQuery(document).ready(function( $ ){
                 parentContainer.find('.wtai-bulk-generate-headline-txt').prepend('<span class="wtai-generate-headline-progress-txt"></span>');
             }
 
+            parentContainer.find('.wtai-loading-header-number').show();
+
             if( type == 'generate' ){
                 if( sub_type == '1' ){
                     if( requestStatus == 'Pending' ){
@@ -1440,6 +1453,12 @@ jQuery(document).ready(function( $ ){
             var userName = messageEntry.encodedMsg.userName;
             var failedTransferIds = messageEntry.encodedMsg.failedTransferIds;
             var runningIds = messageEntry.encodedMsg.runningIds;
+            var bulk_completed = parseInt(messageEntry.encodedMsg.completed);
+            var bulk_total = parseInt(messageEntry.encodedMsg.total);
+            var bulk_percentage = bulk_total > 0 ? (bulk_completed / bulk_total) * 100 : 0;
+            if (bulk_completed >= bulk_total && bulk_total > 0) {
+                bulk_percentage = 100;
+            } 
 
             // Merge the failedTransferIds with the failedIds.
             failedIds = failedIds.concat(failedTransferIds);
@@ -1569,7 +1588,10 @@ jQuery(document).ready(function( $ ){
                 wrapper.find('.wtai-estimated-time').remove();   
     
                 wrapper.removeClass('wtai-ongoing').addClass('wtai-done');
-            }         
+            }     
+            
+            // Set the width of the main loading bar.
+            wrapper.find('.wtai-main-loading').css('width', bulk_percentage + '%');
 
             // Update the minimized progressbar status.
             updateMinimizedProgressBar();
@@ -1617,21 +1639,29 @@ jQuery(document).ready(function( $ ){
             var requestStatus = messageEntry.encodedMsg.status;
             var recordIds = [];
             var failedIds = messageEntry.encodedMsg.failedIds;
+            var skippedIds = Array.isArray(messageEntry.encodedMsg.skippedIds) ? messageEntry.encodedMsg.skippedIds : [];
 
-            //console.log( 'failedIds.length', failedIds.length );
-            //console.log( 'completedIds.length', completedIds.length );
+            // Debug only while waiting for the API to be updated.
+            //skippedIds = ['11339', '11337', '11336'];
+            // Remove the skipped ids from the failed ids.
+            //failedIds = failedIds.filter(id => !skippedIds.includes(id));
 
             if( failedIds.length == totalToTransfer){
                 requestStatus = 'Failed';
             }
 
+            if( skippedIds.length == totalToTransfer){
+                requestStatus = 'Failed';
+            }
+
             var totalCompleted = completedIds.length;
             var totalFailed = failedIds.length;
+            var totalSkipped = skippedIds.length;
 
             var successIds = [];
-            // Remove the failed ids from the completed ids.
+            // Remove the failed ids and skipped ids from the completed ids.
             $.each(completedIds, function (index, productID) {
-                if( failedIds.indexOf(productID) == -1 ){
+                if (failedIds.indexOf(productID) === -1 && skippedIds.indexOf(productID) === -1) {
                     successIds.push(productID);
                 }
             });
@@ -1658,27 +1688,78 @@ jQuery(document).ready(function( $ ){
                 statusDisplay = WTAI_STREAMING_OBJ.bulkCancellingText;                              
             }
 
-            if( totalFailed == totalToTransfer ){
-                completedCounterDisplay = '<span class="wtai-bulk-ko-failed-count">' + totalFailed + ' ' + WTAI_STREAMING_OBJ.failedText1 + '</span>';
-            } else  if( totalFailed > 0 && totalSuccess > 0 && totalCompleted == totalToTransfer ){
-                completedCounterDisplay = '<span class="wtai-bulk-ko-completed-count">' + totalSuccess + ' ' + WTAI_STREAMING_OBJ.successfulText1 + ' ' + WTAI_STREAMING_OBJ.andText1 + ' </span><span class="wtai-bulk-ko-failed-count">' + totalFailed + ' ' + WTAI_STREAMING_OBJ.failedText1 + '</span>';
-            } else if( totalSuccess == totalToTransfer && totalCompleted == totalToTransfer ){
-                completedCounterDisplay = '<span class="wtai-bulk-ko-completed-count">' + totalSuccess + ' ' + WTAI_STREAMING_OBJ.successfulText1 + '</span>';
-            } else if( totalCompleted < totalToTransfer && totalFailed > 0 ) {
-                completedCounterDisplay = '<span>';
-                completedCounterDisplay += '<span class="wtai-loading-header-number-start">';
-				completedCounterDisplay += '<span class="wtai-bulk-ko-processed-count">' + totalCompleted + '</span> / <span class="wtai-bulk-ko-total-count">'+ totalToTransfer +'</span> ' + WTAI_STREAMING_OBJ.processedText1 + ', </span>';
-                completedCounterDisplay += '<span class="wtai-loading-header-number-end">';
-                completedCounterDisplay += ' <span class="wtai-bulk-ko-completed-count">'+ totalSuccess +'</span> ' + WTAI_STREAMING_OBJ.successfulText1 + '</span>  ' + WTAI_STREAMING_OBJ.andText1 + ' ';
-                completedCounterDisplay += '<span class="wtai-bulk-ko-failed-count">' + totalFailed + ' ' + WTAI_STREAMING_OBJ.failedText1 + '</span>';
-                completedCounterDisplay += '</span>';
-            } else if( totalCompleted < totalToTransfer && totalFailed <= 0 ) {
-                completedCounterDisplay = '<span>';
-                completedCounterDisplay += '<span class="wtai-loading-header-number-start">';
-				completedCounterDisplay += '<span class="wtai-bulk-ko-processed-count">' + totalCompleted + '</span> / <span class="wtai-bulk-ko-total-count">'+ totalToTransfer +'</span> ' + WTAI_STREAMING_OBJ.processedText1 + '</span>';
-                completedCounterDisplay += '<span class="wtai-loading-header-number-end">';
-                completedCounterDisplay +=   ' ' + WTAI_STREAMING_OBJ.andText1 + '  <span class="wtai-bulk-ko-completed-count">'+ totalSuccess +'</span> ' + WTAI_STREAMING_OBJ.successfulText1 + '</span>';
-                completedCounterDisplay += '</span>';
+            if( totalSkipped == totalToTransfer ){
+                statusDisplay = WTAI_STREAMING_OBJ.allSkippedTextLabel;
+            }
+
+            // Handling for the completed counter display.
+            if( requestStatus == 'Cancelled' || requestStatus == 'Failed' || requestStatus == 'Completed' || totalCompleted >= totalToTransfer ){
+                if( totalSuccess >= totalToTransfer ){
+                    completedCounterDisplay = '<span>';
+                        completedCounterDisplay += '<span class="wtai-loading-header-number-start">';
+                            completedCounterDisplay += '<span class="wtai-bulk-ko-completed-count">' + totalSuccess + ' ' + WTAI_STREAMING_OBJ.successfulText1 + '</span>';
+                        completedCounterDisplay += '</span>';
+                    completedCounterDisplay += '</span>';
+                } else {
+                    completedCounterDisplay = '<span>';
+                        completedCounterDisplay += '<span class="wtai-loading-header-number-start">';
+                      
+                        var parts = [];
+                      
+                        if (totalSuccess > 0) {
+                          parts.push(
+                            '<span class="wtai-bulk-ko-completed-count">' +
+                              totalSuccess + ' ' + WTAI_STREAMING_OBJ.successfulText1 +
+                            '</span>'
+                          );
+                        }
+                      
+                        if (totalSkipped > 0) {
+                          parts.push(
+                            '<span class="wtai-bulk-ko-skipped-count">' +
+                              totalSkipped + ' ' + WTAI_STREAMING_OBJ.skippedText1 +
+                            '</span>'
+                          );
+                        }
+                      
+                        if (totalFailed > 0) {
+                          parts.push(
+                            '<span class="wtai-bulk-ko-failed-count">' +
+                              totalFailed + ' ' + WTAI_STREAMING_OBJ.failedText1 +
+                            '</span>'
+                          );
+                        }
+                      
+                        if (parts.length === 1) {
+                          completedCounterDisplay += parts[0];
+                        } else if (parts.length === 2) {
+                          completedCounterDisplay += parts[0] + ' ' + WTAI_STREAMING_OBJ.andText1 + ' ' + parts[1];
+                        } else if (parts.length >= 3) {
+                            completedCounterDisplay += parts.slice(0, -1).join(', ') + ', ' + WTAI_STREAMING_OBJ.andText1 + ' ' + parts[parts.length - 1];
+                        }
+                      
+                        completedCounterDisplay += '</span>';
+                    completedCounterDisplay += '</span>';
+                }
+            } else {
+                // Handling for ongoing request display.
+                if( totalCompleted < totalToTransfer && totalFailed > 0 ) {
+                    completedCounterDisplay = '<span>';
+                        completedCounterDisplay += '<span class="wtai-loading-header-number-start">';
+                            completedCounterDisplay += '<span class="wtai-bulk-ko-processed-count">' + totalCompleted + '</span> / <span class="wtai-bulk-ko-total-count">'+ totalToTransfer +'</span> ' + WTAI_STREAMING_OBJ.processedText1;
+                        completedCounterDisplay += '</span>';
+                        completedCounterDisplay += '<span class="wtai-loading-header-number-end">';
+                            completedCounterDisplay += ' ' + WTAI_STREAMING_OBJ.andText1 + ' ';
+                            completedCounterDisplay += '<span class="wtai-bulk-ko-failed-count">' + totalFailed + ' ' + WTAI_STREAMING_OBJ.failedText1 + '</span>';
+                        completedCounterDisplay += '</span>';
+                    completedCounterDisplay += '</span>';
+                } else if( totalCompleted < totalToTransfer && totalFailed <= 0 ) {
+                    completedCounterDisplay = '<span>';
+                        completedCounterDisplay += '<span class="wtai-loading-header-number-start">';
+                            completedCounterDisplay += '<span class="wtai-bulk-ko-processed-count">' + totalCompleted + '</span> / <span class="wtai-bulk-ko-total-count">'+ totalToTransfer +'</span> ' + WTAI_STREAMING_OBJ.processedText1;
+                        completedCounterDisplay += '</span>';
+                    completedCounterDisplay += '</span>';
+                }
             }
 
             var isOwnJob = false;
@@ -1692,8 +1773,6 @@ jQuery(document).ready(function( $ ){
                 // Lets check handling for 1 items. The progress bar should only appear when we are doing bulk generation.
                 if( totalToTransfer == 1 ){
                     if( $('.bulkactions .action').hasClass('disabled') == false ){
-                        //console.log('skipped, you are not in your current window for one item bulk transfer');
-
                         // Disable records that are not yet done.
                         if ( queuedIds.length && requestStatus != 'Failed' ) {
                             $.each(queuedIds, function (index, productID) {
@@ -1770,11 +1849,7 @@ jQuery(document).ready(function( $ ){
                 });
             }
 
-            if( totalToTransfer <= 1 && requestStatus != 'Failed' ){
-                /*console.log( 'totalToTransfer <= 1', totalToTransfer );
-                console.log( 'broadcastUserEmail', broadcastUserEmail );
-                console.log( 'WTAI_STREAMING_OBJ.userEmail', WTAI_STREAMING_OBJ.userEmail );*/
-                
+            if( totalToTransfer <= 1 && requestStatus != 'Failed' ){                
                 // Check if the current logged in user is not the one who initiated the transfer, then we will skip displaying the transfer.
                 if( broadcastUserEmail != WTAI_STREAMING_OBJ.userEmail ){
                     return;
@@ -1788,19 +1863,13 @@ jQuery(document).ready(function( $ ){
                 $(document).trigger('wtaLoadBulktransferTempLoader', messageEntry);
             }           
 
-            //console.log('broadcastUserEmail', broadcastUserEmail);
-
             var wrapper = $('.wtai-loading-estimate-time-container-transfer[data-user-email="' + broadcastUserEmail + '"]');
-
-            //console.log( 'wrapper', wrapper.length );
-            //console.log( 'isOwnJob', isOwnJob );
 
             if( wrapper.length == 0 ){
                 return;
             }
 
-            //console.log('requestStatus', requestStatus);
-            //console.log('isOwnJob', isOwnJob);
+            wrapper.find('.wtai-loading-header-number').show();
 
             wrapper.find('.wtai-action-bulk-transfer').hide();
             wrapper.find('.wtai-action-bulk-transfer-cancel').show();
@@ -1816,13 +1885,6 @@ jQuery(document).ready(function( $ ){
             }            
 
             if( isOwnJob ){
-                /*if( requestStatus == 'Pending' ){
-                    wrapper.find('.wtai-action-bulk-transfer-cancel').addClass('disabled');
-                }
-                else if( requestStatus != 'Cancelling' ){
-                    wrapper.find('.wtai-action-bulk-transfer-cancel').removeClass('disabled');
-                }*/
-
                 wrapper.find('.wtai-preparing-process-warning-text').show();
                 wrapper.find('.wtai-transfer-manual-process-warning-text').show();
             } else {
@@ -1883,35 +1945,8 @@ jQuery(document).ready(function( $ ){
                 wrapper.find('.wtai-action-bulk-transfer-cancel').addClass('disabled');
             }
 
-            /*console.log( 'bulk_percentage', bulk_percentage );
-            console.log( 'bulk_completed', bulk_completed );
-            console.log( 'bulk_total', bulk_total );
-            console.log( 'bulk_success', bulk_success );
-            console.log( 'bulk_failed', bulk_failed );
-            console.log( 'remaining_items', remaining_items );
-            console.log( 'is_done', is_done );
-            console.log( 'requestStatus', requestStatus );*/
-
             wrapper.find('.wtai-main-loading').css('width', bulk_percentage + '%');
             wrapper.find('.wtai-generate-username').text(broadcastUserEmail);
-
-            if( bulk_failed > 0 ){
-                var processed_label = WTAI_STREAMING_OBJ.processedText.replace('%1$d', bulk_completed);
-                processed_label = processed_label.replace('%2$d', bulk_total);
-
-                wrapper.find('.wtai-loading-header-number-start').html(processed_label);
-
-                var completed_label = WTAI_STREAMING_OBJ.completedText.replace('%s', bulk_success);
-
-                wrapper.find('.wtai-loading-header-number-end').html(completed_label);
-
-                var failed_label = WTAI_STREAMING_OBJ.failedText.replace('%s', bulk_failed);
-                wrapper.find('.wtai-loading-header-number-failed').html(failed_label);
-            } else {
-                wrapper.find('.wtai-loading-header-number-start .wtai-bulk-ko-processed-count').text(bulk_completed);
-                wrapper.find('.wtai-loading-header-number-start .wtai-bulk-ko-total-count').text(bulk_total);
-                wrapper.find('.wtai-loading-header-number-end .wtai-bulk-ko-completed-count').text(bulk_success);
-            }
 
             if( completedCounterDisplay != '' ){
                 wrapper.find('.wtai-loading-header-number').html(completedCounterDisplay);
@@ -2220,6 +2255,123 @@ jQuery(document).ready(function( $ ){
                         $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' .wtai-ko-grid-status-text').addClass('wtai-ko-grid-status-in-progress');
                     }
                 });
+            }
+        }
+
+        function setBulkProgressBarStatus( messageEntry ){
+            var bulk_queued_ids = messageEntry.encodedMsg.queuedIds;
+            var bulk_failed = parseInt(messageEntry.encodedMsg.failed);
+            var bulk_completed = parseInt(messageEntry.encodedMsg.completed);
+            var bulk_total = parseInt(messageEntry.encodedMsg.total);
+            var bulk_percentage = bulk_total > 0 ? (bulk_completed / bulk_total) * 100 : 0;
+            if (bulk_total > 0 && bulk_completed >= bulk_total) {
+                bulk_percentage = 100;
+            }          
+
+            var failedTransferIds = messageEntry.encodedMsg.failedTransferIds;
+            var bulk_success = parseInt( bulk_completed ) - parseInt( bulk_failed );
+
+            if( failedTransferIds.length > 0 ){
+                bulk_failed = bulk_failed + failedTransferIds.length;
+                bulk_success = bulk_success - failedTransferIds.length;
+            }
+            
+            var requestStatus = messageEntry.encodedMsg.status;
+            var requestID = messageEntry.encodedMsg.id;
+            var estimatedEndTime = messageEntry.encodedMsg.estimatedEndTime;
+            var startTime = messageEntry.encodedMsg.startTime;
+            
+            var remaining_items = bulk_total - bulk_completed;
+
+            var parentContainer = $('#wtai-loader-estimated-time .wtai-loading-estimate-time-container[data-request-id="' + requestID + '"]');
+
+            //console.log('setBulkProgressBarStatus > parentContainer: ', parentContainer.length);
+            
+            if( parentContainer.length > 0 ){
+                if( estimatedEndTime == null ) estimatedEndTime = '';
+                if( startTime == null ) startTime = '';
+
+                //console.log('setBulkProgressBarStatus > check 1');
+
+                // Calculate estimated time remaining in minutes.
+                if( estimatedEndTime != '' && estimatedEndTime != 'null' && startTime != '' && startTime != 'null' && requestStatus != 'Cancelling' && requestStatus != 'Cancelled' ){
+                    //console.log('setBulkProgressBarStatus > check 2a');
+
+                    // The estimated end time looks like this: 2025-10-02T13:47:19.5836342Z
+                    // The start time looks like this: 2025-10-02T13:42:19.5836342Z
+                    // We need to convert them to a date object and then calculate the difference in minutes.
+                    var estimatedEndTimeDate = new Date(estimatedEndTime);
+                    var startTimeDate = new Date(startTime);
+
+                    // Calculate the difference in seconds.
+                    var estimatedTimeRemaining = (estimatedEndTimeDate - startTimeDate) / 1000;
+
+                    // Maybe from the estimated end time, get how many seconds it takes per item and then calculate the estimated time remaining.
+                    var secondsPerItem = estimatedTimeRemaining / bulk_total;
+                    var estimatedTimeRemaining = secondsPerItem * remaining_items;
+
+                    // If the seconds is more than 60, then convert it to minutes.
+                    var timeLabel = WTAI_STREAMING_OBJ.estimatedTextSeconds;
+                    if( estimatedTimeRemaining > 60 ){
+                        estimatedTimeRemaining = estimatedTimeRemaining / 60;
+                        timeLabel = WTAI_STREAMING_OBJ.estimatedTextMinutes;
+                    }
+
+                    // Make the estimated time remaining rounded to the nearest minute.
+                    estimatedTimeRemaining = Math.round(estimatedTimeRemaining);
+
+                    var estimatedTimeFullLabel = WTAI_STREAMING_OBJ.estimatedText + ' ' + estimatedTimeRemaining + ' ' + timeLabel;
+
+                    //console.log( 'estimatedTimeRemaining my own', estimatedTimeRemaining );
+                    if( parentContainer.find('.wtai-estimated-time').length > 0 ){
+                        parentContainer.find('.wtai-estimated-time').text('(' + estimatedTimeFullLabel + ')');
+                    } else {
+                        parentContainer.find('.wtai-bulk-generate-headline-txt').append('<span class="wtai-estimated-time">(' + estimatedTimeFullLabel + ')</span>');
+                    }
+
+                    //console.log('setBulkProgressBarStatus > check 2b');
+                }        
+                
+                if( requestStatus == 'Cancelling' ){
+                    parentContainer.find('.wtai-estimated-time').text('');
+                }
+
+                //console.log('setBulkProgressBarStatus > check 3');
+
+                parentContainer.attr('data-user-email', messageEntry.encodedMsg.userName);
+
+                // Set the width of the main loading bar.
+                parentContainer.find('.wtai-main-loading').css('width', bulk_percentage + '%');
+
+                if( bulk_failed > 0 ){
+                    var processed_label = WTAI_STREAMING_OBJ.processedText.replace('%1$d', bulk_completed);
+                    processed_label = processed_label.replace('%2$d', bulk_total);
+    
+                    parentContainer.find('.wtai-loading-header-number-start').html(processed_label);
+    
+                    var completed_label = WTAI_STREAMING_OBJ.completedText.replace('%s', bulk_success);
+    
+                    parentContainer.find('.wtai-loading-header-number-end').html(completed_label);
+    
+                    var failed_label = WTAI_STREAMING_OBJ.failedText.replace('%s', bulk_failed);
+                    parentContainer.find('.wtai-loading-header-number-failed').html(failed_label);
+                } else {
+                    parentContainer.find('.wtai-loading-header-number-start .wtai-bulk-ko-processed-count').text(bulk_completed);
+                    parentContainer.find('.wtai-loading-header-number-start .wtai-bulk-ko-total-count').text(bulk_total);
+                    parentContainer.find('.wtai-loading-header-number-end .wtai-bulk-ko-completed-count').text(bulk_success);
+                }
+
+                //console.log('setBulkProgressBarStatus > check 4');
+
+                if( requestStatus == 'Cancelling' || requestStatus == 'Cancelled' ){
+                    parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                } else {
+                    if ( bulk_queued_ids.length > 0 ) {
+                        parentContainer.find('.bulk-generate-cancel').removeClass('disabled');
+                    } else {
+                        parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                    }
+                }
             }
         }
 

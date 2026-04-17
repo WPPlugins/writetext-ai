@@ -5,11 +5,11 @@ console.log('%cWriteText.ai',
     'color: #006fdd; font-size: 28px; font-weight: bold;', 
 );
 
-console.log('%cAI-written, SEO-optimized content—for every product in your catalog!', 
+console.log('%cAI power. Human voice.', 
     'color: #059669; font-size: 12px;'
 );
 
-console.log('WriteText.ai - Version: [4.0.1] - 2026-02-18 - 1');
+console.log('WriteText.ai - Version: [4.3.1] - 2026-04-13 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
@@ -384,7 +384,9 @@ jQuery( document ).ready( function( $ ){
                     
                 }
                 else{
-                    if ( $(this).val() == 'wtaCustom' ){
+                    var data_type = $(this).attr('data-type');
+
+                    if ( $(this).val() == 'wtaCustom' || 'custom-tone' === data_type ){
                         $(this).prop('checked', false);
                         
                         if( $(this).closest('.wtai-product-all-trigger').find('.wtai-custom-tone-text').length > 0 ){
@@ -429,7 +431,7 @@ jQuery( document ).ready( function( $ ){
     });
 
     //check if all siblings are checked
-    $(document).on('click.wtai', '.wtai-product-all-trigger input:not(.wtai-product-cb-all)', function(){
+    $(document).on('click.wtai', '.wtai-product-all-trigger input:not(.wtai-product-cb-all)', function(){        
         var cb = $(this);
         var checked = cb.is(':checked');
         var count = cb.closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all):checked').length;
@@ -471,38 +473,51 @@ jQuery( document ).ready( function( $ ){
         // Set tones select all cb states.
         // Uncheck select all checkbox if not all tones checkbox are checked disregarding disabled checkboxes
         if( cb.closest('.wtai-product-tones-wrap').length && $('.wtai-product-tonestyles-container .wtai-product-tones-wrap .wtai-product-cb-all').length ){        
-            //console.log( 'not checked ' + cb.closest('.wtai-product-tones-wrap').find('input[type="checkbox"]:not(:disabled):not(.wtai-product-cb-all)').length );
-            //console.log( 'checked ' + cb.closest('.wtai-product-tones-wrap').find('input[type="checkbox"]:not(:disabled):not(.wtai-product-cb-all):checked').length );
             if( cb.closest('.wtai-product-tones-wrap').find('input[type="checkbox"]:not(:disabled):not(.wtai-product-cb-all)').length !== cb.closest('.wtai-product-tones-wrap').find('input[type="checkbox"]:not(:disabled):not(.wtai-product-cb-all):checked').length ){
                 cb.closest('.wtai-product-tones-wrap').find('.wtai-product-cb-all').prop('checked', false);
             } else {
                 cb.closest('.wtai-product-tones-wrap').find('.wtai-product-cb-all').prop('checked', true);
             }
+
+            selectAllCheckboxStates( 'tones' );
         }
 
         if ( !$('#TB_ajaxContent').length ) {
             setDataNewValues();
         }
     });
-    
-    //on load check if all siblings are checked
-    $('.wtai-product-all-trigger input:not(.wtai-product-cb-all)').each(function() {
-        var cb = $(this);
-        var checked = cb.is(':checked');
-        if( checked ) {
-            var allChecked = true;
-            cb.closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').each(function() {
-                if( false === $(this).is(':checked') ) {
-                    allChecked = false;
+
+    selectAllCheckboxStates( 'all' );
+
+    function selectAllCheckboxStates( data_type = 'all' ){
+        if( $('.wtai-product-all-trigger .wtai-product-cb-all').length > 0 ){       
+            var class_to_check = '.wtai-product-all-trigger .wtai-product-cb-all'; 
+
+            if( 'tones' === data_type ){
+                class_to_check = '.wtai-product-all-trigger.wtai-product-tones-wrap .wtai-product-cb-all';
+            } 
+
+            //on load check if all siblings are checked (exclude custom tone/style checkboxes from this logic)
+            $(class_to_check).each(function() {
+                var cb = $(this);
+
+                var allChecked = true;
+                cb.closest('.wtai-product-all-trigger')
+                .find('input[type="checkbox"]:not(:disabled):not(.wtai-product-cb-all):not(.wtai-custom-tone-cb):not(.wtai-custom-style-cb)')
+                .each(function() {
+                    if( false === $(this).is(':checked') ) {
+                        allChecked = false;
+                    }
+                });
+
+                if( allChecked ) {
+                    cb.prop('checked', true);
+                } else {
+                    cb.prop('checked', false);
                 }
-            });
-            if( allChecked ) {
-                cb.closest('.wtai-product-all-trigger').find('.wtai-product-cb-all').prop('checked', true);
-            }   
-        } else {
-            cb.closest('.wtai-product-all-trigger').find('.wtai-product-cb-all').prop('checked', false);
-        }   
-    });    
+            });  
+        }
+    }
 
     var userAgent = navigator.userAgent.toLowerCase();
 
@@ -897,50 +912,6 @@ jQuery( document ).ready( function( $ ){
         }
     }
    
-    // Unified with maybe_display_v2_popup_banners(); to save on request ajax calls.
-    /*showFreemiumPopup();
-
-    function showFreemiumPopup(){
-        var showPremium = true;
-        if( $('.wtai-installation-main-wrap').length > 0 ){
-            showPremium = false;
-        }
-
-        if( $('.wtai-settings-setup').length > 0 ){
-            showPremium = false;
-        }
-
-        if( ! showPremium ){
-            return;
-        }
-
-        var wtaiNonce = WTAI_COMMON_OBJ.freePremiumPopupNonce;
-
-        $.ajax({
-            type: 'POST',
-            dataType: 'JSON',
-            url: WTAI_COMMON_OBJ.ajaxUrl,
-            data: {
-                action: 'wtai_show_freemium_popup',
-                wtai_nonce: wtaiNonce,
-            },
-            success: function( response) {
-                $('body').append( response.free_premium_popup_html );
-
-                if( $('.wtai-freemium-popup-wrap').length ){
-                    $('.wtai-freemium-popup-wrap').fadeIn();
-                }
-            }
-        });
-    }
-
-    // Event to render freemium popup
-    $(document).on('wtai_show_freemium_popup', function(e){
-        e.stopImmediatePropagation();
-
-        showFreemiumPopup();
-    });*/
-
     $(document).on('click.wtai', '.wtai-freemium-popup-close', function(){
         var wtaiNonce = $('.wtai-freemium-popup-wrap').attr('data-nonce');
 
@@ -1026,7 +997,7 @@ jQuery( document ).ready( function( $ ){
                     $(this).tooltipster('destroy');
                 }
             } catch( ttError ){
-                console.log('Skipped Tooltipster destroy, it is not yet initialized.');
+                //console.log('Skipped Tooltipster destroy, it is not yet initialized.');
             }
 
             $(this).tooltipster({
@@ -1072,9 +1043,17 @@ jQuery( document ).ready( function( $ ){
     function toggle_keyword_optimization_tooltip(){
         $('.wtai-automatic-text-optimization-options-wrap, .wtai-product-text-field-options-wrap, .wtai-category-text-field-options-wrap').each(function(){
             if( $(this).hasClass('wtai-disabled-trigger-action') ){
-                $(this).tooltipster( 'enable' );
+                try{
+                    $(this).tooltipster( 'enable' );
+                } catch( ttError ){
+                    //console.log('Skipped Tooltipster enable, it is not yet initialized.');
+                }
             } else {
-                $(this).tooltipster( 'disable' );
+                try{
+                    $(this).tooltipster( 'disable' );
+                } catch( ttError ){
+                    //console.log('Skipped Tooltipster disable, it is not yet initialized.');
+                }
             }
         });
     }
@@ -1122,7 +1101,7 @@ jQuery( document ).ready( function( $ ){
                         $(this).tooltipster('destroy');
                     }
                 } catch( ttError ){
-                    console.log('Skipped Tooltipster destroy, it is not yet initialized.');
+                    //console.log('Skipped Tooltipster destroy, it is not yet initialized.');
                 }
 
                 $(this).tooltipster({
@@ -1234,7 +1213,7 @@ jQuery( document ).ready( function( $ ){
                                 WTAI_FILTER_OBJ.disallowedCombinations = response.disallowed_combinations;
                             }
                         } catch( e ){
-                            console.log('Skipped disallowed combinations, it is not yet initialized.');
+                            //console.log('Skipped disallowed combinations, it is not yet initialized.');
                         }
 
                         try{
@@ -1242,7 +1221,7 @@ jQuery( document ).ready( function( $ ){
                                 WTAI_OBJ.disallowedCombinations = response.disallowed_combinations;
                             }
                         } catch( e ){
-                            console.log('Skipped disallowed combinations, it is not yet initialized.');
+                            //console.log('Skipped disallowed combinations, it is not yet initialized.');
                         }
 
                         if( WTAI_COMMON_OBJ.disallowedCombinations.length == 0 ){
@@ -1256,7 +1235,7 @@ jQuery( document ).ready( function( $ ){
                                 WTAI_FILTER_OBJ.formalInformalPronouns = response.formal_informal_pronouns;
                             }
                         } catch( e ){
-                            console.log('Skipped formal informal pronouns, it is not yet initialized.');
+                            //console.log('Skipped formal informal pronouns, it is not yet initialized.');
                         }
 
                         try{
@@ -1264,7 +1243,7 @@ jQuery( document ).ready( function( $ ){
                                 WTAI_OBJ.formalInformalPronouns = response.formal_informal_pronouns;
                             }
                         } catch( e ){
-                            console.log('Skipped formal informal pronouns, it is not yet initialized.');
+                            //console.log('Skipped formal informal pronouns, it is not yet initialized.');
                         }
 
                         if( WTAI_COMMON_OBJ.formalInformalPronouns.length == 0 ){
@@ -1278,7 +1257,7 @@ jQuery( document ).ready( function( $ ){
                                 WTAI_OBJ.creditCounts = response.credit_array;
                             }
                         } catch( e ){
-                            console.log('Skipped credit counts, it is not yet initialized.');
+                            //console.log('Skipped credit counts, it is not yet initialized.');
                         }
                     }
 
@@ -1288,7 +1267,7 @@ jQuery( document ).ready( function( $ ){
                                 WTAI_OBJ.generationLimitVars = response.generation_limit_vars;
                             }
                         } catch( e ){
-                            console.log('Skipped generation limit vars, it is not yet initialized.');
+                            //console.log('Skipped generation limit vars, it is not yet initialized.');
                         }
                     }
 
@@ -1296,7 +1275,7 @@ jQuery( document ).ready( function( $ ){
                         try{
                             WTAI_OBJ.formalLanguageSupport = response.formal_language_support;
                         } catch( e ){
-                            console.log('Skipped formal language support, it is not yet initialized.');
+                            //console.log('Skipped formal language support, it is not yet initialized.');
                         }
                     }
                 }
@@ -1476,7 +1455,7 @@ jQuery( document ).ready( function( $ ){
                         $(this).tooltipster('destroy');
                     }
                 } catch( ttError ){
-                    console.log('Skipped Tooltipster destroy, it is not yet initialized.');
+                    //console.log('Skipped Tooltipster destroy, it is not yet initialized.');
                 }
 
                 $(this).tooltipster({
@@ -1526,7 +1505,7 @@ jQuery( document ).ready( function( $ ){
                         $(this).tooltipster('destroy');
                     }
                 } catch( ttError ){
-                    console.log('Skipped Tooltipster destroy, it is not yet initialized.');
+                    //console.log('Skipped Tooltipster destroy, it is not yet initialized.');
                 }
 
                 $(this).tooltipster({
@@ -1587,7 +1566,7 @@ jQuery( document ).ready( function( $ ){
                             $(this).tooltipster('destroy');
                         }
                     } catch( ttError ){
-                        console.log('Skipped Tooltipster destroy, it is not yet initialized.');
+                        //console.log('Skipped Tooltipster destroy, it is not yet initialized.');
                     }
                     
                     $(this).tooltipster({

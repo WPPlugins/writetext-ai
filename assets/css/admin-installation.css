@@ -833,6 +833,7 @@
 	justify-content: space-between;
 	max-width: 100%;
 	padding: 0;
+	margin-left: 0;
 }
 @media screen and (max-width: 767px) {
 	.wtai-settings-setup .wtai-button-set,
@@ -1882,6 +1883,10 @@ select.wtai-auto-transfer-time{
 	position: relative;
 }
 
+.wtai-cart-install-wrapper .wtai-product-attr-container.wtai-product-attr-container-multilingual{
+	padding-top: 0;
+}
+
 .wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap{
 	max-height: 420px;
     overflow-y: auto;
@@ -1890,10 +1895,45 @@ select.wtai-auto-transfer-time{
     padding-right: 1px;
 }
 
+.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap.wtai-product-attr-lang-section{
+	max-height: 100%;
+	overflow-y: visible;
+	overflow-x: visible;
+	padding-left: 0;
+	padding-right: 0;
+	margin-top: 0;
+	padding-bottom: 10px;
+    margin-bottom: 20px;
+	border-bottom: 1px solid #CCCCCC;
+}
+
+.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap.wtai-product-attr-lang-section:last-child{
+	margin-bottom: 0;
+	border-bottom: none;
+	padding-bottom: 0;
+}
+
 .wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap .wtai-label-select-all-wrap{
 	position: absolute!important;
 	top: 0;
 	left: 0;
+}
+
+.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap.wtai-product-attr-lang-section .wtai-label-select-all-wrap{
+	position: static!important;
+	padding-left: 0;
+}
+
+.wtai-product-attr-container-multilingual-languages-wrap{
+	max-height: 420px;
+    overflow-y: auto;
+    overflow-x: hidden;
+	border: 1px solid #CCCCCC;
+	padding: 20px
+}
+
+.wtai-cart-install-wrapper .wtai-product-attr-container .wtai-product-attr-wrap.wtai-product-attr-lang-section .wtai-label-select-all-wrap input{
+	position: static!important;
 }
 
 .wtai-assign-template-info-list-wrap li,
@@ -1967,11 +2007,11 @@ select.wtai-auto-transfer-time{
 }
 
 /* Hide product attributes in global settings and wizard */
-.wtai-installation-main-wrap .wtai-field-form-wrap.wtai-product-attribute-wrapper,
+/*.wtai-installation-main-wrap .wtai-field-form-wrap.wtai-product-attribute-wrapper,
 .wtai-card-container-wrapper.wtai-tbc-content.wtai-tbc-product-attributes-content,
 .wtai-table-of-contents-list-item.wtai-table-of-contents-list-item-wtai-tbc-product-attributes{
 	display: none!important
-}
+}*/
 
 .wtai-time-transfer-ul-wrap ul,
 .wtai-connect-account-info-wrapper ul{
@@ -1998,6 +2038,12 @@ select.wtai-auto-transfer-time{
 	margin-right: auto;
 	justify-content: center;
 	text-align: center;
+}
+
+.wtai-cart-install-wrapper .wtai-site-title img{
+	width: 200px;
+	max-width: 100%;
+	height: auto;
 }
 
 .wtai-seo-button-wrapper{
@@ -2052,4 +2098,76 @@ select.wtai-auto-transfer-time{
 
 .wtai-time-transfer-ul-wrap li{
 	font-size: 13px;
+}
+
+.wtai-product-attr-container-multilingual-static-options-wrap{
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-bottom: 20px;
+}
+
+/* Custom tone and style */
+.wtai-product-tonestyles-container .wtai-product-wrap .wtai-product-item.wtai-product-styles-item-custom {
+    position: relative !important;
+    padding-left: 25px;
+}
+
+.wtai-product-tonestyles-container .wtai-product-wrap .wtai-product-item.wtai-product-styles-item-custom input[type="radio"]{
+    position: absolute !important;
+    left: 0;
+    top: 5px;
+}
+
+.wtai-product-tonestyles-container .wtai-product-wrap:not(.wtai-product-styles-wrap) .wtai-product-item input.wtai-custom-tone-text,
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-tone-text{
+	position: static!important;
+}
+
+.wtai-product-tonestyles-container .wtai-custom-headline-span-title{
+	display: block;
+	margin-bottom: 5px;
+}
+
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-style-text,
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-tone-text{
+	min-height: 30px !important;
+	line-height: 28px;
+	width: 100%;
+	background: #FFFFFF;
+    border: 1px solid #DDDDDD;
+    border-radius: 4px !important;
+    font-size: 14px;
+    color: #2c3338;
+    outline: none !important;
+    min-width: 182px;
+    box-shadow: inset 0px 1px 2px rgba(0, 0, 0, 0.07);
+}
+
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-style-text:focus,
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-tone-text:focus{
+	border: 1px solid #DDDDDD!important;
+}
+
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-char-count-wrap{
+	text-align: right;
+	display: block;
+    width: 100%;
+    text-align: right;
+    margin-top: 5px;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 15px;
+    color: #888888;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-tone-cb.warning,
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-style-text.warning,
+.wtai-product-tonestyles-container .wtai-product-item.wtai-product-item-custom-wrap .wtai-custom-tone-text.warning,
+.wtai-custom-style-text.warning,
+.wtai-custom-tone-text.warning{
+	border-color: red;
 }

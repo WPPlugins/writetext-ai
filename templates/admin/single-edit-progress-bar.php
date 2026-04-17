@@ -52,7 +52,7 @@ $current_page_type = wtai_get_current_page_type();
 							?>
 						</div>
 						<div class="wtai-progress-ko-sub-text">
-							<?php echo wp_kses_post( __( 'There is a very logical reason why keyword analysis takes time. <a href="https://writetext.ai/why-keyword-analysis-takes-time/" target="_blank">Read to learn more.</a>', 'writetext-ai' ) ); ?>
+							<?php echo wp_kses_post( __( 'There is a very logical reason why keyword analysis takes time. <a href="https://writetext.ai/knowledge-base/seo-geo-aeo/why-does-keyword-analysis-take-so-much-time/" target="_blank">Read to learn more.</a>', 'writetext-ai' ) ); ?>
 						</div>
 					</div>
 				</div>

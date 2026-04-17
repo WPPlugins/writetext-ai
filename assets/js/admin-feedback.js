@@ -21,9 +21,6 @@ jQuery(document).ready(function ($) {
 			"wtai_nonce": get_wp_nonce(), // The record id. image id for "ImageAltText"
 		}
 
-		//$('.wtai-global-loader').addClass('wtai-is-active');
-		//$('.wtai-ai-logo').addClass('wtai-hide');
-
 		$.ajax({
 			type: 'POST',
 			// dataType: 'JSON',

@@ -124,7 +124,7 @@ if ( 'one_active' === $seo_list_status ) {
 	</div>
    
 	<div class="wtai-card-title-wrapper">
-		<div class="wtai-site-title"><img src="<?php echo esc_url( WTAI_DIR_URL . 'assets/images/writetext_logo.png' ); ?>"></h1>
+		<div class="wtai-site-title"><img src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/logo_writetext.svg' ) ); ?>"></h1>
 		<div class="wtai-plugin-setup-guide"><?php echo wp_kses_post( __( 'Plugin setup guide', 'writetext-ai' ) ); ?></div>
 	</div>
 	

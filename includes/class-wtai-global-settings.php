@@ -43,6 +43,10 @@ class WTAI_Global_Settings extends WTAI_Init {
 	 * Get settings sub menu.
 	 */
 	public function get_submenu_page() {
+		if ( ! wtai_current_user_view_writetext_interface() ) {
+			return;
+		}
+
 		if ( 5 === intval( get_option( 'wtai_installation_step', 1 ) ) && wtai_current_user_can( 'writeai_settings_page' ) && wtai_has_api_base_url() && ! wtai_token_is_flagged_as_expired() ) {
 			add_submenu_page(
 				'write-text-ai',
@@ -81,10 +85,11 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 		$this->save_settings();
 
-		$attributes = $this->get_product_settings_attribute();
-		$tones      = $this->get_product_text_tones();
-		$styles     = $this->get_product_text_styles();
-		$audiences  = $this->get_product_text_audiences();
+		$tones     = $this->get_product_text_tones();
+		$styles    = $this->get_product_text_styles();
+		$audiences = $this->get_product_text_audiences();
+
+		$attributes = $this->get_product_settings_attribute_multilingual();
 
 		include_once WTAI_ABSPATH . 'templates/admin/settings.php';
 	}
@@ -94,8 +99,9 @@ class WTAI_Global_Settings extends WTAI_Init {
 	 */
 	public function save_settings() {
 		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_POST['wtai_settings_wpnonce'] ) &&
-			wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wtai_settings_wpnonce'] ) ), 'wtai_settings' ) ) {
+		if ( isset( $_POST['wtai_settings_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wtai_settings_wpnonce'] ) ), 'wtai_settings' ) ) {
+
+			do_action( 'wtai_before_save_global_settings', 'from_settings_page' );
 
 			$account_credit_details = wtai_get_account_credit_details( true, 'save_settings' );
 			$is_premium             = $account_credit_details['is_premium'];
@@ -121,6 +127,10 @@ class WTAI_Global_Settings extends WTAI_Init {
 				'wtai_ko_category_text_fields',
 				'wtai_auto_transfer_time',
 				'wtai_auto_transfer_user',
+				'wtai_custom_tone_cb',
+				'wtai_custom_tone_text',
+				'wtai_custom_style_cb',
+				'wtai_custom_style_text',
 			);
 
 			if ( ! $is_premium ) {
@@ -194,8 +204,8 @@ class WTAI_Global_Settings extends WTAI_Init {
 				$trigger_action_levels = wtai_get_trigger_action_levels();
 				foreach ( $trigger_action_levels as $ta_level_key => $ta_level ) {
 					$trigger_action                  = 'ranking_position'; // Set defaults.
-					$trigger_action_ranking_position = 10; // Set defaults.
-					$trigger_action_days             = 30; // Set defaults.
+					$trigger_action_ranking_position = WTAI_DEFAULT_RANKING_POSITION; // Set defaults.
+					$trigger_action_days             = WTAI_DEFAULT_DAYS; // Set defaults.
 
 					// phpcs:ignore WordPress.Security.NonceVerification
 					if ( isset( $_POST[ 'wtai_trigger_action_' . $ta_level_key ] ) ) {
@@ -218,14 +228,14 @@ class WTAI_Global_Settings extends WTAI_Init {
 						update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, $trigger_action_ranking_position );
 
 						// Reset the trigger action days.
-						update_option( 'wtai_trigger_action_days_' . $ta_level_key, 30 );
+						update_option( 'wtai_trigger_action_days_' . $ta_level_key, WTAI_DEFAULT_DAYS );
 					}
 
 					if ( 'days' === $trigger_action ) {
 						update_option( 'wtai_trigger_action_days_' . $ta_level_key, $trigger_action_days );
 
 						// Reset the trigger action ranking position.
-						update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, 10 );
+						update_option( 'wtai_trigger_action_ranking_position_' . $ta_level_key, WTAI_DEFAULT_RANKING_POSITION );
 					}
 				}
 			}
@@ -254,6 +264,18 @@ class WTAI_Global_Settings extends WTAI_Init {
 
 			wtai_send_cron_ping_time_to_api();
 
+			// Save product attributes per language.
+			$languages = wtai_get_available_languages();
+			foreach ( $languages as $language_locale ) {
+				$language_code = wtai_get_language_code_from_locale( $language_locale );
+
+				$value = isset( $_POST[ 'wtai_installation_product_attr_' . $language_code ] ) ? map_deep( wp_unslash( $_POST[ 'wtai_installation_product_attr_' . $language_code ] ), 'wp_kses_post' ) : array(); // phpcs:ignore WordPress.Security.NonceVerification
+
+				update_option( 'wtai_installation_product_attr_' . $language_code, $value );
+			}
+
+			do_action( 'wtai_after_save_global_settings', 'from_settings_page' );
+
 			wp_safe_redirect( admin_url( 'admin.php?page=write-text-ai-settings' ) );
 		}
 	}
@@ -272,7 +294,7 @@ class WTAI_Global_Settings extends WTAI_Init {
 			'wtai_installation_tones'                    => array(),
 			'wtai_installation_styles'                   => '',
 			'wtai_installation_audiences'                => array(),
-			'wtai_installation_product_attr'             => array(),
+			'wtai_installation_product_attr'             => array( 'wtai-featured-product-image' ),
 			'wtai_installation_product_description_min'  => 0,
 			'wtai_installation_product_description_max'  => 0,
 			'wtai_installation_product_excerpt_min'      => 0,
@@ -290,6 +312,10 @@ class WTAI_Global_Settings extends WTAI_Init {
 			'wtai_auto_transfer_time'                    => '00:00',
 			'wtai_auto_transfer_user'                    => 0,
 			'wtai_enable_product_research'               => 'yes',
+			'wtai_custom_tone_cb'                        => '',
+			'wtai_custom_tone_text'                      => '',
+			'wtai_custom_style_cb'                       => '',
+			'wtai_custom_style_text'                     => '',
 		);
 
 		// Add trigger action levels in the setting options.
@@ -298,6 +324,14 @@ class WTAI_Global_Settings extends WTAI_Init {
 			$fields[ 'wtai_trigger_action_' . $ta_level_key ]                  = 'ranking_position';
 			$fields[ 'wtai_trigger_action_ranking_position_' . $ta_level_key ] = 10;
 			$fields[ 'wtai_trigger_action_days_' . $ta_level_key ]             = 30;
+		}
+
+		// Add product attributes per language.
+		$languages = wtai_get_available_languages();
+
+		foreach ( $languages as $language_locale ) {
+			$language_code = wtai_get_language_code_from_locale( $language_locale );
+			$fields[ 'wtai_installation_product_attr_' . $language_code ] = array( 'wtai-featured-product-image' );
 		}
 
 		if ( ! isset( $fields[ $key_settings ] ) ) {

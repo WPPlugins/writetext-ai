@@ -51,6 +51,8 @@ class WTAI_Rest {
 
 		// Prevent WordPress core from interfering with authentication.
 		add_filter( 'rest_authentication_errors', array( $this, 'prevent_wp_core_auth_interference' ), 5 );
+
+		add_filter( 'rest_post_dispatch', array( $this, 'format_rest_error_response' ), 10, 3 );
 	}
 
 	/**
@@ -463,7 +465,7 @@ class WTAI_Rest {
 		}
 
 		if ( ! $authenticated_user_id ) {
-			return new WP_Error(
+			new WP_Error(
 				'wtai_invalid_credentials',
 				__( 'Invalid authentication credentials.', 'writetext-ai' ),
 				array( 'status' => 401 )
@@ -690,6 +692,8 @@ class WTAI_Rest {
 			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
 		}
 
+		$language_code = $language;
+
 		$do_switch_back = false;
 		if ( wtai_is_multilingual_plugin_active() ) {
 			$language_code = wtai_get_language_code_from_locale( $language );
@@ -892,9 +896,6 @@ class WTAI_Rest {
 						}
 
 						if ( isset( $transferred_image_ids[ $record_id ] ) || $has_transferred_text_fields ) {
-							// Record last date activity.
-							wtai_record_product_last_activity( $record_id, 'transfer' );
-
 							// Lets update the API status.
 							if ( $has_transferred_text_fields ) {
 								// Start transferring data to API.
@@ -910,6 +911,9 @@ class WTAI_Rest {
 
 								$api_transfer_results = apply_filters( 'wtai_stored_generate_text', $api_transfer_record_data, $api_transfer_settings );
 							}
+
+							// Record last date activity.
+							wtai_record_product_last_activity( $record_id, 'transfer' );
 
 							// Add record to success array.
 							$success[] = $record_id;
@@ -1029,17 +1033,27 @@ class WTAI_Rest {
 				}
 			}
 		}
-
-		if ( wtai_is_multilingual_plugin_active() ) {
+		if ( is_multisite() ) {
 			$output = array(
-				'languages' => array(
-					$language => array(
+				'storeIds' => array(
+					$current_store_id => array(
 						'success' => $success,
 						'failed'  => $failed,
 						'skipped' => $skipped,
 					),
 				),
+				'language' => $language_code,
 			);
+		} elseif ( wtai_is_multilingual_plugin_active() ) {
+				$output = array(
+					'languages' => array(
+						$language => array(
+							'success' => $success,
+							'failed'  => $failed,
+							'skipped' => $skipped,
+						),
+					),
+				);
 		} else {
 			$output = array(
 				'success' => $success,
@@ -1050,7 +1064,7 @@ class WTAI_Rest {
 
 		if ( $do_switch_back ) {
 			if ( function_exists( 'pll_the_languages' ) ) {
-				wtai_switch_polylang_language( $locale_language_code );
+				wtai_switch_polylang_language( $language_code );
 			} elseif ( function_exists( 'icl_get_languages' ) ) {
 				$switch_lang->restore_lang();
 			}
@@ -1455,6 +1469,12 @@ class WTAI_Rest {
 			}
 		}
 
+		if ( ! $results ) {
+			$results = array(
+				'images' => array(),
+			);
+		}
+
 		if ( $do_logging ) {
 			$this->log( 'Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 		}
@@ -1611,6 +1631,8 @@ class WTAI_Rest {
 
 		$product_attributes = array();
 
+		$additional_product_data = array();
+
 		if ( 'Product' === $type ) {
 			$product = wc_get_product( $record_id );
 
@@ -1754,6 +1776,62 @@ class WTAI_Rest {
 					}
 				}
 			}
+
+			if ( isset( $raw_input_attrs ) && in_array( 'product_tag', $raw_input_attrs, true ) ) {
+				$product_tags = wtai_get_product_tags_by_product_id( $record_id );
+				if ( ! empty( $product_tags ) ) {
+					$product_attributes[] = array(
+						'Name'     => 'Tags',
+						'Value'    => implode( ', ', $product_tags ),
+						'IsCustom' => 'true',
+					);
+				}
+			}
+
+			$product_type_api_mapping      = '';
+			$product_type                  = '';
+			$product_children_products_api = array();
+			if ( ! $is_doing_bulk_generate ) {
+				$product_data      = wtai_get_product_data( $record_id );
+				$product_type      = $product_data && isset( $product_data['type'] ) ? $product_data['type'] : '';
+				$is_virtual        = $product_data && isset( $product_data['is_virtual'] ) ? $product_data['is_virtual'] : false;
+				$is_downloadable   = $product_data && isset( $product_data['is_downloadable'] ) ? $product_data['is_downloadable'] : false;
+				$children_products = $product_data && isset( $product_data['children_products'] ) ? $product_data['children_products'] : array();
+				$is_simple_bundle  = $product_data && isset( $product_data['is_simple_bundle'] ) ? $product_data['is_simple_bundle'] : false;
+
+				$product_type_api_mapping = ( $product_type ) ? wtai_get_product_type_api_mapping( $product_type, $is_simple_bundle ) : '';
+
+				$product_children_products_api = array();
+				if ( ! empty( $children_products ) ) {
+					foreach ( $children_products as $child_product ) {
+						$product_children_products_api[] = array(
+							'id'   => strval( $child_product['ID'] ),
+							'name' => $child_product['name'],
+						);
+					}
+				}
+			}
+
+			if ( '' !== $product_type_api_mapping ) {
+				$additional_product_data['productType'] = $product_type_api_mapping;
+			}
+
+			if ( $is_downloadable ) {
+				$additional_product_data['isDownloadable'] = true;
+				$additional_product_data['isVirtual']      = true;
+			} elseif ( $is_virtual ) {
+				$additional_product_data['isVirtual']      = true;
+				$additional_product_data['isDownloadable'] = false;
+			} else {
+				$additional_product_data['isDownloadable'] = false;
+				$additional_product_data['isVirtual']      = false;
+			}
+
+			if ( $product_children_products_api && ! empty( $product_children_products_api ) ) {
+				$additional_product_data['childProducts'] = $product_children_products_api;
+			} else {
+				$additional_product_data['childProducts'] = array();
+			}
 		}
 
 		if ( $do_switch_back ) {
@@ -1767,6 +1845,11 @@ class WTAI_Rest {
 		$results = array(
 			'attributes' => $product_attributes,
 		);
+
+		if ( ! empty( $additional_product_data ) ) {
+			// Merge additional product data with results.
+			$results = array_merge( $results, $additional_product_data );
+		}
 
 		if ( $do_logging ) {
 			$this->log( 'Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
@@ -2288,6 +2371,42 @@ class WTAI_Rest {
 		$from_date_converted = gmdate( 'Y-m-d H:i:s', $from_date_timestamp );
 
 		return $from_date_converted;
+	}
+
+	/**
+	 * Format REST error responses as { error: { code, message } }.
+	 *
+	 * @param WP_REST_Response $response Result to send to the client.
+	 * @param WP_REST_Server   $server   Server instance.
+	 * @param WP_REST_Request  $request  Request used to generate the response.
+	 * @return WP_REST_Response
+	 */
+	public function format_rest_error_response( $response, $server, $request ) {
+		$route = ltrim( $request->get_route(), '/' );
+		if ( strpos( $route, $this->namespace ) !== 0 ) {
+			return $response;
+		}
+
+		$status = $response->get_status();
+		if ( $status < 400 ) {
+			return $response;
+		}
+
+		$data = $response->get_data();
+		if ( ! is_array( $data ) || ! isset( $data['code'], $data['message'] ) ) {
+			return $response;
+		}
+
+		$response->set_data(
+			array(
+				'error' => array(
+					'code'    => $data['code'],
+					'message' => $data['message'],
+				),
+			)
+		);
+
+		return $response;
 	}
 }
 

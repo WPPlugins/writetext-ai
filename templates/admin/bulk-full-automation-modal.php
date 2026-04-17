@@ -101,26 +101,6 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 									<label for="wtai-bulk-bulk-generate-cb-placeholder" ><?php echo wp_kses_post( __( 'Generate new text', 'writetext-ai' ) ); ?></label>
 								</div>
 							</div>
-
-							<div class="wtai-bulk-generate-type-wrap" >
-								<div class="wtai-cta-radio-container-wrap" >
-									<div class="wtai-cta-radio-option-wrap" >
-										<label class="wtai-cta-radio-label" >
-											<input type="radio" id="wtai-cta-bulk-generate-type-generate" 
-												name="wtai_cta_bulk_generate_type_full_automation" value="generate" checked 
-												class="wtai-cta-radio wtai-cta-bulk-generate-type wtai-cta-bulk-generate-type-generate wtai-full-automation-input" /> <?php echo wp_kses_post( __( 'Generate new text', 'writetext-ai' ) ); ?>
-										</label>
-									</div>
-									<div class="wtai-cta-radio-option-wrap" >
-										<label class="wtai-cta-radio-label-rewrite wtai-cta-radio-label wtai-cta-radio-option-label <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-premium-feature wtai-disable-premium-feature-beige'; ?>" 
-											title="<?php echo wp_kses_post( __( 'Rewrite is unavailable when reference product is selected.', 'writetext-ai' ) ) . ' '; ?>" >
-											<input type="radio" id="wtai-cta-generate-type-rewrite" 
-												name="wtai_cta_bulk_generate_type_full_automation" value="rewrite" 
-												class="wtai-cta-radio wtai-cta-bulk-generate-type wtai-cta-bulk-generate-type-rewrite wtai-full-automation-input" /> <?php echo wp_kses_post( __( 'Rewrite existing', 'writetext-ai' ) ); ?>
-										</label>
-									</div>				
-								</div>
-							</div>
 						</div>
 					</div>
 
@@ -375,34 +355,6 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 							</div>							
 						</div>
 					</div>
-					<?php
-						$check          = '';
-						$classref       = 'disabled';
-						$bulk_ref_title = __( 'Reference product is unavailable when doing rewrite.', 'writetext-ai' );
-
-					if ( 0 !== $bulk_reference_product_id ) {
-						$check          = 'checked';
-						$classref       = '';
-						$bulk_ref_title = '';
-					}
-					?>
-						<?php
-								$html      = '<div class="wtai-reference-product-wrapper wtai-bulk-reference-product-wrapper" title="' . $bulk_ref_title . '" >
-                                            <label for="wtai-bulk-custom-style-ref-prod-full-automation">
-                                            <input type="checkbox" name="wtai_bulk_custom_style_ref_prod_full_automation" class="wtai-bulk-custom-style-ref-prod" data-type="custom-style-refprod" id="wtai-bulk-custom-style-ref-prod-full-automation" value="1" ' . $check . '/><span class="wtai-ref-product-span-wrap" ><span>' . __( 'Reference product', 'writetext-ai' ) . '</span></span></label>
-                                            <select data-product-id="' . $bulk_reference_product_id . '" class="wtai-bulk-custom-style-ref-product-select wtai-bulk-custom-style-ref-product-select-full-automation ' . $classref . '" name="wtai_custom_style_ref_prod_sel_full_automation" data-type="style" placeholder="' . __( 'Select or enter product name', 'writetext-ai' ) . '">';
-									$html .= '</select>
-                                                <div class="wtai-tooltip"><span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-                                                    <div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow"></div>'
-													. '<p>' . __( 'If you have already edited a certain product’s texts to fit the specific style and structure that you want, you can set it as a “Reference product” which WriteText.ai will use as the basis for generating text.', 'writetext-ai' ) . '</p>
-                                                    <p>' . __( 'When using a reference product, the individual settings for tone, style, and audience will be ignored, unless the specific text type you’re generating does not have a counterpart in your reference product, in which case WriteText.ai will revert to the individual settings for tone, style, and audience.', 'writetext-ai' ) . '</p>
-                                                    <p>' . __( 'Note that image alt text generation will not be affected by the reference product.', 'writetext-ai' ) . '</p>
-                                                    <p>' . __( 'The credit cost for generating text using a reference product will depend on the length of the reference text and any formatting (e.g., bold, italics, numbered or bulleted lists) applied to it. For a more detailed explanation, you may read our FAQ section on <a href="https://writetext.ai/frequently-asked-questions#credit-cost" target="_blank" >how credit cost is calculated.</a>.', 'writetext-ai' ) . '</p>
-                                                    </div>
-                                                </div>
-                                        </div>';
-										echo wp_kses( $html, wtai_kses_allowed_html() );
-						?>
 				</div>
 				<!-- END: Tones, styles and audiences -->
 

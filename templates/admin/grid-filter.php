@@ -38,7 +38,7 @@ if ( 'product' === $record_type ) {
 	$reset_filter_url = admin_url( 'admin.php?page=write-text-ai-category' );
 }
 ?>
-<div class="wtai-checkbox-dropdown" id="wtai-sel-writetext-status">
+<div class="wtai-checkbox-dropdown wtai-disabled" id="wtai-sel-writetext-status">
 	<div class="wtai-filter-select wtai-filter-option-label">
 		<span><?php echo wp_kses_post( __( 'Filter by WriteText.ai status', 'writetext-ai' ) ); ?></span>
 	</div>
@@ -249,11 +249,12 @@ if ( 'product' === $record_type ) {
 				<?php
 				$wtai_selected_template          = isset( $_GET['wtai_filter_template'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_filter_template'] ) ) : 'all'; // phpcs:ignore WordPress.Security.NonceVerification
 				$wtai_selected_template_dropdown = isset( $_GET['wtai_filter_templates_select'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_filter_templates_select'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-				$wtai_filter_options             = wtai_get_template_option_list( $record_type, false, $wtai_selected_template_dropdown, $wtai_selected_template, 'no_template' );
-				$templates_list_by_record_type   = wtai_get_field_types_with_templates_by_record_type( $record_type );
+
+				$wtai_filter_options           = array();
+				$templates_list_by_record_type = wtai_get_field_types_with_templates_by_record_type( $record_type );
 				?>
 				<div class="wtai-templates-options-wrap-inner">
-					<div class="wtai-templates-filter-options-wrap">
+					<div class="wtai-templates-filter-options-wrap" data-selected-template="<?php echo esc_attr( $wtai_selected_template ); ?>" data-selected-value="<?php echo esc_attr( $wtai_selected_template_dropdown ); ?>" >
 						<div class="wtai-templates-filter-option-wrap">
 							<label for="wtai_filter_template_all" >
 								<input type="radio" class="wtai-templates-filter-rd" id="wtai_filter_template_all" name="wtai_filter_template" value="all" <?php echo 'all' === $wtai_selected_template ? 'checked' : ''; ?> />
@@ -282,8 +283,6 @@ if ( 'product' === $record_type ) {
 								<div class="wtai-templates-filter-option-dropdown-wrap">
 									<select class="wtai-templates-filter-option-dropdown wtai-templates-filter-option-dropdown-<?php echo esc_attr( $template_field_id ); ?>" name="wtai_filter_templates_select" <?php echo esc_attr( $template_disabled ); ?> >
 										<option value="" disabled selected ><?php echo wp_kses_post( __( 'Select template', 'writetext-ai' ) ); ?></option>
-
-										<?php echo wp_kses( $template_filter_field_options, wtai_kses_allowed_html() ); ?>
 									</select>
 								</div>
 							</div>

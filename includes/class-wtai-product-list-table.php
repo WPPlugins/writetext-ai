@@ -228,6 +228,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai_product_type'] ) ) {
+			$data_search['product_type'] = esc_attr( sanitize_text_field( wp_unslash( $_GET['wtai_product_type'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification
 		if ( isset( $_GET['filter_date_from'] ) ) {
 			$filter_date_from                = gmdate( 'Y-m-d', strtotime( sanitize_text_field( wp_unslash( $_GET['filter_date_from'] ) ) ) ) . ' 00:00:00'; // phpcs:ignore WordPress.Security.NonceVerification
 			$data_search['filter_date_from'] = $filter_date_from;
@@ -353,6 +358,66 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					'operator' => 'IN',
 				),
 			);
+		}
+
+		// By product type.
+		if ( isset( $search_term['product_type'] ) && '' !== $search_term['product_type'] ) {
+			$selected_product_type = sanitize_key( $search_term['product_type'] ); // Simple, variable, downloadable, virtual.
+
+			$product_type_flag_meta_key = '';
+			if ( 'downloadable' === $selected_product_type ) {
+				$selected_product_type      = 'simple';
+				$product_type_flag_meta_key = '_downloadable';
+			} elseif ( 'virtual' === $selected_product_type ) {
+				$selected_product_type      = 'simple';
+				$product_type_flag_meta_key = '_virtual';
+			} elseif ( 'downloadable_bundle' === $selected_product_type ) {
+				$selected_product_type      = 'bundle';
+				$product_type_flag_meta_key = '_downloadable';
+			} elseif ( 'virtual_bundle' === $selected_product_type ) {
+				$selected_product_type      = 'bundle';
+				$product_type_flag_meta_key = '_virtual';
+			}
+
+			// Add product_type taxonomy filter (AND with product_cat if present).
+			if ( $selected_product_type ) {
+				if ( ! isset( $args['tax_query'] ) || ! is_array( $args['tax_query'] ) ) {
+					$args['tax_query'] = array(); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				}
+				if ( ! isset( $args['tax_query']['relation'] ) ) {
+					$args['tax_query']['relation'] = 'AND';
+				}
+
+				$args['tax_query'][] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+					'taxonomy' => 'product_type',
+					'field'    => 'slug',
+					'terms'    => array( $selected_product_type ),
+					'operator' => 'IN',
+				);
+			}
+
+			// Add downloadable/virtual flag meta query (WooCommerce stores "yes"/"no").
+			if ( $product_type_flag_meta_key ) {
+				if ( 'bundle' === $selected_product_type && '_virtual' === $product_type_flag_meta_key ) {
+					// Add '_wc_pb_virtual_bundle' meta_query should be yes as well.
+					$meta_queries[] = array(
+						'key'     => '_wc_pb_virtual_bundle',
+						'value'   => 'yes',
+						'compare' => '=',
+					);
+					$meta_queries[] = array(
+						'key'     => $product_type_flag_meta_key,
+						'value'   => 'yes',
+						'compare' => '=',
+					);
+				} else {
+					$meta_queries[] = array(
+						'key'     => $product_type_flag_meta_key,
+						'value'   => 'yes',
+						'compare' => '=',
+					);
+				}
+			}
 		}
 
 		if ( isset( $search_term['stock_status'] ) && '' !== $search_term['stock_status'] ) {
@@ -899,7 +964,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 		// Sort by last generated and last transferred date.
 		$has_date_sorting = false;
-		if ( $order_by && in_array( $order_by, array( 'wtai_generate_date', 'wtai_transfer_date' ), true ) ) {
+		if ( $order_by && in_array( $order_by, array( 'wtai_transfer_date' ), true ) ) {
 			$current_meta_query = $args['meta_query'];
 
 			if ( ! $current_meta_query ) {
@@ -1074,8 +1139,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$traffic_potential = '-';
 				$target_keywords   = '-';
 				if ( ! $this->load_api_values_in_grid ) {
-					$traffic_potential = '<span class="wtai-traffic-potential-wrap" >' . __( 'Loading', 'writetext-ai' ) . '...</span>';
-					$target_keywords   = '<span class="wtai-target-keywords-wrap" >' . __( 'Loading', 'writetext-ai' ) . '...</span>';
+					$traffic_potential = '<span class="wtai-traffic-potential-wrap" >' . __( 'Loading...', 'writetext-ai' ) . '</span>';
+					$target_keywords   = '<span class="wtai-target-keywords-wrap" >' . __( 'Loading...', 'writetext-ai' ) . '</span>';
 
 					if ( defined( 'WTAI_PREMIUM' ) && ! WTAI_PREMIUM ) {
 						$traffic_potential = __( 'Data available in Pro', 'writetext-ai' );
@@ -1089,7 +1154,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					'wtai_sku'               => $product_sku,
 					'wtai_traffic_potential' => $traffic_potential,
 					'wtai_target_keywords'   => $target_keywords,
-					'wtai_generate_date'     => get_post_meta( $post_id, 'wtai_generate_date', true ),
+					'wtai_generate_date'     => '',
 					'wtai_transfer_date'     => get_post_meta( $post_id, 'wtai_transfer_date', true ),
 					'wtai_data'              => wp_json_encode( $post_return ),
 				);
@@ -1252,7 +1317,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			}
 		}
 
-		$columns['wtai_generate_date'] = __( 'Last edited in WriteText.ai', 'writetext-ai' );
+		$columns['wtai_generate_date'] = __( 'Last activity in WriteText.ai', 'writetext-ai' );
 		$columns['wtai_transfer_date'] = __( 'Last transferred to WooCommerce', 'writetext-ai' );
 		$columns['wtai_publish_date']  = __( 'Date', 'writetext-ai' );
 
@@ -1265,7 +1330,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 	public function get_sortable_columns() {
 		return array(
 			'wtai_title'         => array( 'post_title', true ),
-			'wtai_generate_date' => array( 'wtai_generate_date', true ),
 			'wtai_transfer_date' => array( 'wtai_transfer_date', true ),
 			'wtai_publish_date'  => array( 'date', true ),
 		);
@@ -1326,11 +1390,14 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				return isset( $item[ $column_name ] ) ? '<span class="wtai-text-description" >' . $item[ $column_name ] . '</span>' : '';
 				break; // phpcs:ignore Squiz.PHP.NonExecutableCode.Unreachable
 			case 'wtai_generate_date':
+				$item_value = '';
+				if ( ! $this->load_api_values_in_grid ) {
+					$item_value = __( 'Loading...', 'writetext-ai' );
+				}
+				return $item_value;
+				break; // phpcs:ignore Squiz.PHP.NonExecutableCode.Unreachable
 			case 'wtai_transfer_date':
 				$item_value = '';
-				if ( 'wtai_generate_date' === $column_name ) {
-					$item_value = isset( $item['wtai_generate_date'] ) ? $item['wtai_generate_date'] : '';
-				}
 				if ( 'wtai_transfer_date' === $column_name ) {
 					$item_value = isset( $item['wtai_transfer_date'] ) ? $item['wtai_transfer_date'] : '';
 
@@ -1711,13 +1778,17 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 				wp_dropdown_categories( $cat_args );
 
+				if ( function_exists( 'wc_get_product_types' ) ) {
+					echo wp_kses( wtai_get_products_type_filter_html(), wtai_kses_allowed_html() );
+				}
+
 				if ( function_exists( 'wc_get_product_stock_status_options' ) ) {
 					// phpcs:ignore WordPress.Security.NonceVerification
 					$current_stock_status = isset( $_GET['wtai_stock_status'] ) ? sanitize_text_field( wp_unslash( $_GET['wtai_stock_status'] ) ) : false;
 					$stock_statuses       = wc_get_product_stock_status_options();
 
 					?>
-					<select name="wtai_stock_status" class="wtai-stock-status" >
+					<select name="wtai_stock_status" id="wtai-stock-status" class="wtai-stock-status" >
 						<option value=""><?php echo esc_html__( 'Filter by stock status', 'writetext-ai' ); ?></option>
 						<?php
 						foreach ( $stock_statuses as $status => $label ) {
@@ -2126,6 +2197,13 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				data-productattr="<?php echo esc_attr( $product_attr ); ?>" 
 				data-textfields="<?php echo esc_attr( $user_bulk_generate_text_fields ); ?>" 
 			/>
+			<?php
+			$filtered_product_ids_hidden = '';
+			if ( $this->bulk_product_ids_filter_result ) {
+				$filtered_product_ids_hidden = implode( ',', $this->bulk_product_ids_filter_result );
+			}
+			?>
+			<input type="hidden" id="wtai-bulk-filtered-product-ids" value="<?php echo esc_attr( $filtered_product_ids_hidden ); ?>" />
 			</div>
 			<?php
 			// phpcs:ignore WordPress.Security.NonceVerification
@@ -2335,6 +2413,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$queued_ids          = $request_data['queuedIds'] ? $request_data['queuedIds'] : array();
 				$running_ids         = $request_data['runningIds'] ? $request_data['runningIds'] : array();
 				$failed_transfer_ids = $request_data['failedTransferIds'] ? $request_data['failedTransferIds'] : array();
+				$skipped_ids         = $request_data['skippedIds'] ? $request_data['skippedIds'] : array();
 				$bulk_status         = $request_data['status'] ? $request_data['status'] : '';
 
 				if ( 'success' === $generate_status ) {
@@ -2348,6 +2427,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					// Remove failed transfer ids from filter product ids.
 					if ( $failed_transfer_ids ) {
 						$filter_product_ids = array_diff( $filter_product_ids, $failed_transfer_ids );
+					}
+
+					// Remove skipped ids from filter product ids.
+					if ( $skipped_ids ) {
+						$filter_product_ids = array_diff( $filter_product_ids, $skipped_ids );
 					}
 				} elseif ( 'failed' === $generate_status ) {
 					if ( 'Pending' === $bulk_status || 'Running' === $bulk_status || 'Cancelling' === $bulk_status || 'Cancelled' === $bulk_status ) {
@@ -2365,6 +2449,8 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					}
 				} elseif ( 'failed-transfer' === $generate_status ) {
 					$filter_product_ids = $failed_transfer_ids;
+				} elseif ( 'skipped' === $generate_status ) {
+					$filter_product_ids = $skipped_ids;
 				}
 
 				if ( 404 === intval( $request_data['http_header'] ) ) {

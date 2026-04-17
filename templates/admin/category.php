@@ -104,7 +104,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 										<div id="minor-publishing-actions">
 											<div id="save-action">
 												<?php if ( wtai_current_user_can( 'writeai_generate_text' ) ) : ?> 
-													<a class="button wtai-button-interchange wtai-bulk-button-text disabled" data-typesave="bulk_generated" value="<?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?>"><?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?></a>
+													<a class="button wtai-button-interchange wtai-bulk-button-text wtai-bulk-button-save-text disabled" data-typesave="bulk_generated" value="<?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?>"><?php echo wp_kses_post( __( 'Save', 'writetext-ai' ) ); ?></a>
 												<?php endif; ?>
 											</div>
 											<div id="wtai-preview-action-setup">
@@ -124,7 +124,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 									<?php if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) : ?>
 										<div id="major-publishing-actions">
 											<div id="publishing-action">
-												<a class="button button-primary button-large  wtai-button-interchange wtai-bulk-button-text disabled" data-typesave="bulk_transfer" >
+												<a class="button button-primary button-large  wtai-button-interchange wtai-bulk-button-text wtai-bulk-button-transfer-text disabled" data-typesave="bulk_transfer" >
 													<?php echo wp_kses_post( __( 'Transfer selected to WooCommerce', 'writetext-ai' ) ); ?>
 												</a>												
 											</div>											
@@ -192,7 +192,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 										<div class="wtai-tooltip-arrow"></div>
 										<?php
 										/* translators: %s: Max representative product count. */
-										echo '<p>' . wp_kses_post( sprintf( __( 'Select up to %s products that best represent this category. WriteText.ai will use available data from these products—such as product names, descriptions, and images—as reference when generating the category text.', 'writetext-ai' ), $max_representative_product ) ) . '</p>';
+										echo '<p>' . wp_kses_post( sprintf( __( 'Select up to %s products that best represent this category. WriteText.ai will use available data from these products — such as product names, descriptions, and images — as reference when generating the category text. Only products with a published or private status are available for selection.', 'writetext-ai' ), $max_representative_product ) ) . '</p>';
 										echo '<p>' . wp_kses_post( __( 'If enabled, Product Research will also analyze these representative products online to add missing context and improve the quality and relevance of the generated content.', 'writetext-ai' ) ) . '</p>';
 										?>
 									</div>
@@ -208,6 +208,9 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 									<div class="wtai-category-product-research-container" >
 										<div class="wtai-category-product-research-inner" >
 											<input type="checkbox" id="wtai-product-research-enabled-single" class="wtai-product-research-enabled-single" />
+
+											<input type="checkbox" id="wtai-product-research-enabled-single-mask" class="wtai-product-research-enabled-single-mask" style="display:none;" disabled />
+
 											<div class="wtai-info-icon-image" ><img src="<?php echo esc_attr( WTAI_DIR_URL . 'assets/images/product-research.png' ); ?>" alt="" /></div>
 											<div class="wtai-alt-text rel wtai-details"><?php echo wp_kses( __( 'Product research', 'writetext-ai' ) . ' <span class="wtai-product-attribute-sub-text" >' . __( '(AI-powered research to improve writing accuracy)', 'writetext-ai' ), wtai_kses_allowed_html() ); ?></span></div>
 										</div>

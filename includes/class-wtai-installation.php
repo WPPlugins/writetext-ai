@@ -568,7 +568,7 @@ class WTAI_Installation extends WTAI_Init {
 			$remote_url,
 			array(
 				'method'    => 'POST',
-				'sslverify' => false,
+				'sslverify' => true,
 				'headers'   => array(
 					'token' => $this->rest_get_user_token(),
 				),

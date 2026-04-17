@@ -144,8 +144,15 @@ jQuery( document ).ready( function( $ ){
             section_wrap.find('.wtai-product-styles-cb').removeClass('warning');
             section_wrap.find('.wtai-product-tones-cb').removeClass('warning');
             section_wrap.find('.wtai-product-audiences-cb').removeClass('warning');
+            section_wrap.find('.wtai-custom-tone-cb').removeClass('warning');
+            section_wrap.find('.wtai-custom-tone-text').removeClass('warning');
+            section_wrap.find('.wtai-custom-style-cb').removeClass('warning');
+            section_wrap.find('.wtai-custom-style-text').removeClass('warning');
             section_wrap.find('.wtai-custom-style-text').removeAttr('style');
             section_wrap.find('.wtai-custom-tone-text').removeAttr('style');
+            section_wrap.find('.wtai-product-cb-all').removeAttr('style');
+            section_wrap.find('.wtai-product-styles-cb').removeAttr('style');
+            section_wrap.find('.wtai-product-tones-cb').removeAttr('style');
 
             //set disabled combination
             setTimeout(function () {
@@ -233,6 +240,12 @@ jQuery( document ).ready( function( $ ){
 
         var custom_style_text = section_wrap.find('.wtai-custom-style-text').val();
         var custom_tone_text = section_wrap.find('.wtai-custom-tone-text').val();
+        var brand_voice_id = section_wrap.find('.wtai-bulk-trained-ai-model-select').val();
+
+        if( brand_voice_id !== '0' && brand_voice_id !== '' ){
+            custom_style_text = $('#wtai-bulk-current-custom-style-text').val();
+            custom_tone_text = $('#wtai-bulk-current-custom-tone-text').val();
+        }
 
         // Get current selections and save in a hidden field.
         var selected_style = '';
@@ -283,13 +296,13 @@ jQuery( document ).ready( function( $ ){
         
         $('#wtai-bulk-current-voice-audience').val(selected_audience.join(','));
 
-        if( selected_style != '' ){
+        if( selected_style != '' && custom_style_text != '' ){
             $('#wtai-bulk-current-custom-style-text').val('');
         } else {
             $('#wtai-bulk-current-custom-style-text').val(custom_style_text);
         }
 
-        if( selected_tones.length > 0 ){
+        if( selected_tones.length > 0 && custom_tone_text != '' ){
             $('#wtai-bulk-current-custom-tone-text').val('');
         } else {
             $('#wtai-bulk-current-custom-tone-text').val(custom_tone_text);
@@ -438,18 +451,24 @@ jQuery( document ).ready( function( $ ){
     }
 
     function updateSelectedCountSingle( section_wrap ){
+        var custom_tone_text = section_wrap.find('.wtai-custom-tone-text').val();
+        var custom_style_text = section_wrap.find('.wtai-custom-style-text').val();
+
         var selected_tones_count = 0;
-        if( section_wrap.find('.wtai-custom-tone-cb:checked').length > 0 ){
+        if( section_wrap.find('.wtai-custom-tone-cb:checked').length > 0 && custom_tone_text != '' ){
             selected_tones_count = section_wrap.find('.wtai-custom-tone-cb:checked').length;
         } else {
             selected_tones_count = section_wrap.find('.wtai-product-tones-cb:checked').length;
         }
 
-        if( section_wrap.find('.wtai-product-styles-cb:checked').length > 0 ){
-            selected_tones_count = selected_tones_count + section_wrap.find('.wtai-product-styles-cb:checked').length;
+        var selected_styles_count = 0;
+        if (section_wrap.find('.wtai-custom-style-cb:checked').length > 0 && custom_style_text !== '') {
+            selected_styles_count = 1;
         } else {
-            selected_tones_count = selected_tones_count + section_wrap.find('.wtai-custom-tone-cb:checked').length;
+            selected_styles_count = section_wrap.find('.wtai-product-styles-cb:checked').length;
         }
+        
+        selected_tones_count += selected_styles_count;
 
         var selected_audience_count = section_wrap.find('.wtai-product-audiences-cb:checked').length;        
 

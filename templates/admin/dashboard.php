@@ -39,7 +39,7 @@ if ( wtai_has_user_role_access_viewer() ) {
 	<div id="wtai-imaginary-div-topheader"></div>
 
 	<div class="wtai-title-header wtai-page-title-header-wrap">
-		<img class="wtai-logo" width="200" src="<?php echo esc_url( WTAI_DIR_URL . 'assets/images/logo_writetext.svg' ); ?>" alt="logo">
+		<img class="wtai-logo" width="200" src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/logo_writetext.svg' ) ); ?>" alt="logo">
 		<h1 class="wtai-page-title-header" ><?php echo wp_kses_post( __( 'Products', 'writetext-ai' ) ); ?></h1>
 	</div>
 
@@ -126,7 +126,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 	<div class="wtai-attention-modal-container">
 		<p>  <?php echo wp_kses_post( __( 'Select at least two items to perform a bulk action.', 'writetext-ai' ) ); ?> </p>
 	</div>
-	<div class="wtai-footer-modal end">
+	<div class="wtai-footer-modal wtai-end">
 		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'OK', 'writetext-ai' ) ); ?></button>
 	</div>	
 </div>
@@ -135,7 +135,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 	<div class="wtai-attention-modal-container">
 		<p>  <?php echo wp_kses_post( __( 'Select at least two items to perform a bulk action.', 'writetext-ai' ) ); ?> </p>
 	</div>
-	<div class="wtai-footer-modal end">
+	<div class="wtai-footer-modal wtai-end">
 		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'OK', 'writetext-ai' ) ); ?></button>
 	</div>	
 </div>
@@ -149,7 +149,7 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 			?>
 		</p>
 	</div>
-	<div class="wtai-footer-modal end">
+	<div class="wtai-footer-modal wtai-end">
 		<button class="button button-primary"  id="wtai-attention-ok-btn"><?php echo wp_kses_post( __( 'OK', 'writetext-ai' ) ); ?></button>
 	</div>	
 </div>
@@ -164,6 +164,16 @@ $product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
 			<button type="button" class="button button-primary wtai-bulk-refresh-page-notification-ok-btn" id="wtai-bulk-refresh-page-notification-ok-btn"><?php echo wp_kses_post( __( 'Reload page', 'writetext-ai' ) ); ?></button>
 		</div>
 	</div>
+</div>
+
+<div id="wtai-bulk-selection-filter-modal" class="wtai-loader-generate wtai-bulk-selection-filter-modal" >
+	<div class="wtai-attention-modal-container">
+		<p><?php echo wp_kses_post( __( 'Your selection includes products not shown in the current filter. Do you want to continue with the bulk action?', 'writetext-ai' ) ); ?></p>
+	</div>
+	<div class="wtai-footer-modal">
+		<button class="button wtai-bulk-selection-filter-cancel-btn" id="wtai-bulk-selection-filter-cancel-btn" ><?php echo wp_kses_post( __( 'Cancel', 'writetext-ai' ) ); ?></button>
+		<button class="button button-primary wtai-bulk-selection-filter-proceed-btn" id="wtai-bulk-selection-filter-proceed-btn" ><?php echo wp_kses_post( __( 'Proceed', 'writetext-ai' ) ); ?></button>
+	</div>	
 </div>
 
 <div class="wtai-history-content-corrector" style="display: none;" ></div>

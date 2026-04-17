@@ -540,6 +540,16 @@
     padding-bottom: 15px;
 }
 
+.wtai-category-product-research-container .wtai-category-product-research-inner.wtai-product-research-disabled{
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .wtai-category-product-research-container .wtai-category-product-research-inner .wtai-alt-text{
     width: calc(100% - 100px);
+}
+
+.wtai-product-research-disabled-tooltip-content{
+    max-width: 250px;
+    font-size: 12px;
 }

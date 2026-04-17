@@ -485,3 +485,7 @@ function wtaiGetRecordIDFromKOID(koId) {
 
     return recordId;
 }
+
+function wtaiIsNumeric(value) {
+    return value != null && value !== '' && !isNaN(parseFloat(value)) && isFinite(value);
+}

@@ -157,7 +157,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 		);
 
 		if ( ! empty( $orderby ) ) {
-			if ( 'wtai_generate_date' === $orderby || 'wtai_transfer_date' === $orderby ) {
+			if ( 'wtai_transfer_date' === $orderby ) {
 				$parsed_orderby = trim( wp_unslash( $orderby ) );
 
 				$sorted_term_ids = $this->get_sorted_term_ids( $parsed_orderby, $order );
@@ -179,13 +179,6 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 
 		// Save the values because 'number' and 'offset' can be subsequently overridden.
 		$this->callback_args = $args;
-
-		$check_hierarchy = false;
-		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $args['orderby'] ) ) {
-			// We'll need the full set of terms then.
-			$args['number'] = 0;
-			$args['offset'] = $args['number'];
-		}
 
 		// Filter.
 		$filter_results = $this->get_filtered_category_ids();
@@ -217,6 +210,13 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			$args['include'] = $bulk_category_ids;
 
 			$this->has_filter = true;
+		}
+
+		$check_hierarchy = false;
+		if ( is_taxonomy_hierarchical( $taxonomy ) && ! isset( $args['orderby'] ) && ! $this->has_filter ) {
+			// We'll need the full set of terms then.
+			$args['number'] = 0;
+			$args['offset'] = $args['number'];
 		}
 
 		$this->wtai_date_format = get_option( 'date_format' );
@@ -400,8 +400,8 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 		$traffic_potential = '-';
 		$target_keywords   = '-';
 		if ( ! $this->load_api_values_in_grid ) {
-			$traffic_potential = '<span class="wtai-traffic-potential-wrap" >' . __( 'Loading', 'writetext-ai' ) . '...</span>';
-			$target_keywords   = '<span class="wtai-target-keywords-wrap" >' . __( 'Loading', 'writetext-ai' ) . '...</span>';
+			$traffic_potential = '<span class="wtai-traffic-potential-wrap" >' . __( 'Loading...', 'writetext-ai' ) . '</span>';
+			$target_keywords   = '<span class="wtai-target-keywords-wrap" >' . __( 'Loading...', 'writetext-ai' ) . '</span>';
 
 			if ( defined( 'WTAI_PREMIUM' ) && ! WTAI_PREMIUM ) {
 				$traffic_potential = __( 'Data available in Pro', 'writetext-ai' );
@@ -415,7 +415,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			'wtai_title'             => '<a href="' . $category_link . '" target="_blank" class="wtai-cwe-action-title" >' . $category_name . '</a>' . $after_title_html,
 			'wtai_traffic_potential' => $traffic_potential,
 			'wtai_target_keywords'   => $target_keywords,
-			'wtai_generate_date'     => get_term_meta( $category_id, 'wtai_generate_date', true ),
+			'wtai_generate_date'     => '',
 			'wtai_transfer_date'     => get_term_meta( $category_id, 'wtai_transfer_date', true ),
 		);
 
@@ -492,7 +492,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 				$columns[ $column_obj_key ] = $wp_header_label;
 			}
 		}
-		$columns['wtai_generate_date'] = __( 'Last edited in WriteText.ai', 'writetext-ai' );
+		$columns['wtai_generate_date'] = __( 'Last activity in WriteText.ai', 'writetext-ai' );
 		$columns['wtai_transfer_date'] = __( 'Last transferred to WooCommerce', 'writetext-ai' );
 
 		return $columns;
@@ -504,7 +504,6 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 	public function get_sortable_columns() {
 		return array(
 			'wtai_title'         => array( 'wtai_title', true ),
-			'wtai_generate_date' => array( 'wtai_generate_date', true ),
 			'wtai_transfer_date' => array( 'wtai_transfer_date', true ),
 		);
 	}
@@ -557,11 +556,14 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 				return isset( $item[ $column_name ] ) ? '<span class="wtai-text-description" >' . $item[ $column_name ] . '</span>' : '';
 				break; // phpcs:ignore Squiz.PHP.NonExecutableCode.Unreachable
 			case 'wtai_generate_date':
+				$item_value = '';
+				if ( ! $this->load_api_values_in_grid ) {
+					$item_value = __( 'Loading...', 'writetext-ai' );
+				}
+				return $item_value;
+				break; // phpcs:ignore Squiz.PHP.NonExecutableCode.Unreachable
 			case 'wtai_transfer_date':
 				$item_value = '';
-				if ( 'wtai_generate_date' === $column_name ) {
-					$item_value = isset( $item['wtai_generate_date'] ) ? $item['wtai_generate_date'] : '';
-				}
 				if ( 'wtai_transfer_date' === $column_name ) {
 					$item_value = isset( $item['wtai_transfer_date'] ) ? $item['wtai_transfer_date'] : '';
 
