@@ -5,11 +5,11 @@ console.log('%cWriteText.ai',
     'color: #006fdd; font-size: 28px; font-weight: bold;', 
 );
 
-console.log('%cAI power. Human voice.', 
+console.log('%cAI Power. Human voice.', 
     'color: #059669; font-size: 12px;'
 );
 
-console.log('WriteText.ai - Version: [4.3.1] - 2026-04-13 - 1');
+console.log('WriteText.ai - Version: [4.4.1] - 2026-15-18 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
@@ -124,9 +124,9 @@ jQuery( document ).ready( function( $ ){
             $('.wtai-single-product-max-length').trigger('change');
         }
 
-        if( $('.wtai-bulk-product-max-length').length ){
+        /*if( $('.wtai-bulk-product-max-length').length ){
             $('.wtai-bulk-product-max-length').trigger('change');
-        }
+        }*/
     });
     
     $(document).on('click.wtai','.wtai-settings-setup #submit', function() {
@@ -501,20 +501,15 @@ jQuery( document ).ready( function( $ ){
             $(class_to_check).each(function() {
                 var cb = $(this);
 
-                var allChecked = true;
-                cb.closest('.wtai-product-all-trigger')
-                .find('input[type="checkbox"]:not(:disabled):not(.wtai-product-cb-all):not(.wtai-custom-tone-cb):not(.wtai-custom-style-cb)')
-                .each(function() {
-                    if( false === $(this).is(':checked') ) {
+                var selectable = cb.closest('.wtai-product-all-trigger')
+                    .find('input[type="checkbox"]:not(:disabled):not(.wtai-product-cb-all):not(.wtai-custom-tone-cb):not(.wtai-custom-style-cb)');
+                var allChecked = selectable.length > 0;
+                selectable.each(function() {
+                    if (!$(this).is(':checked')) {
                         allChecked = false;
                     }
                 });
-
-                if( allChecked ) {
-                    cb.prop('checked', true);
-                } else {
-                    cb.prop('checked', false);
-                }
+                cb.prop('checked', allChecked);
             });  
         }
     }

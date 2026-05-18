@@ -1150,7 +1150,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 				$row = array(
 					'wtai_id'                => $post_id,
 					'wtai_thumb'             => wtai_get_product_thumbnail( $post_id ),
-					'wtai_title'             => '<a href="' . get_permalink( $post_id ) . '" target="_blank" class="wtai-cwe-action-title disabled_on_edit_button" data-sku="' . esc_attr( $product_sku ) . '">' . $post_title . '</a>' . $after_title_html,
+					'wtai_title'             => '<a href="' . esc_url( get_permalink( $post_id ) ) . '" target="_blank" class="wtai-cwe-action-title disabled_on_edit_button" data-sku="' . esc_attr( $product_sku ) . '">' . esc_attr( $post_title ) . '</a>' . $after_title_html,
 					'wtai_sku'               => $product_sku,
 					'wtai_traffic_potential' => $traffic_potential,
 					'wtai_target_keywords'   => $target_keywords,
@@ -1537,7 +1537,7 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			$action['view'] = '<a href="' . get_permalink( $item_id ) . '" class="view" data-action="view" target="_blank">' . __( 'View', 'writetext-ai' ) . '</a>';
 		}
 
-		if ( ! in_array( $post_status, array( 'trash' ), true ) && wtai_current_user_can( 'writeai_transfer_generated_text' ) && WTAI_PREMIUM ) {
+		if ( ! in_array( $post_status, array( 'trash' ), true ) && wtai_current_user_can( 'writeai_transfer_generated_text' ) ) {
 			$action['transfer'] = '<a href="#" class="wtai-cwe-action-button wtai-cwe-action-button-transfer disabled_on_edit_button ' . $disable_bulk_class . '" data-action="transfer">' . __( 'Transfer to WooCommerce', 'writetext-ai' ) . '</a>';
 		}
 
@@ -1990,11 +1990,11 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 		$wp_pending_bulk_ids = $this->get_wtai_pending_ids();
 
-		$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
+		$product_edit_nonce = wp_create_nonce( 'wtai-nonce' );
 		?>
 		<div class="outer" id="wtai-start-sticky">
 			<table class="wtai-list-table wp-list-table <?php echo esc_attr( implode( ' ', $this->get_table_classes() ) ); ?>" 
-				data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" 
+				data-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" 
 				data-bulk-ids="<?php echo is_array( $wp_pending_bulk_ids ) ? implode( ',', map_deep( wp_unslash( $wp_pending_bulk_ids ), 'wp_kses_post' ) ) : ''; ?>" 
 				data-ids="<?php echo is_array( $product_ids ) ? implode( ',', map_deep( wp_unslash( $product_ids ), 'wp_kses_post' ) ) : ''; ?>">
 				<thead>
@@ -2108,151 +2108,112 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 		$bulk_jobs_count = count( $jobs );
 		?>
-	<div class="tablenav <?php echo esc_attr( $which ); ?> <?php echo ( 'bottom' === $which && 0 === $total_items ) ? 'tablenavhidden' : ''; ?>">
+		<div class="tablenav <?php echo esc_attr( $which ); ?> <?php echo ( 'bottom' === $which && 0 === $total_items ) ? 'tablenavhidden' : ''; ?>">
 
-		<?php
-		if ( 'top' === $which ) :
-			$wtai_bulk_generate_ppopup = wtai_get_user_meta( get_current_user_id(), 'wtai_bulk_generate_popup', true );
-			?>
-			<div class="alignleft actions bulkactions wtai-bulkactions-wrap" data-disable-bulk-action="<?php echo esc_attr( $disable_bulk_generate ); ?>" >
-				<div class="wtai-bulk-action-option-wrap wtai-modal-loading <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-non-pro-options-wrap'; ?>">
-					<?php $this->bulk_actions( $which ); ?>
-				</div>
-				
-				<?php
-				if ( wtai_current_user_can( 'writeai_generate_text' ) || wtai_current_user_can( 'writeai_transfer_generated_text' ) ) {
-					?>
-					<div class="wtai-tooltip wtai-two-cols wtai-tooltip-bulk-generate-rewrite-keyword-analysis">
-						<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
-						<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow wtai-noshadow"></div>
-						<?php
-						echo '
-						<div class="wtai-col wtai-col-1">
-							<p class="wtai-heading">' . wp_kses_post( __( 'Full automation', 'writetext-ai' ) ) . '</p>
-							<p>' . wp_kses_post( __( 'With full automation, you can streamline your entire content creation workflow for your selected products. Automatically run keyword analysis, generate your selected texts (meta title, meta description, product description, short description, Open Graph text, and image alt text), and transfer the content to WooCommerce—all in one go. Just configure your settings once, and let WriteText.ai handle the rest. Perfect for saving time and scaling content across large product catalogs.', 'writetext-ai' ) ) . '</p>
-							<p class="wtai-heading">' . wp_kses_post( __( 'Bulk keyword analysis', 'writetext-ai' ) ) . '</p>
-							<p>' . wp_kses_post( __( 'Start AI-powered keyword analysis for multiple products simultaneously. WriteText.ai will generate seed keywords based on product names, featured images, and online research, then analyze top competitors to extract keyword ideas. Results are shown in the keyword optimization pipeline.', 'writetext-ai' ) ) . '</p>
-							<p>&nbsp;</p>
-							<p>&nbsp;</p>
-						</div>
-						<div class="wtai-col wtai-col-2">
-							<p class="wtai-heading">' . wp_kses_post( __( 'Bulk generate', 'writetext-ai' ) ) . '</p>
-							<p>' . wp_kses_post( __( 'Generate multiple or all product text types at once for the products you have selected.', 'writetext-ai' ) ) . '</p>
-							<p class="wtai-heading">' . wp_kses_post( __( 'Bulk transfer', 'writetext-ai' ) ) . '</p>
-							<p>' . wp_kses_post( __( 'Transfer content to WooCommerce. Transferring your text  will either save it as a draft or publish it on the website, depending on the current status of your product. For example, if the product is already published, the text you transfer from WriteText.ai will automatically be published live. If the product is still in draft, the text you transfer will also be saved as a draft, and you will need to publish the product first if you want to see the text live.', 'writetext-ai' ) ) . '</p>						
-							<p>' . wp_kses_post( __( 'To see the current status of your product, click on Edit and look for the "Transfer to WooCommerce" box in the upper right corner of the page.', 'writetext-ai' ) ) . '</p>
-							<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WooCommerce text will be overwritten when you transfer from WriteText.ai.', 'writetext-ai' ) ) . '</p>
-						</div>';
+			<?php
+			/* Start of Bulk actions */
+			if ( 'top' === $which ) :
+				?>
+				<div class="alignleft actions bulkactions wtai-bulkactions-wrap" data-disable-bulk-action="<?php echo esc_attr( $disable_bulk_generate ); ?>" >
+					<div class="wtai-bulk-action-option-wrap wtai-modal-loading <?php echo WTAI_PREMIUM ? '' : 'wtai-disable-non-pro-options-wrap'; ?>">
+						<?php $this->bulk_actions( $which ); ?>
+					</div>
+					
+					<?php
+					if ( wtai_current_user_can( 'writeai_generate_text' ) || wtai_current_user_can( 'writeai_transfer_generated_text' ) ) {
 						?>
+						<div class="wtai-tooltip wtai-two-cols wtai-tooltip-bulk-generate-rewrite-keyword-analysis">
+							<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
+							<div class="wtai-tooltiptext"><div class="wtai-tooltip-arrow wtai-noshadow"></div>
+							<?php
+							echo '
+							<div class="wtai-col wtai-col-1">
+								<p class="wtai-heading">' . wp_kses_post( __( 'Full automation', 'writetext-ai' ) ) . '</p>
+								<p>' . wp_kses_post( __( 'With full automation, you can streamline your entire content creation workflow for your selected products. Automatically run keyword analysis, generate your selected texts (meta title, meta description, product description, short description, Open Graph text, and image alt text), and transfer the content to WooCommerce—all in one go. Just configure your settings once, and let WriteText.ai handle the rest. Perfect for saving time and scaling content across large product catalogs.', 'writetext-ai' ) ) . '</p>
+								<p class="wtai-heading">' . wp_kses_post( __( 'Bulk keyword analysis', 'writetext-ai' ) ) . '</p>
+								<p>' . wp_kses_post( __( 'Start AI-powered keyword analysis for multiple products simultaneously. WriteText.ai will generate seed keywords based on product names, featured images, and online research, then analyze top competitors to extract keyword ideas. Results are shown in the keyword optimization pipeline.', 'writetext-ai' ) ) . '</p>
+								<p>&nbsp;</p>
+								<p>&nbsp;</p>
+							</div>
+							<div class="wtai-col wtai-col-2">
+								<p class="wtai-heading">' . wp_kses_post( __( 'Bulk generate', 'writetext-ai' ) ) . '</p>
+								<p>' . wp_kses_post( __( 'Generate multiple or all product text types at once for the products you have selected.', 'writetext-ai' ) ) . '</p>
+								<p class="wtai-heading">' . wp_kses_post( __( 'Bulk transfer', 'writetext-ai' ) ) . '</p>
+								<p>' . wp_kses_post( __( 'Transfer content to WooCommerce. Transferring your text  will either save it as a draft or publish it on the website, depending on the current status of your product. For example, if the product is already published, the text you transfer from WriteText.ai will automatically be published live. If the product is still in draft, the text you transfer will also be saved as a draft, and you will need to publish the product first if you want to see the text live.', 'writetext-ai' ) ) . '</p>						
+								<p>' . wp_kses_post( __( 'To see the current status of your product, click on Edit and look for the "Transfer to WooCommerce" box in the upper right corner of the page.', 'writetext-ai' ) ) . '</p>
+								<p>' . wp_kses_post( __( 'Note: Any media or shortcode you have inserted in your current WooCommerce text will be overwritten when you transfer from WriteText.ai.', 'writetext-ai' ) ) . '</p>
+							</div>';
+							?>
+							</div>
+						</div>
+						<?php
+					} else {
+						?>
+						<style type="text/css" >
+							.wtai-table-list-wrapper .tablenav .wtai-wp-table-list-filter{
+								margin-left: 0;
+							}
+
+							.wtai-bulkactions-wrap{
+								display: none!important;
+							}
+						</style>
+						<?php
+					}
+					?>
+				<?php
+				$filtered_product_ids_hidden = '';
+				if ( $this->bulk_product_ids_filter_result ) {
+					$filtered_product_ids_hidden = implode( ',', $this->bulk_product_ids_filter_result );
+				}
+				?>
+				<input type="hidden" id="wtai-bulk-filtered-product-ids" value="<?php echo esc_attr( $filtered_product_ids_hidden ); ?>" />
+				</div>
+				<?php
+				// phpcs:ignore WordPress.Security.NonceVerification
+				if ( isset( $_GET['wtai_request_id'] ) && $this->bulk_product_ids_filter_result && 0 === $this->bulk_product_ids_filter_result[0] && 2 === $this->bulk_request_id_found ) {
+					?>
+					<div style="display: none;" >
+						<div class="wtai-notice notice notice-error wtai-request-id-filter-not-found-notice" id="wtai-request-id-filter-not-found-notice" >
+							<p><?php echo wp_kses_post( __( "The list of products you're trying to view cannot be retrieved. This may happen if the link has expired or if there's a typo in the URL. Please recheck the link. If the issue continues, the list no longer exists.", 'writetext-ai' ) ); ?></p>
 						</div>
 					</div>
 					<?php
-				} else {
-					?>
-					<style type="text/css" >
-						.wtai-table-list-wrapper .tablenav .wtai-wp-table-list-filter{
-							margin-left: 0;
-						}
-
-						.wtai-bulkactions-wrap{
-							display: none!important;
-						}
-					</style>
-					<?php
 				}
-				?>
+			endif;
+			/* End of Bulk actions */
 
-				<?php
-				$prod_desc_length_min                = apply_filters( 'wtai_global_settings', 'wtai_installation_product_description_min' );
-				$prod_desc_length_max                = apply_filters( 'wtai_global_settings', 'wtai_installation_product_description_max' );
-				$prod_excerpt_length_min             = apply_filters( 'wtai_global_settings', 'wtai_installation_product_excerpt_min' );
-				$prod_excerpt_length_max             = apply_filters( 'wtai_global_settings', 'wtai_installation_product_excerpt_max' );
-				$tones_array                         = apply_filters( 'wtai_global_settings', 'wtai_installation_tones' );
-				$tones                               = is_array( $tones_array ) ? implode( ',', $tones_array ) : '';
-				$style                               = apply_filters( 'wtai_global_settings', 'wtai_installation_styles' );
-				$audience_array                      = apply_filters( 'wtai_global_settings', 'wtai_installation_audiences' );
-				$audiences                           = is_array( $audience_array ) ? implode( ',', $audience_array ) : '';
-				$product_attr_array                  = apply_filters( 'wtai_global_settings', 'wtai_installation_product_attr' );
-				$product_attr                        = is_array( $product_attr_array ) ? implode( ',', $product_attr_array ) : '';
-				$user_bulk_generate_text_fields_init = wtai_get_bulk_generate_text_fields_user_preference();
-				$user_bulk_generate_text_fields      = '';
-				if ( $user_bulk_generate_text_fields_init && is_array( $user_bulk_generate_text_fields_init ) ) {
-					$user_bulk_generate_text_fields = implode( ',', $user_bulk_generate_text_fields_init );
-				}
-
-				$product_fields_all = apply_filters( 'wtai_fields', array() );
-				$product_field_key  = array_keys( $product_fields_all );
-				$product_fields_key = implode( ',', $product_field_key );
-
-				$user_bulk_generate_text_fields = $product_fields_key;
-				?>
-			<input type="hidden" name="wtai_bulk_generate_ppopup" id="wtai-bulk-generate-ppopup" value="<?php echo esc_attr( $wtai_bulk_generate_ppopup ); ?>"
-				data-pdesc_length_min="<?php echo esc_attr( $prod_desc_length_min ); ?>"
-				data-pdesc_length_max="<?php echo esc_attr( $prod_desc_length_max ); ?>" 
-				data-pexcerpt_length_min="<?php echo esc_attr( $prod_excerpt_length_min ); ?>" 
-				data-pexcerpt_length_max="<?php echo esc_attr( $prod_excerpt_length_max ); ?>" 
-				data-tones="<?php echo esc_attr( $tones ); ?>" 
-				data-style="<?php echo esc_attr( $style ); ?>" 
-				data-audiences="<?php echo esc_attr( $audiences ); ?>" 
-				data-productattr="<?php echo esc_attr( $product_attr ); ?>" 
-				data-textfields="<?php echo esc_attr( $user_bulk_generate_text_fields ); ?>" 
-			/>
-			<?php
-			$filtered_product_ids_hidden = '';
-			if ( $this->bulk_product_ids_filter_result ) {
-				$filtered_product_ids_hidden = implode( ',', $this->bulk_product_ids_filter_result );
-			}
+			$this->extra_tablenav( $which );
 			?>
-			<input type="hidden" id="wtai-bulk-filtered-product-ids" value="<?php echo esc_attr( $filtered_product_ids_hidden ); ?>" />
-			</div>
 			<?php
-			// phpcs:ignore WordPress.Security.NonceVerification
-			if ( isset( $_GET['wtai_request_id'] ) && $this->bulk_product_ids_filter_result && 0 === $this->bulk_product_ids_filter_result[0] && 2 === $this->bulk_request_id_found ) {
+			/* Start of Pagination */
+			if ( 'top' === $which ) {
+				echo '<div class="wtai-comparison-pager">';
 				?>
-				<div style="display: none;" >
-					<div class="wtai-notice notice notice-error wtai-request-id-filter-not-found-notice" id="wtai-request-id-filter-not-found-notice" >
-						<p><?php echo wp_kses_post( __( "The list of products you're trying to view cannot be retrieved. This may happen if the link has expired or if there's a typo in the URL. Please recheck the link. If the issue continues, the list no longer exists.", 'writetext-ai' ) ); ?></p>
+				<div class="wtai-selection-counter-wrap">
+					<div class="wtai-selection-counter-inner-wrap">
+						<span id="wtai-selection-counter" class="wtai-selection-counter"></span>
+						<span class="wtai-selection-counter-separator"></span>
+						<a href="#" id="wtai-clear-product-selections" class="wtai-clear-product-selections" ><?php echo wp_kses_post( __( 'Clear selection', 'writetext-ai' ) ); ?></a>
+						<span class="wtai-selection-counter-separator"></span>
 					</div>
 				</div>
 				<?php
-			}
-		endif;
-
-		$this->extra_tablenav( $which );
-		?>
-		<?php
-		if ( 'top' === $which ) {
-			echo '<div class="wtai-comparison-pager">';
-			?>
-			<div class="wtai-selection-counter-wrap">
-				<div class="wtai-selection-counter-inner-wrap">
-					<span id="wtai-selection-counter" class="wtai-selection-counter">
-						<?php
-						/* translators: %s: number of products selected */
-						echo wp_kses_post( sprintf( __( '%s product/s selected across pages.', 'writetext-ai' ), '<strong>0</strong>' ) );
-						?>
-					</span>
-					<span class="wtai-selection-counter-separator"></span>
-					<a href="#" id="wtai-clear-product-selections" class="wtai-clear-product-selections" ><?php echo wp_kses_post( __( 'Clear selection', 'writetext-ai' ) ); ?></a>
-					<span class="wtai-selection-counter-separator"></span>
-				</div>
-			</div>
-			<?php
 				$this->pagination( $which );
-			echo '</div>';
-		}
-		?>
+				echo '</div>';
+			}
+			/* End of Pagination */
+			?>
 
-		<input type="hidden" id="wtai-prev-current-page-number" value="<?php echo esc_attr( $this->get_pagenum() ); ?>" />
-		<input type="hidden" id="wtai-next-page-number" value="<?php echo esc_attr( $this->get_pagenum() ); ?>" />
-		<input type="hidden" id="wtai-next-prev-max-page-number" value="<?php echo esc_attr( $this->wtai_max_num_pages ); ?>" />
-		<input type="hidden" id="wtai-bulk-jobs-count-txt" value="<?php echo esc_attr( $bulk_jobs_count ); ?>" />
-		<input type="hidden" id="wtai-grid-delay-load-api-values-txt" value="<?php echo esc_attr( $this->load_api_values_in_grid ? '0' : '1' ); ?>" />
-		<br class="clear" />
-	</div>
+			<input type="hidden" id="wtai-prev-current-page-number" value="<?php echo esc_attr( $this->get_pagenum() ); ?>" />
+			<input type="hidden" id="wtai-next-page-number" value="<?php echo esc_attr( $this->get_pagenum() ); ?>" />
+			<input type="hidden" id="wtai-next-prev-max-page-number" value="<?php echo esc_attr( $this->wtai_max_num_pages ); ?>" />
+			<input type="hidden" id="wtai-bulk-jobs-count-txt" value="<?php echo esc_attr( $bulk_jobs_count ); ?>" />
+			<input type="hidden" id="wtai-grid-delay-load-api-values-txt" value="<?php echo esc_attr( $this->load_api_values_in_grid ? '0' : '1' ); ?>" />
+			<br class="clear" />
+		</div>
 		<?php
 	}
-
 
 	/**
 	 * Generates the columns for a single row of the table.

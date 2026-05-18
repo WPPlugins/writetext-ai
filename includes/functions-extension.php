@@ -34,6 +34,11 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 	$wtai_date_format = get_option( 'date_format' );
 	$wtai_time_format = get_option( 'time_format' );
 
+	$additional_content_class = '';
+	if ( wtai_has_user_role_access( 'writetext_ai_viewer' ) ) {
+		$additional_content_class = ' wtai-extension-review-has-submit-btn';
+	}
+
 	$statuses_found = array();
 	foreach ( $extension_reviews_data as $extension_review_data ) {
 		$created_by = $extension_review_data['createdByUserName'];
@@ -75,7 +80,7 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 					$status_label = __( 'For rewrite', 'writetext-ai' ) . ' / ' . __( 'For fact checking', 'writetext-ai' );
 				}
 
-				$form_html = '<div class="wtai-status-popup-info-content">
+				$form_html = '<div class="wtai-status-popup-info-content ' . esc_attr( $additional_content_class ) . '">
 							<div class="wtai-d-flex flex-nowrap">
 								<label>' . __( 'Reviewed by', 'writetext-ai' ) . '</label>
 								<span class="reviewedby">' . $created_by . '</span>
@@ -105,9 +110,14 @@ function wtai_get_extension_review_popup_html( $product_id = 0, $current_field_t
 	if ( $popupinfo_items_html ) {
 		$popupinfo_html  = '<div class="wtai-status-popup-info"><div class="wtai-status-popup-info-main" ><div class="wtai-status-popup-info-items-wrap" >';
 		$popupinfo_html .= $popupinfo_items_html;
-		$popupinfo_html .= '</div><div class="wtai-extension-review-btn-wrap wtai-btn-wrap">
+		$popupinfo_html .= '</div>';
+
+		if ( ! wtai_has_user_role_access( 'writetext_ai_viewer' ) ) {
+			$popupinfo_html .= '<div class="wtai-extension-review-btn-wrap wtai-btn-wrap">
 								<button type="button" class="wtai-btn-done button button-primary wtai-submit-extension-review-btn" data-type="' . $current_field_type . '" data-product-id="' . $product_id . '" >' . __( 'Done', 'writetext-ai' ) . '</button>
 							</div>';
+		}
+
 		$popupinfo_html .= '</div></div>';
 	}
 

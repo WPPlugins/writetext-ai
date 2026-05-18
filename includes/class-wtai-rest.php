@@ -838,6 +838,7 @@ class WTAI_Rest {
 								$field_value = wtai_normalize_paragraph_spacing( $field_value );
 								$field_value = wtai_attach_image_data_to_content( $field_value, 'product', $record_id );
 								$field_value = wtai_ensure_centered_images_display_block( $field_value );
+								$field_value = wtai_restore_literal_enclosure( $field_value );
 							} else {
 								$field_value = $field_value;
 							}
@@ -950,6 +951,7 @@ class WTAI_Rest {
 								$field_value = wtai_normalize_paragraph_spacing( $field_value );
 								$field_value = wtai_attach_image_data_to_content( $field_value, 'category', $record_id );
 								$field_value = wtai_ensure_centered_images_display_block( $field_value );
+								$field_value = wtai_restore_literal_enclosure( $field_value );
 							} else {
 								$field_value = $field_value;
 							}
@@ -1264,8 +1266,17 @@ class WTAI_Rest {
 	 * Revoke REST API token
 	 */
 	public function revoke_rest_token() {
-		if ( isset( $_REQUEST['revoke-key'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$revoke_key = absint( $_REQUEST['revoke-key'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['revoke-key'], $_GET['_wpnonce'] ) ) {
+			return;
+		}
+
+		// Verify nonce.
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'revoke' ) ) {
+			return;
+		}
+
+		if ( isset( $_GET['revoke-key'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$revoke_key = absint( $_GET['revoke-key'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 			$rest_api_key_id = get_option( 'wtai_rest_api_key_id' );
 			$rest_api_key_id = absint( $rest_api_key_id );
@@ -1301,7 +1312,13 @@ class WTAI_Rest {
 	 * @param bool   $seperate_log_by_date Whether to separate by date.
 	 */
 	public function log( $message, $log_file = 'writextai-rest.log', $seperate_log_by_date = true ) {
-		do_action( 'wtai_record_logging', $message, $log_file, $seperate_log_by_date );
+		if ( $this->is_logging_enabled() ) {
+			if ( ! defined( 'WTAI_API_LOGGING' ) ) {
+				define( 'WTAI_API_LOGGING', true );
+			}
+
+			do_action( 'wtai_record_logging', $message, $log_file, $seperate_log_by_date );
+		}
 	}
 
 	/**
@@ -1371,8 +1388,6 @@ class WTAI_Rest {
 
 		$this->define_rest_api_constants( $user_id );
 
-		$template_image_size = apply_filters( 'wtai_template_image_size', 'woocommerce_single' );
-
 		$do_switch_back = false;
 		if ( wtai_is_multilingual_plugin_active() ) {
 			$language_code = wtai_get_language_code_from_locale( $language );
@@ -1390,72 +1405,110 @@ class WTAI_Rest {
 
 		$results = array();
 
-		// Get record featured image.
-		$featured_image_id                 = get_post_thumbnail_id( $record_id );
-		$featured_image_last_modified_date = '';
-		if ( $featured_image_id ) {
-			$featured_image_data = wp_get_attachment_image_src( $featured_image_id, $template_image_size );
-			$featured_image_url  = $featured_image_data[0];
+		if ( 'Product' === $type ) {
+			$template_image_size = apply_filters( 'wtai_template_image_size', 'woocommerce_single' );
 
-			$attachment_file                   = get_attached_file( $featured_image_id );
-			$featured_image_last_modified_date = filemtime( $attachment_file );
-			$featured_image_last_modified_date = $this->convert_datetime_to_gmt( $featured_image_last_modified_date );
+			// Get record featured image.
+			$featured_image_id                 = get_post_thumbnail_id( $record_id );
+			$featured_image_last_modified_date = '';
+			if ( $featured_image_id ) {
+				$featured_image_data = wp_get_attachment_image_src( $featured_image_id, $template_image_size );
+				$featured_image_url  = $featured_image_data[0];
 
-			$results['images'][] = array(
-				'imageId'      => strval( $featured_image_id ),
-				'url'          => $featured_image_url,
-				'lastModified' => $featured_image_last_modified_date,
-			);
-		}
+				$attachment_file                   = get_attached_file( $featured_image_id );
+				$featured_image_last_modified_date = filemtime( $attachment_file );
+				$featured_image_last_modified_date = $this->convert_datetime_to_gmt( $featured_image_last_modified_date );
 
-		// Get alt text for product images.
-		if ( $with_alt_text ) {
-			// Get all product image ids.
-			$product_image_ids = wtai_get_product_image( $record_id, true, true );
-
-			foreach ( $product_image_ids as $record_image_id ) {
-				$image_data = wp_get_attachment_image_src( $record_image_id, $template_image_size );
-				$image_url  = $image_data[0];
-
-				$attachment_file          = get_attached_file( $record_image_id );
-				$last_image_modified_date = filemtime( $attachment_file );
-				$last_image_modified_date = $this->convert_datetime_to_gmt( $last_image_modified_date );
-
-				$results['imageAltTexts'][] = array(
-					'imageId'      => strval( $record_image_id ),
-					'url'          => $image_url,
-					'lastModified' => $last_image_modified_date,
+				$results['images'][] = array(
+					'imageId'      => strval( $featured_image_id ),
+					'url'          => $featured_image_url,
+					'lastModified' => $featured_image_last_modified_date,
 				);
 			}
-		}
 
-		// Get template for product images.
-		if ( $with_template ) {
-			// Send images to the api used for templates.
-			$template_image_urls = wtai_get_template_image_urls( $record_id, 'product', true, false );
+			// Get alt text for product images.
+			if ( $with_alt_text ) {
+				// Get all product image ids.
+				$product_image_ids = wtai_get_product_image( $record_id, true, true );
 
-			if ( $template_image_urls ) {
-				if ( isset( $template_image_urls['featured_image'] ) && isset( $template_image_urls['featured_image']['imageId'] ) ) {
-					$template_image_urls['featured_image']['lastModified'] = $featured_image_last_modified_date;
+				foreach ( $product_image_ids as $record_image_id ) {
+					$image_data = wp_get_attachment_image_src( $record_image_id, $template_image_size );
+					$image_url  = $image_data[0];
 
-					$results['featuredImage'] = $template_image_urls['featured_image'];
+					$attachment_file          = get_attached_file( $record_image_id );
+					$last_image_modified_date = filemtime( $attachment_file );
+					$last_image_modified_date = $this->convert_datetime_to_gmt( $last_image_modified_date );
+
+					$results['imageAltTexts'][] = array(
+						'imageId'      => strval( $record_image_id ),
+						'url'          => $image_url,
+						'lastModified' => $last_image_modified_date,
+					);
 				}
+			}
 
-				if ( isset( $template_image_urls['gallery_images'] ) && is_array( $template_image_urls['gallery_images'] ) && ! empty( $template_image_urls['gallery_images'] ) && count( $template_image_urls['gallery_images'] ) > 0 ) {
-					$parsed_gallery_images = array();
-					foreach ( $template_image_urls['gallery_images'] as $gallery_image ) {
-						$gallery_image_id                 = $gallery_image['imageId'];
-						$gallery_image_last_modified_date = filemtime( get_attached_file( $gallery_image_id ) );
-						$gallery_image_last_modified_date = $this->convert_datetime_to_gmt( $gallery_image_last_modified_date );
+			// Get template for product images.
+			if ( $with_template ) {
+				// Send images to the api used for templates.
+				$template_image_urls = wtai_get_template_image_urls( $record_id, 'product', true, false );
 
-						$gallery_image['lastModified'] = $gallery_image_last_modified_date;
+				if ( $template_image_urls ) {
+					if ( isset( $template_image_urls['featured_image'] ) && isset( $template_image_urls['featured_image']['imageId'] ) ) {
+						$template_image_urls['featured_image']['lastModified'] = $featured_image_last_modified_date;
 
-						$gallery_image['imageId'] = strval( $gallery_image_id );
-						$parsed_gallery_images[]  = $gallery_image;
+						$results['featuredImage'] = $template_image_urls['featured_image'];
 					}
 
-					if ( $parsed_gallery_images && count( $parsed_gallery_images ) > 0 ) {
-						$results['galleryImages'] = $parsed_gallery_images;
+					if ( isset( $template_image_urls['gallery_images'] ) && is_array( $template_image_urls['gallery_images'] ) && ! empty( $template_image_urls['gallery_images'] ) && count( $template_image_urls['gallery_images'] ) > 0 ) {
+						$parsed_gallery_images = array();
+						foreach ( $template_image_urls['gallery_images'] as $gallery_image ) {
+							$gallery_image_id                 = $gallery_image['imageId'];
+							$gallery_image_last_modified_date = filemtime( get_attached_file( $gallery_image_id ) );
+							$gallery_image_last_modified_date = $this->convert_datetime_to_gmt( $gallery_image_last_modified_date );
+
+							$gallery_image['lastModified'] = $gallery_image_last_modified_date;
+
+							$gallery_image['imageId'] = strval( $gallery_image_id );
+							$parsed_gallery_images[]  = $gallery_image;
+						}
+
+						if ( $parsed_gallery_images && count( $parsed_gallery_images ) > 0 ) {
+							$results['galleryImages'] = $parsed_gallery_images;
+						}
+					}
+				}
+			}
+		} elseif ( 'Category' === $type ) {
+			$template_image_size = apply_filters( 'wtai_template_image_size', 'large' );
+
+			// Get main featured image attachment id.
+			$featured_image_id = get_term_meta( $record_id, 'thumbnail_id', true );
+
+			if ( $featured_image_id ) {
+				$featured_image_data = wp_get_attachment_image_src( $featured_image_id, $template_image_size );
+				$featured_image_url  = $featured_image_data[0];
+
+				$attachment_file                   = get_attached_file( $featured_image_id );
+				$featured_image_last_modified_date = filemtime( $attachment_file );
+				$featured_image_last_modified_date = $this->convert_datetime_to_gmt( $featured_image_last_modified_date );
+
+				$results['images'][] = array(
+					'imageId'      => strval( $featured_image_id ),
+					'url'          => $featured_image_url,
+					'lastModified' => $featured_image_last_modified_date,
+				);
+			}
+
+			// Get template for product images.
+			if ( $with_template ) {
+				// Send images to the api used for templates.
+				$template_image_urls = wtai_get_template_image_urls( $record_id, 'category', true, false );
+
+				if ( $template_image_urls ) {
+					if ( isset( $template_image_urls['featured_image'] ) && isset( $template_image_urls['featured_image']['imageId'] ) ) {
+						$template_image_urls['featured_image']['lastModified'] = $featured_image_last_modified_date;
+
+						$results['featuredImage'] = $template_image_urls['featured_image'];
 					}
 				}
 			}
@@ -1476,7 +1529,7 @@ class WTAI_Rest {
 		}
 
 		if ( $do_logging ) {
-			$this->log( 'Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+			$this->log( 'Results: > Record ID: ' . $record_id . ' Type: ' . $type . ' Language: ' . $language . ' Store ID: ' . $store_id . ' With Alt Text: ' . $with_alt_text . ' With Template: ' . $with_template . ' > Final Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 		}
 
 		return new WP_REST_Response( $results, 200 );
@@ -1562,7 +1615,7 @@ class WTAI_Rest {
 	 * @return WP_REST_Response Response object.
 	 */
 	public function record( $request ) {
-		$log_file   = 'writextai-rest-product-data.log';
+		$log_file   = 'writextai-rest-record-data.log';
 		$do_logging = $this->is_logging_enabled();
 
 		// Get request data.
@@ -1614,6 +1667,10 @@ class WTAI_Rest {
 			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
 		}
 
+		$user_id = apply_filters( 'wtai_global_settings', 'wtai_auto_transfer_user' );
+
+		$this->define_rest_api_constants( $user_id );
+
 		$do_switch_back = false;
 		if ( wtai_is_multilingual_plugin_active() ) {
 			$language_code = wtai_get_language_code_from_locale( $language );
@@ -1629,9 +1686,10 @@ class WTAI_Rest {
 			$do_switch_back = true;
 		}
 
-		$product_attributes = array();
-
-		$additional_product_data = array();
+		$product_attributes           = array();
+		$additional_product_data      = array();
+		$representative_products_data = array();
+		$category_product_names       = array();
 
 		if ( 'Product' === $type ) {
 			$product = wc_get_product( $record_id );
@@ -1712,12 +1770,12 @@ class WTAI_Rest {
 									if ( isset( $array_values['Values'] ) ) {
 										$array_values['Values'] = array_map(
 											function ( $values ) {
-												return wp_strip_all_tags( $values );
+												return $values;
 											},
 											$array_values['Values']
 										);
 									} else {
-										$array_values['Value'] = wp_strip_all_tags( $array_values['Value'] );
+										$array_values['Value'] = esc_html( $array_values['Value'] );
 									}
 								}
 								$product_attributes[] = $array_values;
@@ -1737,11 +1795,9 @@ class WTAI_Rest {
 						if ( ( is_array( $attribute_value ) && ! empty( $attribute_value ) ) ||
 							( ! is_array( $attribute_value ) && $attribute_value )
 						) {
-							$attribute_value = wp_strip_all_tags( $attribute_value ); // Remove html tags from attribute value.
-
 							$product_attributes[] = array(
 								'Name'     => $attribute_key,
-								'Value'    => $attribute_value,
+								'Value'    => esc_html( $attribute_value ),
 								'IsCustom' => 'false',
 							);
 						}
@@ -1761,15 +1817,12 @@ class WTAI_Rest {
 			if ( ! empty( $product_custom_fields ) ) {
 				// Loop through custom fields.
 				foreach ( $product_custom_fields as $custom_field => $custom_field_value ) {
-					// Strip all tags and limit the length.
-					$custom_field_value = wp_strip_all_tags( $custom_field_value );
-
 					if ( $raw_input_attrs ) {
 						if ( in_array( $custom_field, $raw_input_attrs, true ) ) {
 							// Lets pass the custom field to the API.
 							$product_attributes[] = array(
 								'Name'     => $custom_field,
-								'Value'    => $custom_field_value,
+								'Value'    => esc_html( $custom_field_value ),
 								'IsCustom' => 'true',
 							);
 						}
@@ -1832,6 +1885,80 @@ class WTAI_Rest {
 			} else {
 				$additional_product_data['childProducts'] = array();
 			}
+
+			// Categories.
+			$product_categories = wtai_get_categories_for_product( $record_id );
+			if ( ! empty( $product_categories ) ) {
+				$additional_product_data['categories'] = $product_categories;
+			}
+		} elseif ( 'Category' === $type ) {
+			$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
+
+			$has_product_names = isset( $parameters['hasProductNames'] ) ? boolval( $parameters['hasProductNames'] ) : false;
+
+			$template_image_size = apply_filters( 'wtai_template_image_size', 'large' );
+
+			// Get current representative product ids.
+			$representative_product_ids = wtai_get_representative_products( $record_id );
+
+			if ( ! $representative_product_ids ) {
+				$representative_product_ids = wtai_get_random_category_product_ids( $record_id, 5 );
+			}
+
+			if ( $representative_product_ids ) {
+				foreach ( $representative_product_ids as $rep_prod_id ) {
+					if ( $rep_prod_id ) {
+						$use_rep_product = false;
+						if ( wtai_is_multilingual_plugin_active() ) {
+							$product_language = apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $rep_prod_id ) );
+							$product_language = str_replace( '_', '-', $product_language );
+
+							if ( $product_language === $language ) {
+								$use_rep_product = true;
+							}
+						} else {
+							$use_rep_product = true;
+						}
+
+						if ( $use_rep_product ) {
+							$rep_prod_featured_image_id  = get_post_thumbnail_id( $rep_prod_id );
+							$rep_prod_featured_image_url = wp_get_attachment_url( $rep_prod_featured_image_id );
+
+							$rep_product_title      = ( isset( $global_rule_fields['maxNameLength'] ) ) ? substr( get_the_title( $rep_prod_id ), 0, $global_rule_fields['maxNameLength'] ) : get_the_title( $rep_prod_id );
+							$rep_product_meta_value = wtai_get_meta_values( $rep_prod_id, array( 'product_description' ) );
+							$rep_product_desc       = $rep_product_meta_value['product_description'];
+
+							$rep_product_data = array(
+								'id'          => (string) $rep_prod_id,
+								'name'        => $rep_product_title,
+								'description' => $rep_product_desc,
+							);
+
+							if ( $rep_prod_featured_image_id ) {
+								$rep_product_image_data   = wp_get_attachment_image_src( $rep_prod_featured_image_id, $template_image_size );
+								$rep_product_image_url    = $rep_product_image_data[0];
+								$rep_product_image_width  = $rep_product_image_data[1];
+								$rep_product_image_height = $rep_product_image_data[2];
+
+								$rep_product_data['image']       = (string) $rep_prod_featured_image_id;
+								$rep_product_data['imageUrl']    = $rep_product_image_url;
+								$rep_product_data['imageSize']   = $template_image_size;
+								$rep_product_data['imageWidth']  = $rep_product_image_width;
+								$rep_product_data['imageHeight'] = $rep_product_image_height;
+							}
+
+							$representative_products_data[] = $rep_product_data;
+						}
+					}
+				}
+			}
+
+			// Get product names for keyword optimization.
+			if ( $has_product_names ) {
+				$max_name_length = isset( $global_rule_fields['maxNameLength'] ) ? $global_rule_fields['maxNameLength'] : 0;
+
+				$category_product_names = wtai_get_random_category_product_names( $record_id, 100, $max_name_length );
+			}
 		}
 
 		if ( $do_switch_back ) {
@@ -1842,17 +1969,25 @@ class WTAI_Rest {
 			}
 		}
 
-		$results = array(
-			'attributes' => $product_attributes,
-		);
+		$results = array();
+		if ( 'Product' === $type ) {
+			$results = array(
+				'attributes' => $product_attributes,
+			);
 
-		if ( ! empty( $additional_product_data ) ) {
-			// Merge additional product data with results.
-			$results = array_merge( $results, $additional_product_data );
+			if ( ! empty( $additional_product_data ) ) {
+				// Merge additional product data with results.
+				$results = array_merge( $results, $additional_product_data );
+			}
+		} elseif ( 'Category' === $type ) {
+			$results = array(
+				'products'     => $representative_products_data,
+				'productNames' => $category_product_names,
+			);
 		}
 
 		if ( $do_logging ) {
-			$this->log( 'Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+			$this->log( 'Results: > Record ID: ' . $record_id . ' > Type: ' . $type . ' > Final Results: ' . print_r( $results, true ), $log_file ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
 		}
 
 		return new WP_REST_Response( $results, 200 );

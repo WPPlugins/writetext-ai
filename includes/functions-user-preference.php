@@ -15,16 +15,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 function wtai_get_bulk_generate_text_fields_user_preference() {
 	$current_user_id = get_current_user_id();
 
-	$fields                   = wtai_get_user_meta( $current_user_id, 'wtai_bulk_generate_text_field_user_preference', true );
-	$wtai_bulk_generate_popup = wtai_get_user_meta( $current_user_id, 'wtai_bulk_generate_popup', true );
+	$fields = wtai_get_user_meta( $current_user_id, 'wtai_bulk_generate_text_field_user_preference', true );
 
 	// handled if no selected and disabled bulkpopup is enabled.
-	if ( ! $fields || $wtai_bulk_generate_popup ) {
+	if ( ! $fields ) {
 		$fields_array = apply_filters( 'wtai_fields', array() );
 		$fields       = array_keys( $fields_array );
 
 		// Add alt text field.
 		$fields[] = 'alt_text';
+	}
+
+	return $fields;
+}
+
+/**
+ * Get generate text fields user preference.
+ */
+function wtai_get_bulk_generate_category_text_fields_user_preference() {
+	$current_user_id = get_current_user_id();
+
+	$fields = wtai_get_user_meta( $current_user_id, 'wtai_bulk_generate_category_text_field_user_preference', true );
+
+	// handled if no selected and disabled bulkpopup is enabled.
+	if ( ! $fields ) {
+		$fields_array = apply_filters( 'wtai_category_fields', array() );
+		$fields       = array_keys( $fields_array );
 	}
 
 	return $fields;
@@ -44,6 +60,22 @@ function wtai_get_bulk_transfer_text_fields_user_preference() {
 
 		// Add alt text field.
 		$fields[] = 'alt_text';
+	}
+
+	return $fields;
+}
+
+/**
+ * Get transfer text fields user preference.
+ */
+function wtai_get_bulk_transfer_category_text_fields_user_preference() {
+	$current_user_id = get_current_user_id();
+
+	$fields = wtai_get_user_meta( $current_user_id, 'wtai_bulk_transfer_category_text_field_user_preference', true );
+
+	if ( ! $fields ) {
+		$fields_array = apply_filters( 'wtai_category_fields', array() );
+		$fields       = array_keys( $fields_array );
 	}
 
 	return $fields;
@@ -413,7 +445,7 @@ function wtai_is_image_alt_text_selected() {
 }
 
 /**
- * Get bulk user preference.
+ * Get product bulk user preference.
  */
 function wtai_get_product_bulk_generate_user_preference() {
 	$user_id = get_current_user_id();
@@ -509,14 +541,91 @@ function wtai_get_product_bulk_generate_user_preference() {
 }
 
 /**
+ * Get bulk user preference.
+ */
+function wtai_get_category_bulk_generate_user_preference() {
+	$user_id = get_current_user_id();
+	if ( ! $user_id ) {
+		return false;
+	}
+
+	$default_settings = wtai_get_category_bulk_generate_default_settings();
+
+	$wtai_category_bulk_generate_user_preference = $default_settings;
+
+	// Set defaults if not exist.
+	foreach ( $default_settings as $key => $value ) {
+		if ( 'styles' === $key ) {
+			// TODO.
+			$styles_user_pref = wtai_get_user_preference_styles();
+			if ( ! $styles_user_pref ) {
+				$styles_user_pref = $default_settings['styles'];
+			}
+
+			$custom_style_text = wtai_get_user_meta( $user_id, 'wtai_styles_custom_text_user_preference', true );
+
+			if ( ! $custom_style_text ) {
+				$custom_style_text = $default_settings['custom_style_text'];
+			}
+
+			$wtai_category_bulk_generate_user_preference['styles']            = $styles_user_pref;
+			$wtai_category_bulk_generate_user_preference['custom_style_text'] = $custom_style_text;
+		} elseif ( 'tones' === $key ) {
+			// TODO.
+			$tones_user_pref = wtai_get_user_preference_tones();
+
+			$custom_tone_text = wtai_get_user_meta( $user_id, 'wtai_tones_custom_text_user_preference', true );
+
+			if ( ! $custom_tone_text ) {
+				$custom_tone_text = $default_settings['custom_tone_text'];
+			}
+
+			if ( ! $tones_user_pref && '' === $custom_tone_text && '' === $default_settings['custom_tone_text'] ) {
+				$tones_user_pref = $default_settings['tones'];
+			}
+
+			$wtai_category_bulk_generate_user_preference['tones']            = $tones_user_pref;
+			$wtai_category_bulk_generate_user_preference['custom_tone_text'] = $custom_tone_text;
+		} elseif ( 'audiences' === $key ) {
+			// TODO.
+			$audiences_user_pref = wtai_get_user_meta( $user_id, 'wtai_audiences_options_user_preference', true );
+			if ( ! $audiences_user_pref ) {
+				$audiences_user_pref = $default_settings['audiences'];
+			}
+
+			$wtai_category_bulk_generate_user_preference['audiences'] = $audiences_user_pref;
+		} elseif ( 'search_intent' === $key ) {
+			$search_intents = wtai_get_user_meta( $user_id, 'wtai_keyword_search_intents_category', true );
+
+			$search_intents = is_array( $search_intents ) ? array_filter( $search_intents ) : array();
+			$search_intents = array_unique( $search_intents );
+			$search_intents = array_values( $search_intents ); // Reset indexes.
+
+			if ( ! $search_intents ) {
+				$search_intents = $default_settings['search_intent'];
+			}
+
+			$wtai_category_bulk_generate_user_preference[ $key ] = $search_intents;
+		} elseif ( 'special_instructions' === $key ) {
+			$special_instructions = wtai_get_user_meta( $user_id, 'wtai_special_instructions', true );
+
+			$wtai_category_bulk_generate_user_preference[ $key ] = $special_instructions;
+		}
+	}
+
+	return $wtai_category_bulk_generate_user_preference;
+}
+
+/**
  * Update product bulk user preference.
  *
  * @param array  $bulk_options Bulk options.
  * @param int    $is_ko_only Is keyword optimization only or not.
  * @param string $bulk_type Bulk type.
  * @param bool   $is_doing_restore_global Is doing restore global or not.
+ * @param string $record_type Record type.
  */
-function wtai_update_product_bulk_generate_user_preference( $bulk_options = array(), $is_ko_only = 0, $bulk_type = 'bulk_generate_rewrite', $is_doing_restore_global = false ) {
+function wtai_update_product_bulk_generate_user_preference( $bulk_options = array(), $is_ko_only = 0, $bulk_type = 'bulk_generate_rewrite', $is_doing_restore_global = false, $record_type = 'product' ) {
 	$user_id = get_current_user_id();
 
 	if ( ! $user_id ) {
@@ -524,7 +633,11 @@ function wtai_update_product_bulk_generate_user_preference( $bulk_options = arra
 	}
 
 	if ( 1 === $is_ko_only ) {
-		$bulk_options_current = wtai_get_product_bulk_generate_user_preference();
+		if ( 'product' === $record_type ) {
+			$bulk_options_current = wtai_get_product_bulk_generate_user_preference();
+		} elseif ( 'category' === $record_type ) {
+			$bulk_options_current = wtai_get_category_bulk_generate_user_preference();
+		}
 
 		$bulk_options['styles']                          = $bulk_options_current['styles'];
 		$bulk_options['tones']                           = $bulk_options_current['tones'];
@@ -567,77 +680,81 @@ function wtai_update_product_bulk_generate_user_preference( $bulk_options = arra
 			$search_intents_array = array_values( $search_intents_array ); // Reset indexes.
 		}
 
-		wtai_update_user_meta( $user_id, 'wtai_keyword_search_intents', $search_intents_array );
+		if ( 'product' === $record_type ) {
+			wtai_update_user_meta( $user_id, 'wtai_keyword_search_intents', $search_intents_array );
+		} elseif ( 'category' === $record_type ) {
+			wtai_update_user_meta( $user_id, 'wtai_keyword_search_intents_category', $search_intents_array );
+		}
 	}
 
-	if ( ! $is_doing_restore_global ) {
-		$static_product_attributes = array( 'wtai-featured-product-image', 'wtai-product-research-enabled', 'wtai-product-tags' );
-
-		$product_attributes            = $bulk_options['product_attr'];
-		$non_static_product_attributes = array();
-		foreach ( $product_attributes as $attribute_key => $product_attribute ) {
-			if ( ! in_array( $product_attribute, $static_product_attributes, true ) ) {
-				$non_static_product_attributes[] = $product_attribute;
-
-				unset( $product_attributes[ $attribute_key ] );
-			}
-		}
-
-		// Update product attributes.
-		wtai_update_user_meta( $user_id, 'wtai_product_attribute_preference', $product_attributes );
-
-		$current_language_code = wtai_get_current_language_code();
-
-		wtai_update_user_meta( $user_id, 'wtai_product_attribute_preference_' . $current_language_code, $non_static_product_attributes );
-	} else {
-		$bulk_options_current = wtai_get_product_bulk_generate_user_preference();
-
-		$current_product_attr = $bulk_options_current['product_attr'];
-
-		// Look for wtai-featured-product-image in the current product attributes, if not found, add it.
-		if ( ! in_array( 'wtai-featured-product-image', $current_product_attr, true ) ) {
-			$current_product_attr[] = 'wtai-featured-product-image';
-		}
-
-		// Look for wtai-product-research-enabled in the current product attributes, if not found, add it.
-		if ( ! in_array( 'wtai-product-research-enabled', $current_product_attr, true ) ) {
-			$current_product_attr[] = 'wtai-product-research-enabled';
-		}
-
-		wtai_update_user_meta( $user_id, 'wtai_product_attribute_preference', $current_product_attr );
-	}
-
-	// Update all other bulk options.
 	// Update special instructions.
 	wtai_update_user_meta( $user_id, 'wtai_special_instructions', $bulk_options['special_instructions'] );
 
-	// Update product attributes.
-	$product_attributes = $bulk_options['product_attr'];
-	$image_found        = false;
-	foreach ( $product_attributes as $key => $attr ) {
-		if ( 'wtai-featured-product-image' === $attr ) {
-			wtai_update_user_meta( $user_id, 'wtai_include_featured_image_in_generation', '1' );
-			$image_found = true;
+	// Update product attributes and featured image.
+	if ( 'product' === $record_type ) {
+		if ( ! $is_doing_restore_global ) {
+			$static_product_attributes = array( 'wtai-featured-product-image', 'wtai-product-research-enabled', 'wtai-product-tags' );
+
+			$product_attributes            = $bulk_options['product_attr'];
+			$non_static_product_attributes = array();
+			foreach ( $product_attributes as $attribute_key => $product_attribute ) {
+				if ( ! in_array( $product_attribute, $static_product_attributes, true ) ) {
+					$non_static_product_attributes[] = $product_attribute;
+
+					unset( $product_attributes[ $attribute_key ] );
+				}
+			}
+
+			// Update product attributes.
+			wtai_update_user_meta( $user_id, 'wtai_product_attribute_preference', $product_attributes );
+
+			$current_language_code = wtai_get_current_language_code();
+
+			wtai_update_user_meta( $user_id, 'wtai_product_attribute_preference_' . $current_language_code, $non_static_product_attributes );
+		} else {
+			$bulk_options_current = wtai_get_product_bulk_generate_user_preference();
+
+			$current_product_attr = $bulk_options_current['product_attr'];
+
+			// Look for wtai-featured-product-image in the current product attributes, if not found, add it.
+			if ( ! in_array( 'wtai-featured-product-image', $current_product_attr, true ) ) {
+				$current_product_attr[] = 'wtai-featured-product-image';
+			}
+
+			// Look for wtai-product-research-enabled in the current product attributes, if not found, add it.
+			if ( ! in_array( 'wtai-product-research-enabled', $current_product_attr, true ) ) {
+				$current_product_attr[] = 'wtai-product-research-enabled';
+			}
+
+			wtai_update_user_meta( $user_id, 'wtai_product_attribute_preference', $current_product_attr );
+		}
+
+		// Update product attributes.
+		$product_attributes = $bulk_options['product_attr'];
+		$image_found        = false;
+		foreach ( $product_attributes as $key => $attr ) {
+			if ( 'wtai-featured-product-image' === $attr ) {
+				wtai_update_user_meta( $user_id, 'wtai_include_featured_image_in_generation', '1' );
+				$image_found = true;
+			}
+		}
+
+		if ( ! $image_found ) {
+			wtai_update_user_meta( $user_id, 'wtai_include_featured_image_in_generation', '0' );
+		}
+	} elseif ( 'category' === $record_type ) {
+		if ( ! $is_doing_restore_global ) {
+			$product_attributes = isset( $bulk_options['product_attr'] ) ? $bulk_options['product_attr'] : array();
+			if ( in_array( 'wtai-featured-category-image', $product_attributes, true ) ) {
+				wtai_update_user_meta( $user_id, 'wtai_category_image_checked_status', '1' );
+			} else {
+				wtai_update_user_meta( $user_id, 'wtai_category_image_checked_status', '0' );
+			}
+		} else {
+			// Always set to checked when restoring global.
+			wtai_update_user_meta( $user_id, 'wtai_category_image_checked_status', '1' );
 		}
 	}
-
-	if ( ! $image_found ) {
-		wtai_update_user_meta( $user_id, 'wtai_include_featured_image_in_generation', '0' );
-	}
-
-	// Remove reference product and text lengths in the user preference.
-	unset( $bulk_options['reference_product_id'] );
-	unset( $bulk_options['description_min'] );
-	unset( $bulk_options['description_max'] );
-	unset( $bulk_options['excerpt_min'] );
-	unset( $bulk_options['excerpt_max'] );
-	unset( $bulk_options['styles'] );
-	unset( $bulk_options['tones'] );
-	unset( $bulk_options['audiences'] );
-	unset( $bulk_options['product_attr'] );
-	unset( $bulk_options['search_intent'] );
-
-	wtai_update_user_meta( $user_id, 'wtai_product_bulk_generate_user_preference', $bulk_options );
 }
 
 
@@ -714,10 +831,11 @@ function wtai_set_product_research_user_preference( $product_research_value = 'y
 /**
  * Remove users bulk transfer requests.
  *
- * @param int $user_id The user id.
+ * @param int    $user_id The user id.
+ * @param string $record_type Record type.
  * @return array The current requests.
  */
-function wtai_remove_bulk_transfer_request_per_user( $user_id = 0 ) {
+function wtai_remove_bulk_transfer_request_per_user( $user_id = 0, $record_type = 'product' ) {
 	if ( ! $user_id ) {
 		$current_user_id = get_current_user_id();
 	} else {
@@ -725,6 +843,10 @@ function wtai_remove_bulk_transfer_request_per_user( $user_id = 0 ) {
 	}
 
 	$request_key = 'wtai_bulk_generate_transfers_v2_' . $current_user_id;
+
+	if ( 'category' === $record_type ) {
+		$request_key .= '_' . $record_type;
+	}
 
 	// Delete from cache first to force fresh retrieval.
 	wp_cache_delete( $request_key, 'options' );
@@ -740,10 +862,11 @@ function wtai_remove_bulk_transfer_request_per_user( $user_id = 0 ) {
 /**
  * Get users bulk transfer requests.
  *
- * @param int $user_id The user id.
+ * @param int    $user_id The user id.
+ * @param string $record_type The record type.
  * @return array The current requests.
  */
-function wtai_get_bulk_transfer_request_per_user( $user_id = 0 ) {
+function wtai_get_bulk_transfer_request_per_user( $user_id = 0, $record_type = 'product' ) {
 	if ( ! $user_id ) {
 		$current_user_id = get_current_user_id();
 	} else {
@@ -751,6 +874,10 @@ function wtai_get_bulk_transfer_request_per_user( $user_id = 0 ) {
 	}
 
 	$request_key = 'wtai_bulk_generate_transfers_v2_' . $current_user_id;
+
+	if ( 'category' === $record_type ) {
+		$request_key .= '_' . $record_type;
+	}
 
 	// Check if Redis is available.
 	if ( class_exists( 'Redis' ) && isset( $wp_object_cache->redis ) ) {

@@ -78,9 +78,6 @@ if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option(
 				<div class="wtai-hide-step-cb-wrap" style="<?php echo esc_attr( $hide_other_settings ); ?>" >
 					<input type="checkbox" id="wtai-hide-step-cb" name="wtai_hide_step_cb" value="1" <?php echo esc_attr( $is_hidden_guideline_checked ); ?> /> <label for="wtai-hide-step-cb" ><?php echo wp_kses_post( __( 'Hide step guides', 'writetext-ai' ) ); ?></label>
 				</div>
-
-				<!--<input type="button" class="wtai-btn-test-disconnect-signalr" value="<?php echo wp_kses_post( __( 'Test Disconnect SignalR', 'writetext-ai' ) ); ?>" />
-				<input type="button" class="wtai-btn-test-reconnect-signalr" value="<?php echo wp_kses_post( __( 'Test Reconnect SignalR', 'writetext-ai' ) ); ?>" />-->
 			</div>
 		</div>
 		<div class="wtai-footer-right-wrap <?php echo esc_attr( $hide_mobile_class ); ?>" >

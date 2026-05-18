@@ -114,10 +114,10 @@ if ( wtai_has_user_role_access_viewer() ) {
 <?php
 add_thickbox();
 
-$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
+$product_edit_nonce = wp_create_nonce( 'wtai-nonce' );
 ?>
 <!-- Temporary placeholder for the nonce in the product edit form -->
-<div id="wtai-edit-product-nonce" data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" ></div>
+<div id="wtai-wp-nonce" data-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" ></div>
 <!-- End of temporary placeholder for the nonce in the product edit form -->
 
 <div class="wtai-async-modals-placeholder" data-nonce="<?php echo esc_attr( wp_create_nonce( 'wtai-async-modals-nonce' ) ); ?>"></div>

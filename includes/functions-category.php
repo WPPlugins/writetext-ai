@@ -906,3 +906,38 @@ function wtai_get_random_category_product_names( $category_id = 0, $limit = 100,
 
 	return $product_names;
 }
+
+/**
+ * Get random products from a category.
+ *
+ * @param int $category_id Category ID.
+ * @param int $limit Limit.
+ * @return array
+ */
+function wtai_get_random_category_product_ids( $category_id = 0, $limit = 5 ) {
+	$product_ids = array();
+
+	if ( $category_id ) {
+		$args = array(
+			'post_type'      => 'product',
+			'post_status'    => 'publish',
+			'posts_per_page' => $limit,
+			'orderby'        => 'rand',
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+				array(
+					'taxonomy' => 'product_cat',
+					'field'    => 'term_id',
+					'terms'    => $category_id,
+				),
+			),
+		);
+
+		$products = new WP_Query( $args );
+
+		foreach ( $products->posts as $product ) {
+			$product_ids[] = $product->ID;
+		}
+	}
+
+	return $product_ids;
+}

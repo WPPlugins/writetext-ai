@@ -166,7 +166,7 @@ jQuery(document).ready(function( $ ){
         }
 
         function createMessageEntry(encodedName, encodedMsg) {
-            encodedMsg = JSON.parse( encodedMsg );
+            encodedMsg = JSON.parse(encodedMsg);
     
             var entry = {
                 'encodedName' : encodedName,
@@ -652,6 +652,11 @@ jQuery(document).ready(function( $ ){
                     }
                 }
                 else if( streamType == '1' ){
+                    // Bypass if we are not on the same record type.
+                    if( current_record_type != streamRecordType ){
+                        return;
+                    }
+
                     if( enableStreamingDebug == '1' ){
                         //console.log( 'start bulk generate text' );
                         //console.log( messageEntry );
@@ -667,7 +672,14 @@ jQuery(document).ready(function( $ ){
                         is_doing_single_generate = true;
                     }
 
-                    console.log( 'start bulk generate text ' + requestID + ' > streamSubType: ' + streamSubType + ' > current_record_type: ' + current_record_type + ' > streamGenerationType: ' + streamRecordType );
+                    // Count the number of record ids in the request.
+                    var total_record_ids = messageEntry.encodedMsg.total ? parseInt(messageEntry.encodedMsg.total) : 0;
+
+                    if( total_record_ids <= 1 ){
+                        is_doing_single_generate = true; // Lets take it as single generate.
+                    }
+
+                    console.log( 'start bulk generate text ' + requestID + ' > streamSubType: ' + streamSubType + ' > current_record_type: ' + current_record_type + ' > streamGenerationType: ' + streamRecordType + ' > total_record_ids: ' + total_record_ids );
                     console.log( messageEntry );
 
                     if( streamSubType == '3' ){
@@ -844,6 +856,11 @@ jQuery(document).ready(function( $ ){
                         $(document).trigger('wtaiDisplayKeywordDrawerAfterGenerate', messageEntry);
                     }
                 } else if( streamType == '8' ){
+                    // Bypass if we are not on the same record type.
+                    if( current_record_type != streamRecordType ){
+                        return;
+                    }
+
                     console.log( 'display custom notification ? > ' + streamType + ' >> ' + current_record_type + ' >> ' + streamRecordType );
                     console.log( messageEntry );
 
@@ -1136,12 +1153,12 @@ jQuery(document).ready(function( $ ){
             }
             
             if( requestStatus == 'Cancelling' || requestStatus == 'Cancelled' ){
-                parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                parentContainer.find('.wtai-bulk-generate-cancel').addClass('disabled');
             } else {
                 if ( bulk_queued_ids.length > 0 ) {
-                    parentContainer.find('.bulk-generate-cancel').removeClass('disabled');
+                    parentContainer.find('.wtai-bulk-generate-cancel').removeClass('disabled');
                 } else {
-                    parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                    parentContainer.find('.wtai-bulk-generate-cancel').addClass('disabled');
                 }
             }
 
@@ -1217,7 +1234,7 @@ jQuery(document).ready(function( $ ){
             if( parentContainer != null && parentContainer.length > 0 ){      
                 parentContainer.find('.wtai-bulk-generate-warning-text').hide(); //Always hide the warning text for other users.
                 
-                parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                parentContainer.find('.wtai-bulk-generate-cancel').addClass('disabled');
                 
                 parentContainer.find('.wtai-main-loading').css('width', bulk_percentage + '%');
 
@@ -1500,10 +1517,10 @@ jQuery(document).ready(function( $ ){
             }
 
             // Enable the button of the requestID and then change its label to OK.
-            wrapper.find('.action-bulk-generate').removeClass('disabled').removeClass('bulk-generate-cancel');
-            wrapper.find('.action-bulk-generate').addClass('wtai-bulk-generate-submit');
-            wrapper.find('.action-bulk-generate').addClass('button-primary');
-            wrapper.find('.action-bulk-generate').removeClass('disabled').html(WTAI_STREAMING_OBJ.okText);
+            wrapper.find('.wtai-action-bulk-generate').removeClass('disabled').removeClass('wtai-bulk-generate-cancel');
+            wrapper.find('.wtai-action-bulk-generate').addClass('wtai-bulk-generate-submit');
+            wrapper.find('.wtai-action-bulk-generate').addClass('button-primary');
+            wrapper.find('.wtai-action-bulk-generate').removeClass('disabled').html(WTAI_STREAMING_OBJ.okText);
             
             // Done message update.
             wrapper.find('.wtai-bulk-generate-headline-txt-wrapper .wtai-bulk-generate-headline-txt').text(doneMessage);
@@ -2046,6 +2063,7 @@ jQuery(document).ready(function( $ ){
                 if ($('#the-list #wtai-table-list-' + recordId).length) {
                     //console.log( 'Updating grid partial text for recordId: ' + recordId + ' and type_id: ' + type_id + ' with value: ' + value );
                     $('#the-list #wtai-table-list-' + recordId).find('.column-wtai_' + type_id).text( value );
+                    $('#the-list #wtai-table-list-' + recordId).find('.column-wtai_' + type_id).attr( 'data-text', '' );
 
                     $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-processing');
                     $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-ko-processing');
@@ -2076,6 +2094,7 @@ jQuery(document).ready(function( $ ){
                 if( $('#the-list #wtai-table-list-' + recordId).length ){
                     if( trafficPotential !== null && trafficPotential !== undefined ){
                         $('#the-list #wtai-table-list-' + recordId).find('.column-wtai_traffic_potential .wtai-traffic-potential-wrap').text( trafficPotential );
+                        $('#the-list #wtai-table-list-' + recordId).find('.column-wtai_traffic_potential .wtai-traffic-potential-wrap').addClass('wtai-has-data');
                     }
         
                     if( optimizingKeywords !== null && optimizingKeywords !== undefined ){
@@ -2203,9 +2222,14 @@ jQuery(document).ready(function( $ ){
                 });
             }            
 
-            var singleGenerateRequestId = $('#wtai-single-generate-request-id').val(); 
+            const currentRecordId = parseInt($('#wtai-edit-post-id').val(), 10) || 0;
+            const singleGenerateRequestId = ($('#wtai-single-generate-request-id').val() || '').trim();
+            const hasSingleRequestId = singleGenerateRequestId !== '';
+            const requestIdMatches = hasSingleRequestId && String(requestID) === singleGenerateRequestId;
+            const recordIdMatches = currentRecordId > 0 && Number.isFinite(Number(singleGenerateRequestId)) &&
+                                    currentRecordId === Number(singleGenerateRequestId);
 
-            if( requestID == singleGenerateRequestId || current_record_id == singleGenerateRequestId ){
+            if (requestIdMatches || recordIdMatches) {
                 is_record_found = true;
             }
 
@@ -2213,6 +2237,8 @@ jQuery(document).ready(function( $ ){
             if( ! is_record_found ){
                 return;
             }
+
+            //console.log('disableSinglePageCTAs', requestID, singleGenerateRequestId, current_record_id, is_record_found);
 
             $('.wtai-global-loader').addClass('wtai-is-active');
             $('.wtai-ai-logo').addClass('wtai-hide');
@@ -2259,7 +2285,10 @@ jQuery(document).ready(function( $ ){
         }
 
         function setBulkProgressBarStatus( messageEntry ){
-            var bulk_queued_ids = messageEntry.encodedMsg.queuedIds;
+            var bulk_queued_ids = Array.isArray(messageEntry.encodedMsg.queuedIds)
+                ? messageEntry.encodedMsg.queuedIds
+                : [];
+
             var bulk_failed = parseInt(messageEntry.encodedMsg.failed);
             var bulk_completed = parseInt(messageEntry.encodedMsg.completed);
             var bulk_total = parseInt(messageEntry.encodedMsg.total);
@@ -2268,7 +2297,10 @@ jQuery(document).ready(function( $ ){
                 bulk_percentage = 100;
             }          
 
-            var failedTransferIds = messageEntry.encodedMsg.failedTransferIds;
+            var failedTransferIds = Array.isArray(messageEntry.encodedMsg.failedTransferIds)
+                ? messageEntry.encodedMsg.failedTransferIds
+                : [];
+                
             var bulk_success = parseInt( bulk_completed ) - parseInt( bulk_failed );
 
             if( failedTransferIds.length > 0 ){
@@ -2294,7 +2326,7 @@ jQuery(document).ready(function( $ ){
                 //console.log('setBulkProgressBarStatus > check 1');
 
                 // Calculate estimated time remaining in minutes.
-                if( estimatedEndTime != '' && estimatedEndTime != 'null' && startTime != '' && startTime != 'null' && requestStatus != 'Cancelling' && requestStatus != 'Cancelled' ){
+                if( bulk_total > 0 && estimatedEndTime != '' && estimatedEndTime != 'null' && startTime != '' && startTime != 'null' && requestStatus != 'Cancelling' && requestStatus != 'Cancelled' ){
                     //console.log('setBulkProgressBarStatus > check 2a');
 
                     // The estimated end time looks like this: 2025-10-02T13:47:19.5836342Z
@@ -2364,12 +2396,12 @@ jQuery(document).ready(function( $ ){
                 //console.log('setBulkProgressBarStatus > check 4');
 
                 if( requestStatus == 'Cancelling' || requestStatus == 'Cancelled' ){
-                    parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                    parentContainer.find('.wtai-bulk-generate-cancel').addClass('disabled');
                 } else {
                     if ( bulk_queued_ids.length > 0 ) {
-                        parentContainer.find('.bulk-generate-cancel').removeClass('disabled');
+                        parentContainer.find('.wtai-bulk-generate-cancel').removeClass('disabled');
                     } else {
-                        parentContainer.find('.bulk-generate-cancel').addClass('disabled');
+                        parentContainer.find('.wtai-bulk-generate-cancel').addClass('disabled');
                     }
                 }
             }

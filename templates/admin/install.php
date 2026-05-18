@@ -77,7 +77,7 @@ if ( 'one_active' === $seo_list_status ) {
 			$is_allowed = true;
 		}
 
-		if ( 1 === intval( $installation_source_updated ) ) {
+		if ( 1 === intval( $installation_source_updated ) && ! $is_token_expired ) {
 			$message_seo_updated = __( 'You have been redirected here because we detected a change in the SEO plugin that you use. You will need to set an SEO plugin so WriteText.ai can have a place to transfer your SEO text to. You will be redirected back to your dashboard after setting this up.', 'writetext-ai' );
 			if ( ! $is_allowed ) {
 				$message_seo_updated = __( 'We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. You will be redirected back to your dashboard after your administrator has set this up.', 'writetext-ai' );

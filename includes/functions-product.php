@@ -534,9 +534,6 @@ function wtai_direct_database_save( $product_id, $field_key, $field_value ) {
 
 	$db_field = $field_map[ $field_key ];
 
-	// Sanitize data based on field type.
-	$field_value = wp_kses_post( $field_value );
-
 	// Verify product exists and is correct type.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$post_exists = $wpdb->get_var(
@@ -2033,4 +2030,102 @@ function wtai_get_children_products_metabox( $product_id = 0, $children_products
  */
 function wtai_get_product_types_with_children() {
 	return array( 'grouped', 'variable', 'bundle' );
+}
+
+/**
+ * Get product categories for API: leaf assignments only; ancestor chain in `path`.
+ *
+ * When a product is assigned to both a parent and child category, only the most
+ * specific (leaf) term is returned; parent names appear in `path` (root to parent).
+ *
+ * @param int $product_id Product ID.
+ *
+ * @return array Product categories.
+ */
+function wtai_get_categories_for_product( $product_id = 0 ) {
+	if ( ! $product_id ) {
+		return array();
+	}
+
+	$terms = get_the_terms( $product_id, 'product_cat' );
+	if ( empty( $terms ) || is_wp_error( $terms ) ) {
+		return array();
+	}
+
+	// Drop parent terms if a descendant is also assigned (direct category + ancestry in path).
+	$leaf_terms = array();
+	foreach ( $terms as $term ) {
+		$term_id = (int) $term->term_id;
+		$skip    = false;
+		foreach ( $terms as $other ) {
+			if ( (int) $other->term_id === $term_id ) {
+				continue;
+			}
+			$other_ancestors = get_ancestors( (int) $other->term_id, 'product_cat' );
+			if ( in_array( $term_id, $other_ancestors, true ) ) {
+				$skip = true;
+				break;
+			}
+		}
+		if ( ! $skip ) {
+			$leaf_terms[] = $term;
+		}
+	}
+
+	if ( empty( $leaf_terms ) ) {
+		return array();
+	}
+
+	$terms      = $leaf_terms;
+	$primary_id = 0;
+	// Yoast primary term (if Yoast is active).
+	if ( class_exists( 'WPSEO_Primary_Term' ) ) {
+		$primary    = new WPSEO_Primary_Term( 'product_cat', $product_id );
+		$primary_id = (int) $primary->get_primary_term();
+	}
+
+	// Move primary to front if it exists among leaf terms.
+	if ( $primary_id ) {
+		usort(
+			$terms,
+			static function ( $a, $b ) use ( $primary_id ) {
+				if ( (int) $a->term_id === $primary_id ) {
+					return -1;
+				}
+				if ( (int) $b->term_id === $primary_id ) {
+					return 1;
+				}
+				return 0;
+			}
+		);
+	}
+
+	$categories = array();
+	foreach ( $terms as $term ) {
+		$term_id      = (int) $term->term_id;
+		$ancestor_ids = get_ancestors( $term_id, 'product_cat' );
+
+		$path = '';
+		if ( ! empty( $ancestor_ids ) ) {
+			$ancestor_ids = array_reverse( $ancestor_ids );
+			$path_parts   = array();
+			foreach ( $ancestor_ids as $ancestor_id ) {
+				$ancestor = get_term( (int) $ancestor_id, 'product_cat' );
+				if ( $ancestor && ! is_wp_error( $ancestor ) ) {
+					$path_parts[] = (string) $ancestor->name;
+				}
+			}
+			if ( ! empty( $path_parts ) ) {
+				$path = implode( ' / ', $path_parts );
+			}
+		}
+
+		$categories[] = array(
+			'id'   => (string) $term_id,
+			'name' => (string) $term->name,
+			'path' => $path,
+		);
+	}
+
+	return $categories;
 }

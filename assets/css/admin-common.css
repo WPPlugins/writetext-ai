@@ -2017,6 +2017,10 @@ div.updated.wtai-popup-blocker-notice,
 		text-align: left;
 		color: #303030;
 	}
+
+	.wtai-bulk-generate-tab-content-attributes .wtai-product-attributes-container .wtai-product-attr-title{
+		display: none!important;
+	}
 }
 
 .wtai-ko-product-fields-wrap .wtai-product-text-field-option-cb.warning,

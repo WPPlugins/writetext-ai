@@ -83,6 +83,8 @@ function wtai_get_template_option_list( $record_type = 'product', $display_all_o
 						$selected_flag = 'selected';
 					}
 
+					$template_has_image = false;
+
 					$field_title = $field_template_option_name !== $field_template_option_name_trimmed ? esc_attr( $field_template_option_name ) : '';
 
 					$option_list .= '<option value="' . esc_attr( $field_template_option_id ) . '" ' . esc_attr( $selected_flag ) . ' ';
@@ -170,6 +172,111 @@ function wtai_ensure_centered_images_display_block( $content ) {
 }
 
 /**
+ * Function to preserve script and style tags in wpautop.
+ *
+ * @param string $html HTML.
+ * @return string
+ */
+function wtai_wpautop_preserve_script_style( $html ) {
+	if ( '' === trim( (string) $html ) ) {
+		return $html;
+	}
+
+	$preserved = array();
+	$html      = preg_replace_callback(
+		'#<(script|style)\b[^>]*>[\s\S]*?</\1>#i',
+		function ( $m ) use ( &$preserved ) {
+			$key               = '%%WTAI_PRESERVE_' . count( $preserved ) . '%%';
+			$preserved[ $key ] = $m[0];
+			return $key;
+		},
+		$html
+	);
+
+	// No nl2br here.
+	$html = wpautop( $html );
+	if ( ! empty( $preserved ) ) {
+		$html = strtr( $html, $preserved );
+	}
+
+	return $html;
+}
+
+/**
+ * Preserve and escape literal tags.
+ *
+ * @param string $html HTML.
+ * @return string
+ */
+function wtai_preserve_and_escape_literal_tags( $html ) {
+	if ( '' === trim( (string) $html ) ) {
+		return $html;
+	}
+
+	$preserved     = array();
+	$store_literal = function ( $raw ) use ( &$preserved ) {
+		$key               = '%%WTAI_LITERAL_' . count( $preserved ) . '%%';
+		$preserved[ $key ] = $raw;
+		return $key;
+	};
+
+	// 1) Preserve block tags.
+	$html = preg_replace_callback(
+		'#<(script|style)\b[^>]*>[\s\S]*?</\1>#i',
+		function ( $m ) use ( $store_literal ) {
+			return $store_literal( $m[0] );
+		},
+		$html
+	);
+
+	// 2) Preserve self/void tags (single tags).
+	$html = preg_replace_callback(
+		'#<(meta|link|base)\b[^>]*?/?>#i',
+		function ( $m ) use ( $store_literal ) {
+			return $store_literal( $m[0] );
+		},
+		$html
+	);
+
+	// 3) Run your normal formatter.
+	$html = wpautop( $html ); // avoid pre-nl2br if possible
+	// 4) Restore as literal text (escaped, non-executable).
+	foreach ( $preserved as $key => $raw ) {
+		$literal = '<pre class="wtai-literal-tag"><code>' . esc_html( $raw ) . '</code></pre>';
+		$html    = str_replace( $key, $literal, $html );
+	}
+
+	return $html;
+}
+
+/**
+ * Restore raw HTML tags from WriteText literal wrapper.
+ *
+ * Converts:
+ * <pre class="wtai-literal-tag"><code>&lt;script&gt;...&lt;/script&gt;</code></pre>
+ * back to:
+ * <script>...</script>
+ *
+ * @param string $html Input HTML.
+ * @return string
+ */
+function wtai_restore_literal_enclosure( $html ) {
+	if ( ! is_string( $html ) || '' === trim( $html ) ) {
+		return $html;
+	}
+	return preg_replace_callback(
+		'#<pre\b[^>]*class=(["\'])(?=[^"\']*\bwtai-literal-tag\b)[^"\']*\1[^>]*>\s*<code\b[^>]*>([\s\S]*?)</code>\s*</pre>#i',
+		function ( $m ) {
+			$encoded = $m[2];
+			// Decode entities that were added for safe literal display.
+			$decoded = html_entity_decode( $encoded, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+			return $decoded;
+		},
+		$html
+	);
+}
+
+/**
  * Process rendered text.
  *
  * @param string $string_content String Content.
@@ -184,15 +291,22 @@ function wtai_render_template_text( $string_content = '', $field_type = '', $tem
 	// Check if there are markdowns or newlines etc.
 	if ( 'category_description' === $field_type || 'product_description' === $field_type || 'product_excerpt' === $field_type ) {
 		if ( wtai_has_markdown_or_newline_without_html( $string_content ) || ! $template_id ) {
-			$string_content = wpautop( nl2br( $string_content ) );
+			$string_content = wtai_wpautop_preserve_script_style( $string_content );
 		} else {
 			$string_content = wtai_render_content_shortcodes( $string_content );
-			$string_content = wp_kses_post( $string_content );
 		}
 
 		// Ensure images with margin auto get display: block so centering works.
 		$string_content = wtai_ensure_centered_images_display_block( $string_content );
+
+		$string_content = wtai_preserve_and_escape_literal_tags( $string_content );
 	} else {
+		// Remove all script and style tags for meta tags.
+		$string_content = preg_replace( '/<script[^>]*>.*?<\/script>/si', '', $string_content );
+		$string_content = preg_replace( '/<style[^>]*>.*?<\/style>/si', '', $string_content );
+
+		$string_content = wp_kses_post( $string_content );
+
 		$string_content = nl2br( $string_content );
 	}
 
@@ -339,4 +453,24 @@ function wtai_extract_meta_data_blocks( $content_html = '', $field_type = '' ) {
 	libxml_clear_errors();
 
 	return $meta_data_array;
+}
+
+/**
+ * Check if a template has an image.
+ *
+ * @param string $template_id Template ID.
+ * @return bool
+ */
+function wtai_does_template_have_image( $template_id = 0 ) {
+	if ( ! $template_id ) {
+		return false;
+	}
+
+	$has_image     = false; // Temp script only while waiting for API to support this.
+	$template_data = apply_filters( 'wtai_get_template_data', array(), $template_id );
+	if ( is_array( $template_data ) && isset( $template_data['hasGeneratedImageBlocks'] ) && true === boolval( $template_data['hasGeneratedImageBlocks'] ) ) {
+		$has_image = true;
+	}
+
+	return $has_image;
 }

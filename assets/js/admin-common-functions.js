@@ -13,18 +13,6 @@ function wtaiCleanUpHtmlString(html) {
     // Create a new HTML document
     var doc = document.implementation.createHTMLDocument();
 
-    // Remove script elements
-    var scripts = doc.getElementsByTagName('script');
-    while (scripts[0]) {
-        scripts[0].parentNode.removeChild(scripts[0]);
-    }
-
-    // Remove style elements
-    var styles = doc.getElementsByTagName('style');
-    while (styles[0]) {
-        styles[0].parentNode.removeChild(styles[0]);
-    }
-
     // Set the document's body innerHTML to the provided HTML
     doc.body.innerHTML = html;
 
@@ -183,62 +171,43 @@ function wtaiAreHtmlStringsEqual(str1, str2, display_log = false) {
         str2 = '';
     }
 
-    // Helper function to normalize CSS styles
     const normalizeStyles = (styleString) => {
         if (!styleString || styleString.trim() === '') {
             return '';
         }
-        
+
         const properties = {};
         const rules = styleString.split(';');
-        
-        // Properties to skip during normalization
+
         const skipProperties = ['text-shadow', 'transform', 'box-shadow'];
         const skipPropertyValues = {
             'display': ['inline-block'],
             'list-style-type': ['none']
         };
-        
+
         rules.forEach(rule => {
             const trimmed = rule.trim();
-            if (!trimmed || !trimmed.includes(':')) {
-                return;
-            }
-            
+            if (!trimmed || !trimmed.includes(':')) return;
+
             const [property, value] = trimmed.split(':', 2);
-            if (!property || !value) {
-                return;
-            }
-            
+            if (!property || !value) return;
+
             const propName = property.trim().toLowerCase();
             const propValue = value.trim();
-            
-            // Skip certain properties
-            if (skipProperties.includes(propName)) {
-                return;
-            }
-            
-            // Skip certain property-value combinations
-            if (skipPropertyValues[propName]?.includes(propValue)) {
-                return;
-            }
-            
-            // Normalize hex colors to lowercase
-            const normalizedValue = propValue.replace(/#[0-9A-Fa-f]{3,6}/gi, (match) => {
-                return match.toLowerCase();
-            });
-            
+
+            if (skipProperties.includes(propName)) return;
+            if (skipPropertyValues[propName]?.includes(propValue)) return;
+
+            const normalizedValue = propValue.replace(/#[0-9A-Fa-f]{3,6}/gi, (match) => match.toLowerCase());
             properties[propName] = normalizedValue;
         });
-        
-        // Sort properties for consistent comparison
+
         return Object.keys(properties)
             .sort()
             .map(prop => `${prop}:${properties[prop]}`)
             .join(';');
     };
 
-    // Helper function to normalize list structures
     const normalizeListStructure = (html) => {
         return html
             .replace(/<br\s*\/?>/gi, '<br>')
@@ -246,85 +215,82 @@ function wtaiAreHtmlStringsEqual(str1, str2, display_log = false) {
             .replace(/(<br>){2,}/gi, '<br>');
     };
 
-    // Main normalization function
     const normalizeHtml = (str) => {
-        if (typeof str !== 'string') {
-            return '';
-        }
-        
+        if (typeof str !== 'string') return '';
+
         return str
-            // Remove srcset attributes
+            // Remove srcset, alt, image-id noise
             .replace(/srcset="[^"]*"/gi, '')
-            
-            // Remove alt attributes from img tags (ignore alt text differences)
             .replace(/\s+alt="[^"]*"/gi, '')
-            
-            // Remove data-wtai-image-id attributes (ignore these differences)
             .replace(/\s+data-wtai-image-id="[^"]*"/gi, '')
-            
-            // Normalize HTML entities
+
+            // TinyMCE table helper class noise
+            .replace(/\sclass="mce-item-table"/gi, '')
+
+            // Normalize entities / line breaks
             .replace(/&nbsp;/g, ' ')
-            
-            // Normalize line breaks
             .replace(/<br\s*\/?>/gi, '<br>')
             .replace(/\s*(<br>)\s*/gi, '$1')
-            
-            // Remove emojis and special Unicode characters
+
+            // Remove emoji/special unicode noise
             .replace(/[\u{1F000}-\u{1F9FF}]|[\u{2600}-\u{27BF}]|[\u{FE00}-\u{FE0F}]|[\u{20D0}-\u{20FF}]|[\u{E000}-\u{F8FF}]/gu, '')
-            .replace(/\u200D/gu, '') // Zero-width joiner
-            .replace(/[\u2000-\u206F]/gu, ' ') // Unicode spaces
-            
+            .replace(/\u200D/gu, '')
+            .replace(/[\u2000-\u206F]/gu, ' ')
+
             // Remove emoji image tags
             .replace(/<img[^>]*class="emoji"[^>]*>/gi, '')
             .replace(/<img[^>]*data-wp-emoji[^>]*>/gi, '')
             .replace(/<img\s*>/gi, '')
-            
-            // Normalize whitespace between tags
+
+            // Important for your case: normalize punctuation + <pre> spacing
+            // "foo: <pre>" and "foo:<pre>" become identical.
+            .replace(/([:;,])\s+(?=<pre\b)/gi, '$1')
+
+            // Ignore trailing <br> before block-closing tags
+            .replace(/<br>\s*(?=<\/(section|div|p|li|td|th|tr|tbody|thead|tfoot|ul|ol)>)/gi, '')
+
+            // Normalize whitespace between tags / generally
             .replace(/>\s+</g, '><')
             .replace(/\s+/g, ' ')
-            
-            // Remove trailing spaces before closing > in tags
+
+            // Remove trailing spaces before >
             .replace(/([^>])\s+>/g, '$1>')
-            
+
             // Normalize style attributes
             .replace(/style="([^"]*)"/gi, (match, styleContent) => {
                 const normalizedStyles = normalizeStyles(styleContent);
                 return normalizedStyles ? `style="${normalizedStyles}"` : '';
             })
-            
+
             // Remove empty tags with only whitespace
             .replace(/<(\w+)[^>]*>\s*<\/\1>/gi, '')
-            .replace(/<(\w+)\s+>/gi, '<$1>') // Remove spaces before closing >
-            
+            .replace(/<(\w+)\s+>/gi, '<$1>')
+
             // Normalize list structures
             .replace(/<ul[^>]*>.*?<\/ul>/gis, (match) => normalizeListStructure(match))
-            
+
             .trim();
     };
 
-    // Preserve leading/trailing spaces
     const preserveLeadingTrailingSpaces = (str) => {
-        if (typeof str !== 'string') {
-            return '';
-        }
-        
+        if (typeof str !== 'string') return '';
+
         const leadingSpaces = (str.match(/^\s*/) || [''])[0];
         const trailingSpaces = (str.match(/\s*$/) || [''])[0];
         const normalizedHtml = normalizeHtml(str);
-        
+
         return leadingSpaces + normalizedHtml + trailingSpaces;
     };
 
     const normalizedStr1 = preserveLeadingTrailingSpaces(str1);
     const normalizedStr2 = preserveLeadingTrailingSpaces(str2);
 
-    if (display_log == true) {
+    if (display_log === true) {
         console.log('=== HTML COMPARISON DEBUG ===');
         console.log('String 1:', normalizedStr1);
         console.log('String 2:', normalizedStr2);
         console.log('Are equal:', normalizedStr1 === normalizedStr2);
-        
-        // Find first difference
+
         const maxLen = Math.max(normalizedStr1.length, normalizedStr2.length);
         for (let i = 0; i < maxLen; i++) {
             if (normalizedStr1[i] !== normalizedStr2[i]) {
@@ -488,4 +454,17 @@ function wtaiGetRecordIDFromKOID(koId) {
 
 function wtaiIsNumeric(value) {
     return value != null && value !== '' && !isNaN(parseFloat(value)) && isFinite(value);
+}
+
+function wtaiNormalizeLiteralCodeSingleLine(html) {
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    wrap.querySelectorAll('pre.wtai-literal-tag code').forEach((code) => {
+      const oneLine = (code.textContent || '')
+        .replace(/\r?\n/g, ' ')     // remove line breaks
+        .replace(/\s+/g, ' ')       // collapse spaces
+        .trim();
+      code.textContent = oneLine;
+    });
+    return wrap.innerHTML;
 }

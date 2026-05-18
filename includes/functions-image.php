@@ -150,7 +150,7 @@ function wtai_get_main_image( $product_id, $is_premium = false ) {
 		$gallery_image_popup_url = $gallery_image_popup[0];
 		$html                   .= '<ul class="wtai-post-main-image" data-is-checked="' . $is_checked . '" >
 										<li>
-											<input type="checkbox"  id="wtai-product-main-image" class="wtai-attr-checkboxes wtai-post-data" data-postfield="product-main-image_checked" data-apiname="product-main-image" value="1" ' . esc_attr( $checked ) . ' />
+											<input type="checkbox"  id="wtai-product-main-image" class="wtai-attr-checkboxes wtai-p-attr-checkboxes wtai-post-data" data-postfield="product-main-image_checked" data-apiname="product-main-image" value="1" ' . esc_attr( $checked ) . ' />
 											<div class="wtai-alt-image" data-popimage="' . esc_url( $gallery_image_popup_url ) . '"><img src="' . esc_url( $gallery_image_data[0] ) . '" alt="' . esc_attr( $alt_text ) . '" /><span>' . __( 'View', 'writetext-ai' ) . '</span></div>
 											<div class="wtai-alt-text rel wtai-details">' . __( 'Product image', 'writetext-ai' ) . ' <span class="wtai-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetext-ai' ) . '</span>
 											</div>

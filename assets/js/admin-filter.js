@@ -330,8 +330,16 @@ jQuery(document).ready(function( $ ){
                         }                    
                     }
                     
-                    $('.wtai-global-loader').removeClass('wtai-is-active');
-                    $('.wtai-ai-logo').removeClass('wtai-hide');
+                    // Do not restore header logo/loader while generation or image prep is active.
+                    // Tone/style save is debounced and can complete during "Generate"; resetting here
+                    // would show the logo on top of the status line ("Generating...") and loader.
+                    var generationBusy = $('.wtai-page-generate-all').hasClass('wtai-generating')
+                        || $('.wtai-generate-cta-radio-wrap').hasClass('wtai-generation-ongoing')
+                        || $('#wpcontent').hasClass('preprocess-image');
+                    if (!generationBusy) {
+                        $('.wtai-global-loader').removeClass('wtai-is-active');
+                        $('.wtai-ai-logo').removeClass('wtai-hide');
+                    }
 
                     // Only trigger if not bulk generate.
                     if( ! is_bulk ){
@@ -356,7 +364,7 @@ jQuery(document).ready(function( $ ){
     }
 
     function get_wp_nonce(){
-        var nonce = $('.wtai-list-table').attr('data-product-nonce');
+        var nonce = $('.wtai-list-table').attr('data-nonce');
         return nonce;
     }
 
@@ -1444,6 +1452,13 @@ jQuery(document).ready(function( $ ){
                             $(this).prop('checked', false);
                         }
                     });
+
+                    // Handling for select all attributes checkbox.
+                    if( $('#wtai-woocommerce-product-attributes .wtai-p-attr-checkboxes').length == $('#wtai-woocommerce-product-attributes .wtai-p-attr-checkboxes:checked').length ){
+                        $('#wtai-woocommerce-product-attributes .wtai-prod-attr-select-all-cb').prop('checked', true);
+                    } else {
+                        $('#wtai-woocommerce-product-attributes .wtai-prod-attr-select-all-cb').prop('checked', false);
+                    }
                 }
     
                 //reset bulk settings

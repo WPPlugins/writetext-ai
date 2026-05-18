@@ -12,9 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Get bulk generate jobs.
  *
+ * @param string $fetch_record_type Record type.
  * @return array Bulk generate jobs.
  */
-function wtai_get_bulk_generate_jobs() {
+function wtai_get_bulk_generate_jobs( $fetch_record_type = 'product' ) {
 	$active_jobs = apply_filters( 'wtai_generate_product_bulk_queue_all', array() );
 
 	$site_store_id = wtai_get_store_id();
@@ -28,7 +29,7 @@ function wtai_get_bulk_generate_jobs() {
 		$store_id              = $job['storeId'];
 		$total_count           = intval( $job['total'] );
 
-		if ( 'category' === strtolower( $record_type ) ) {
+		if ( strtolower( $record_type ) !== strtolower( $fetch_record_type ) ) {
 			// Skip category jobs.
 			continue;
 		}
@@ -94,100 +95,6 @@ function wtai_get_all_bulk_transfer_products() {
 }
 
 /**
- * Get finished product ids.
- *
- * @param array $jobs Jobs.
- */
-function wtai_get_finished_products_ids( $jobs ) {
-	$finished_product_ids = array();
-	foreach ( $jobs as $job ) {
-		$user_id            = $job['user_id'];
-		$request            = $job['request'];
-		$product_ids        = $job['product_ids'];
-		$request_job_status = isset( $request['status'] ) ? $request['status'] : '';
-
-		$is_finished = false;
-		if ( 'generate' === $job['type'] ) {
-			$has_generate = 1;
-
-			if ( ! empty( $request['completedIds'] ) && is_array( $request['completedIds'] ) ) {
-				$bulk_completed = count( $request['completedIds'] );
-			} else {
-				$bulk_completed = 0;
-			}
-			$bulk_total = isset( $request['total'] ) ? (int) $request['total'] : 0;
-			if ( 'Completed' === $request_job_status ) {
-				$is_finished = true;
-			} elseif ( $bulk_completed >= $bulk_total ) {
-				$is_finished = true;
-			}
-		}
-		if ( 'transfer' === $job['type'] ) {
-			$has_transfer = 1;
-
-			$product_ids   = $job['product_ids'];
-			$completed_ids = $job['completedIds'];
-			if ( $completed_ids ) {
-				$completed_ids = array_unique( $completed_ids );
-			}
-
-			if ( ! $completed_ids ) {
-				$completed_ids = array();
-			}
-
-			$bulk_completed = count( $completed_ids );
-			$bulk_total     = count( $product_ids );
-			if ( $bulk_completed >= $bulk_total ) {
-				$is_finished = true;
-			}
-		}
-
-		if ( $is_finished ) {
-			$finished_product_ids = array_merge( $finished_product_ids, $product_ids );
-		}
-	}
-
-	return $finished_product_ids;
-}
-
-/**
- * Get all pending bulk ids.
- *
- * @param array $finished_product_ids  Finished product ids.
- * @param bool  $check_finished_in_api Check finished in api.
- */
-function wtai_get_all_pending_bulk_ids( $finished_product_ids = array(), $check_finished_in_api = false ) {
-	$check_api = false;
-	if ( $check_finished_in_api ) {
-		$check_api = true;
-	}
-
-	$jobs = wtai_get_bulk_generate_jobs();
-
-	if ( $check_finished_in_api ) {
-		$finished_product_ids = wtai_get_finished_products_ids( $jobs );
-	}
-
-	$all_product_ids = array();
-	foreach ( $jobs as $job ) {
-		$product_ids = $job['product_ids'];
-		if ( $product_ids ) {
-			if ( $finished_product_ids ) {
-				foreach ( $product_ids as $product_id ) {
-					if ( ! in_array( $product_id, $finished_product_ids, true ) ) {
-						$all_product_ids[] = $product_id;
-					}
-				}
-			} else {
-				$all_product_ids = array_merge( $all_product_ids, $product_ids );
-			}
-		}
-	}
-
-	return $all_product_ids;
-}
-
-/**
  * Get default tones/styles/audiences/product attributes to reset the bulk popup.
  */
 function wtai_get_product_bulk_generate_default_settings() {
@@ -249,6 +156,58 @@ function wtai_get_product_bulk_generate_default_settings() {
 	return $default_settings;
 }
 
+/**
+ * Get default tones/styles/audiences/product attributes to reset the bulk popup.
+ */
+function wtai_get_category_bulk_generate_default_settings() {
+	$default_style                            = apply_filters( 'wtai_global_settings', 'wtai_installation_styles' );
+	$tones_array                              = apply_filters( 'wtai_global_settings', 'wtai_installation_tones' );
+	$audiences_array                          = apply_filters( 'wtai_global_settings', 'wtai_installation_audiences' );
+	$description_min_default                  = apply_filters( 'wtai_global_settings', 'wtai_installation_category_description_min' );
+	$description_max_default                  = apply_filters( 'wtai_global_settings', 'wtai_installation_category_description_max' );
+	$no_of_cluster_based_pipeline_value       = apply_filters( 'wtai_global_settings', 'wtai_no_of_cluster_based_pipeline_category' );
+	$automatic_text_optimization_option_value = apply_filters( 'wtai_global_settings', 'wtai_automatic_text_optimization' );
+	$product_rewrite_fields                   = apply_filters( 'wtai_global_settings', 'wtai_ko_category_text_fields' );
+	$custom_tone_text                         = apply_filters( 'wtai_global_settings', 'wtai_custom_tone_text' );
+	$custom_style_text                        = apply_filters( 'wtai_global_settings', 'wtai_custom_style_text' );
+
+	$trigger_action_levels = wtai_get_trigger_action_levels();
+	$trigger_action_values = array();
+	foreach ( $trigger_action_levels as $ta_level_key => $ta_level ) {
+		$tirgger_action_value = apply_filters( 'wtai_global_settings', 'wtai_trigger_action_' . $ta_level_key );
+
+		if ( 'ranking_position' === $tirgger_action_value ) {
+			$ranking_position_value = apply_filters( 'wtai_global_settings', 'wtai_trigger_action_ranking_position_' . $ta_level_key );
+			$tirgger_action_value  .= ':' . $ranking_position_value;
+		}
+		if ( 'days' === $tirgger_action_value ) {
+			$days_value            = apply_filters( 'wtai_global_settings', 'wtai_trigger_action_days_' . $ta_level_key );
+			$tirgger_action_value .= ':' . $days_value;
+		}
+
+		$trigger_action_values[ $ta_level_key ] = $tirgger_action_value;
+	}
+
+	$default_settings = array(
+		'styles'                          => $default_style,
+		'tones'                           => $tones_array,
+		'audiences'                       => $audiences_array,
+		'description_min'                 => $description_min_default,
+		'description_max'                 => $description_max_default,
+		'use_ranked_keywords'             => 0,
+		'special_instructions'            => '',
+		'automatically_optimize_keywords' => 1,
+		'search_intent'                   => WTAI_DEFAULT_SEARCH_INTENT_CATEGORY,
+		'no_of_clusters'                  => $no_of_cluster_based_pipeline_value,
+		'automatic_text_optimization'     => $automatic_text_optimization_option_value,
+		'product_rewrite_fields'          => $product_rewrite_fields,
+		'trigger_actions'                 => $trigger_action_values,
+		'custom_tone_text'                => $custom_tone_text,
+		'custom_style_text'               => $custom_style_text,
+	);
+
+	return $default_settings;
+}
 
 /**
  * Queue bulk transfer records.
@@ -320,8 +279,10 @@ function wtai_queue_bulk_transfer_records( $record_ids = array(), $fields = arra
  * @param array  $skipped_ids Array of skipped ids.
  * @param int    $queue_number Queue number.
  * @param string $transfer_status Transfer status.
+ * @param string $record_type Record type.
+ * @return array The current requests.
  */
-function wtai_bulk_transfer_completed_products( $record_ids = array(), $user_id = 0, $batch_no = 0, $skipped_ids = array(), $queue_number = 0, $transfer_status = 'running' ) {
+function wtai_bulk_transfer_completed_records( $record_ids = array(), $user_id = 0, $batch_no = 0, $skipped_ids = array(), $queue_number = 0, $transfer_status = 'running', $record_type = 'product' ) {
 	if ( ! $user_id ) {
 		$current_user_id = get_current_user_id();
 	} else {
@@ -333,6 +294,10 @@ function wtai_bulk_transfer_completed_products( $record_ids = array(), $user_id 
 	}
 
 	$request_key = 'wtai_bulk_generate_transfers_v2_' . $current_user_id;
+
+	if ( 'category' === $record_type ) {
+		$request_key .= '_' . $record_type;
+	}
 
 	// Delete from cache first to force fresh retrieval.
 	wp_cache_delete( $request_key, 'options' );

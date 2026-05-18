@@ -451,8 +451,8 @@ jQuery( document ).ready( function( $ ){
     }
 
     function updateSelectedCountSingle( section_wrap ){
-        var custom_tone_text = section_wrap.find('.wtai-custom-tone-text').val();
-        var custom_style_text = section_wrap.find('.wtai-custom-style-text').val();
+        var custom_tone_text = $.trim(section_wrap.find('.wtai-custom-tone-text').val() || '');
+        var custom_style_text = $.trim(section_wrap.find('.wtai-custom-style-text').val() || '');
 
         var selected_tones_count = 0;
         if( section_wrap.find('.wtai-custom-tone-cb:checked').length > 0 && custom_tone_text != '' ){

@@ -9,6 +9,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [4.4.1] - 2026-05-18
+
+### Added
+
+– Bulk keyword analysis for categories: run keyword analysis across multiple categories at once; WriteText.ai identifies the target keyword for each and adds results to the pipeline. 
+– Bulk generation for categories: generate descriptions, meta titles, meta descriptions, and Open Graph text across a selection of categories in one run. 
+– Bulk transfer for categories: transfer generated content to your store for multiple categories at once. 
+– Full automation for categories: keyword analysis, content generation, and transfer for categories can now run automatically without manual intervention. 
+
+### Changed
+
+– Improved keyword analysis: better evaluation and ranking of keyword candidates surfaces terms that more closely match real search demand.
+
 ## [4.3.1] - 2026-04-13
 
 ### Added

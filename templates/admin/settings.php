@@ -50,14 +50,6 @@ if ( ! empty( $product_excerp_max ) ) {
 	$types_orig_values .= ',' . $product_excerp_max;
 }
 
-$wtai_bulk_generate_ppopup = wtai_get_user_meta( get_current_user_id(), 'wtai_bulk_generate_popup', true );
-if ( $wtai_bulk_generate_ppopup ) {
-	$check              = 'checked="true"';
-	$types_orig_values .= ',' . $wtai_bulk_generate_ppopup;
-} else {
-	$check = '';
-}
-
 $global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
 $min_output_words   = $global_rule_fields['minOutputWords'];
 $max_output_words   = $global_rule_fields['maxOutputWords'];

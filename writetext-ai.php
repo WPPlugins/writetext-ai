@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 4.3.1
+ * Version: 4.4.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -11,7 +11,7 @@
  * Text Domain: writetext-ai
  * Domain Path: /languages/
  * WC requires at least: 8.2
- * WC tested up to: 10.6.2
+ * WC tested up to: 10.7.0
  * Requires Plugins: woocommerce
  *
  * @package WriteText
@@ -53,7 +53,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '4.3.1' );
+		define( 'WTAI_VERSION', '4.4.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -229,6 +229,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		if ( ! defined( 'WTAI_KEYWORD_GENERAL_ERROR_MESSAGE' ) ) {
 			define( 'WTAI_KEYWORD_GENERAL_ERROR_MESSAGE', __( 'A system error has occurred. Please click the "Start AI-powered analysis" button again. If the issue persists, please contact our support team at support@writetext.ai.', 'writetext-ai' ) );
 		}
+
+		if ( ! defined( 'WTAI_GENERAL_NETWORK_ERROR_MESSAGE' ) ) {
+			define( 'WTAI_GENERAL_NETWORK_ERROR_MESSAGE', __( 'Please check your internet connection and try again after reloading the page. If the issue persists, please contact our support team at support@writetext.ai.', 'writetext-ai' ) );
+		}
 	}
 	add_action( 'init', 'wtai_initialize_plugin_constants' );
 
@@ -240,9 +244,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	function wtai_activation_redirect( $plugin ) {
 		$current_wp_version = wtai_get_wp_version();
 
-		// Redirect to the plugin setup page only if WP version is less than 6.5.2.
+		// Redirect to the plugin setup page for older versions of WordPress.
 		if ( version_compare( $current_wp_version, '6.5.2', '<' ) && plugin_basename( __FILE__ ) === $plugin ) {
-			exit( esc_url( wp_safe_redirect( admin_url( '?page=write-text-ai' ) ) ) );
+			wp_safe_redirect( esc_url( admin_url( '?page=write-text-ai' ) ) );
+			exit;
 		}
 	}
 	add_action( 'activated_plugin', 'wtai_activation_redirect' );

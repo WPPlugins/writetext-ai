@@ -51,10 +51,11 @@ function wtai_rest_ping_status() {
 /**
  * Get REST ping error message.
  *
- * @param array $ip_whitelist IP whitelist.
+ * @param array  $ip_whitelist IP whitelist.
+ * @param string $record_type Record type.
  * @return string
  */
-function wtai_get_rest_ping_error_message( $ip_whitelist = array() ) {
+function wtai_get_rest_ping_error_message( $ip_whitelist = array(), $record_type = 'product' ) {
 	if ( ! $ip_whitelist ) {
 		$ip_whitelist = array();
 	}
@@ -62,7 +63,13 @@ function wtai_get_rest_ping_error_message( $ip_whitelist = array() ) {
 	$message_token  = '<div class="wtai-rest-ping-error-notice">';
 	$message_token .= '<p><strong>' . __( "We couldn't start this bulk action.", 'writetext-ai' ) . '</strong></p>';
 	$message_token .= '<p>' . __( 'WriteText.ai is currently unable to communicate with your site through the so-called REST API. Bulk actions depend on this connection, so they cannot continue until the connection is allowed.', 'writetext-ai' ) . '</p>';
-	$message_token .= '<p>' . __( 'You can still do single-product actions, which do not rely on the REST API and continue to work normally.', 'writetext-ai' ) . '</p>';
+
+	if ( 'product' === $record_type ) {
+		$message_token .= '<p>' . __( 'You can still do single-product actions, which do not rely on the REST API and continue to work normally.', 'writetext-ai' ) . '</p>';
+	} elseif ( 'category' === $record_type ) {
+		$message_token .= '<p>' . __( 'You can still do single-category actions, which do not rely on the REST API and continue to work normally.', 'writetext-ai' ) . '</p>';
+	}
+
 	$message_token .= '<p>' . __( 'For steps on how to allow WriteText.ai to communicate with your site, please see our troubleshooting guide: <a href="https://writetext.ai/using-writetext-ai/how-do-i-fix-writetext-ai-rest-api-communication-issues-for-bulk-actions/" target="_blank">View REST API connection troubleshooting guide →</a>', 'writetext-ai' ) . '</p>';
 	$message_token .= '<p>' . __( 'If you need help, your developer or hosting provider can assist, or you can <a href="https://writetext.ai/create-a-ticket/" target="_blank">create a support ticket</a>, and our team will be happy to help.', 'writetext-ai' ) . '</p>';
 	$message_token .= '</div>';

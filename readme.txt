@@ -3,7 +3,7 @@ Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
 Tested up to: 6.9.4
-Stable tag: 4.3.1
+Stable tag: 4.4.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -20,14 +20,13 @@ WriteText.ai combines **AI content generation, SEO automation, Answer Engine Opt
 With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, reusable content templates, product type support, and FAQ and People Also Ask question blocks with the option to source FAQ questions directly from PAA data, WriteText.ai turns manual content work into an AI-powered production line that maintains your unique brand tone and style.
 
 
-== Key Highlights in Version 4.3 ==
+== Key Highlights in Version 4.4 ==
 
-* ✅ **People Also Ask question blocks:** Add PAA questions sourced from search data as individual content blocks in your templates, each generating a focused answer in paragraph or bullet format with an optional heading.
-* ✅ **FAQ questions sourced from PAA data:** The FAQ block can now draw from PAA data when generating questions, so the content reflects what people are actively searching for rather than being inferred from the product information alone. 
-* ✅ **Product type support:** WriteText.ai now generates content suited to how each product is structured and sold, including bundled, grouped, variable, virtual, and downloadable products. 
-* ✅ **Brand voice editing:** Brand voices can now be edited directly within the platform at any point after they are built, allowing you to update tone, vocabulary, or style instructions as your approach evolves.
-* ✅ **Quick save to global settings:** Configure settings on a single product or in bulk and save them as global defaults in one click, from any point in the plugin. 
-* ✅ **Product tags as a data source:** Include product tags alongside attributes and meta fields during content generation; enable or disable tags in your data source settings. 
+* ✅ **Bulk keyword analysis for categories:** Run keyword analysis across multiple categories at once. WriteText.ai identifies the primary keyword for each category and adds the results to the pipeline, ready for content generation.
+* ✅ **Bulk generation for categories:** Select a group of categories and generate descriptions, meta titles, meta descriptions, and Open Graph text for all of them in one run.
+* ✅ **Bulk transfer for categories:** Transfer generated content to your store for multiple categories at once, replacing the previous single-category publish workflow. 
+* ✅ **Full automation for categories:** Keyword analysis, content generation, and transfer for new and updated categories can now run automatically, keeping category content current as your catalog changes.
+* ✅ **Improved keyword analysis:** Keyword analysis continues to return more relevant suggestions, with better evaluation and ranking of keyword candidates so the terms that surface are a closer match to what buyers are actually searching for.
 
 
 == Why Choose WriteText.ai? ==
@@ -107,6 +106,8 @@ Built for both **Search Engine Optimization (SEO)**, **Answer Engine Optimizatio
 * Keyword and negative keyword management  
 * Intent-based optimization for voice and AI search  
 * Competitor and traffic potential insights  
+* Improved keyword analysis: better evaluation and ranking of keyword candidates surfaces terms that more closely match real search demand
+
 
 = 🖼️ Image Intelligence =
 
@@ -154,26 +155,26 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 
 = Minimum Requirements =
 
-- WordPress 6.7 or later. Tested up to 6.9.
+- WordPress 6.7 or later. Tested up to 6.9.4.
 - PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 10.6.2.
+- WooCommerce 7.0.0 or later. Tested up to 10.7.0.
 
 Any one of these SEO plugins
 
-- Yoast SEO 20.7 or later. Tested up to 27.3.
-- All in One SEO 4.3.9 or later. Tested up to 4.9.3.
-- Rank Math SEO 1.0.114 or later. Tested up to 1.0.265.
+- Yoast SEO 20.7 or later. Tested up to 27.6.
+- All in One SEO 4.3.9 or later. Tested up to 4.9.6.2.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.268.
 
 Any one of these language plugins 
 
-- Polylang 3.3.2 or later. Tested up to 3.8.
-- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.8.6.
+- Polylang 3.3.2 or later. Tested up to 3.8.2.
+- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.9.2.1.
 
 Product bundles
 
 If your store uses product bundles, WriteText.ai requires the WooCommerce Product Bundles extension to recognize the bundle product type during text generation. Other bundling plugins are not supported. WriteText.ai will not detect that a product is a bundle or identify the individual products included in it, which means generated text will treat the bundle as a standard product.
 
-- Product Bundles for WooCommerce 8.5.5 or later. Tested up to 8.5.5.
+- Product Bundles for WooCommerce 8.5.5 or later. Tested up to 8.5.8.
 
 == Frequently Asked Questions ==
 
@@ -238,6 +239,14 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 4.4.1 2026-05-18 =
+
+* Add – Bulk keyword analysis for categories: run keyword analysis across multiple categories at once; WriteText.ai identifies the target keyword for each and adds results to the pipeline. 
+* Add – Bulk generation for categories: generate descriptions, meta titles, meta descriptions, and Open Graph text across a selection of categories in one run. 
+* Add – Bulk transfer for categories: transfer generated content to your store for multiple categories at once. 
+* Add – Full automation for categories: keyword analysis, content generation, and transfer for categories can now run automatically without manual intervention. 
+* Update – Improved keyword analysis: better evaluation and ranking of keyword candidates surfaces terms that more closely match real search demand.
 
 = 4.3.1 2026-04-13 =
 
@@ -586,6 +595,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 4.3.1 =
+= 4.4.1 =
 
 Please upgrade, to ensure all plugin features works as expected.

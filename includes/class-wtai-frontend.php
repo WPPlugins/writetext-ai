@@ -22,6 +22,7 @@ class WTAI_Frontend extends WTAI_Init {
 		add_filter( 'woocommerce_product_tabs', array( $this, 'wtai_display_empty_description_tab' ) );
 		add_filter( 'woocommerce_short_description', array( $this, 'wtai_preview_product_excerpt' ) );
 		add_filter( 'woocommerce_product_get_short_description', array( $this, 'wtai_preview_product_short_description' ), 10, 2 );
+
 		add_filter( 'woocommerce_taxonomy_archive_description_raw', array( $this, 'wtai_preview_product_category_desc' ), 10, 2 );
 		add_filter( 'wpseo_title', array( $this, 'wtai_preview_wpseo_metatitle' ) );
 		add_filter( 'wpseo_opengraph_title', array( $this, 'wtai_preview_wpseo_metatitle' ) );
@@ -48,6 +49,10 @@ class WTAI_Frontend extends WTAI_Init {
 
 		add_action( 'template_redirect', array( $this, 'wtai_prevent_preview_url_redirects' ) );
 		add_action( 'template_redirect', array( $this, 'wtai_redirect_previewlink_if_not_logged_in' ) );
+
+		add_filter( 'the_excerpt', array( $this, 'wtai_preview_product_short_description_excerpt' ), 10, 1 );
+		add_filter( 'render_block', array( $this, 'wtai_filter_product_excerpt_block' ), 10, 2 );
+		add_filter( 'render_block', array( $this, 'wtai_filter_term_description_block' ), 10, 2 );
 	}
 
 	/**
@@ -594,6 +599,112 @@ class WTAI_Frontend extends WTAI_Init {
 				exit();
 			}
 		}
+	}
+
+	/**
+	 * Preview product short description excerpt.
+	 *
+	 * @param string $excerpt Excerpt.
+	 */
+	public function wtai_preview_product_short_description_excerpt( $excerpt ) {
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai-preview'] ) && 'true' === $_GET['wtai-preview'] ) {
+			if ( is_product() ) {
+				$fields = wtai_preview_changes();
+
+				if ( isset( $fields['product_excerpt'] ) ) {
+					$excerpt = $fields['product_excerpt'];
+				}
+			}
+		}
+
+		return $excerpt;
+	}
+
+	/**
+	 * Adjust Post Excerpt / product short-description block output on the frontend.
+	 *
+	 * @param string $block_content Rendered block HTML.
+	 * @param array  $block         Block array (includes blockName, attrs, innerBlocks, etc.).
+	 * @return string
+	 */
+	public function wtai_filter_product_excerpt_block( $block_content, $block ) {
+		if ( empty( $block['blockName'] ) ) {
+			return $block_content;
+		}
+
+		$allowed = array(
+			'core/post-excerpt',
+			'woocommerce/product-short-description',
+		);
+
+		if ( ! in_array( $block['blockName'], $allowed, true ) ) {
+			return $block_content;
+		}
+
+		if ( ! is_product() ) {
+			return $block_content;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai-preview'] ) && 'true' === $_GET['wtai-preview'] ) {
+			$fields = wtai_preview_changes();
+
+			if ( isset( $fields['product_excerpt'] ) ) {
+				$block_content = $fields['product_excerpt'];
+			}
+		}
+
+		return $block_content;
+	}
+
+	/**
+	 * Adjust core Term Description block output on product category archives (block themes).
+	 *
+	 * @param string $block_content Rendered block HTML.
+	 * @param array  $block         Block array (includes blockName, attrs, innerBlocks, etc.).
+	 * @param object $instance      Block instance.
+	 * @return string
+	 */
+	public function wtai_filter_term_description_block( $block_content, $block, $instance = null ) {
+		if ( empty( $block['blockName'] ) || 'core/term-description' !== $block['blockName'] ) {
+			return $block_content;
+		}
+
+		if ( ! is_product_category() ) {
+			return $block_content;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification
+		if ( isset( $_GET['wtai-preview'] ) && 'true' === $_GET['wtai-preview'] ) {
+			$fields = wtai_preview_category_changes();
+
+			if ( isset( $fields['category_description'] ) ) {
+				$attrs   = isset( $block['attrs'] ) && is_array( $block['attrs'] ) ? $block['attrs'] : array();
+				$classes = array();
+
+				if ( ! empty( $attrs['textAlign'] ) ) {
+					$classes[] = 'has-text-align-' . $attrs['textAlign'];
+				}
+
+				if ( isset( $attrs['style']['elements']['link']['color']['text'] ) ) {
+					$classes[] = 'has-link-color';
+				}
+
+				$previous                           = WP_Block_Supports::$block_to_render;
+				WP_Block_Supports::$block_to_render = $block;
+				$wrapper_attributes                 = get_block_wrapper_attributes(
+					array( 'class' => trim( implode( ' ', $classes ) ) )
+				);
+
+				WP_Block_Supports::$block_to_render = $previous;
+
+				$description   = $fields['category_description'];
+				$block_content = sprintf( '<div %s>%s</div>', $wrapper_attributes, $description );
+			}
+		}
+
+		return $block_content;
 	}
 }
 

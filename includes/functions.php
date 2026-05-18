@@ -230,7 +230,7 @@ function wtai_get_meta_key_source( $size = '' ) {
  */
 function wtai_current_user_can( $type = '' ) {
 	if ( is_super_admin() ) {
-		return true;
+		return true; // Super admin has all capabilities.
 	} else {
 		return current_user_can( $type );
 	}
@@ -323,9 +323,6 @@ function wtai_clean_up_html_string( $html = '', $strip_shortcodes = false ) {
 
 	$html = str_replace( '<!--more-->', '<p><a href="#"><span>(' . __( 'more...', 'writetext-ai' ) . ')</span></a></p>', $html );
 
-	// Strip <script> tags.
-	$html = preg_replace( '/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/i', '', $html );
-
 	$html = wtai_render_content_shortcodes( $html );
 
 	return $html;
@@ -390,14 +387,14 @@ function wtai_kses_allowed_html() {
 			'data-proceed'             => array(),
 		),
 		'form'     => array(
-			'method'             => array(),
-			'novalidate'         => array(),
-			'id'                 => array(),
-			'style'              => array(),
-			'data-product-id'    => array(),
-			'data-image-id'      => array(),
-			'data-image-ids'     => array(),
-			'data-product-nonce' => array(),
+			'method'          => array(),
+			'novalidate'      => array(),
+			'id'              => array(),
+			'style'           => array(),
+			'data-product-id' => array(),
+			'data-image-id'   => array(),
+			'data-image-ids'  => array(),
+			'data-nonce'      => array(),
 		),
 		'img'      => array(
 			'class'            => array(),
@@ -597,6 +594,23 @@ function wtai_kses_allowed_html() {
 			'data-image-ids'  => array(),
 			'colspan'         => array(),
 			'rowspan'         => array(),
+			'scope'           => array(),
+		),
+		'th'       => array(
+			'id'              => array(),
+			'name'            => array(),
+			'class'           => array(),
+			'data-colname'    => array(),
+			'data-text'       => array(),
+			'data-colgrp'     => array(),
+			'title'           => array(),
+			'style'           => array(),
+			'data-product-id' => array(),
+			'data-image-id'   => array(),
+			'data-image-ids'  => array(),
+			'colspan'         => array(),
+			'rowspan'         => array(),
+			'scope'           => array(),
 		),
 		'ul'       => array(
 			'id'               => array(),
@@ -1849,7 +1863,7 @@ function wtai_get_product_research_html() {
 	$html  = '';
 	$html .= '<ul class="wtai-product-research-enabled-ul" data-is-checked="' . $is_checked . '" >
 				<li>
-					<input type="checkbox"  id="wtai-product-research-enabled-single" class="wtai-attr-checkboxes wtai-post-data wtai-product-research-enabled-single" data-postfield="wtai-product-research-enabled-single" data-apiname="wtai-product-research-enabled-single" value="1" ' . esc_attr( $checked ) . ' />
+					<input type="checkbox"  id="wtai-product-research-enabled-single" class="wtai-attr-checkboxes wtai-p-attr-checkboxes wtai-post-data wtai-product-research-enabled-single" data-postfield="wtai-product-research-enabled-single" data-apiname="wtai-product-research-enabled-single" value="1" ' . esc_attr( $checked ) . ' />
 					<div class="wtai-info-icon-image" ><img src="' . $img_src . '" alt="" /></div>
 					<div class="wtai-alt-text rel wtai-details">' . __( 'Product research', 'writetext-ai' ) . ' <span class="wtai-product-attribute-sub-text" >' . __( '(AI-powered research to improve writing accuracy)', 'writetext-ai' ) . '</span></div>
 				</li>
@@ -1985,7 +1999,7 @@ function wtai_has_user_role_access_viewer() {
 	}
 
 	$has_viewer_access = false;
-	if ( wtai_has_user_role_access( 'writetext_ai_viewer' ) ) {
+	if ( wtai_has_user_role_access( 'writetext_ai_viewer' ) || wtai_has_user_role_access( 'writetext_ai_reviewer' ) ) {
 		$has_viewer_access = true;
 	} else {
 		// Check current user role if part of our supported roles.
@@ -2187,8 +2201,11 @@ function wtai_get_supported_user_roles() {
 		'writetext_ai_editor',
 		'writetext_ai_contributor',
 		'writetext_ai_viewer',
+		'writetext_ai_reviewer',
 		'shop_manager',
 	);
+
+	$roles = apply_filters( 'wtai_supported_user_roles', $roles );
 
 	return $roles;
 }
@@ -2207,4 +2224,36 @@ function wtai_versioned_plugin_asset_url( $relative_path ) {
 	$ver           = defined( 'WTAI_VERSION' ) ? WTAI_VERSION : '1';
 
 	return add_query_arg( 'ver', $ver, $url );
+}
+
+/**
+ * Transfer allowed tags.
+ *
+ * @return array Allowed tags.
+ */
+function wtai_allowed_transfer_tags() {
+	$allowed_tags = wp_kses_allowed_html( 'post' );
+
+	$allowed_tags['script'] = array(
+		'src'         => true,
+		'type'        => true,
+		'async'       => true,
+		'defer'       => true,
+		'id'          => true,
+		'class'       => true,
+		'crossorigin' => true,
+		'integrity'   => true,
+		'nonce'       => true,
+	);
+
+	$allowed_tags['style'] = array(
+		'type'  => true,
+		'media' => true,
+		'id'    => true,
+		'class' => true,
+		'rel'   => true,
+		'href'  => true,
+	);
+
+	return $allowed_tags;
 }

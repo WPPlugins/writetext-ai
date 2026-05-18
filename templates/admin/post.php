@@ -11,14 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $wtai_is_single = true;
 
-$product_edit_nonce = wp_create_nonce( 'wtai-product-nonce' );
+$product_edit_nonce = wp_create_nonce( 'wtai-nonce' );
 
 $global_rule_fields       = apply_filters( 'wtai_global_rule_fields', array() );
 $max_other_product_length = isset( $global_rule_fields['maxOtherDetailsLength'] ) ? $global_rule_fields['maxOtherDetailsLength'] : 0;
 
 $field_types_with_templates = wtai_get_all_field_types_with_templates();
 ?>
-<form method="post" id="wtai-edit-product-line-form" data-product-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" >
+<form method="post" id="wtai-edit-product-line-form" data-nonce="<?php echo esc_attr( $product_edit_nonce ); ?>" >
 <div class="wrap wtai-edit-product-line">
 	<?php require WTAI_ABSPATH . 'templates/admin/submit-review.php'; ?>
 
@@ -31,7 +31,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 		</div>
 		<div class="wtai-header-configuration">
 			<div class="wtai-review-wrapper">
-				<?php if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) : ?>
+				<?php if ( wtai_current_user_can( 'writeai_mark_reviewed' ) ) : ?>
 					<input type="checkbox" disabled class="wtai-post-data wtai-review-check" data-postfield="wtai_review" name="wtai_review" value="1"  /> <label for="wtai_review"><?php echo wp_kses_post( __( 'Mark as reviewed', 'writetext-ai' ) ); ?></label>
 					<div class="wtai-tooltip">
 						<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
@@ -168,6 +168,11 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 							?>
 
 							<div class="postbox-content inside" > 
+								<div class="wtai-prod-attr-select-all-wrap" >
+									<label for="wtai-prod-attr-select-all-cb">
+										<input type="checkbox" class="wtai-prod-attr-select-all-cb" id="wtai-prod-attr-select-all-cb" value="1" /> <?php echo wp_kses_post( __( 'Select all', 'writetext-ai' ) ); ?>
+									</label>
+								</div>
 
 								<div class="wtai-product-attr-image-wrap <?php echo esc_attr( $post_attr_class ); ?>" ></div>
 

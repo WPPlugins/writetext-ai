@@ -2,6 +2,10 @@
     margin-left: 0;
 }
 
+.wtai-table-list-wrapper .tablenav.top .actions{
+    margin-right: 5px
+}
+
 .wtai-table-list-wrapper tr > .column-wtai_category_description,
 .wtai-table-list-wrapper tr > .column-category_description,
 .wtai-table-list-wrapper table thead tr .column-wtai_page_description,
@@ -24,16 +28,20 @@
 }
 
 .wtai-table-list-wrapper.writetext-table-list-category-wrapper table .column-wtai_thumb{
+    left: 30px
+}
+
+.wtai-table-list-wrapper.writetext-table-list-category-wrapper.wtai-viewer-table-class table .column-wtai_thumb{
     left: 0
 }
 
 .wtai-table-list-wrapper.writetext-table-list-category-wrapper table .column-wtai_title{
-    left: 60px;
+    left: 90px;
 }
 
-/*.wtai-wp-filter.wtai-filter-main-wrap.wtai-category-filter-main-wrap .wtai-postbox-process .wtai-postbox-process-left{
-    width: 70%
-}*/
+.wtai-table-list-wrapper.writetext-table-list-category-wrapper.wtai-viewer-table-class table .column-wtai_title{
+    left: 60px;
+}
 
 .wtai-category-single-spacer{
     height: 80px;
@@ -98,9 +106,6 @@
 }
 
 .wtai-representative-product-items-wrap .wtai-representative-product-empty{
-    /*position: absolute;
-    top: 0px;
-    left: 0;*/
     text-align: center;
     background-color: #F6F7F7;
     width: 100%;
@@ -402,11 +407,6 @@
     z-index: 9;
 }
 
-.writetext-ai_page_write-text-ai-category .tablenav.top .wtai-tooltip.wtai-two-cols .wtai-tooltiptext {
-    left: -15px;
-    right: auto;
-}
-
 #wtai-frm-search-products p.wtai-search-box{
     margin-top: 0
 }
@@ -443,36 +443,20 @@
 }
 
 @media (max-width: 1279px) {
-    .writetext-ai_page_write-text-ai-category .tablenav.top .wtai-tooltip.wtai-two-cols .wtai-tooltiptext {
-        left: -15px;
-        right: auto;
-        max-width: 480px;
-    }
-
     .wtai-wp-table-list-filter .wtai-tooltip .wtai-tooltiptext{
         display: block;
     }
-
-    .wtai-tooltip.wtai-two-cols .wtai-tooltiptext > div.wtai-col{
-        width: 100%;
-        float: none;
-        clear: both
-    }
-
-    .wtai-tooltip.wtai-two-cols .wtai-tooltiptext > div.wtai-col-1 {
-        padding-right: 0;
-        border-right: 0;
-    }
-
-    .wtai-tooltip.wtai-two-cols .wtai-tooltiptext > div.wtai-col-2{
-        padding-left: 0;
-        padding-top: 20px
-    }    
 }
 
 @media screen and (max-width: 1200px) {
     .wtai-wp-filter.wtai-filter-main-wrap.wtai-category-filter-main-wrap .wtai-postbox-process .wtai-postbox-process-left{
         width: 100%
+    }
+}
+
+@media (min-width: 1120px) {
+    .tablenav.top .wtai-tooltip.wtai-two-cols.wtai-tooltip-custom-grid-filter .wtai-tooltiptext {
+        right: -130px;
     }
 }
 
@@ -490,17 +474,8 @@
         border-right: 1px solid #C3C4C7;
     }
 
-    .writetext-ai_page_write-text-ai-category .tablenav.top .wtai-tooltip.wtai-two-cols .wtai-tooltiptext{
-        max-width: 350px
-    }
-
     .wtai-table-list-wrapper .tablenav .wtai-wp-table-list-filter {
         width: 100%;
-    }
-
-    .writetext-ai_page_write-text-ai-category .tablenav.top .wtai-tooltip.wtai-two-cols .wtai-tooltiptext {
-        left: auto;
-        right: -5px;
     }
 }
 
@@ -552,4 +527,38 @@
 .wtai-product-research-disabled-tooltip-content{
     max-width: 250px;
     font-size: 12px;
+}
+
+@media (min-width: 783px) {
+    #TB_window.wtai-tb-window-modal-transfer {
+        height: auto !important;
+    }
+}
+
+.wtai-bulk-prod-attribute-wrapper .wtai-product-attr-wrap .wtai-product-attr-item{
+    width: 49%
+}
+
+.wtai-bulk-prod-attribute-wrapper .wtai-product-attribute-sub-text,
+.wtai-bulk-prod-attribute-wrapper .wtai-featured-image-sub{
+    display: block;
+    margin-left: 0;
+}
+
+.wtai-keyword-options-wrap.wtai-product-text-field-options-wrap .wtai-disabled-seo-field,
+.wtai-bulk-text-fields-container .wtai-product-attr-item .wtai-disabled-seo-field input,
+.wtai-bulk-text-fields-container .wtai-product-attr-item .wtai-disabled-seo-field label,
+.wtai-bulk-text-fields-container .wtai-product-attr-item .wtai-disabled-seo-field{
+    color: #a7aaad;
+    cursor: not-allowed;
+}
+
+.wtai-product-attr-description span{
+    display: block;
+    margin-bottom: 10px;
+    width: 100%
+}
+
+.wtai-product-attr-description span:last-child{
+    margin-bottom: 0;
 }
