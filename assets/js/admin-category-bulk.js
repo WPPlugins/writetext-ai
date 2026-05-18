@@ -6174,4 +6174,64 @@ jQuery(document).ready(function( $ ){
             $('.wtai-loading-estimate-time-container-internal-' + bulkInternalID).attr('data-user-email', userName);
         }
     });
+
+    // Then add this function somewhere in your code (you can add it near the displayDisabledAltTextToolTip function around line 21658)
+    function initializeEmptyTrainedAIModelBulkTooltip() {
+        // Remove existing tooltip if it exists
+        $('.wtai-bulk-trained-ai-model-wrap.wtai-empty-trained-ai-model-wrap .wtai-trained-model-tooltip-event-wrap').each(function() {
+            if ($(this).hasClass('tooltipstered')) {
+                $(this).tooltipster('destroy');
+            }
+        });
+    
+        // Initialize tooltip for empty trained AI model wrap
+        $('.wtai-bulk-trained-ai-model-wrap.wtai-empty-trained-ai-model-wrap .wtai-trained-model-tooltip-event-wrap').tooltipster({
+            'theme': 'tooltipform-default',
+            'arrow': true,
+            debug: false,
+            contentAsHTML: true,
+            interactive: true,  // Allow interaction with tooltip content
+            autoClose: false,   // Don't auto-close, stay open for clicking
+            trigger: 'custom',
+            triggerOpen: {
+                click: true,
+                touchstart: true,
+                tap: true
+            },
+            triggerClose: {
+                tap: true,
+                touchleave: true,
+                scroll: true,
+                click: true  // Close when clicking outside or clicking the element again
+            },
+            functionReady: function () {
+                var offset = $(this).offset();
+                $(".tooltipster-base").offset(offset);
+            },
+        });
+    
+        // Set tooltip content with link
+        var tooltipContent = WTAI_CATEGORY_BULK_OBJ.emptyModelTooltip;
+        
+        $('.wtai-bulk-trained-ai-model-wrap.wtai-empty-trained-ai-model-wrap .wtai-trained-model-tooltip-event-wrap').tooltipster('content', tooltipContent);
+    
+        // Enable tooltip on hover
+        $('.wtai-bulk-trained-ai-model-wrap.wtai-empty-trained-ai-model-wrap .wtai-trained-model-tooltip-event-wrap').hover(function () {
+            try {
+                if ($(this).closest('.wtai-bulk-trained-ai-model-wrap').hasClass('wtai-empty-trained-ai-model-wrap')) {
+                    $(this).tooltipster('enable');
+                } else {
+                    $(this).tooltipster('disable');
+                }
+            } catch (e) {
+                // Tooltip not initialized yet
+            }
+        }, function () {
+            // Don't disable on mouseleave - let interactive mode handle it
+            // This allows the tooltip to stay open when hovering over it
+        });
+    
+        // Enable tooltip
+        $('.wtai-bulk-trained-ai-model-wrap.wtai-empty-trained-ai-model-wrap .wtai-trained-model-tooltip-event-wrap').tooltipster('enable');
+    }
 });

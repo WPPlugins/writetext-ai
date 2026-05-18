@@ -9,6 +9,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [4.4.2] - 2026-05-18
+
+### Fixed
+
+- Fix issue with the bulk category tooltip not displaying when brand voice options are empty.
+
 ## [4.4.1] - 2026-05-18
 
 ### Added

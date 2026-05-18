@@ -3,7 +3,7 @@ Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
 Tested up to: 6.9.4
-Stable tag: 4.4.1
+Stable tag: 4.4.2
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -96,6 +96,13 @@ Generate descriptions, meta tags, Open Graph text, and image alt text in one pas
 * Smart retries and handling for failed transfers  
 * Background processing with REST API reliability  
 
+Category bulk actions
+
+* Bulk keyword analysis: run keyword analysis across multiple categories at once; WriteText.ai identifies the target keywords for each and adds results to the pipeline 
+* Bulk generation: generate descriptions, meta titles, meta descriptions, and Open Graph text across a selection of categories in one run 
+* Bulk transfer: transfer generated content to your store for multiple categories at once 
+* Full automation: enable automated keyword analysis, content generation, and transfer without manual intervention
+
 = 🔑 SEO, AEO & GEO Optimization =
 
 Built for both **Search Engine Optimization (SEO)**, **Answer Engine Optimization (AEO)**, and **Generative Engine Optimization (GEO)**:
@@ -163,11 +170,11 @@ Any one of these SEO plugins
 
 - Yoast SEO 20.7 or later. Tested up to 27.6.
 - All in One SEO 4.3.9 or later. Tested up to 4.9.6.2.
-- Rank Math SEO 1.0.114 or later. Tested up to 1.0.268.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.269.
 
 Any one of these language plugins 
 
-- Polylang 3.3.2 or later. Tested up to 3.8.2.
+- Polylang 3.3.2 or later. Tested up to 3.8.3.
 - WPML Multilingual CMS 4.6.2 or later. Tested up to 4.9.2.1.
 
 Product bundles
@@ -239,6 +246,10 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 4.4.2 2026-05-18 =
+
+* Fix - Fix issue with the bulk category tooltip not displaying when brand voice options are empty.
 
 = 4.4.1 2026-05-18 =
 
@@ -595,6 +606,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 4.4.1 =
+= 4.4.2 =
 
 Please upgrade, to ensure all plugin features works as expected.

@@ -503,6 +503,7 @@ class WTAI_Product_Category extends WTAI_Init {
 						'bulkKOLabelPro'                   => __( 'Bulk keyword analysis', 'writetext-ai' ),
 						'bulkKOLabelStarter'               => __( 'Bulk keyword analysis (PRO)', 'writetext-ai' ),
 						'bulkSelectionRequiredText'        => __( 'Please select at least one bulk action to perform this action on.', 'writetext-ai' ),
+						'emptyModelTooltip'                => wtai_get_empty_brand_voice_tooltip_text(),
 					)
 				);
 

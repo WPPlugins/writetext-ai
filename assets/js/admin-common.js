@@ -9,7 +9,7 @@ console.log('%cAI Power. Human voice.',
     'color: #059669; font-size: 12px;'
 );
 
-console.log('WriteText.ai - Version: [4.4.1] - 2026-15-18 - 1');
+console.log('WriteText.ai - Version: [4.4.2] - 2026-15-18 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
