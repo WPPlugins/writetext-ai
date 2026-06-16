@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 4.4.2
+ * Version: 4.5.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -11,7 +11,7 @@
  * Text Domain: writetext-ai
  * Domain Path: /languages/
  * WC requires at least: 8.2
- * WC tested up to: 10.7.0
+ * WC tested up to: 10.8.1
  * Requires Plugins: woocommerce
  *
  * @package WriteText
@@ -53,7 +53,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '4.4.2' );
+		define( 'WTAI_VERSION', '4.5.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -126,6 +126,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 	if ( ! defined( 'WTAI_MAX_IMAGE_ALT_TEXT_LIMIT' ) ) {
 		define( 'WTAI_MAX_IMAGE_ALT_TEXT_LIMIT', 125 );
+	}
+
+	if ( ! defined( 'WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT' ) ) {
+		define( 'WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT', 22 );
 	}
 
 	if ( ! defined( 'WTAI_MAX_REPRESENTATIVE_PRODUCT' ) ) {
@@ -416,5 +420,6 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 	include_once WTAI_ABSPATH . 'includes/functions-wtai.php';
 	include_once WTAI_ABSPATH . 'includes/functions-reset.php';
+	include_once WTAI_ABSPATH . 'includes/class-wtai-deactivation-feedback.php';
 	include_once WTAI_ABSPATH . 'includes/class-wtai-init.php';
 }

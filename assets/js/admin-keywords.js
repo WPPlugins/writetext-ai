@@ -7663,13 +7663,14 @@ jQuery(document).ready(function ($) {
         var days = trigger_action_wrap.find('.wtai-trigger-action-days-input').val();
 
         var rewrite_fields = [];
-        trigger_action_wrap.find('.wtai-rewrite-text-field-option-cb:checked').each(function () {
+        var rewrite_field_checkboxes = trigger_action_wrap.find('.wtai-rewrite-text-field-option-cb:not(:disabled)');
+        rewrite_field_checkboxes.filter(':checked').each(function () {
             rewrite_fields.push($(this).val());
         });
 
         var has_error = false;
         if ( rewrite_fields.length == 0 && ( trigger_action != 'none' && automatic_action != 'for_checking' ) ) {
-            trigger_action_wrap.find('.wtai-rewrite-text-field-option-cb').addClass('wtai-required');
+            rewrite_field_checkboxes.addClass('wtai-required');
             has_error = true;
         } else {
             trigger_action_wrap.find('.wtai-rewrite-text-field-option-cb').removeClass('wtai-required');
@@ -7788,15 +7789,16 @@ jQuery(document).ready(function ($) {
 
     $(document).on('click.wtai', '.wtai-rewrite-text-field-option-cb', function () {
         // Check select all checkbox if all checkboxes are checked.
-        var all_checkboxes = $(this).closest('.wtai-keyword-optimization-main-sub-content').find('.wtai-rewrite-text-field-option-cb:not(:disabled)');
-        if (all_checkboxes.length === all_checkboxes.filter(':not(:disabled):checked').length) {
-            $('.wtai-rewrite-text-field-option-cb-all:not(:disabled)').prop('checked', true);
+        var parent_wrap = $(this).closest('.wtai-keyword-optimization-main-sub-content');
+        var all_checkboxes = parent_wrap.find('.wtai-rewrite-text-field-option-cb:not(:disabled)');
+        if (all_checkboxes.length > 0 && all_checkboxes.length === all_checkboxes.filter(':checked').length) {
+            parent_wrap.find('.wtai-rewrite-text-field-option-cb-all:not(:disabled)').prop('checked', true);
         } else {
-            $('.wtai-rewrite-text-field-option-cb-all:not(:disabled)').prop('checked', false);
+            parent_wrap.find('.wtai-rewrite-text-field-option-cb-all:not(:disabled)').prop('checked', false);
         }
 
         // Remove .wtai-required class from checkboxes if any of them are checked.
-        if (all_checkboxes.filter(':not(:disabled):checked').length > 0) {
+        if (all_checkboxes.filter(':checked').length > 0) {
             all_checkboxes.removeClass('wtai-required');
         } else {
             all_checkboxes.addClass('wtai-required');
@@ -7910,7 +7912,7 @@ jQuery(document).ready(function ($) {
         if ($('.wtai-rewrite-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label').length > 0) {
             $('.wtai-rewrite-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label').each(function () {
                 var parent = $(this).closest('.wtai-disabled-seo-field');
-                parent.find('.wtai-rewrite-text-field-option-cb').prop('disabled', true);
+                parent.find('.wtai-rewrite-text-field-option-cb').prop('checked', false).prop('disabled', true).removeClass('wtai-required');
 
                 try{
                     if( $(this).hasClass('tooltipstered') ){
@@ -8108,7 +8110,7 @@ jQuery(document).ready(function ($) {
         } 
 
         //Ensure disabled SEO field will remain disabled.
-        $(this).closest('.wtai-cbp-trigger-action-select-options').find('.wtai-rewrite-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field input').prop('disabled', true);
+        $(this).closest('.wtai-cbp-trigger-action-select-options').find('.wtai-rewrite-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field input').prop('checked', false).prop('disabled', true).removeClass('wtai-required');
 
         load_keyword_optimization_tooltip();
         toggle_keyword_optimization_tooltip();

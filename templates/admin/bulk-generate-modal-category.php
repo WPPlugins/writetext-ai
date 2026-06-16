@@ -39,7 +39,11 @@ $fields_text_types          = apply_filters( 'wtai_category_fields', array() );
 
 $all_field_types = apply_filters( 'wtai_category_fields', array() );
 
-$text_types_is_checked = count( $all_field_types ) === count( $user_text_fields ) ? 'checked' : '';
+$source              = get_option( 'wtai_installation_source', '' );
+$eligible_text_types = array_keys( $all_field_types );
+$eligible_text_types = wtai_filter_category_text_fields_supported_by_seo_plugin( $eligible_text_types, $source );
+
+$text_types_is_checked = count( $eligible_text_types ) === count( array_intersect( $eligible_text_types, $user_text_fields ) ) ? 'checked' : '';
 ?>
 
 <div id="wtai-bulk-generate-modal" class="wtai-bulk-generate-modal wtai-bulk-generate-modal-generate" style="display:none;">
@@ -99,6 +103,10 @@ $text_types_is_checked = count( $all_field_types ) === count( $user_text_fields 
 
 									$disabled_template_selection = '';
 									if ( $user_text_fields && ! in_array( $field_text_type_id, $user_text_fields, true ) ) {
+										$disabled_template_selection = 'disabled';
+									}
+
+									if ( ! wtai_is_category_text_field_supported_by_seo_plugin( $field_text_type_id, $source ) ) {
 										$disabled_template_selection = 'disabled';
 									}
 									?>

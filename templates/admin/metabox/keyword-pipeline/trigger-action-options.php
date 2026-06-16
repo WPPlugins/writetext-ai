@@ -160,12 +160,14 @@ if ( ! $cron_status ) {
 				</div>
 
 				<?php
-				$all_fields_count = count( $rewrite_fields );
-				if ( 'category' === $record_type && 'all-in-one-seo-pack' === $source ) {
-					$all_fields_count = 1;
+				$eligible_rewrite_fields = array_keys( $rewrite_fields );
+				if ( 'category' === $record_type ) {
+					$eligible_rewrite_fields = wtai_filter_category_text_fields_supported_by_seo_plugin( $eligible_rewrite_fields, $source );
+				} else {
+					$eligible_rewrite_fields = wtai_filter_text_fields_supported_by_seo_plugin( $eligible_rewrite_fields );
 				}
 
-				$check_all_rewrite_fields = ( $rewrite_text_fields_value && count( $rewrite_text_fields_value ) === $all_fields_count ) ? 'checked' : '';
+				$check_all_rewrite_fields = ( $rewrite_text_fields_value && count( $eligible_rewrite_fields ) === count( array_intersect( $eligible_rewrite_fields, $rewrite_text_fields_value ) ) ) ? 'checked' : '';
 				?>
 				<div class="wtai-keyword-options-wrap wtai-rewrite-text-field-options-wrap wtai-flex-column-options <?php echo esc_attr( $trigger_disabled_rewrite_class ); ?>" 
 					title="<?php echo esc_attr( __( 'This section is only enabled if any of the auto regenerate options is selected.', 'writetext-ai' ) ); ?>" >
@@ -187,11 +189,17 @@ if ( ! $cron_status ) {
 						$forced_disable_cb   = '';
 						$tooltip_text        = '';
 
-						if ( 'category' === $record_type && 'all-in-one-seo-pack' === $source && 'category_description' !== $option_key ) {
+						if ( 'category' === $record_type ) {
+							$is_supported_by_seo_plugin = wtai_is_category_text_field_supported_by_seo_plugin( $option_key, $source );
+						} else {
+							$is_supported_by_seo_plugin = wtai_is_text_field_supported_by_seo_plugin( $option_key );
+						}
+
+						if ( ! $is_supported_by_seo_plugin ) {
 							$force_disable_class    = 'wtai-disabled-seo-field';
 							$forced_disable_cb      = 'disabled';
 							$selected_rewrite_field = '';
-							$tooltip_text           = esc_attr( __( 'Field not supported by SEO plugin', 'writetext-ai' ) );
+							$tooltip_text           = ( 'category' === $record_type && wtai_seo_plugin_supports_only_category_description( $source ) ) ? __( 'Field not supported by SEO plugin', 'writetext-ai' ) : __( 'No supported SEO plugin found', 'writetext-ai' );
 						}
 						?>
 						<div class="wtai-keyword-option-item-wrap <?php echo esc_attr( $force_disable_class ); ?>" >

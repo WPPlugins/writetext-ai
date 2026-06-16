@@ -2,8 +2,8 @@
 Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.0
-Tested up to: 6.9.4
-Stable tag: 4.4.2
+Tested up to: 7.0
+Stable tag: 4.5.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -20,13 +20,13 @@ WriteText.ai combines **AI content generation, SEO automation, Answer Engine Opt
 With **bulk generation for thousands and thousands of products in one go**, intelligent keyword optimization pipeline, full automation, reusable content templates, product type support, and FAQ and People Also Ask question blocks with the option to source FAQ questions directly from PAA data, WriteText.ai turns manual content work into an AI-powered production line that maintains your unique brand tone and style.
 
 
-== Key Highlights in Version 4.4 ==
+== Key Highlights in Version 4.5 ==
 
-* ✅ **Bulk keyword analysis for categories:** Run keyword analysis across multiple categories at once. WriteText.ai identifies the primary keyword for each category and adds the results to the pipeline, ready for content generation.
-* ✅ **Bulk generation for categories:** Select a group of categories and generate descriptions, meta titles, meta descriptions, and Open Graph text for all of them in one run.
-* ✅ **Bulk transfer for categories:** Transfer generated content to your store for multiple categories at once, replacing the previous single-category publish workflow. 
-* ✅ **Full automation for categories:** Keyword analysis, content generation, and transfer for new and updated categories can now run automatically, keeping category content current as your catalog changes.
-* ✅ **Improved keyword analysis:** Keyword analysis continues to return more relevant suggestions, with better evaluation and ranking of keyword candidates so the terms that surface are a closer match to what buyers are actually searching for.
+* ✅ **Expanded alt text generation:** Bulk alt text generation now processes up to 22 images per product in a single run, up from 11, so more of your product images are covered.
+* ✅ **Default templates for new webshops:** New webshops now start with a default template already in place. It is preselected in the Bulk Generate and Full Automation modals, and any product without a last-used template uses it automatically.
+* ✅ **Live service status notices:** A real-time notice appears when a connected service is unavailable, shown across the product grid, edit pages, and keyword pipeline, and clears on its own once the service is back.
+* ✅ **Bypass SEO plugins on WooCommerce:** WriteText.ai can now write content directly to WooCommerce without relying on a separate SEO plugin.
+* ✅ **Product status in the WooCommerce product grid:** A status indicator for each product is now visible directly in the grid, without opening each item.
 
 
 == Why Choose WriteText.ai? ==
@@ -162,26 +162,26 @@ The user only needs their WriteText.ai account at [https://platform.writetext.ai
 
 = Minimum Requirements =
 
-- WordPress 6.7 or later. Tested up to 6.9.4.
-- PHP version 7.4 or later.
-- WooCommerce 7.0.0 or later. Tested up to 10.7.0.
+- WordPress 6.7 or later. Tested up to 7.0.
+- PHP version 7.4 or later. Tested up to 8.4.
+- WooCommerce 7.0.0 or later. Tested up to 10.8.1.
 
 Any one of these SEO plugins
 
-- Yoast SEO 20.7 or later. Tested up to 27.6.
-- All in One SEO 4.3.9 or later. Tested up to 4.9.6.2.
-- Rank Math SEO 1.0.114 or later. Tested up to 1.0.269.
+- Yoast SEO 20.7 or later. Tested up to 27.8.
+- All in One SEO 4.3.9 or later. Tested up to 4.9.8.
+- Rank Math SEO 1.0.114 or later. Tested up to 1.0.272.
 
 Any one of these language plugins 
 
-- Polylang 3.3.2 or later. Tested up to 3.8.3.
-- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.9.2.1.
+- Polylang 3.3.2 or later. Tested up to 3.8.4.
+- WPML Multilingual CMS 4.6.2 or later. Tested up to 4.9.4.
 
 Product bundles
 
 If your store uses product bundles, WriteText.ai requires the WooCommerce Product Bundles extension to recognize the bundle product type during text generation. Other bundling plugins are not supported. WriteText.ai will not detect that a product is a bundle or identify the individual products included in it, which means generated text will treat the bundle as a standard product.
 
-- Product Bundles for WooCommerce 8.5.5 or later. Tested up to 8.5.8.
+- Product Bundles for WooCommerce 8.5.5 or later. Tested up to 8.5.9.
 
 == Frequently Asked Questions ==
 
@@ -246,6 +246,14 @@ Yes. You can connect and manage multiple WooCommerce shops under one WriteText.a
 10. View category overviews and optimize category texts with representative products. 
 
 == Changelog ==
+
+= 4.5.1 2026-06-16 =
+
+* Add – Default templates for new webshops: new webshops start with a default template already in place, preselected in the Bulk Generate and Full Automation modals and applied to products or categories previously generated with a different template. A different template selected during a session is retained for the rest of that session.
+* Add – Live service status notices: a notice now appears when a connected service, such as OpenAI or Serpstat, is unavailable. It shows on page load, updates in real time across the product grid, edit pages, and keyword pipeline, and clears on its own once the service is back.
+* Add – Product status indicator in the WooCommerce product grid: product status is visible directly in the grid without opening each item.
+* Add – WriteText.ai can now write content directly to WooCommerce: no need for a separate SEO plugin, removing the dependency on an additional plugin to handle content fields.
+* Update – Alt text generation: processes up to 22 images per product in a single run, up from 11, so more product images are covered.
 
 = 4.4.2 2026-05-18 =
 
@@ -606,6 +614,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 4.4.2 =
+= 4.5.1 =
 
 Please upgrade, to ensure all plugin features works as expected.

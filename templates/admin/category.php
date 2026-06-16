@@ -211,7 +211,13 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 
 											<input type="checkbox" id="wtai-product-research-enabled-single-mask" class="wtai-product-research-enabled-single-mask" style="display:none;" disabled />
 
-											<div class="wtai-info-icon-image" ><img src="<?php echo esc_attr( WTAI_DIR_URL . 'assets/images/product-research.png' ); ?>" alt="" /></div>
+											<?php
+											$product_research_img = WTAI_DIR_URL . 'assets/images/product-research.png';
+											if ( function_exists( 'wtai_is_wp_admin_modern' ) && wtai_is_wp_admin_modern() ) {
+												$product_research_img = WTAI_DIR_URL . 'assets/images/wp_7_0/img_product research_7_0.svg';
+											}
+											?>
+											<div class="wtai-info-icon-image" ><img src="<?php echo esc_attr( $product_research_img ); ?>" alt="" /></div>
 											<div class="wtai-alt-text rel wtai-details"><?php echo wp_kses( __( 'Product research', 'writetext-ai' ) . ' <span class="wtai-product-attribute-sub-text" >' . __( '(AI-powered research to improve writing accuracy)', 'writetext-ai' ), wtai_kses_allowed_html() ); ?></span></div>
 										</div>
 									</div>
@@ -280,7 +286,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 							</div>
 							<div class="postbox-content inside <?php echo esc_attr( $post_attr_other_product_details_class ); ?>" >
 								<div class="wtai-additional-prompt-wrap" >
-									<textarea id="wtai-additional-prompt-field" class="wtai-max-length-field wtai-additional-prompt-field" maxlength="<?php echo esc_attr( $max_other_product_length ); ?>" ></textarea>
+									<textarea id="wtai-additional-prompt-field" class="wtai-max-length-field wtai-additional-prompt-field" maxlength="<?php echo esc_attr( $max_other_product_length ); ?>" disabled></textarea>
 							
 									<div class="wtai-additional-prompt-bottom-wrap" >
 										
@@ -343,12 +349,17 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 							$force_disabled_label = '';
 							$forced_disable_cb    = '';
 
-							if ( 'all-in-one-seo-pack' === $source && 'category_description' !== $column_key ) {
-								$force_disable       = true;
-								$force_disable_class = 'wtai-disabled-seo-field';
-								$forced_disable_cb   = 'disabled';
+							if ( ! wtai_is_category_text_field_supported_by_seo_plugin( $column_key, $source ) ) {
+								$force_disable        = true;
+								$force_disable_class  = 'wtai-disabled-seo-field closed';
+								$forced_disable_cb    = 'disabled';
+								$column_cb_is_checked = '';
 
-								$force_disabled_label .= ' <span class="wtai-seo-field-disabled-label">' . esc_html__( '(field not supported by SEO plugin)', 'writetext-ai' ) . '</span>';
+								if ( wtai_no_seo_plugin_used() ) {
+									$force_disabled_label .= ' <span class="wtai-seo-field-disabled-label">' . esc_html__( '(No supported SEO plugin found)', 'writetext-ai' ) . '</span>';
+								} elseif ( wtai_seo_plugin_supports_only_category_description( $source ) ) {
+									$force_disabled_label .= ' <span class="wtai-seo-field-disabled-label">' . esc_html__( '(field not supported by SEO plugin)', 'writetext-ai' ) . '</span>';
+								}
 							}
 							?>
 							<div id="wtai-product-details-<?php echo esc_attr( $column_key ); ?>" class="postbox wtai-metabox wtai-loading-metabox wtai-metabox-<?php echo esc_attr( $column_key ); ?> <?php echo esc_attr( $force_disable_class ); ?>"  data-type="<?php echo esc_attr( $column_key ); ?>">
@@ -535,4 +546,3 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 
 	<input type="hidden" class="wtai-feedback-nonce" value="<?php echo esc_attr( wp_create_nonce( 'wtai_feedback_nonce' ) ); ?>" />
 </form>
-

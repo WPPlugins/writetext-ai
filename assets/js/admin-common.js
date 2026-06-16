@@ -9,13 +9,91 @@ console.log('%cAI Power. Human voice.',
     'color: #059669; font-size: 12px;'
 );
 
-console.log('WriteText.ai - Version: [4.4.2] - 2026-15-18 - 1');
+console.log('WriteText.ai - Version: [4.5.1] - 2026-06-16 - 1');
 
 jQuery( document ).ready( function( $ ){
     console.log('Keyword Optimization ENV: ', WTAI_COMMON_OBJ.koEnv);
     console.log('Keyword Optimization Forced Failed: ', WTAI_COMMON_OBJ.koEnvForceFailed);
 
     var wtaiSetTimeoutArray = [];
+    var wtaiNoTemplateGuid = '00000000-0000-0000-0000-000000000000';
+
+    window.wtaiNormalizeTemplateTypeKey = function( fieldType, recordType ) {
+        if ( recordType === 'category' && fieldType === 'page_title' ) {
+            return 'category_page_title';
+        }
+
+        return fieldType;
+    };
+
+    window.wtaiIsNoTemplateId = function( templateId ) {
+        if ( templateId === null || typeof templateId === 'undefined' ) {
+            return true;
+        }
+
+        templateId = String( templateId ).trim();
+
+        return templateId === '' || templateId === '0' || templateId === wtaiNoTemplateGuid;
+    };
+
+    window.wtaiGetPreferredTemplateSelectionValue = function( $select, preferredTemplateIds ) {
+        var fallbackValue = '0';
+        var optionValues = {};
+        var preferredIds = Array.isArray( preferredTemplateIds ) ? preferredTemplateIds : [ preferredTemplateIds ];
+
+        if ( ! $select || ! $select.length ) {
+            return fallbackValue;
+        }
+
+        $select.find( 'option' ).each( function() {
+            optionValues[ String( $( this ).val() ) ] = true;
+        } );
+
+        for ( var i = 0; i < preferredIds.length; i++ ) {
+            var preferredId = preferredIds[i];
+
+            if ( preferredId === null || typeof preferredId === 'undefined' ) {
+                continue;
+            }
+
+            preferredId = String( preferredId );
+
+            if ( preferredId.length && ! window.wtaiIsNoTemplateId( preferredId ) && optionValues[ preferredId ] ) {
+                return preferredId;
+            }
+        }
+
+        if ( optionValues[ fallbackValue ] ) {
+            return fallbackValue;
+        }
+
+        return String( $select.find( 'option:first' ).val() || fallbackValue );
+    };
+
+    window.wtaiApplyTemplateSelectionValue = function( $select, preferredTemplateIds ) {
+        var selectedValue = window.wtaiGetPreferredTemplateSelectionValue( $select, preferredTemplateIds );
+
+        if ( $select && $select.length ) {
+            $select.val( selectedValue );
+        }
+
+        return selectedValue;
+    };
+
+    window.wtaiApplyBulkTemplateDefaults = function( defaultTemplateIds, $scope, recordType ) {
+        var templateDefaults = defaultTemplateIds || {};
+        var $targetScope = $scope && $scope.length ? $scope : $( document );
+
+        $targetScope.find( '.wtai-field-template-selection-bulk' ).each( function() {
+            var $select = $( this );
+            var fieldType = $select.attr( 'data-type' );
+            var templateKey = window.wtaiNormalizeTemplateTypeKey( fieldType, recordType );
+            var defaultTemplateId = templateDefaults[ templateKey ] || '';
+
+            $select.attr( 'data-default-template-id', defaultTemplateId );
+            window.wtaiApplyTemplateSelectionValue( $select, [ defaultTemplateId ] );
+        } );
+    };
   
     /*Prevent 0 and Negative values. Min should not equal or more thanks Max, Max should not less than or equal to min*/
 
@@ -363,7 +441,73 @@ jQuery( document ).ready( function( $ ){
             $('#wtai-form-settings .wtai-loader-generate').hide(); 
             window.location.href = link;
         } else {
-            $('#wtai-form-settings .wtai-loader-generate').hide(); 
+            $('#wtai-form-settings .wtai-loader-generate').hide();
+        }
+    });
+
+    $(document).on('click.wtai', '.wtai-label-select-all-wrap label', function(e) {
+        if( $(e.target).is('input, a, button, select, textarea') ){
+            return;
+        }
+
+        var cb = $(this).find('input[type="checkbox"]').first();
+        if( cb.length <= 0 || cb.is(':disabled') ){
+            return;
+        }
+
+        e.preventDefault();
+        cb[0].click();
+    });
+
+    loadNotAllowedElementTooltips();
+
+    function getNotAllowedTooltipMessage() {
+        return '<span class="wtai-not-allowed-tooltip-content">' + WTAI_COMMON_OBJ.notAllowedTooltipMessage + '</span>';
+    }
+
+    function initNotAllowedElementTooltip(element) {
+        if( typeof $.fn.tooltipster === 'undefined' ){
+            return false;
+        }
+
+        if( element.hasClass('tooltipstered') ){
+            return false;
+        }
+
+        element.tooltipster({
+            'theme': 'tooltipform-default',
+            'position': 'top',
+            'arrow': true,
+            debug: false,
+            contentAsHTML: true,
+            content: getNotAllowedTooltipMessage(),
+            trigger: 'custom',
+            triggerOpen: {
+                mouseenter: true,
+                click: true,
+                touchstart: true,
+                tap: true
+            },
+            triggerClose: {
+                mouseleave: true,
+                tap: true,
+                touchleave: true,
+                scroll: true
+            }
+        });
+
+        return true;
+    }
+
+    function loadNotAllowedElementTooltips() {
+        $('.wtai-not-allowed-element').each(function() {
+            initNotAllowedElementTooltip($(this));
+        });
+    }
+
+    $(document).on('mouseenter.wtai click.wtai touchstart.wtai', '.wtai-not-allowed-element', function() {
+        if( initNotAllowedElementTooltip($(this)) ){
+            $(this).tooltipster('open');
         }
     });
 
@@ -458,7 +602,7 @@ jQuery( document ).ready( function( $ ){
 
         if( checked ) {
             var allChecked = true;
-            cb.closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all)').each(function() {
+            cb.closest('.wtai-product-all-trigger').find('input:not(.wtai-product-cb-all):not(:disabled)').each(function() {
                 if( false === $(this).is(':checked') ) {
                     allChecked = false;
                 }
@@ -970,8 +1114,8 @@ jQuery( document ).ready( function( $ ){
         } else {
             // Enable other options if none is selected.
             $('.wtai-automatic-text-optimization-options-wrap input[type="radio"]').prop('disabled', false);
-            $('.wtai-product-text-field-options-wrap input[type="checkbox"]').prop('disabled', false);
-            $('.wtai-category-text-field-options-wrap input[type="checkbox"]').prop('disabled', false);
+            $('.wtai-product-text-field-options-wrap input[type="checkbox"]').not('.wtai-disabled-seo-field input').prop('disabled', false);
+            $('.wtai-category-text-field-options-wrap input[type="checkbox"]').not('.wtai-disabled-seo-field input').prop('disabled', false);
             $('.wtai-keyword-notifications input[type="checkbox"]').prop('disabled', false);
 
             $('.wtai-automatic-text-optimization-options-wrap').removeClass('wtai-disabled-trigger-action');
@@ -1089,8 +1233,8 @@ jQuery( document ).ready( function( $ ){
     load_ko_category_fields_tooltip();
 
     function load_ko_category_fields_tooltip(){
-        if( $('.wtai-category-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label').length > 0 ){        
-            $('.wtai-category-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label').each(function(){
+        if( $('.wtai-product-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label, .wtai-category-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label').length > 0 ){
+            $('.wtai-product-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label, .wtai-category-text-field-options-wrap .wtai-keyword-option-item-wrap.wtai-disabled-seo-field label').each(function(){
                 try{
                     if( $(this).hasClass('tooltipstered') ){
                         $(this).tooltipster('destroy');
@@ -1177,6 +1321,309 @@ jQuery( document ).ready( function( $ ){
         }
     });
 
+    function getOutageNoticeElements() {
+        return $('.wtai-api-outage-notice');
+    }
+
+    function getOutageNoticeElement() {
+        var notices = getOutageNoticeElements();
+        var activeNotice = $();
+
+        notices.removeClass('wtai-api-outage-notice-secondary');
+
+        if ( $('body').hasClass('wtai-open-single-slider') ) {
+            activeNotice = notices.filter(function() {
+                return $(this).closest('.wtai-slide-right-text-wrapper').length > 0;
+            }).first();
+        } else if ( $('.wtai-table-list-wrapper').length ) {
+            activeNotice = notices.filter(function() {
+                return $(this).closest('.wtai-table-list-wrapper').length > 0;
+            }).first();
+        }
+
+        if ( activeNotice.length <= 0 ) {
+            activeNotice = notices.first();
+        }
+
+        notices.not(activeNotice).addClass('wtai-api-outage-notice-secondary');
+
+        return activeNotice;
+    }
+
+    var outageNoticeExpiryPollId = null;
+    var outageNoticeExpiryPollInterval = 5000;
+
+    function escapeOutageNoticeText(text) {
+        return $('<div />').text(text || '').html();
+    }
+
+    function decodeOutageNoticeHtml(rawHtml) {
+        var textarea = document.createElement('textarea');
+
+        textarea.innerHTML = rawHtml || '';
+
+        return textarea.value;
+    }
+
+    function sanitizeOutageNoticeHtml(rawHtml) {
+        var allowedTags = {
+            p: true,
+            hr: true,
+            sub: true,
+            span: true,
+            br: true,
+            strong: true,
+            em: true,
+            u: true
+        };
+        var container = document.createElement('div');
+
+        function sanitizeNode(node) {
+            var tagName = '';
+            var sanitizedChildren = '';
+            var sanitizedHtml = '';
+
+            if ( node.nodeType === 3 ) {
+                return escapeOutageNoticeText(node.textContent);
+            }
+
+            if ( node.nodeType !== 1 ) {
+                return '';
+            }
+
+            tagName = node.tagName.toLowerCase();
+
+            for ( var index = 0; index < node.childNodes.length; index++ ) {
+                sanitizedChildren += sanitizeNode(node.childNodes[index]);
+            }
+
+            if ( ! allowedTags[tagName] ) {
+                return sanitizedChildren;
+            }
+
+            if ( tagName === 'hr' || tagName === 'br' ) {
+                return '<' + tagName + '>';
+            }
+
+            sanitizedHtml += '<' + tagName + '>';
+            sanitizedHtml += sanitizedChildren;
+            sanitizedHtml += '</' + tagName + '>';
+
+            return sanitizedHtml;
+        }
+
+        container.innerHTML = decodeOutageNoticeHtml(rawHtml);
+
+        return sanitizeNode(container);
+    }
+
+    function stripOutageNoticeText(html) {
+        return $('<div />').html(html || '').text().trim();
+    }
+
+    function splitOutageNoticeHtml(messageHtml) {
+        var sanitizedHtml = sanitizeOutageNoticeHtml(messageHtml);
+        var messageParts = sanitizedHtml.split(/<hr>/i);
+        var mainHtml = $.trim(messageParts.shift() || '');
+        var subtextHtml = $.trim(messageParts.join('<hr>'));
+
+        return {
+            messageHtml: sanitizedHtml,
+            mainHtml: mainHtml,
+            subtextHtml: subtextHtml
+        };
+    }
+
+    function isOutageNoticeDateActive(dateEnd) {
+        var parsedDate = 0;
+
+        if ( ! dateEnd ) {
+            return true;
+        }
+
+        parsedDate = Date.parse(dateEnd);
+
+        if ( isNaN(parsedDate) ) {
+            return false;
+        }
+
+        return parsedDate > Date.now();
+    }
+
+    function normalizeOutageNoticePayload(payload) {
+        var splitPayload = {};
+        var hasContent = false;
+        var hasExplicitInactiveState = false;
+
+        payload = payload || {};
+        splitPayload = splitOutageNoticeHtml(
+            payload.messageHtml || payload.text || [payload.mainHtml || '', payload.subtextHtml || ''].join('<hr>')
+        );
+        hasContent = stripOutageNoticeText(splitPayload.messageHtml) !== '';
+        hasExplicitInactiveState = payload.active === false || payload.active === '0' || payload.active === 0;
+
+        return {
+            active: hasContent && isOutageNoticeDateActive(payload.dateEnd) && ! hasExplicitInactiveState,
+            provider: payload.provider || '',
+            messageHtml: splitPayload.messageHtml,
+            mainHtml: splitPayload.mainHtml,
+            subtextHtml: splitPayload.subtextHtml,
+            dateEnd: payload.dateEnd || '',
+            hideLabel: payload.hideLabel || 'Hide',
+            expandLabel: payload.expandLabel || 'Show outage notice',
+            storageKey: payload.storageKey || 'wtaiApiOutageNoticeCollapsed',
+        };
+    }
+
+    function getOutageNoticeCollapsedState(storageKey) {
+        try {
+            return window.localStorage.getItem(storageKey) === '1';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function setOutageNoticeCollapsedState(storageKey, isCollapsed) {
+        try {
+            if ( isCollapsed ) {
+                window.localStorage.setItem(storageKey, '1');
+            } else {
+                window.localStorage.removeItem(storageKey);
+            }
+        } catch (e) {
+            // Ignore storage errors.
+        }
+    }
+
+    function updateOutageNoticeHideLabel(label) {
+        var hideButton = getOutageNoticeElement().find('.wtai-api-outage-notice-hide-btn');
+        var chevron = hideButton.find('.wtai-api-outage-notice-hide-chevron').prop('outerHTML');
+
+        hideButton.html(label + ' ' + chevron);
+    }
+
+    function stopOutageNoticeExpiryPoll() {
+        if ( outageNoticeExpiryPollId !== null ) {
+            window.clearInterval(outageNoticeExpiryPollId);
+            outageNoticeExpiryPollId = null;
+        }
+    }
+
+    function startOutageNoticeExpiryPoll() {
+        stopOutageNoticeExpiryPoll();
+
+        outageNoticeExpiryPollId = window.setInterval(function() {
+            var outageNotice = normalizeOutageNoticePayload(WTAI_COMMON_OBJ.outageNotice);
+
+            if ( ! outageNotice.active ) {
+                stopOutageNoticeExpiryPoll();
+                syncOutageNoticeFromPayload($.extend({}, outageNotice, { active: false }));
+                return;
+            }
+
+            if ( ! outageNotice.dateEnd ) {
+                stopOutageNoticeExpiryPoll();
+            }
+        }, outageNoticeExpiryPollInterval);
+    }
+
+    function applyOutageNoticePayload(payload, forcedCollapsedState) {
+        var notice = getOutageNoticeElement();
+        var allNotices = getOutageNoticeElements();
+        var normalizedPayload = normalizeOutageNoticePayload(payload);
+        var isCollapsed = false;
+
+        allNotices.removeClass('wtai-api-outage-notice-pending');
+
+        if ( notice.length <= 0 ) {
+            return normalizedPayload;
+        }
+
+        notice.attr('data-active', normalizedPayload.active ? '1' : '0');
+        notice.find('.wtai-api-outage-notice-body').html(normalizedPayload.messageHtml);
+        notice.find('.wtai-api-outage-notice-collapsed').attr('aria-label', normalizedPayload.expandLabel);
+        updateOutageNoticeHideLabel(normalizedPayload.hideLabel);
+
+        if ( ! normalizedPayload.active ) {
+            stopOutageNoticeExpiryPoll();
+            setOutageNoticeCollapsedState(normalizedPayload.storageKey, false);
+            notice.removeClass('wtai-is-active wtai-is-collapsed');
+
+            return normalizedPayload;
+        }
+
+        if ( typeof forcedCollapsedState === 'boolean' ) {
+            isCollapsed = forcedCollapsedState;
+        } else {
+            isCollapsed = getOutageNoticeCollapsedState(normalizedPayload.storageKey);
+        }
+
+        notice.addClass('wtai-is-active');
+        notice.toggleClass('wtai-is-collapsed', isCollapsed);
+
+        if ( normalizedPayload.dateEnd ) {
+            startOutageNoticeExpiryPoll();
+        } else {
+            stopOutageNoticeExpiryPoll();
+        }
+
+        return normalizedPayload;
+    }
+
+    function syncOutageNoticeFromPayload(payload, forcedCollapsedState) {
+        var normalizedPayload = applyOutageNoticePayload(payload, forcedCollapsedState);
+
+        WTAI_COMMON_OBJ.outageNotice = normalizedPayload;
+
+        return normalizedPayload;
+    }
+
+    $(document).on('click.wtai', '.wtai-api-outage-notice-hide-btn', function() {
+        var notice = $(this).closest('.wtai-api-outage-notice');
+        var outageNotice = normalizeOutageNoticePayload(WTAI_COMMON_OBJ.outageNotice);
+
+        setOutageNoticeCollapsedState(outageNotice.storageKey, true);
+        notice.addClass('wtai-is-collapsed');
+    });
+
+    $(document).on('click.wtai', '.wtai-api-outage-notice-collapsed', function() {
+        var notice = $(this).closest('.wtai-api-outage-notice');
+        var outageNotice = normalizeOutageNoticePayload(WTAI_COMMON_OBJ.outageNotice);
+
+        setOutageNoticeCollapsedState(outageNotice.storageKey, false);
+        notice.removeClass('wtai-is-collapsed');
+    });
+
+    window.WTAI_OUTAGE_NOTICE = {
+        buildFromMessage: function(messageHtml, dateEnd, provider) {
+            return normalizeOutageNoticePayload({
+                messageHtml: messageHtml,
+                dateEnd: dateEnd,
+                provider: provider || ''
+            });
+        },
+        update: function(payload) {
+            return syncOutageNoticeFromPayload(payload);
+        },
+        showExpanded: function(payload) {
+            return syncOutageNoticeFromPayload(payload, false);
+        }
+    };
+
+    window.addEventListener('storage', function(event) {
+        var outageNotice = normalizeOutageNoticePayload(WTAI_COMMON_OBJ.outageNotice);
+
+        if ( event.key !== outageNotice.storageKey ) {
+            return;
+        }
+
+        applyOutageNoticePayload(outageNotice);
+    });
+
+    $(document).on('wtai_toggle_outage_notice_context.wtai', function() {
+        applyOutageNoticePayload(WTAI_COMMON_OBJ.outageNotice);
+    });
+
     setTimeout(function(){
         check_api_status();
     }, 1000);
@@ -1200,6 +1647,10 @@ jQuery( document ).ready( function( $ ){
                 record_type: record_type,
             },
             success: function( response ) {
+                if( typeof response.outage_notice !== 'undefined' ){
+                    syncOutageNoticeFromPayload( response.outage_notice );
+                }
+
                 // We wont be checking product because it is already called in async modal calls to lessen the number of API checking calls.
                 if( record_type != 'product' ){
                     if( response.disallowed_combinations.length > 0 ){

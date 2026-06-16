@@ -9,6 +9,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [4.5.1] - 2026-06-16
+
+### Added
+
+– Default templates for new webshops: new webshops start with a default template already in place, preselected in the Bulk Generate and Full Automation modals and applied to products or categories previously generated with a different template. A different template selected during a session is retained for the rest of that session.
+– Live service status notices: a notice now appears when a connected service, such as OpenAI or Serpstat, is unavailable. It shows on page load, updates in real time across the product grid, edit pages, and keyword pipeline, and clears on its own once the service is back.
+– Product status indicator in the WooCommerce product grid: product status is visible directly in the grid without opening each item.
+– WriteText.ai can now write content directly to WooCommerce: no need for a separate SEO plugin, removing the dependency on an additional plugin to handle content fields.
+
+### Changed
+
+– Alt text generation: processes up to 22 images per product in a single run, up from 11, so more product images are covered.
+
 ## [4.4.2] - 2026-05-18
 
 ### Fixed

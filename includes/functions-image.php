@@ -260,16 +260,12 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 		$template_image_size = apply_filters( 'wtai_template_image_size', 'large' );
 	}
 
-	$global_rule_fields             = apply_filters( 'wtai_global_rule_fields', array() );
-	$max_image_alt_text_per_request = $global_rule_fields['maxImageAltTextPerRequest'];
-
-	$max_gallery_images = intval( $max_image_alt_text_per_request ) - 1;
-
 	if ( 'product' === $record_type ) {
 		$product = wc_get_product( $record_id );
 		if ( $product ) {
 			// Get featured image ID.
-			$thumbnail_id = $product->get_image_id();
+			$thumbnail_id       = $product->get_image_id();
+			$max_gallery_images = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT;
 
 			if ( $thumbnail_id ) {
 				// Get full size image URL.
@@ -291,6 +287,8 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 					'width'     => $featured_image_width,
 					'height'    => $featured_image_height,
 				);
+
+				$max_gallery_images = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT - 1;
 			}
 
 			// Get gallery image IDs.
@@ -545,4 +543,88 @@ function wtai_should_image_be_skipped( $image_url = '' ) {
 	}
 
 	return $skip_image;
+}
+
+/**
+ * Get total image count (featured + gallery) for given product IDs.
+ *
+ * @param array $product_ids Array of product IDs.
+ * @return array
+ */
+function wtai_get_product_image_total_count( $product_ids = array() ) {
+	global $wpdb;
+
+	$result = array();
+
+	// Validate input.
+	if ( empty( $product_ids ) || ! is_array( $product_ids ) ) {
+		return $result;
+	}
+
+	// Sanitize product IDs (integers only).
+	$product_ids = array_filter( array_map( 'absint', $product_ids ) );
+
+	if ( empty( $product_ids ) ) {
+		return $result;
+	}
+
+	// Prepare placeholders for IN clause.
+	$placeholders = implode( ',', array_fill( 0, count( $product_ids ), '%d' ) );
+
+	// Build SQL query.
+	$sql = "
+        SELECT
+            p.ID AS product_id,
+            (
+                MAX(
+                    CASE
+                        WHEN pm.meta_key = '_thumbnail_id'
+                            AND pm.meta_value IS NOT NULL
+                            AND TRIM(pm.meta_value) <> ''
+                            AND pm.meta_value <> '0'
+                        THEN 1
+                        ELSE 0
+                    END
+                )
+                +
+                MAX(
+                    CASE
+                        WHEN pm.meta_key = '_product_image_gallery'
+                            AND pm.meta_value IS NOT NULL
+                            AND TRIM(pm.meta_value) <> ''
+                        THEN (CHAR_LENGTH(pm.meta_value) - CHAR_LENGTH(REPLACE(pm.meta_value, ',', '')) + 1)
+                        ELSE 0
+                    END
+                )
+            ) AS total_image_count
+        FROM {$wpdb->posts} AS p
+        LEFT JOIN {$wpdb->postmeta} AS pm
+            ON pm.post_id = p.ID
+            AND pm.meta_key IN ('_thumbnail_id', '_product_image_gallery')
+        WHERE p.post_type = 'product'
+            AND p.post_status NOT IN ('trash', 'auto-draft')
+            AND p.ID IN ($placeholders)
+        GROUP BY p.ID
+        ORDER BY p.ID
+    ";
+
+	// Prepare query securely.
+	$query = $wpdb->prepare( $sql, $product_ids ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+
+	$rows = $wpdb->get_results( $query ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
+
+	if ( empty( $rows ) ) {
+		return $result;
+	}
+
+	// Format output.
+	foreach ( $rows as $row ) {
+		$product_id = (int) $row->product_id;
+
+		$result[ $product_id ] = array(
+			'total_image_count' => (int) $row->total_image_count,
+		);
+	}
+
+	return $result;
 }

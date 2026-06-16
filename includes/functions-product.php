@@ -911,8 +911,7 @@ function wtai_get_product_image( $product_id = 0, $include_featured_image = true
 	}
 
 	// Get the product gallery attachment IDs.
-	$global_rule_fields = apply_filters( 'wtai_global_rule_fields', array() );
-	$gallery_max_limit  = isset( $global_rule_fields['maxImageAltTextPerRequest'] ) ? $global_rule_fields['maxImageAltTextPerRequest'] : 11;
+	$gallery_max_limit = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT;
 
 	$gallery_attachment_ids = get_post_meta( $product_id, '_product_image_gallery', true );
 

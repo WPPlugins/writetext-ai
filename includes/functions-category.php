@@ -74,7 +74,7 @@ function wtai_get_category_last_activity( $category_id = 0 ) {
 function wtai_get_category_values( $category_id = 0, $field_type = '' ) {
 	$source = get_option( 'wtai_installation_source', '' );
 
-	if ( ! $source || ! $category_id ) {
+	if ( ! $category_id ) {
 		return;
 	}
 
@@ -125,6 +125,10 @@ function wtai_get_category_values( $category_id = 0, $field_type = '' ) {
 	}
 
 	$field_values = array();
+
+	if ( isset( $fields['category_description'] ) ) {
+		$field_values['category_description'] = $term->description;
+	}
 
 	if ( 'wordpress-seo-premium' === $source || 'wordpress-seo' === $source ) {
 		if ( class_exists( 'WPSEO_Taxonomy_Meta' ) ) {
@@ -676,7 +680,15 @@ function wtai_save_category_field_value( $category_id, $field_key, $field_value 
 		remove_filter( $filter, 'wp_filter_kses' );
 	}
 
-	if ( 'wordpress-seo-premium' === $source || 'wordpress-seo' === $source ) {
+	if ( 'category_description' === $field_key ) {
+		wp_update_term(
+			$category_id,
+			'product_cat',
+			array(
+				'description' => $field_value,
+			)
+		);
+	} elseif ( 'wordpress-seo-premium' === $source || 'wordpress-seo' === $source ) {
 		if ( class_exists( 'WPSEO_Taxonomy_Meta' ) ) {
 			$values = WPSEO_Taxonomy_Meta::get_term_meta( $category_id, $taxonomy );
 

@@ -43,6 +43,7 @@ class WTAI_Bulk extends WTAI_Init {
 		$bulk_user_preference       = array();
 		$product_description_length = array();
 		$product_excerpt_length     = array();
+		$default_template_ids       = array();
 		$auto_transfer_time_label   = '';
 		$product_research_enabled   = 'no';
 		$include_featured_image     = 'no';
@@ -101,6 +102,7 @@ class WTAI_Bulk extends WTAI_Init {
 
 				if ( 'product' === $record_type ) {
 					$bulk_user_preference = wtai_get_product_bulk_generate_user_preference();
+					$default_template_ids = wtai_get_default_template_ids( 'product' );
 
 					$product_description_length = array(
 						'min' => apply_filters( 'wtai_global_settings', 'wtai_installation_product_description_min' ),
@@ -113,6 +115,7 @@ class WTAI_Bulk extends WTAI_Init {
 					);
 				} elseif ( 'category' === $record_type ) {
 					$bulk_user_preference = wtai_get_category_bulk_generate_user_preference();
+					$default_template_ids = wtai_get_default_template_ids( 'category' );
 
 					$product_description_length = array(
 						'min' => apply_filters( 'wtai_global_settings', 'wtai_installation_category_description_min' ),
@@ -140,6 +143,7 @@ class WTAI_Bulk extends WTAI_Init {
 				'bulk_user_preference'       => $bulk_user_preference,
 				'product_description_length' => $product_description_length,
 				'product_excerpt_length'     => $product_excerpt_length,
+				'default_template_ids'       => $default_template_ids,
 				'auto_transfer_time_label'   => $auto_transfer_time_label,
 				'product_research_enabled'   => $product_research_enabled,
 				'include_featured_image'     => $include_featured_image,

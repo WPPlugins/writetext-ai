@@ -126,23 +126,27 @@ class WTAI_Installation extends WTAI_Init {
 						if ( $seo_choice ) {
 							update_option( 'wtai_installation_source', $seo_choice );
 
-							$download_and_activate = $this->get_seo_download_and_active( $seo_choice );
-
 							$apply_steps = 0;
-							if ( $download_and_activate ) {
-								$apply_steps = 1;
-							}
+							if ( wtai_is_seo_plugin_missing_or_not_supported( $seo_choice ) ) {
+								$apply_steps = 1; // No need to download and activate.
+							} else {
+								$download_and_activate = $this->get_seo_download_and_active( $seo_choice );
 
-							// Try again.
-							if ( 0 === intval( $apply_steps ) ) {
-								$max_try = 1;
+								if ( $download_and_activate ) {
+									$apply_steps = 1;
+								}
 
-								for ( $t = 0; $t < $max_try; $t++ ) {
-									$download_and_activate = $this->get_seo_download_and_active( $seo_choice );
+								// Try again.
+								if ( 0 === intval( $apply_steps ) ) {
+									$max_try = 1;
 
-									if ( $this->is_plugin_installed( $seo_choice ) && $download_and_activate ) {
-										$apply_steps = 1;
-										break;
+									for ( $t = 0; $t < $max_try; $t++ ) {
+										$download_and_activate = $this->get_seo_download_and_active( $seo_choice );
+
+										if ( $this->is_plugin_installed( $seo_choice ) && $download_and_activate ) {
+											$apply_steps = 1;
+											break;
+										}
 									}
 								}
 							}
@@ -160,7 +164,9 @@ class WTAI_Installation extends WTAI_Init {
 							}
 						} else {
 							$verify_seo_plugin = $this->get_seo_plugin_installed();
+
 							update_option( 'wtai_installation_source', $verify_seo_plugin );
+
 							$step = 5;
 						}
 
@@ -385,6 +391,10 @@ class WTAI_Installation extends WTAI_Init {
 			}
 		}
 
+		if ( empty( $seo_active ) && wtai_is_seo_plugin_missing_or_not_supported( $plugin_uri_key_set ) ) {
+			return true;
+		}
+
 		if ( $plugin_uri_key_set && ! in_array( $plugin_uri_key_set, $seo_active, true ) ) {
 			return false;
 		}
@@ -463,7 +473,6 @@ class WTAI_Installation extends WTAI_Init {
 		$active_list = array();
 		$status      = '';
 		foreach ( $seo_plugins as $plugin_uri => $seo_plugin_value ) {
-
 			if ( is_plugin_active( $seo_plugin_value['plugin_uri'] ) ) {
 				$results[ $plugin_uri ]           = $seo_plugin_value;
 				$results[ $plugin_uri ]['status'] = 'active';

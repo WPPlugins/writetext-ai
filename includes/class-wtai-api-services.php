@@ -9,10 +9,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+require_once WTAI_ABSPATH . 'includes/traits/class-wtai-api-services-transport-trait.php';
+
 /**
  * API services class.
  */
 class WTAI_API_Services extends WTAI_Init {
+	use WTAI_API_Services_Transport_Trait;
+
 	/**
 	 * API base url.
 	 *
@@ -88,6 +92,8 @@ class WTAI_API_Services extends WTAI_Init {
 		add_filter( 'wtai_record_product_reviewed_api', array( $this, 'record_product_reviewed' ), 10, 4 );
 		add_filter( 'wtai_validate_etag_token_expired', array( $this, 'validate_etag_token_expired' ), 10, 1 );
 		add_filter( 'wtai_get_data_via_api', array( $this, 'get_data_via_api_filter' ), 10, 6 );
+		add_filter( 'wtai_get_deactivation_questions', array( $this, 'get_deactivation_questions' ), 10, 1 );
+		add_filter( 'wtai_submit_deactivation_survey', array( $this, 'submit_deactivation_survey' ), 10, 2 );
 
 		add_action( 'admin_init', array( $this, 'check_premium_account' ) );
 
@@ -1669,7 +1675,7 @@ class WTAI_API_Services extends WTAI_Init {
 			$curl_params['Type']      = 'Product';
 			$curl_params['storeId']   = wtai_get_store_id();
 			$curl_params['language']  = $language;
-			$curl_params['ipAddress'] = $this->getClientIP();
+			$curl_params['ipAddress'] = $this->get_client_ip();
 
 			if ( isset( $fields['queue'] ) && 1 === intval( $fields['queue'] ) ) {
 				$curl_params['queue'] = true;
@@ -1792,6 +1798,22 @@ class WTAI_API_Services extends WTAI_Init {
 			if ( isset( $fields['fetchImages'] ) && $fields['fetchImages'] ) {
 				$curl_params['fetchImages'] = true;
 				$fetch_image                = true;
+			}
+
+			if ( $is_doing_bulk_generate ) {
+				$bulk_generate_type = isset( $fields['bulkGenerateType'] ) ? $fields['bulkGenerateType'] : '';
+				$fields_to_process  = isset( $fields['fields'] ) && is_array( $fields['fields'] ) ? $fields['fields'] : array();
+
+				if ( ! self::should_with_image_analysis_for_product_bulk(
+					$fields,
+					$template_ids,
+					$fields_to_process,
+					$is_bulk_ko_only,
+					$has_keyword_optimization,
+					$bulk_generate_type
+				) ) {
+					$curl_params['noImageAnalysis'] = true;
+				}
 			}
 
 			$with_alt_text_generation = false;
@@ -1959,6 +1981,12 @@ class WTAI_API_Services extends WTAI_Init {
 
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared
 				$post_statuses = $wpdb->get_results( $query, OBJECT_K );
+			}
+
+			// Get an array of total image count for all products when doing bulk generate.
+			$total_image_counts = array();
+			if ( $is_doing_bulk_generate ) {
+				$total_image_counts = wtai_get_product_image_total_count( $product_ids );
 			}
 
 			foreach ( $product_ids as $product_id ) {
@@ -2271,6 +2299,20 @@ class WTAI_API_Services extends WTAI_Init {
 					}
 				}
 
+				if ( $is_doing_bulk_generate ) {
+					$total_image_count = 0;
+					if ( isset( $total_image_counts[ $product_id ] ) && isset( $total_image_counts[ $product_id ]['total_image_count'] ) ) {
+						$total_image_count = intval( $total_image_counts[ $product_id ]['total_image_count'] );
+					}
+
+					// If total image count is greater than WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT, set to WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT.
+					if ( $total_image_count > WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT ) {
+						$total_image_count = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT;
+					}
+
+					$text_results['imageCountForAltTextGeneration'] = $total_image_count;
+				}
+
 				// Remove if empty attributes.
 				if ( ! $text_results['Attributes'] ) {
 					unset( $text_results['Attributes'] );
@@ -2417,6 +2459,8 @@ class WTAI_API_Services extends WTAI_Init {
 			// Allow actions to be performed after the API call.
 			do_action( 'wtai_after_product_generate_api_call', $api_results, $curl_params, $settings, $headers, $is_doing_bulk_generate );
 
+			$raw_api_results = $api_results;
+
 			if ( $api_results['status'] ) {
 				$api_results = json_decode( $api_results['result'], true );
 				if ( isset( $api_results['requestId'] ) && ! is_null( $api_results['requestId'] ) ) {
@@ -2435,6 +2479,15 @@ class WTAI_API_Services extends WTAI_Init {
 							);
 						}
 					}
+				}
+
+				if ( wtai_is_development_environment() ) {
+					$results['detailed_result'] = array(
+						'api_result'  => $raw_api_results,
+						'headers'     => $headers,
+						'curl_params' => $curl_params,
+						'http_header' => $http_header,
+					);
 				}
 			} elseif ( ! $api_results['result'] ) {
 				$results = 'Error Header Code : ' . $api_results['http_header'];
@@ -2759,11 +2812,6 @@ class WTAI_API_Services extends WTAI_Init {
 		}
 
 		$url = 'https://' . $this->api_base_url . '/text/Generate/Status?' . http_build_query( $params ) . $add_params;
-
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['wtai_grid_filter_debug'] ) ) {
-			echo wp_kses( $url, 'post' );
-		}
 
 		$settings = array(
 			'remote_url' => $url,
@@ -3324,187 +3372,6 @@ class WTAI_API_Services extends WTAI_Init {
 	}
 
 	/**
-	 * Get user agent.
-	 */
-	private function get_user_agent() {
-		$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) ) : 'NOT_AVAILABLE';
-
-		return $user_agent;
-	}
-
-	/**
-	 * Call API data.
-	 *
-	 * @param array  $curl_params    Parameters to pass to the API.
-	 * @param array  $settings       Settings for the API.
-	 * @param array  $headers        Headers for the API.
-	 * @param string $method        Method for the API.
-	 * @param string $notes         Notes for the API.
-	 */
-	private function get_data_via_api( $curl_params = '', $settings = array(), $headers = array(), $method = 'POST', $notes = '' ) {
-		$current_user_id = get_current_user_id();
-
-		$start = microtime( true );
-
-		if ( ! $current_user_id && ! defined( 'WTAI_DOING_WP_CRON' ) && ! defined( 'WTAI_DOING_REST_API' ) ) {
-			$time_elapsed_secs = microtime( true ) - $start;
-
-			return array(
-				'status'         => 0,
-				'result'         => array(),
-				'http_header'    => 404, // Unauthorized.
-				'headers'        => $headers,
-				'execution_time' => $time_elapsed_secs,
-			);
-		}
-
-		$wtai_version = wtai_get_version();
-		$wtai_version = str_replace( '-dev', '', $wtai_version );
-
-		$seo_data = wtai_get_active_seo_data();
-
-		// Add plugin version and wp version to headers.
-		$headers['WriteTextAI-PlatformVersion'] = wtai_get_wp_version();
-		$headers['WriteTextAI-PluginVersion']   = $wtai_version;
-		$headers['WriteTextAI-PHPVersion']      = phpversion();
-		$headers['WriteTextAI-WCVersion']       = wtai_get_woocommerce_version();
-		$headers['WriteTextAI-SEO']             = $seo_data['source'];
-		$headers['WriteTextAI-SEOVersion']      = $seo_data['version'];
-
-		$wp_installation_type = 'standard';
-		if ( is_multisite() ) {
-			if ( defined( 'SUBDOMAIN_INSTALL' ) && SUBDOMAIN_INSTALL ) {
-				$wp_installation_type = 'multisite-subdomain';
-			} else {
-				$wp_installation_type = 'multisite-subdirectory';
-			}
-		}
-
-		$headers['WriteTextAI-WPInstallationType'] = $wp_installation_type;
-		$headers['WriteTextAI-UserAgent']          = $this->get_user_agent();
-
-		$multilingual_plugin_data                         = wtai_get_multilingual_plugin_used();
-		$headers['WriteTextAI-MultilingualPlugin']        = $multilingual_plugin_data['plugin'];
-		$headers['WriteTextAI-MultilingualPluginVersion'] = $multilingual_plugin_data['version'];
-
-		$request_args = array(
-			'headers'     => $headers,
-			'redirection' => 10,
-			'timeout'     => 300,
-			'httpversion' => '1.0',
-			'sslverify'   => true,
-		);
-
-		if ( 'POST' === $method ) {
-			$request_args['body'] = $curl_params;
-			$response             = wp_remote_post( $settings['remote_url'], $request_args );
-		} elseif ( 'GET' === $method ) {
-			$response = wp_remote_get( $settings['remote_url'], $request_args );
-		} else {
-			if ( 'DELETE' !== $method ) {
-				$request_args['body'] = $curl_params;
-			} elseif ( 'DELETE' === $method && $curl_params ) {
-				$request_args['body'] = $curl_params;
-			}
-
-			$request_args['method'] = $method;
-			$response               = wp_remote_request( $settings['remote_url'], $request_args );
-		}
-
-		$status   = 1;
-		$return   = '';
-		$httpcode = '';
-		if ( is_array( $response ) && ! is_wp_error( $response ) ) {
-			$response_headers = $response['headers']; // Array of http header lines.
-			$return           = $response['body']; // Use the content.
-			$httpcode         = $response['response']['code']; // Use the content.
-
-			foreach ( $response_headers as $hdr_id => $hdr_val ) {
-				if ( is_array( $hdr_val ) ) {
-					$headers[ $hdr_id ] = $hdr_val;
-				} else {
-					$headers[ $hdr_id ][] = $hdr_val;
-				}
-			}
-		} else {
-			$status = 0;
-
-			$return = $response->get_error_message();
-		}
-
-		if ( isset( $headers['www-authenticate'] ) && $headers['www-authenticate'] ) {
-			if ( is_array( $headers['www-authenticate'] ) ) {
-				$headers['www-authenticate'] = reset( $headers['www-authenticate'] );
-			}
-			if ( strpos( $headers['www-authenticate'], 'invalid_token' ) !== false ) {
-				$httpcode = 401;
-			}
-		}
-
-		// Accept_header_code.
-		if ( ! in_array( $httpcode, array( 200 ), true ) ) {
-			$status = 0;
-
-			if ( 413 === intval( $httpcode ) || 414 === intval( $httpcode ) ) {
-				// Can you make this message in json format?
-				$return = wp_json_encode( array( 'error' => __( '<strong>Payload too large.</strong> You have exceeded the maximum allowed payload. This could be due to the number of product data you have selected or the limited capacity of your server. Please reduce the number of products for the bulk processing and try again.', 'writetext-ai' ) ) );
-			}
-		}
-
-		$time_elapsed_secs = microtime( true ) - $start;
-
-		$user_agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) ) : '';
-		$referrer   = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
-
-		if ( defined( 'WTAI_API_LOGGING' ) && WTAI_API_LOGGING ) {
-			$this->log( '--------' );
-			$this->log( 'api call' );
-			$this->log( 'url: ' . $settings['remote_url'] );
-			$this->log( 'method: ' . $method );
-			$this->log( 'payload: ' . print_r( $curl_params, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-			$this->log( 'headers: ' . print_r( $headers, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-			$this->log( 'response code: ' . print_r( $httpcode, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-
-			if ( defined( 'WTAI_API_HOST' ) && strpos( WTAI_API_HOST, 'dev' ) !== false ) {
-				$this->log( 'response: ' . print_r( $return, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-			}
-
-			$is_doing_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ? 'Yes' : 'No';
-
-			$this->log( 'execution time: ' . $time_elapsed_secs . ' secs' );
-			$this->log( 'referrer: ' . $referrer );
-			$this->log( 'user_agent: ' . $user_agent );
-			$this->log( 'current_user_id: ' . $current_user_id );
-			$this->log( 'NOTES: ' . $notes );
-			$this->log( 'IS DOING AJAX: ' . $is_doing_ajax );
-			$this->log( "--------\n" );
-		}
-
-		return array(
-			'status'         => $status,
-			'result'         => $return,
-			'http_header'    => $httpcode,
-			'headers'        => $headers,
-			'execution_time' => $time_elapsed_secs,
-		);
-	}
-
-	/**
-	 * Get client IP address.
-	 */
-	private function getClientIP() {
-		$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			$ip = isset( $_SERVER['HTTP_CLIENT_IP'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) ) : '';
-		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$ip = isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) : '';
-		}
-		$ips = explode( ',', $ip );
-
-		return $ips[0];
-	}
-
-	/**
 	 * Get suggested audiences text.
 	 *
 	 * @param  array $results   Results.
@@ -3730,54 +3597,6 @@ class WTAI_API_Services extends WTAI_Init {
 		}
 
 		return $results;
-	}
-
-	/**
-	 * Create custom log folder
-	 */
-	public function create_logs_folder() {
-		$upload     = wp_upload_dir();
-		$upload_dir = $upload['basedir'];
-		$upload_url = $upload['url'];
-
-		$upload_dir = $upload_dir . '/writextai-logs';
-		$upload_url = $upload_url . '/writextai-logs';
-
-		if ( ! is_dir( $upload_dir ) ) {
-			wp_mkdir_p( $upload_dir );
-		}
-
-		$dirs = array(
-			'dir' => $upload_dir,
-			'url' => $upload_url,
-		);
-
-		return $dirs;
-	}
-
-	/**
-	 * Custom API logging.
-	 *
-	 * @param string $error_msg Error message.
-	 * @param string $log_file Log file name.
-	 * @param bool   $seperate_log_by_date Seperate log by date.
-	 */
-	public function log( $error_msg = '', $log_file = 'writextai-api-logs.log', $seperate_log_by_date = true ) {
-		// Ensure that loggin will only happen if WTAI_API_LOGGING is defined and is true.
-		if ( defined( 'WTAI_API_LOGGING' ) && WTAI_API_LOGGING ) {
-			$upload_dir = $this->create_logs_folder();
-			$file_dir   = $upload_dir['dir'] . '/';
-
-			if ( $seperate_log_by_date ) {
-				$base_filename       = basename( $log_file );
-				$extension           = pathinfo( $base_filename, PATHINFO_EXTENSION );
-				$bydate_log_filename = str_replace( '.' . $extension, '-' . gmdate( 'Y-m-d' ) . '.' . $extension, $base_filename );
-				$log_file            = $bydate_log_filename;
-			}
-
-			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-			error_log( current_time( 'Y-m-d H:i:s' ) . ' :: ' . $error_msg . "\n", 3, $file_dir . $log_file );
-		}
 	}
 
 	/**
@@ -4414,11 +4233,6 @@ class WTAI_API_Services extends WTAI_Init {
 
 			$url = 'https://' . $this->api_base_url . '/text/Review/Status?' . http_build_query( $params ) . $add_params;
 
-			// phpcs:ignore WordPress.Security.NonceVerification
-			if ( isset( $_GET['wtai_grid_filter_debug'] ) ) {
-				echo wp_kses( $url, 'post' );
-			}
-
 			$settings = array(
 				'remote_url' => $url,
 			);
@@ -4520,7 +4334,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 		$curl_params                = array();
 		$curl_params['storeId']     = wtai_get_store_id();
-		$curl_params['ipAddress']   = $this->getClientIP();
+		$curl_params['ipAddress']   = $this->get_client_ip();
 		$curl_params['browsertime'] = intval( $browsertime );
 		$curl_params['imageId']     = strval( $attachment_id );
 
@@ -4802,7 +4616,7 @@ class WTAI_API_Services extends WTAI_Init {
 		foreach ( $split_image_ids as $image_ids_to_process ) {
 			$curl_params                = array();
 			$curl_params['storeId']     = wtai_get_store_id();
-			$curl_params['ipAddress']   = $this->getClientIP();
+			$curl_params['ipAddress']   = $this->get_client_ip();
 			$curl_params['browsertime'] = intval( $browsertime );
 			$curl_params['productName'] = get_the_title( $product_id );
 			$curl_params['language']    = $language;
@@ -4884,7 +4698,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 			$curl_params                = array();
 			$curl_params['storeId']     = wtai_get_store_id();
-			$curl_params['ipAddress']   = $this->getClientIP();
+			$curl_params['ipAddress']   = $this->get_client_ip();
 			$curl_params['browsertime'] = intval( $browsertime );
 			$curl_params['publish']     = $publish;
 			$curl_params['language']    = $language;
@@ -4983,6 +4797,261 @@ class WTAI_API_Services extends WTAI_Init {
 	}
 
 	/**
+	 * Get deactivation survey questions from the platform.
+	 *
+	 * @param array $results Results.
+	 * @return array
+	 */
+	public function get_deactivation_questions( $results = array() ) {
+		if ( empty( $this->api_base_url ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'The API base URL is not configured.', 'writetext-ai' ),
+			);
+		}
+
+		$settings = array(
+			'remote_url' => 'https://' . $this->api_base_url . '/web/Plugins/Deactivate/questions',
+		);
+
+		$headers     = $this->get_deactivation_survey_headers();
+		$api_results = $this->get_data_via_api( '', $settings, $headers, 'GET', 'function: get_deactivation_questions' );
+
+		if ( 200 !== intval( $api_results['http_header'] ) ) {
+			return array(
+				'success' => false,
+				'message' => $this->get_deactivation_survey_error_message( $api_results, __( 'We could not load the deactivation survey.', 'writetext-ai' ) ),
+			);
+		}
+
+		$question_items = json_decode( $api_results['result'], true );
+		if ( ! is_array( $question_items ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'The deactivation survey response was invalid.', 'writetext-ai' ),
+			);
+		}
+
+		$results = array();
+		foreach ( $question_items as $question_item ) {
+			$normalized_question = $this->normalize_deactivation_question( $question_item );
+
+			if ( ! empty( $normalized_question['key'] ) ) {
+				$results[] = $normalized_question;
+			}
+		}
+
+		return array(
+			'success'   => true,
+			'questions' => $results,
+		);
+	}
+
+	/**
+	 * Submit deactivation survey answers to the platform.
+	 *
+	 * @param array $results Results.
+	 * @param array $choices Submitted choices.
+	 * @return array
+	 */
+	public function submit_deactivation_survey( $results = array(), $choices = array() ) {
+		if ( empty( $this->api_base_url ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'The API base URL is not configured.', 'writetext-ai' ),
+			);
+		}
+
+		$current_user = wp_get_current_user();
+		$email        = isset( $current_user->user_email ) ? sanitize_email( $current_user->user_email ) : '';
+
+		if ( '' === $email ) {
+			return array(
+				'success' => false,
+				'message' => __( 'The current user email is unavailable.', 'writetext-ai' ),
+			);
+		}
+
+		$settings = array(
+			'remote_url' => 'https://' . $this->api_base_url . '/web/Plugins/Deactivate',
+		);
+
+		$headers     = $this->get_deactivation_survey_headers();
+		$curl_params = array(
+			'email'   => $email,
+			'choices' => $this->normalize_deactivation_choices( $choices ),
+		);
+		$api_results = $this->get_data_via_api( wp_json_encode( $curl_params ), $settings, $headers, 'POST', 'function: submit_deactivation_survey' );
+
+		if ( in_array( intval( $api_results['http_header'] ), array( 200, 204 ), true ) ) {
+			return array(
+				'success' => true,
+			);
+		}
+
+		return array(
+			'success' => false,
+			'message' => $this->get_deactivation_survey_error_message( $api_results, __( 'We could not submit the deactivation survey.', 'writetext-ai' ) ),
+		);
+	}
+
+	/**
+	 * Build deactivation survey request headers.
+	 *
+	 * @return array
+	 */
+	private function get_deactivation_survey_headers() {
+		$headers = array(
+			'Cache-Control' => 'no-cache',
+			'Host'          => $this->api_base_url,
+			'Content-Type'  => 'application/json',
+			'Accept'        => 'application/json',
+		);
+
+		$web_token = $this->get_web_token();
+		if ( '' !== $web_token ) {
+			$headers['Authorization'] = 'Bearer ' . $web_token;
+		}
+
+		return $headers;
+	}
+
+	/**
+	 * Normalize a deactivation survey question from the API.
+	 *
+	 * @param mixed $question_item Raw question item.
+	 * @return array
+	 */
+	private function normalize_deactivation_question( $question_item ) {
+		if ( ! is_array( $question_item ) ) {
+			return array();
+		}
+
+		$question = array(
+			'key'      => isset( $question_item['key'] ) ? sanitize_text_field( $question_item['key'] ) : '',
+			'text'     => isset( $question_item['text'] ) ? sanitize_text_field( $question_item['text'] ) : '',
+			'type'     => isset( $question_item['type'] ) ? sanitize_text_field( $question_item['type'] ) : '',
+			'hidden'   => ! empty( $question_item['hidden'] ),
+			'required' => ! empty( $question_item['required'] ),
+			'options'  => array(),
+		);
+
+		if ( isset( $question_item['visibleWhen'] ) && is_array( $question_item['visibleWhen'] ) ) {
+			$question['visibleWhen'] = array(
+				'questionKey' => isset( $question_item['visibleWhen']['questionKey'] ) ? sanitize_text_field( $question_item['visibleWhen']['questionKey'] ) : '',
+				'choices'     => array(),
+			);
+
+			if ( ! empty( $question_item['visibleWhen']['choices'] ) && is_array( $question_item['visibleWhen']['choices'] ) ) {
+				foreach ( $question_item['visibleWhen']['choices'] as $choice_key ) {
+					$choice_key = sanitize_text_field( $choice_key );
+
+					if ( '' !== $choice_key ) {
+						$question['visibleWhen']['choices'][] = $choice_key;
+					}
+				}
+			}
+		}
+
+		if ( ! empty( $question_item['options'] ) && is_array( $question_item['options'] ) ) {
+			foreach ( $question_item['options'] as $option_item ) {
+				if ( ! is_array( $option_item ) ) {
+					continue;
+				}
+
+				$option_key  = isset( $option_item['key'] ) ? sanitize_text_field( $option_item['key'] ) : '';
+				$option_text = isset( $option_item['text'] ) ? sanitize_text_field( $option_item['text'] ) : '';
+
+				if ( '' === $option_key ) {
+					continue;
+				}
+
+				$question['options'][] = array(
+					'key'  => $option_key,
+					'text' => $option_text,
+				);
+			}
+		}
+
+		return $question;
+	}
+
+	/**
+	 * Normalize deactivation survey choices from AJAX input.
+	 *
+	 * @param mixed $choices Submitted choices.
+	 * @return array
+	 */
+	private function normalize_deactivation_choices( $choices ) {
+		if ( ! is_array( $choices ) ) {
+			return array();
+		}
+
+		$normalized_choices = array();
+
+		foreach ( $choices as $choice_item ) {
+			if ( ! is_array( $choice_item ) ) {
+				continue;
+			}
+
+			$choice_key = isset( $choice_item['key'] ) ? sanitize_text_field( $choice_item['key'] ) : '';
+			if ( '' === $choice_key ) {
+				continue;
+			}
+
+			$choice_values = array();
+			if ( ! empty( $choice_item['choices'] ) && is_array( $choice_item['choices'] ) ) {
+				foreach ( $choice_item['choices'] as $choice_value ) {
+					$choice_value = sanitize_text_field( $choice_value );
+
+					if ( '' !== $choice_value ) {
+						$choice_values[] = $choice_value;
+					}
+				}
+			}
+
+			if ( empty( $choice_values ) ) {
+				continue;
+			}
+
+			$normalized_choices[] = array(
+				'key'     => $choice_key,
+				'choices' => array_values( array_unique( $choice_values ) ),
+			);
+		}
+
+		return $normalized_choices;
+	}
+
+	/**
+	 * Extract a readable error message from a deactivation survey API response.
+	 *
+	 * @param array  $api_results API response wrapper.
+	 * @param string $default_message Default message.
+	 * @return string
+	 */
+	private function get_deactivation_survey_error_message( $api_results, $default_message ) {
+		$result_body = isset( $api_results['result'] ) ? $api_results['result'] : '';
+		$parsed_body = json_decode( $result_body, true );
+
+		if ( is_array( $parsed_body ) ) {
+			$message_keys = array( 'message', 'error', 'Error', 'title', 'detail' );
+
+			foreach ( $message_keys as $message_key ) {
+				if ( ! empty( $parsed_body[ $message_key ] ) && is_string( $parsed_body[ $message_key ] ) ) {
+					return sanitize_text_field( $parsed_body[ $message_key ] );
+				}
+			}
+		}
+
+		if ( is_string( $result_body ) && '' !== trim( $result_body ) ) {
+			return sanitize_text_field( $result_body );
+		}
+
+		return $default_message;
+	}
+
+	/**
 	 * Mark image alt text as reviewed.
 	 *
 	 * @param array $results  Results.
@@ -5019,7 +5088,7 @@ class WTAI_API_Services extends WTAI_Init {
 
 			$curl_params              = array();
 			$curl_params['storeId']   = wtai_get_store_id();
-			$curl_params['ipAddress'] = $this->getClientIP();
+			$curl_params['ipAddress'] = $this->get_client_ip();
 			$curl_params['language']  = $language;
 			$curl_params['imageId']   = strval( $attachment_id );
 			$curl_params['textId']    = $text_id;
@@ -5106,13 +5175,232 @@ class WTAI_API_Services extends WTAI_Init {
 			$results['error'] = WTAI_GENERAL_ERROR_MESSAGE;
 		}
 
-		$results['detailed_result'] = array(
-			'api_result'  => $api_results,
-			'headers'     => $headers,
-			'curl_params' => $curl_params,
-		);
+		if ( wtai_is_development_environment() ) {
+			$results['detailed_result'] = array(
+				'api_result'  => $api_results,
+				'headers'     => $headers,
+				'curl_params' => $curl_params,
+			);
+		}
 
 		return $results;
+	}
+
+	/**
+	 * Whether bulk keyword analysis or full automation should always fetch images.
+	 *
+	 * @param string $bulk_generate_type       Bulk generate type identifier.
+	 * @param bool   $is_bulk_ko_only          Keyword-analysis-only bulk run.
+	 * @param bool   $has_keyword_optimization Keyword optimization is enabled.
+	 * @return bool
+	 */
+	private static function should_always_fetch_images_for_bulk_flow( $bulk_generate_type, $is_bulk_ko_only, $has_keyword_optimization ) {
+		if ( in_array( $bulk_generate_type, array( 'bulk_keyword_analysis', 'bulk_full_automation' ), true ) ) {
+			return true;
+		}
+
+		if ( $is_bulk_ko_only ) {
+			return true;
+		}
+
+		if ( $has_keyword_optimization && ! $is_bulk_ko_only ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether a selected field has a non-empty template assigned.
+	 *
+	 * @param array  $template_ids      Template IDs keyed by field type.
+	 * @param array  $fields_to_process Selected fields to generate.
+	 * @param string $field_key         Field key to check.
+	 * @return bool
+	 */
+	private static function bulk_field_has_assigned_template( $template_ids, $fields_to_process, $field_key ) {
+		if ( ! is_array( $fields_to_process ) || ! in_array( $field_key, $fields_to_process, true ) ) {
+			return false;
+		}
+
+		if ( ! isset( $template_ids[ $field_key ] ) ) {
+			return false;
+		}
+
+		$template_id = $template_ids[ $field_key ];
+
+		return '' !== (string) $template_id && '0' !== (string) $template_id;
+	}
+
+	/**
+	 * Whether category bulk generation should request images from the API.
+	 *
+	 * @param array $fields                   Generation field values.
+	 * @param array $template_ids             Template IDs keyed by field type.
+	 * @param array $fields_to_process        Selected fields to generate.
+	 * @param bool  $is_bulk_ko_only          Keyword-analysis-only bulk run.
+	 * @param bool  $has_keyword_optimization Keyword optimization is enabled.
+	 * @return bool
+	 */
+	private function should_fetch_images_for_category_bulk( $fields, $template_ids, $fields_to_process, $is_bulk_ko_only, $has_keyword_optimization ) {
+		$bulk_generate_type = isset( $fields['bulkGenerateType'] ) ? $fields['bulkGenerateType'] : '';
+
+		if ( self::should_always_fetch_images_for_bulk_flow( $bulk_generate_type, $is_bulk_ko_only, $has_keyword_optimization ) ) {
+			return true;
+		}
+
+		if ( isset( $fields['includeFeaturedImage'] ) && $fields['includeFeaturedImage'] ) {
+			return true;
+		}
+
+		return self::bulk_field_has_assigned_template( $template_ids, $fields_to_process, 'category_description' );
+	}
+
+	/**
+	 * Whether product bulk generation should request images from the API.
+	 *
+	 * @param array  $fields                   Generation field values.
+	 * @param array  $template_ids             Template IDs keyed by field type.
+	 * @param array  $fields_to_process        Selected fields to generate.
+	 * @param bool   $is_bulk_ko_only          Keyword-analysis-only bulk run.
+	 * @param bool   $has_keyword_optimization Keyword optimization is enabled.
+	 * @param string $bulk_generate_type       Bulk generate type identifier.
+	 * @return bool
+	 */
+	public static function should_fetch_images_for_product_bulk( $fields, $template_ids, $fields_to_process, $is_bulk_ko_only, $has_keyword_optimization, $bulk_generate_type = '' ) {
+		if ( self::should_always_fetch_images_for_bulk_flow( $bulk_generate_type, $is_bulk_ko_only, $has_keyword_optimization ) ) {
+			return true;
+		}
+
+		if ( isset( $fields['includeFeaturedImage'] ) && $fields['includeFeaturedImage'] ) {
+			return true;
+		}
+
+		if ( ! empty( $fields['has_alt_text_selected'] ) ) {
+			return true;
+		}
+
+		if ( isset( $fields['attr_fields'] ) && '' !== $fields['attr_fields'] ) {
+			$attr_fields = explode( ',', $fields['attr_fields'] );
+			if ( in_array( 'alt_text', $attr_fields, true ) ) {
+				return true;
+			}
+		}
+
+		if ( self::bulk_field_has_assigned_template( $template_ids, $fields_to_process, 'product_description' ) ) {
+			return true;
+		}
+
+		return self::bulk_field_has_assigned_template( $template_ids, $fields_to_process, 'product_excerpt' );
+	}
+
+	/**
+	 * Whether any of the given fields has a template with image analysis enabled.
+	 *
+	 * @param array $template_ids      Template IDs keyed by field type.
+	 * @param array $fields_to_process Selected fields to generate.
+	 * @param array $field_keys        Field keys to check.
+	 * @return bool
+	 */
+	private static function bulk_field_has_template_with_image_analysis( $template_ids, $fields_to_process, $field_keys ) {
+		foreach ( $field_keys as $field_key ) {
+			if ( ! self::bulk_field_has_assigned_template( $template_ids, $fields_to_process, $field_key ) ) {
+				continue;
+			}
+
+			$template_id = $template_ids[ $field_key ];
+
+			if ( wtai_does_template_have_image( $template_id ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether product bulk generation has alt text selected.
+	 *
+	 * @param array $fields Generation field values.
+	 * @return bool
+	 */
+	private static function product_bulk_has_alt_text_selected( $fields ) {
+		if ( ! empty( $fields['has_alt_text_selected'] ) ) {
+			return true;
+		}
+
+		if ( isset( $fields['attr_fields'] ) && '' !== $fields['attr_fields'] ) {
+			$attr_fields = explode( ',', $fields['attr_fields'] );
+
+			if ( in_array( 'alt_text', $attr_fields, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether product bulk generation should enable image analysis on the API.
+	 *
+	 * @param array  $fields                   Generation field values.
+	 * @param array  $template_ids             Template IDs keyed by field type.
+	 * @param array  $fields_to_process        Selected fields to generate.
+	 * @param bool   $is_bulk_ko_only          Keyword-analysis-only bulk run.
+	 * @param bool   $has_keyword_optimization Keyword optimization is enabled.
+	 * @param string $bulk_generate_type       Bulk generate type identifier.
+	 * @return bool
+	 */
+	public static function should_with_image_analysis_for_product_bulk( $fields, $template_ids, $fields_to_process, $is_bulk_ko_only, $has_keyword_optimization, $bulk_generate_type = '' ) {
+		if ( '' === $bulk_generate_type && isset( $fields['bulkGenerateType'] ) ) {
+			$bulk_generate_type = $fields['bulkGenerateType'];
+		}
+
+		if ( self::should_always_fetch_images_for_bulk_flow( $bulk_generate_type, $is_bulk_ko_only, $has_keyword_optimization ) ) {
+			return true;
+		}
+
+		if ( isset( $fields['includeFeaturedImage'] ) && $fields['includeFeaturedImage'] ) {
+			return true;
+		}
+
+		if ( self::product_bulk_has_alt_text_selected( $fields ) ) {
+			return true;
+		}
+
+		return self::bulk_field_has_template_with_image_analysis(
+			$template_ids,
+			$fields_to_process,
+			array( 'product_description', 'product_excerpt' )
+		);
+	}
+
+	/**
+	 * Whether category bulk generation should enable image analysis on the API.
+	 *
+	 * @param array $fields                   Generation field values.
+	 * @param array $template_ids             Template IDs keyed by field type.
+	 * @param array $fields_to_process        Selected fields to generate.
+	 * @param bool  $is_bulk_ko_only          Keyword-analysis-only bulk run.
+	 * @param bool  $has_keyword_optimization Keyword optimization is enabled.
+	 * @return bool
+	 */
+	private function should_with_image_analysis_for_category_bulk( $fields, $template_ids, $fields_to_process, $is_bulk_ko_only, $has_keyword_optimization ) {
+		$bulk_generate_type = isset( $fields['bulkGenerateType'] ) ? $fields['bulkGenerateType'] : '';
+
+		if ( self::should_always_fetch_images_for_bulk_flow( $bulk_generate_type, $is_bulk_ko_only, $has_keyword_optimization ) ) {
+			return true;
+		}
+
+		if ( isset( $fields['includeFeaturedImage'] ) && $fields['includeFeaturedImage'] ) {
+			return true;
+		}
+
+		return self::bulk_field_has_template_with_image_analysis(
+			$template_ids,
+			$fields_to_process,
+			array( 'category_description' )
+		);
 	}
 
 	/**
@@ -5172,7 +5460,7 @@ class WTAI_API_Services extends WTAI_Init {
 			$curl_params['Type']      = 'Category';
 			$curl_params['storeId']   = wtai_get_store_id();
 			$curl_params['language']  = $language;
-			$curl_params['ipAddress'] = $this->getClientIP();
+			$curl_params['ipAddress'] = $this->get_client_ip();
 
 			if ( isset( $fields['queue'] ) && 1 === intval( $fields['queue'] ) ) {
 				$curl_params['queue'] = true;
@@ -5303,8 +5591,12 @@ class WTAI_API_Services extends WTAI_Init {
 				$curl_params['fetchRecordData'] = $fetch_record_data;
 			}
 
-			if ( $is_doing_bulk_generate && isset( $fields['includeFeaturedImage'] ) && $fields['includeFeaturedImage'] ) {
+			if ( $is_doing_bulk_generate && $this->should_fetch_images_for_category_bulk( $fields, $template_ids, $fields_to_process, $is_bulk_ko_only, $has_keyword_optimization ) ) {
 				$curl_params['fetchImages'] = true;
+			}
+
+			if ( $is_doing_bulk_generate && ! $this->should_with_image_analysis_for_category_bulk( $fields, $template_ids, $fields_to_process, $is_bulk_ko_only, $has_keyword_optimization ) ) {
+				$curl_params['noImageAnalysis'] = true;
 			}
 
 			$style     = isset( $fields['styles'] ) ? $fields['styles'] : apply_filters( 'wtai_global_settings', 'wtai_installation_styles' );
@@ -5696,12 +5988,14 @@ class WTAI_API_Services extends WTAI_Init {
 					}
 				}
 
-				$results['detailed_result'] = array(
-					'api_result'  => $raw_api_results,
-					'headers'     => $headers,
-					'curl_params' => $curl_params,
-					'http_header' => $http_header,
-				);
+				if ( wtai_is_development_environment() ) {
+					$results['detailed_result'] = array(
+						'api_result'  => $raw_api_results,
+						'headers'     => $headers,
+						'curl_params' => $curl_params,
+						'http_header' => $http_header,
+					);
+				}
 			} elseif ( ! $api_results['result'] ) {
 				$results = 'Error Header Code : ' . $api_results['http_header'];
 			} elseif ( 200 !== intval( $api_results['http_header'] ) ) {
@@ -5798,12 +6092,7 @@ class WTAI_API_Services extends WTAI_Init {
 			$reviews = array();
 
 			if ( isset( $api_results['records'] ) && ! empty( $api_results['records'] ) ) {
-				// phpcs:ignore WordPress.Security.NonceVerification
-				if ( isset( $_GET['wtai_product_api_debug'] ) ) {
-					print '<pre>';
-					print_r( $api_results['records'] ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-					print '</pre>';
-				}
+
 				foreach ( $api_results['records'] as $stores ) {
 					foreach ( $stores['stores'] as $store ) {
 
@@ -6066,11 +6355,6 @@ class WTAI_API_Services extends WTAI_Init {
 		}
 
 		$url = 'https://' . $this->api_base_url . '/text/Generate/Status?' . http_build_query( $params ) . $add_params;
-
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['wtai_grid_filter_debug'] ) ) {
-			echo wp_kses( $url, 'post' );
-		}
 
 		$settings = array(
 			'remote_url' => $url,
@@ -6415,7 +6699,7 @@ class WTAI_API_Services extends WTAI_Init {
 			'type'          => ucfirst( $record_type ),
 			'recordId'      => strval( $record_id ),
 			'languageCode'  => $language,
-			'ipAddress'     => $this->getClientIP(),
+			'ipAddress'     => $this->get_client_ip(),
 			'url'           => $record_url,
 			'name'          => $record_name,
 			'countryCode'   => $country_code,
@@ -7762,11 +8046,6 @@ class WTAI_API_Services extends WTAI_Init {
 
 		$url = 'https://' . $this->api_base_url . '/text/Image/Status?' . http_build_query( $params ) . $add_params;
 
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['wtai_grid_filter_debug'] ) ) {
-			echo wp_kses( $url, 'post' );
-		}
-
 		$settings = array(
 			'remote_url' => $url,
 		);
@@ -8951,7 +9230,7 @@ class WTAI_API_Services extends WTAI_Init {
 			return $results;
 		}
 
-		$payload['ipAddress'] = $this->getClientIP();
+		$payload['ipAddress'] = $this->get_client_ip();
 
 		if ( defined( 'WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS' ) && WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS > 0 ) {
 			$payload['developmentQueueWaitTimeInSeconds'] = WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS;

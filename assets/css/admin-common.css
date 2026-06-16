@@ -1785,6 +1785,296 @@ div.updated.wtai-popup-blocker-notice,
 	display: none !important;
 }
 
+.wtai-api-outage-notice {
+	display: block;
+	position: fixed;
+	right: 0;
+	bottom: 52px;
+	z-index: 10000000;
+	width: 425px;
+	margin: 0;
+	font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.wtai-api-outage-notice.wtai-api-outage-notice-secondary {
+	display: none !important;
+}
+
+.wtai-api-outage-notice.wtai-api-outage-notice-pending {
+	visibility: hidden;
+}
+
+.wtai-api-outage-notice.wtai-is-active {
+	visibility: visible;
+	pointer-events: none;
+}
+
+.wtai-api-outage-notice.wtai-is-active .wtai-api-outage-notice-collapsed {
+	display: inline-flex;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.wtai-api-outage-notice-expanded {
+	display: flex;
+	gap: 10px;
+	min-height: 130px;
+	padding: 10px 10px 8px;
+	border: 1px solid #f4cfcf;
+	border-radius: 3px;
+	background: #FAE0E0;
+	box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+	box-sizing: border-box;
+	opacity: 0;
+	transform: translateY(8px);
+	transform-origin: bottom right;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+}
+
+.wtai-api-outage-notice.wtai-is-active:not(.wtai-is-collapsed) .wtai-api-outage-notice-expanded {
+	opacity: 1;
+	transform: translateY(0);
+	visibility: visible;
+	pointer-events: auto;
+}
+
+.wtai-api-outage-notice-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.wtai-api-outage-notice-icon-wrap {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	flex: 0 0 20px;
+	border: 2px solid #DC3232;
+	border-radius: 50%;
+	color: #DC3232;
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1;
+	box-sizing: border-box;
+}
+
+.wtai-api-outage-notice-body {
+	color: #303030;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 16px;
+	font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	max-height: 150px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.wtai-api-outage-notice-body div,
+.wtai-api-outage-notice-body span,
+.wtai-api-outage-notice-body p,
+.wtai-api-outage-notice-body {
+	word-break: break-word;
+}
+
+.wtai-api-outage-notice-body > :first-child {
+	margin-top: 0;
+}
+
+.wtai-api-outage-notice-body > :last-child {
+	margin-bottom: 0;
+}
+
+.wtai-api-outage-notice-footer {
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
+	gap: 16px;
+	margin-top: 8px;
+}
+
+.wtai-api-outage-notice-body hr {
+	height: 1px;
+	margin: 12.5px 0;
+	border: 0;
+	background: #f4d9d9;
+}
+
+.wtai-api-outage-notice-body sub {
+	color: #8b949f;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 14px;
+	vertical-align: baseline;
+}
+
+.wtai-api-outage-notice-hide-btn,
+.wtai-api-outage-notice-collapsed {
+	border: 0;
+	background: transparent;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.wtai-api-outage-notice-hide-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 0;
+	color: #006fdd;
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 14px;
+	white-space: nowrap;
+	font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+}
+
+.wtai-api-outage-notice-hide-btn:hover,
+.wtai-api-outage-notice-hide-btn:focus,
+.wtai-api-outage-notice-collapsed:hover,
+.wtai-api-outage-notice-collapsed:focus {
+	color: #0051a8;
+	outline: none;
+}
+
+.wtai-api-outage-notice-hide-chevron {
+	font-size: 14px;
+	line-height: 1;
+}
+
+.wtai-api-outage-notice-collapsed {
+	display: inline-flex;
+	position: fixed;
+	right: 0;
+	bottom: 142px;
+	z-index: 10000000;
+	align-items: center;
+	justify-content: flex-start;
+	width: 50px;
+	height: 40px;
+	padding: 0 0 0 11px;
+	border-radius: 3px 0 0 3px;
+	background: #DC3232;
+	box-sizing: border-box;
+	opacity: 0;
+	transform: translateY(6px);
+	transform-origin: bottom right;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 180ms ease, transform 180ms ease, visibility 180ms ease;
+}
+
+.wtai-api-outage-notice-collapsed .wtai-api-outage-notice-icon-wrap {
+	width: 20px;
+	height: 20px;
+	flex-basis: 20px;
+	border-width: 2px;
+	border-color: #fff;
+	color: #fff;
+	font-size: 13px;
+}
+
+.wtai-api-outage-notice.wtai-is-collapsed .wtai-api-outage-notice-expanded {
+	opacity: 0;
+	transform: translateY(6px);
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.wtai-api-outage-notice.wtai-is-collapsed .wtai-api-outage-notice-collapsed {
+	opacity: 1;
+	transform: translateY(0);
+	visibility: visible;
+	pointer-events: auto;
+}
+
+@media screen and (max-width: 960px) {
+	.wtai-api-outage-notice {
+		width: 425px;
+	}
+
+	.wtai-api-outage-notice-expanded {
+		padding: 10px;
+	}
+
+	.wtai-api-outage-notice-body {
+		font-size: 14px;
+		line-height: 14px;
+	}
+}
+
+@media screen and (min-width: 768px) and (max-width: 1200px) {
+	.wtai-api-outage-notice {
+		bottom: 78px;
+	}
+
+	.wtai-api-outage-notice-collapsed {
+		bottom: 168px;
+	}
+}
+
+@media screen and (max-width: 767px) {
+	.wtai-api-outage-notice {
+		right: 10px;
+		left: auto;
+		bottom: 58px;
+		width: auto;
+		max-width: 425px;
+	}
+
+	.wtai-api-outage-notice-expanded {
+		gap: 10px;
+		min-height: 0;
+		padding: 10px 10px 8px;
+	}
+
+	.wtai-api-outage-notice-icon-wrap {
+		width: 20px;
+		height: 20px;
+		flex-basis: 20px;
+		border-width: 2px;
+		font-size: 13px;
+	}
+
+	.wtai-api-outage-notice-body {
+		font-size: 14px;
+		line-height: 16px;
+	}
+
+	.wtai-api-outage-notice-body hr {
+		margin: 7px 0;
+	}
+
+	.wtai-api-outage-notice-footer {
+		margin-top: 10px;
+	}
+
+	.wtai-api-outage-notice-hide-btn {
+		align-self: flex-end;
+		font-size: 12px;
+		line-height: 14px;
+	}
+
+	.wtai-api-outage-notice-collapsed {
+		right: 10px;
+		left: auto;
+		bottom: 148px;
+		width: 50px;
+		height: 40px;
+	}
+
+	.wtai-api-outage-notice-collapsed .wtai-api-outage-notice-icon-wrap {
+		width: 20px;
+		height: 20px;
+		flex-basis: 20px;
+		font-size: 13px;
+	}
+}
+
 /* Checkbox switcher */
 /* Hide default checkbox */
 .wtai-switcher-cb-wrap input {
@@ -2618,4 +2908,37 @@ body.wtai-installtion-setup-page .tooltipster-sidetip.tooltipster-top .tooltipst
 
 .wtai-notice.wtai-country-selection-warning-notice-wrapper{
 	margin-bottom: 0;
+}
+
+.wp-admin.wc-wp-version-gte-53 .select2-dropdown--below {
+    box-shadow: none!important;
+    border-color: #1e1e1e!important;
+}
+
+.wtai-edit-product-line .wtai-postbox-process-style-tone-wrapper,
+.wtai-edit-product-line .wtai-tone-and-styles-wrapper,
+.wtai-edit-product-line .wtai-audiences-form-wrapper,
+.wtai-edit-product-line .wtai-audiences-form-select {
+	overflow: visible;
+}
+
+.wtai-edit-product-line .wtai-audiences-form-select {
+	position: relative;
+}
+
+.wtai-edit-product-line .wtai-audiences-form-select > .wtai-tooltip.wtai-audience-filter-tooltip {
+	position: absolute;
+	top: 50%;
+	right: 0;
+	z-index: 1001;
+	margin: 0;
+	padding-left: 0;
+	transform: translateY(-50%);
+}
+
+.wtai-edit-product-line .wtai-audiences-form-select > .wtai-tooltip.wtai-audience-filter-tooltip .wtai-tooltiptext {
+	left: auto;
+	right: 0;
+	z-index: 1002;
+	width: min(360px, calc(100vw - 48px));
 }

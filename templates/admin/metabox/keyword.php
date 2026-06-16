@@ -28,7 +28,7 @@ if ( ! wtai_current_user_can( 'writeai_keywords' ) ) {
 			<div class="wtai-mb-headline-flex-wrap">
 				<span class="wtai-mb-headline wtai-mb-headline-has-featured-badge" >
 					<span class="wtai-step-guideline wtai-step-guideline-1" ><?php echo wp_kses_post( __( 'Step 1', 'writetext-ai' ) ); ?></span>
-					<span class="wtai-mb-headline-span-title" ><?php echo wp_kses_post( __( 'Target keywords', 'writetext-ai' ) ); ?></span>					
+					<span class="wtai-mb-headline-span-title" ><?php echo wp_kses_post( __( 'Keyword optimization pipeline', 'writetext-ai' ) ); ?></span>					
 				</span>
 				
 				<?php

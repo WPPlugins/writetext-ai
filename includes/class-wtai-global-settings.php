@@ -389,11 +389,11 @@ class WTAI_Global_Settings extends WTAI_Init {
 					break;
 				case 'wtai_ko_product_text_fields':
 					$product_text_fields = wtai_get_product_text_fields( false );
-					$value               = array_keys( $product_text_fields );
+					$value               = wtai_filter_text_fields_supported_by_seo_plugin( array_keys( $product_text_fields ) );
 					break;
 				case 'wtai_ko_category_text_fields':
 					$category_text_fields = wtai_get_category_text_fields();
-					$value                = array_keys( $category_text_fields );
+					$value                = wtai_filter_category_text_fields_supported_by_seo_plugin( array_keys( $category_text_fields ) );
 					break;
 				case 'wtai_auto_transfer_time':
 					if ( '' === $value ) {

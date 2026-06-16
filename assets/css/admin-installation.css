@@ -452,9 +452,10 @@
 	border-bottom: 1px solid #F0F0F0;
 }
 @media screen and (min-width:0px) and (max-width: 567px) {
-	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li {
+	/*.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li {
 		flex-direction: column;
-	}
+	}*/
+	
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li > label {
 		width: 100%;
         margin-bottom: 5px;
@@ -476,13 +477,16 @@
 	padding-left: 1px;
 	display: flex;
 	align-items: center;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
+	gap: 5px;
 }
+
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .button-status {
 	box-sizing: border-box;
 	min-width: 92px;
 	text-align: center;
 }
+
 @media screen and (min-width: 0px) {
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li {
 		padding: 10px 0;
@@ -551,6 +555,10 @@
 
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li:last-child {
 	border-bottom: 0;
+}
+
+.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li.wtai-seo-option-missing .button-status {
+	display: none;
 }
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .button-status {
 	font-style: normal;
@@ -2067,9 +2075,22 @@ select.wtai-auto-transfer-time{
 	display: block;
 }
 
+@media screen and (max-width: 639px) {
+	.wtai-seo-button-wrapper{
+		flex-direction: column-reverse;
+		align-items: stretch;
+		justify-content: flex-start;
+	}
+
+	.wtai-seo-button-wrapper .wtai-setup-button-loader{
+		margin: 6px auto 0;
+		background-position: center;
+	}
+}
+
 .wtai-time-transfer-content-spacer-wrap{
 	margin: 0 0 15px 0;
-    height: 1px;
+	height: 1px;
     background-color: #e0e0e0;
 }
 
@@ -2170,4 +2191,16 @@ select.wtai-auto-transfer-time{
 .wtai-custom-style-text.warning,
 .wtai-custom-tone-text.warning{
 	border-color: red;
+}
+
+@media screen and ( max-width: 767px ){
+	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li > label input[type="radio"]{
+		min-width: 25px;
+		min-height: 25px;
+	}
+
+	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li > label{
+		justify-content: flex-start;
+		text-align: left;
+	}
 }

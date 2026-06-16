@@ -350,12 +350,13 @@ jQuery( document ).ready( function( $ ){
     });    
 
     $( document ).on('click', '.wtai-tone-and-styles-select .wtai-button-label', function(){
+        if( lastSelectedVoiceStyleSingle == 'general' ){
+            return;
+        }
+
         var section_wrap = $(this).closest('.wtai-wp-filter');
 
-        if( lastSelectedVoiceStyleSingle != 'general' ){
-            restoreGeneralVoiceStyleSelectionsSingle( section_wrap );
-        }
-        
+        restoreGeneralVoiceStyleSelectionsSingle( section_wrap );
         handleSingleVoiceStyleSelection( $(this), 'general' );
     }); 
 
@@ -476,7 +477,12 @@ jQuery( document ).ready( function( $ ){
         console.log( 'selected_audience_count: ' + selected_audience_count );*/
 
         section_wrap.find('.wtai-tone-style-filter-label').html( WTAI_BRAND_VOICE_OBJ.selectedPlaceholderText.replace( '%s', '<span class="wtai-button-num">' + selected_tones_count + '</span>' ) );
-        section_wrap.find('.wtai-audience-filter-label').html( WTAI_BRAND_VOICE_OBJ.selectedPlaceholderText.replace( '%s', '<span class="wtai-button-num">' + selected_audience_count + '</span>' ) );
+
+        if( typeof window.wtaiSyncAudienceFilterLabel === 'function' ){
+            window.wtaiSyncAudienceFilterLabel( section_wrap );
+        } else {
+            section_wrap.find('.wtai-audience-filter-label').html( WTAI_BRAND_VOICE_OBJ.selectedPlaceholderText.replace( '%s', '<span class="wtai-button-num">' + selected_audience_count + '</span>' ) );
+        }
     }
     /* END: Training Mode: Single */
 

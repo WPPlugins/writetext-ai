@@ -39,10 +39,26 @@ jQuery(document).ready(function( $ ){
             'ul', 'li', 'ol', 'p', 'blockquote', 'strong','em','pre', 'del', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'a', 'span', 'u', 'hr', 'br', '!--more--'
         ];
         var  timerId;
+
+        function syncGridTitleDisabledState( rowScope ) {
+            var rows = rowScope && rowScope.length ? rowScope : $('.wtai-list-table tbody tr');
+
+            rows.each(function() {
+                var row = $(this);
+                var shouldDisableTitle =
+                    row.hasClass('wtai-processing') ||
+                    row.hasClass('wtai-ko-processing') ||
+                    row.hasClass('wtai-processing-transfer') ||
+                    row.find('.wtai-cwe-action-button.wtai-cwe-action-button-edit').hasClass('disabled_on_edit_button');
+
+                row.find('.wtai_title > a.wtai-cwe-action-title').toggleClass('disabled_on_edit_button', shouldDisableTitle);
+            });
+        }
         
         var init = function(){
             connectTostream();
             initCountArray();
+            syncGridTitleDisabledState();
         };
 
         var maybeReconnect = function(){
@@ -94,6 +110,32 @@ jQuery(document).ready(function( $ ){
             disconnected = false;
         }
 
+        function maybeHandleSingleTransferConnectionError() {
+            if (
+                typeof window.WTAISingleTransferInProgress !== 'undefined' &&
+                window.WTAISingleTransferInProgress &&
+                $('#wtai-edit-post-id').length > 0
+            ) {
+                $(document).trigger('wtaiSingleTransferConnectionError');
+            }
+        }
+
+        function syncSingleTransferProgressState( totalToTransfer, requestStatus, isOwnJob ) {
+            if (
+                typeof window.WTAISingleTransferInProgress === 'undefined' ||
+                ! isOwnJob ||
+                totalToTransfer > 1
+            ) {
+                return;
+            }
+
+            if( requestStatus == 'Completed' || requestStatus == 'Cancelled' || requestStatus == 'Failed' ){
+                window.WTAISingleTransferInProgress = false;
+            } else if( requestStatus == 'Pending' || requestStatus == 'Running' || requestStatus == 'Cancelling' ) {
+                window.WTAISingleTransferInProgress = true;
+            }
+        }
+
         function onConnectionError(error) {
             if (error && error.message) {
                 console.error(error.message);
@@ -116,6 +158,8 @@ jQuery(document).ready(function( $ ){
 
                 $('.api-connection-dot').attr('title', WTAI_STREAMING_OBJ.disconnectedText);
             }
+
+            maybeHandleSingleTransferConnectionError();
 
             if( autoReconnect ){                
                 var doConnect = true;
@@ -275,6 +319,44 @@ jQuery(document).ready(function( $ ){
             if( connection === null ){
                 //bypass
             }            
+
+            function handleOutageNoticeSignalR(messageEntry){
+                var outageNoticePayload = {};
+                var outageNoticeMessage = '';
+                var outageNoticeDateEnd = '';
+                var outageNoticeProvider = '';
+
+                if( typeof window.WTAI_OUTAGE_NOTICE === 'undefined' || typeof window.WTAI_OUTAGE_NOTICE.update !== 'function' ){
+                    return;
+                }
+
+                if( messageEntry && messageEntry.encodedMsg ){
+                    outageNoticeMessage = messageEntry.encodedMsg.text || '';
+                    outageNoticeDateEnd = messageEntry.encodedMsg.dateEnd || '';
+                    outageNoticeProvider = messageEntry.encodedMsg.provider || '';
+                }
+
+                if( typeof window.WTAI_OUTAGE_NOTICE.buildFromMessage === 'function' ){
+                    outageNoticePayload = window.WTAI_OUTAGE_NOTICE.buildFromMessage( outageNoticeMessage, outageNoticeDateEnd, outageNoticeProvider );
+                } else {
+                    outageNoticePayload = {
+                        active: false,
+                        text: outageNoticeMessage,
+                        dateEnd: outageNoticeDateEnd,
+                        provider: outageNoticeProvider
+                    };
+                }
+
+                if( outageNoticePayload.active ){
+                    if( typeof window.WTAI_OUTAGE_NOTICE.showExpanded === 'function' ){
+                        window.WTAI_OUTAGE_NOTICE.showExpanded(outageNoticePayload);
+                    } else {
+                        window.WTAI_OUTAGE_NOTICE.update(outageNoticePayload);
+                    }
+                } else {
+                    window.WTAI_OUTAGE_NOTICE.update(outageNoticePayload);
+                }
+            }
     
             var messageCallback = function (name, message) {
                 if (!message) return;
@@ -282,6 +364,8 @@ jQuery(document).ready(function( $ ){
                 var encodedName = name;
                 var encodedMsg = message.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
                 var messageEntry = createMessageEntry(encodedName, encodedMsg);
+
+                //console.log( 'messageCallback: ' + name + ' >> ', messageEntry );
 
                 var streamType = messageEntry.encodedMsg.type;
                 var streamSubType = messageEntry.encodedMsg.subType;
@@ -314,7 +398,7 @@ jQuery(document).ready(function( $ ){
 
                 var enableStreamingDebug = '1';
 
-                if( WTAI_STREAMING_OBJ.storeID != streamStoreId ){
+                if( WTAI_STREAMING_OBJ.storeID != streamStoreId && streamType != '9' ){
                     console.log('store id mismatch: ' + WTAI_STREAMING_OBJ.storeID + ' != ' + streamStoreId);
                     return;
                 }
@@ -865,6 +949,11 @@ jQuery(document).ready(function( $ ){
                     console.log( messageEntry );
 
                     displayBulkTransferNotification( messageEntry );
+                } else if( streamType == '9' ){
+                    console.log( 'display outage notice ? > ' + streamType + ' >> subType: ' + streamSubType );
+                    console.log( messageEntry );
+
+                    handleOutageNoticeSignalR( messageEntry );
                 }
             };
 
@@ -1626,6 +1715,7 @@ jQuery(document).ready(function( $ ){
                 $('.wtai-list-table tbody tr').find('.wtai-cwe-selected').prop('disabled', false);
                 $('.wtai-list-table tbody tr').find('.wtai-cwe-action-button.generate').addClass('wtai-disabled-button');
                 $('.wtai-list-table tbody tr').find('.transfer_feature').removeClass('wtai-disabled-button');
+                syncGridTitleDisabledState();
             }
 
             if( total > 1 ){
@@ -1784,7 +1874,9 @@ jQuery(document).ready(function( $ ){
                 isOwnJob = true;
 
                 hideNoticesForCurrentUser();
-            }            
+            }
+
+            syncSingleTransferProgressState( totalToTransfer, requestStatus, isOwnJob );
 
             if( isOwnJob ){
                 // Lets check handling for 1 items. The progress bar should only appear when we are doing bulk generation.
@@ -2068,6 +2160,7 @@ jQuery(document).ready(function( $ ){
                     $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-processing');
                     $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-ko-processing');
                     $('#the-list #wtai-table-list-' + recordId).find('.wtai-cwe-selected').prop('disabled', false);
+                    $('#the-list #wtai-table-list-' + recordId).find('.wtai_title > a.wtai-cwe-action-title').removeClass('disabled_on_edit_button');
                     $('#the-list #wtai-table-list-' + recordId).find('.wtai-cwe-action-button.generate').addClass('wtai-disabled-button');
                     $('#the-list #wtai-table-list-' + recordId).find('.transfer_feature').removeClass('wtai-disabled-button');
                 }
@@ -2078,6 +2171,7 @@ jQuery(document).ready(function( $ ){
                     $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-processing');
                     $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-ko-processing');
                     $('#the-list #wtai-table-list-' + recordId).find('.wtai-cwe-selected').prop('disabled', false);
+                    $('#the-list #wtai-table-list-' + recordId).find('.wtai_title > a.wtai-cwe-action-title').removeClass('disabled_on_edit_button');
                     $('#the-list #wtai-table-list-' + recordId).find('.wtai-cwe-action-button.generate').removeClass('wtai-disabled-button');
                     $('#the-list #wtai-table-list-' + recordId).find('.transfer_feature').removeClass('wtai-disabled-button');
                 }
@@ -2102,6 +2196,7 @@ jQuery(document).ready(function( $ ){
                     }
 
                     $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-ko-processing');
+                    $('#the-list #wtai-table-list-' + recordId).find('.wtai_title > a.wtai-cwe-action-title').removeClass('disabled_on_edit_button');
 
                     if( $('#the-list #wtai-table-list-' + recordId).hasClass('wtai-ko-only-processing') ){
                         $('#the-list #wtai-table-list-' + recordId).removeClass('wtai-ko-only-processing');
@@ -2140,7 +2235,7 @@ jQuery(document).ready(function( $ ){
         function setQueuedKeywordAnalysisLabel( messageEntry ){
             var queuedIds = messageEntry.encodedMsg.queuedIds;
 
-            var sub_type = parseInt(messageEntry.encodedMsg.subType);1
+            var sub_type = parseInt(messageEntry.encodedMsg.subType);
             var type = parseInt(messageEntry.encodedMsg.type);
 
             if( ( sub_type == 1 || sub_type == 2 ) ){
@@ -2149,6 +2244,8 @@ jQuery(document).ready(function( $ ){
                         if ($('#the-list #wtai-table-list-' + productID).length) {
                             var $tr = $('#wtai-table-list-' + productID);
                             $tr.addClass('wtai-ko-processing');
+                            $tr.find('.wtai-cwe-selected').prop('disabled', true);
+                            $tr.find('.wtai_title > a.wtai-cwe-action-title').addClass('disabled_on_edit_button');
                             $tr.find('.wtai-ko-grid-status-text').text(WTAI_STREAMING_OBJ.gridKOOngoingPendingLabel);
                             $tr.find('.wtai-ko-grid-status-text').addClass('wtai-ko-grid-status-in-progress');
                         }
@@ -2275,10 +2372,12 @@ jQuery(document).ready(function( $ ){
                     }
 
                     if ($('.wtai-list-table tbody tr#wtai-table-list-' + record_id).length > 0) {
-                        $('.wtai-list-table tbody tr#wtai-table-list-' + record_id).addClass('wtai-ko-processing');
-                        $('.wtai-list-table tbody tr#wtai-table-list-' + record_id).find('.wtai-cwe-selected').prop('disabled', true);
-                        $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' .wtai-ko-grid-status-text').text(WTAI_STREAMING_OBJ.gridKOOngoingPendingLabel);
-                        $('.wtai-list-table tbody tr#wtai-table-list-' + record_id + ' .wtai-ko-grid-status-text').addClass('wtai-ko-grid-status-in-progress');
+                        var $koRow = $('.wtai-list-table tbody tr#wtai-table-list-' + record_id);
+                        $koRow.addClass('wtai-ko-processing');
+                        $koRow.find('.wtai-cwe-selected').prop('disabled', true);
+                        $koRow.find('.wtai_title > a.wtai-cwe-action-title').addClass('disabled_on_edit_button');
+                        $koRow.find('.wtai-ko-grid-status-text').text(WTAI_STREAMING_OBJ.gridKOOngoingPendingLabel);
+                        $koRow.find('.wtai-ko-grid-status-text').addClass('wtai-ko-grid-status-in-progress');
                     }
                 });
             }

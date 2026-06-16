@@ -217,7 +217,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 							</div>
 							<div class="postbox-content inside <?php echo esc_attr( $post_attr_other_product_details_class ); ?>" >
 								<div class="wtai-additional-prompt-wrap" >
-									<textarea id="wtai-additional-prompt-field" class="wtai-max-length-field wtai-additional-prompt-field" maxlength="<?php echo esc_attr( $max_other_product_length ); ?>" ></textarea>
+									<textarea id="wtai-additional-prompt-field" class="wtai-max-length-field wtai-additional-prompt-field" maxlength="<?php echo esc_attr( $max_other_product_length ); ?>" disabled></textarea>
 							
 									<div class="wtai-additional-prompt-bottom-wrap" >
 										
@@ -281,12 +281,23 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 								if ( $wtai_preselected_types && in_array( $column_key, $wtai_preselected_types, true ) ) {
 									$column_cb_is_checked = 'checked';
 								}
-								?>
-								<div id="wtai-product-details-<?php echo esc_attr( $column_key ); ?>" class="postbox wtai-metabox wtai-loading-metabox wtai-metabox-<?php echo esc_attr( $column_key ); ?>"  data-type="<?php echo esc_attr( $column_key ); ?>">
-									<div class="postbox-header">
-										<input data-checked="<?php echo esc_attr( $column_cb_is_checked ); ?>" class="wtai-checkboxes disabled wtai-init-fields" <?php echo esc_attr( $column_cb_is_checked ); ?> type="checkbox"  data-type="<?php echo esc_attr( $column_key ); ?>" disabled />
 
-										<h2 class="hndle ui-sortable-handle"><span><?php echo wp_kses_post( $column_label ); ?></span></h2>
+								$force_disable_class  = '';
+								$force_disabled_label = '';
+								$forced_disable_cb    = '';
+
+								if ( ! wtai_is_text_field_supported_by_seo_plugin( $column_key ) ) {
+									$force_disable_class  = 'wtai-disabled-seo-field closed';
+									$forced_disable_cb    = 'disabled';
+									$column_cb_is_checked = '';
+									$force_disabled_label = ' <span class="wtai-seo-field-disabled-label">' . esc_html__( '(No supported SEO plugin found)', 'writetext-ai' ) . '</span>';
+								}
+								?>
+								<div id="wtai-product-details-<?php echo esc_attr( $column_key ); ?>" class="postbox wtai-metabox wtai-loading-metabox wtai-metabox-<?php echo esc_attr( $column_key ); ?> <?php echo esc_attr( $force_disable_class ); ?>"  data-type="<?php echo esc_attr( $column_key ); ?>">
+									<div class="postbox-header">
+										<input data-checked="<?php echo esc_attr( $column_cb_is_checked ); ?>" class="wtai-checkboxes disabled wtai-init-fields" <?php echo esc_attr( $column_cb_is_checked ); ?> <?php echo esc_attr( $forced_disable_cb ); ?> type="checkbox"  data-type="<?php echo esc_attr( $column_key ); ?>" disabled />
+
+										<h2 class="hndle ui-sortable-handle"><span><?php echo wp_kses_post( $column_label ) . wp_kses_post( $force_disabled_label ); ?></span></h2>
 										
 										<div class="wtai-status-postheader">
 											<span class="wtai-rewrite-checking-label wtai-status-label wtai-status-label-rewrite hidden">
@@ -434,7 +445,7 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 						<?php } // End foreach. ?>
 
 						<?php
-							$max_image_alt_text_per_request = $global_rule_fields['maxImageAltTextPerRequest'];
+							$max_image_alt_text_per_request = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT;
 
 							$column_label = __( 'Image alt text', 'writetext-ai' );
 							$column_key   = 'image_alt_text';
@@ -484,4 +495,3 @@ $field_types_with_templates = wtai_get_all_field_types_with_templates();
 
 	<input type="hidden" class="wtai-feedback-nonce" value="<?php echo esc_attr( wp_create_nonce( 'wtai_feedback_nonce' ) ); ?>" />
 </form>
-

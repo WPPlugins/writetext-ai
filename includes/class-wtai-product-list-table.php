@@ -18,6 +18,13 @@ if ( ! class_exists( 'WP_List_Table' ) ) {
  */
 class WTAI_Product_List_Table extends WP_List_Table {
 	/**
+	 * Category-count threshold for the WooCommerce searchable filter.
+	 *
+	 * @var int
+	 */
+	const WTAI_PRODUCT_CATEGORY_FILTER_THRESHOLD = 100;
+
+	/**
 	 * Pending bulk ids.
 	 *
 	 * @var array
@@ -607,8 +614,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 					// Lets get all reviewed products but is not transferred.
 					if ( $has_reviewed_not_transferred ) {
-						sleep( 1 );
-
 						$transferred_product_ids = array();
 
 						$api_params = array(
@@ -632,8 +637,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 
 						// Check if we have alt_text filter.
 						if ( $has_alt_text_image_filter ) {
-							sleep( 1 );
-
 							$api_params = array(
 								'status' => 'transferred',
 							);
@@ -657,8 +660,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						}
 
 						// Get reviewed products.
-						sleep( 1 );
-
 						$reviewed_product_ids = array();
 
 						$api_params = array(
@@ -683,8 +684,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 						// Get reviewed products for alt text image ids.
 						// Check if we have alt_text filter.
 						if ( $has_alt_text_image_filter ) {
-							sleep( 1 );
-
 							$api_params = array(
 								'status' => 'reviewed',
 							);
@@ -1004,11 +1003,6 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		$this->wtai_total_items   = $products->found_posts;
 		$this->wtai_max_num_pages = $products->max_num_pages;
 
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['wtai_grid_filter_debug'] ) ) {
-			echo wp_kses_post( $products->request ) . '<br>';
-		}
-
 		if ( $products->have_posts() ) {
 			$product_ids = array();
 			$api_results = array();
@@ -1147,10 +1141,12 @@ class WTAI_Product_List_Table extends WP_List_Table {
 					}
 				}
 
+				$post_state_html = $this->get_product_title_post_state_html( $post );
+
 				$row = array(
 					'wtai_id'                => $post_id,
 					'wtai_thumb'             => wtai_get_product_thumbnail( $post_id ),
-					'wtai_title'             => '<a href="' . esc_url( get_permalink( $post_id ) ) . '" target="_blank" class="wtai-cwe-action-title disabled_on_edit_button" data-sku="' . esc_attr( $product_sku ) . '">' . esc_attr( $post_title ) . '</a>' . $after_title_html,
+					'wtai_title'             => '<a href="' . esc_url( get_permalink( $post_id ) ) . '" target="_blank" class="wtai-cwe-action-title disabled_on_edit_button" data-sku="' . esc_attr( $product_sku ) . '">' . esc_attr( $post_title ) . '</a>' . $post_state_html . $after_title_html,
 					'wtai_sku'               => $product_sku,
 					'wtai_traffic_potential' => $traffic_potential,
 					'wtai_target_keywords'   => $target_keywords,
@@ -1247,6 +1243,51 @@ class WTAI_Product_List_Table extends WP_List_Table {
 		}
 
 		return $datas;
+	}
+
+	/**
+	 * Get product post state label for the title column without extra status queries.
+	 *
+	 * @param WP_Post $post Product post object already loaded for the current row.
+	 */
+	protected function get_product_title_post_state_html( $post ) {
+		if ( ! $post instanceof WP_Post ) {
+			return '';
+		}
+
+		$current_post_status = isset( $_REQUEST['post_status'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['post_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$post_states         = array();
+
+		if ( ! empty( $post->post_password ) ) {
+			$post_states[] = _x( 'Password protected', 'post status', 'writetext-ai' );
+		}
+
+		if ( 'private' === $post->post_status && 'private' !== $current_post_status ) {
+			$post_states[] = _x( 'Private', 'post status', 'writetext-ai' );
+		}
+
+		if ( 'draft' === $post->post_status && 'draft' !== $current_post_status ) {
+			$post_states[] = _x( 'Draft', 'post status', 'writetext-ai' );
+		}
+
+		if ( 'pending' === $post->post_status && 'pending' !== $current_post_status ) {
+			$post_states[] = _x( 'Pending', 'post status', 'writetext-ai' );
+		}
+
+		if ( 'future' === $post->post_status ) {
+			$post_states[] = _x( 'Scheduled', 'post status', 'writetext-ai' );
+		}
+
+		if ( empty( $post_states ) ) {
+			return '';
+		}
+
+		$post_states_html = array();
+		foreach ( $post_states as $post_state ) {
+			$post_states_html[] = '<span class="post-state">' . esc_html( $post_state ) . '</span>';
+		}
+
+		return ' &mdash; ' . implode( ', ', $post_states_html );
 	}
 
 	/**
@@ -1759,24 +1800,16 @@ class WTAI_Product_List_Table extends WP_List_Table {
 							<input name="order" type="hidden" value="<?php echo esc_attr( sanitize_text_field( wp_unslash( $_GET['order'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification ?>" />
 					<?php endif; ?>
 				<?php
-				$cat_args = array(
-					'show_option_all' => __( 'All categories', 'writetext-ai' ),
-					'taxonomy'        => 'product_cat',
-					'hide_empty'      => 0,
-					'hierarchical'    => 1,
-					'orderby'         => 'name',
-					'order'           => 'asc',
-					'name'            => 'wtai_product_cat',
-					'id'              => 'wtai-product-cat',
-				);
-
+				$current_product_cat = '';
 				// phpcs:ignore WordPress.Security.NonceVerification
 				if ( isset( $_GET['wtai_product_cat'] ) ) {
-					// phpcs:ignore WordPress.Security.NonceVerification
-					$cat_args['selected'] = sanitize_text_field( wp_unslash( $_GET['wtai_product_cat'] ) );
+					$current_product_cat = sanitize_text_field( wp_unslash( $_GET['wtai_product_cat'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 				}
 
-				wp_dropdown_categories( $cat_args );
+				echo wp_kses(
+					$this->get_category_filter_markup( (int) wp_count_terms( 'product_cat' ), $current_product_cat ),
+					wtai_kses_allowed_html()
+				);
 
 				if ( function_exists( 'wc_get_product_types' ) ) {
 					echo wp_kses( wtai_get_products_type_filter_html(), wtai_kses_allowed_html() );
@@ -1970,6 +2003,64 @@ class WTAI_Product_List_Table extends WP_List_Table {
 			
 			<?php
 		}
+	}
+
+	/**
+	 * Render the product category filter markup.
+	 *
+	 * Mirrors WooCommerce's category filter threshold behavior while
+	 * keeping WriteText's term-id query contract intact.
+	 *
+	 * @param int    $categories_count Number of product categories.
+	 * @param string $selected_category Selected category term ID.
+	 * @return string
+	 */
+	public function get_category_filter_markup( $categories_count, $selected_category = '' ) {
+		if ( $categories_count <= $this->get_category_filter_threshold() ) {
+			ob_start();
+
+			wp_dropdown_categories(
+				array(
+					'show_option_all' => __( 'All categories', 'writetext-ai' ),
+					'taxonomy'        => 'product_cat',
+					'hide_empty'      => 0,
+					'hierarchical'    => 1,
+					'orderby'         => 'name',
+					'order'           => 'asc',
+					'name'            => 'wtai_product_cat',
+					'id'              => 'wtai-product-cat',
+					'selected'        => $selected_category,
+				)
+			);
+
+			return ob_get_clean();
+		}
+
+		$current_category = $selected_category ? get_term_by( 'term_id', absint( $selected_category ), 'product_cat' ) : false;
+
+		ob_start();
+		?>
+		<div class="wtai-product-cat-wrap">
+			<select class="wc-category-search" id="wtai-product-cat" name="wtai_product_cat" data-placeholder="<?php esc_attr_e( 'Filter by category', 'woocommerce' ); ?>" data-allow_clear="true" data-return_id="true">
+				<?php if ( $selected_category && $current_category ) : ?>
+					<option value="<?php echo esc_attr( $selected_category ); ?>" selected="selected"><?php echo esc_html( htmlspecialchars( wp_kses_post( $current_category->name . ' (' . $current_category->count . ')' ) ) ); ?></option>
+				<?php else : ?>
+					<option value=""><?php esc_html_e( 'Filter by category', 'woocommerce' ); ?></option>
+				<?php endif; ?>
+			</select>
+		</div>
+		<?php
+
+		return ob_get_clean();
+	}
+
+	/**
+	 * Get the category threshold used for the searchable filter.
+	 *
+	 * @return int
+	 */
+	private function get_category_filter_threshold() {
+		return (int) apply_filters( 'woocommerce_product_category_filter_threshold', self::WTAI_PRODUCT_CATEGORY_FILTER_THRESHOLD );
 	}
 
 	/**

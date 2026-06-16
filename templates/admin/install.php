@@ -172,31 +172,24 @@ if ( 'one_active' === $seo_list_status ) {
 				</div>
 				<div class="wtai-card wtai-card-details-wrapper">
 					<div class="wtai-step"><?php echo wp_kses_post( __( 'Step 2', 'writetext-ai' ) ); ?> </div>
-					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Check SEO plugin', 'writetext-ai' ) ); ?> </div>
+					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Select an SEO plugin or continue without one.', 'writetext-ai' ) ); ?> </div>
 					<div class="wtai-step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="wtai-content">
 						<?php
 						if ( 'no_active_no_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( "WriteText.ai doesn't just create product descriptions—it also generates meta titles, meta descriptions, and Open Graph texts to boost your store's visibility.", 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( "Since WordPress doesn't provide built-in fields for these SEO tags, you'll need to install a compatible SEO plugin before WriteText.ai can transfer them into your site.", 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( "Simply choose your preferred SEO plugin below, and we'll take care of the installation for you.", 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( "<strong>Note:</strong> After installing and activating your chosen SEO plugin, you might be redirected to its setup wizard. If you do, follow the on-screen steps to complete the configuration, then manually return to WriteText.ai—you can start generating text right away once you're back.", 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( 'Select your preferred SEO plugin:', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( 'No SEO plugin detected. WriteText.ai will still generate content, but SEO metadata will not be automatically applied. You can add it manually or install a supported SEO plugin for full functionality.', 'writetext-ai' ) ); ?></p>
+							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose an SEO plugin or continue without one:', 'writetext-ai' ) ); ?></p>
 							<?php
 						} elseif ( 'no_active_single_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( "We have found that you already have an SEO plugin installed on your WordPress site, but it's currently not activated. For WriteText.ai to transfer and save the SEO text it generates, an active SEO plugin is required.", 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( 'To continue, please activate the detected plugin.', 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( "<strong>Note:</strong> After activating your chosen SEO plugin, you might be redirected to its setup wizard. If you do, follow the on-screen steps to complete the configuration, then manually return to WriteText.ai—you can start generating text right away once you're back.", 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( "If you'd prefer a different option, you can also choose from the compatible SEO plugins listed below—we'll handle the installation and activation for you.", 'writetext-ai' ) ); ?></p>
-							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'SEO plugin(s) detected', 'writetext-ai' ) ); ?>:</p>
+							<p><?php echo wp_kses_post( __( 'No SEO plugin is active. WriteText.ai will still generate content, but SEO metadata will not be applied automatically. You can add it manually or install and activate a supported SEO plugin for full functionality.', 'writetext-ai' ) ); ?></p>
+							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose an SEO plugin or continue without one:', 'writetext-ai' ) ); ?></p>
 							<?php
 						} elseif ( 'no_active_multi_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'We have detected that you currently have SEO plugins installed but not activated in your WordPress site. You will need to activate one plugin in order for WriteText.ai to have a place to transfer the SEO text that it will generate for you. Note: Activate only ONE of these plugins to avoid conflict and duplicates in your SEO tags.', 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( "<strong>Note:</strong> After activating your chosen SEO plugin, you might be redirected to its setup wizard. If you do, follow the on-screen steps to complete the configuration, then manually return to WriteText.ai—you can start generating text right away once you're back.", 'writetext-ai' ) ); ?></p>
-							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose a different SEO plugin', 'writetext-ai' ) ); ?>:</p>
+							<p><?php echo wp_kses_post( __( 'No SEO plugin is active. WriteText.ai will still generate content, but SEO metadata will not be applied automatically. You can add it manually or install and activate a supported SEO plugin for full functionality.', 'writetext-ai' ) ); ?></p>
+							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose an SEO plugin or continue without one:', 'writetext-ai' ) ); ?></p>
 							<?php
 						} elseif ( 'multi_active' === $seo_lists['status'] ) {
 							?>
@@ -214,38 +207,76 @@ if ( 'one_active' === $seo_list_status ) {
 						   
 							<ul class="wtai-seo-lists">
 								<?php
-								$ctr          = 1;
-								$button_label = '';
+								$ctr               = 1;
+								$button_label      = '';
+								$seo_select_status = in_array( $seo_lists['status'], array( 'no_active_no_install', 'no_active_single_install', 'no_active_multi_install' ), true );
+								$default_seo_key   = array_key_first( $seo_lists['results'] );
 
-								foreach ( $seo_lists['results'] as $seo_list_key => $seo_list_label ) :
+								if ( $seo_select_status
+									&& ! wtai_has_supported_active_seo_plugin()
+									&& isset( $seo_lists['results']['not-supported'] )
+								) {
+									$default_seo_key = 'not-supported';
+								}
+
+								foreach ( $seo_lists['results'] as $seo_list_key => $seo_list_label ) {
+									$seo_key_type = $seo_list_label['type'];
+
 									if ( 'multi_active_rankmath' === $seo_lists['status'] && ! in_array( $seo_list_key, array( 'seo-by-rank-math-pro', 'seo-by-rank-math' ), true ) ) {
 										continue;
 									}
+
 									if ( 'multi_active_yoast' === $seo_lists['status'] && ! in_array( $seo_list_key, array( 'wordpress-seo-premium', 'wordpress-seo' ), true ) ) {
 										continue;
 									}
+
 									$label = apply_filters( 'wtai_seo_plugin_status', array(), $seo_list_label['plugin_uri'] );
-									if ( 1 === $ctr ) {
+
+									if ( 'missing-or-not-supported' === $seo_key_type ) {
+										$label['label_suffix'] = __( 'Start generating text', 'writetext-ai' );
+									}
+
+									$is_checked = false;
+									if ( $seo_select_status ) {
+										$is_checked = $seo_list_key === $default_seo_key;
+									} elseif ( 1 === $ctr ) {
+										$is_checked = true;
+									}
+
+									if ( $is_checked ) {
 										$button_label = $label['label_suffix'];
 									}
 									?>
-										<li>
-										<label for="<?php echo esc_attr( $seo_list_key ); ?>">
-										<?php
-										if ( 'no_active_single_install' === $seo_lists['status'] ||
-											( 'multi_active_rankmath' === $seo_lists['status'] && 'seo-by-rank-math-pro' === $seo_list_key ) ||
-											( 'multi_active_yoast' === $seo_lists['status'] && 'wordpress-seo-premium' === $seo_list_key )
-										) :
-											?>
-											<input class="wtai-seo-button-hidden-list" data-status="<?php echo esc_attr( $label['status'] ); ?>" type="hidden" value="<?php echo esc_attr( wp_unslash( $seo_list_key ) ); ?>" />
-										<?php endif; ?>
-										<?php
-										if ( in_array( $seo_lists['status'], array( 'no_active_no_install', 'no_active_single_install', 'no_active_multi_install' ), true ) ) :
-											?>
-											<input class="wtai-seo-button-radio-list" data-status="<?php echo esc_attr( $label['status'] ); ?>" type="radio" name="wtai-seo-list" id="<?php echo esc_attr( $seo_list_key ); ?>" value="<?php echo esc_attr( wp_unslash( $seo_list_key ) ); ?>" <?php echo ( 1 === $ctr ) ? 'checked' : ''; ?> data-buttonlabel="<?php echo esc_attr( $label['label_suffix'] ); ?>"/><?php endif; ?><?php echo wp_kses_post( $seo_list_label['name'] ); ?></label><span class="button-status <?php echo esc_attr( $label['class'] ); ?>"><?php echo wp_kses_post( $label['label'] ); ?></span></li>
+										<li class="<?php echo 'missing-or-not-supported' === $seo_key_type ? 'wtai-seo-option-missing' : ''; ?>">
+											<label for="<?php echo esc_attr( $seo_list_key ); ?>">
+												<?php
+												if ( 'no_active_single_install' === $seo_lists['status'] ||
+													( 'multi_active_rankmath' === $seo_lists['status'] && 'seo-by-rank-math-pro' === $seo_list_key ) ||
+													( 'multi_active_yoast' === $seo_lists['status'] && 'wordpress-seo-premium' === $seo_list_key )
+												) {
+													?>
+													<input class="wtai-seo-button-hidden-list" data-status="<?php echo esc_attr( $label['status'] ); ?>" type="hidden" value="<?php echo esc_attr( wp_unslash( $seo_list_key ) ); ?>" />
+												<?php } ?>
+
+												<?php
+												if ( in_array( $seo_lists['status'], array( 'no_active_no_install', 'no_active_single_install', 'no_active_multi_install' ), true ) ) :
+													?>
+													<input class="wtai-seo-button-radio-list" data-status="<?php echo esc_attr( $label['status'] ); ?>" type="radio" 
+														name="wtai-seo-list" id="<?php echo esc_attr( $seo_list_key ); ?>" 
+														value="<?php echo esc_attr( wp_unslash( $seo_list_key ) ); ?>" <?php echo $is_checked ? 'checked' : ''; ?> 
+														data-buttonlabel="<?php echo esc_attr( $label['label_suffix'] ); ?>"/>
+												<?php endif; ?>
+
+												<?php echo wp_kses_post( $seo_list_label['name'] ); ?>
+											</label>
+
+											<span class="button-status <?php echo esc_attr( $label['class'] ); ?>">
+												<?php echo 'missing-or-not-supported' === $seo_key_type ? '' : wp_kses_post( $label['label'] ); ?>
+											</span>
+										</li>
 									<?php
 									++$ctr;
-									endforeach;
+								}
 								?>
 							</ul>
 						<?php if ( 'multi_active' !== $seo_lists['status'] ) : ?> 

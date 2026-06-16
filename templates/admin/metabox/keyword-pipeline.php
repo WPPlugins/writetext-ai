@@ -57,6 +57,7 @@ $wtai_is_keyword_pipeline = true;
 					<p><?php echo wp_kses_post( __( 'Select a specific date or refresh the view to get the most up-to-date ranking information.', 'writetext-ai' ) ); ?></p>
 					<p><?php echo wp_kses_post( __( 'Click on a specific keyword to view status, position in the SERP, overview of the SERP, difficulty, search volume, traffic potential, and intent.', 'writetext-ai' ) ); ?></p>
 					<p><?php echo wp_kses_post( __( 'Cluster-based pipelines are automatically organized based on the best possible keywords for each difficulty stage according to their search volume. Other keyword ideas that were not selected for the cluster-based pipelines are in the keyword pool below. If you want to use these keywords, you can build a custom pipeline by dragging keywords from the pool into an empty pipeline. You can also manually add target keywords here and WriteText.ai will automatically retrieve search volume and difficulty data if available.', 'writetext-ai' ) ); ?></p>
+					<p><?php echo wp_kses_post( __( 'Important: SERP data is not automatically retrieved when a keyword is added or changed. Run Refresh Data to get the latest results -- PAA blocks in your template will use this data.', 'writetext-ai' ) ); ?></p>
 				</div>
 			</div>
 

@@ -16,7 +16,7 @@ if ( 1 === intval( $submit_review_notice_dismissed ) ) {
 	return;
 }
 
-$submit_review_notice_class = 'notice';
+$submit_review_notice_class = 'wtai-custom-notice';
 if ( isset( $wtai_is_single ) && $wtai_is_single ) {
 	$submit_review_notice_class = '';
 }

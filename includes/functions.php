@@ -312,6 +312,10 @@ function wtai_word_count( $text = '' ) {
  * @return string Clean and sanitized string for AI.
  */
 function wtai_clean_up_html_string( $html = '', $strip_shortcodes = false ) {
+	if ( is_array( $html ) ) {
+		return '';
+	}
+
 	if ( ! $html ) {
 		return;
 	}
@@ -534,6 +538,9 @@ function wtai_kses_allowed_html() {
 			'name'                => array(),
 			'class'               => array(),
 			'value'               => array(),
+			'data-placeholder'    => array(),
+			'data-allow_clear'    => array(),
+			'data-return_id'      => array(),
 			'data-original-value' => array(),
 			'data-mintext'        => array(),
 			'data-maxtext'        => array(),
@@ -1707,6 +1714,10 @@ function wtai_get_submit_review_notice_html() {
  * @return string The rendered content.
  */
 function wtai_render_content_shortcodes( $content = '' ) {
+	if ( is_array( $content ) ) {
+		return '';
+	}
+
 	if ( empty( $content ) ) {
 		return $content;
 	}
@@ -1859,6 +1870,9 @@ function wtai_get_product_research_html() {
 	}
 
 	$img_src = WTAI_DIR_URL . 'assets/images/product-research.png';
+	if ( function_exists( 'wtai_is_wp_admin_modern' ) && wtai_is_wp_admin_modern() ) {
+		$img_src = WTAI_DIR_URL . 'assets/images/wp_7_0/img_product research_7_0.svg';
+	}
 
 	$html  = '';
 	$html .= '<ul class="wtai-product-research-enabled-ul" data-is-checked="' . $is_checked . '" >
@@ -2256,4 +2270,22 @@ function wtai_allowed_transfer_tags() {
 	);
 
 	return $allowed_tags;
+}
+
+if ( ! function_exists( 'wtai_deactivation_reasons' ) ) {
+	/**
+	 * Get available plugin deactivation reasons.
+	 *
+	 * @return array<string, string>
+	 */
+	function wtai_deactivation_reasons() {
+		return array(
+			'just_deactivating_temporarily' => __( 'Just deactivating temporarily', 'writetext-ai' ),
+			'found_a_better_alternative'    => __( 'Found a better alternative', 'writetext-ai' ),
+			'didnt_meet_my_content_needs'   => __( "Didn't meet my content needs", 'writetext-ai' ),
+			'too_expensive'                 => __( 'Too expensive', 'writetext-ai' ),
+			'ran_into_a_technical_issue'    => __( 'Ran into a technical issue', 'writetext-ai' ),
+			'other'                         => __( 'Other (please tell us more)', 'writetext-ai' ),
+		);
+	}
 }

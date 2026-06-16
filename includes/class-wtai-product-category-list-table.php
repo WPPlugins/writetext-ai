@@ -495,7 +495,7 @@ class WTAI_Product_Category_List_Table extends WP_List_Table {
 			$platform_value = $seo_values[ $column_name ]; // To be fetched from the database.
 
 			$platform_value = wtai_render_template_text( $platform_value, $column_obj_key );
-			$api_content    = wtai_render_template_text( $api_content, $column_obj_key );
+			$api_content    = wtai_render_template_text( $api_content, $column_obj_key, 0, true );
 
 			if ( ! $this->get_load_api_values_in_grid() ) {
 				$api_content = __( 'Loading', 'writetext-ai' ) . '...';

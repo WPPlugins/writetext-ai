@@ -31,6 +31,13 @@ update_option( 'wtai_is_grid_visited_for_the_first_time', 'yes' );
 // Lets display the welcome notice.
 if ( 1 === intval( $seo_from_setup ) ) {
 	$seo_from_setup_status = get_option( 'wtai_seo_activated_from_wtai_setup_status', '' );
+	$installation_source   = get_option( 'wtai_installation_source', '' );
+	$seo_list              = wtai_get_list_of_seoplugin();
+	$seo_plugin_name       = isset( $seo_list[ $installation_source ]['short_name'] ) ? $seo_list[ $installation_source ]['short_name'] : '';
+
+	if ( wtai_is_seo_plugin_missing_or_not_supported( $installation_source ) || '' === $seo_plugin_name ) {
+		return;
+	}
 
 	$wtai_nonce = wp_create_nonce( 'wtai-first-visit-notice-nonce' );
 	?>
@@ -38,10 +45,6 @@ if ( 1 === intval( $seo_from_setup ) ) {
 		data-nonce="<?php echo esc_attr( $wtai_nonce ); ?>" >
 		<p>
 			<?php
-			$installation_source = get_option( 'wtai_installation_source', '' );
-			$seo_list            = wtai_get_list_of_seoplugin();
-			$seo_plugin_name     = isset( $seo_list[ $installation_source ]['short_name'] ) ? $seo_list[ $installation_source ]['short_name'] : '';
-
 			if ( 'not_installed' === $seo_from_setup_status ) {
 				/* translators: %s is the name of the SEO plugin. */
 				echo wp_kses( sprintf( __( '%s has been successfully installed and activated. Click on any product to get started.', 'writetext-ai' ), $seo_plugin_name ), 'post' );

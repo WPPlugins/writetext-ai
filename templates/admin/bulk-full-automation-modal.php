@@ -56,7 +56,8 @@ $all_field_types = apply_filters( 'wtai_fields', array() );
 // Lets add alt text in the field list.
 $all_field_types['alt_text'] = __( 'Image alt text', 'writetext-ai' );
 
-$text_types_is_checked = count( $all_field_types ) === count( $user_text_fields ) ? 'checked' : '';
+$eligible_text_type_keys = wtai_filter_text_fields_supported_by_seo_plugin( array_keys( $all_field_types ) );
+$text_types_is_checked   = count( $eligible_text_type_keys ) === count( array_intersect( $eligible_text_type_keys, $user_text_fields ) ) ? 'checked' : '';
 ?>
 
 <div id="wtai-bulk-full-automation-modal" class="wtai-bulk-generate-modal wtai-bulk-generate-modal-full-automation" style="display:none;">

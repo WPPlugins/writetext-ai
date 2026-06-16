@@ -40,8 +40,15 @@ if ( wtai_has_user_role_access_viewer() ) {
 		<img class="wtai-logo" width="200" src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/logo_writetext.svg' ) ); ?>" alt="logo">
 		<h1 class="wtai-page-title-header" ><?php echo wp_kses_post( __( 'Categories', 'writetext-ai' ) ); ?></h1>
 	</div>
-	<?php
 
+	<?php require WTAI_ABSPATH . 'templates/admin/api-outage-notice.php'; ?>
+
+	<?php
+	// Display the submit review notice.
+	echo wp_kses( wtai_get_submit_review_notice_html(), 'post' );
+	?>
+
+	<?php
 	$status_views_list = $wtai_category_list_table->get_views();
 	$status_views      = array();
 	foreach ( $status_views_list as $status_key => $status_value ) {

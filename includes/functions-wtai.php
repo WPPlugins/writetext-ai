@@ -181,6 +181,32 @@ function wtai_is_wp_version_outdated() {
 }
 
 /**
+ * Check if current WP admin should use the modern admin compatibility layer.
+ *
+ * @return bool
+ */
+function wtai_is_wp_admin_modern() {
+	return version_compare( wtai_get_wp_version(), '7.0', '>=' );
+}
+
+/**
+ * Stylesheet dependencies so admin-wp7-compat loads after plugin admin CSS.
+ *
+ * @return string[]
+ */
+function wtai_get_wp7_compat_style_deps() {
+	$deps = array( 'wtai-admin-common' );
+
+	foreach ( array( 'wtai-admin-installed', 'wtai-admin-installation', 'wtai-admin-category' ) as $handle ) {
+		if ( wp_style_is( $handle, 'registered' ) ) {
+			$deps[] = $handle;
+		}
+	}
+
+	return $deps;
+}
+
+/**
  * Get the user meta key for WTAI user preference.
  *
  * @param string $meta_key Meta key.
@@ -305,7 +331,33 @@ function wtai_get_list_of_seoplugin() {
 			'plugin_uri' => 'all-in-one-seo-pack-pro/all_in_one_seo_pack.php',
 			'type'       => 'paid',
 		),
+		'not-supported'           => array(
+			'name'       => __( "None / I don't use a supported SEO plugin", 'writetext-ai' ),
+			'short_name' => __( 'Missing', 'writetext-ai' ),
+			'plugin_uri' => '',
+			'type'       => 'missing-or-not-supported',
+		),
 	);
+}
+
+/**
+ * Check if any supported SEO plugin is active.
+ *
+ * @return bool
+ */
+function wtai_has_supported_active_seo_plugin() {
+	$seo_plugins = wtai_get_list_of_seoplugin();
+
+	foreach ( $seo_plugins as $seo_plugin ) {
+		$is_supported_plugin = isset( $seo_plugin['type'] ) && 'missing-or-not-supported' !== $seo_plugin['type'];
+		$plugin_uri          = isset( $seo_plugin['plugin_uri'] ) ? $seo_plugin['plugin_uri'] : '';
+
+		if ( $is_supported_plugin && $plugin_uri && is_plugin_active( $plugin_uri ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**
@@ -378,4 +430,123 @@ function wtai_get_multilingual_plugin_used() {
 	);
 
 	return $multilingual_plugin_data;
+}
+
+/**
+ * Check if the SEO plugin is missing or not supported.
+ *
+ * @param string $seo_plugin SEO plugin.
+ */
+function wtai_is_seo_plugin_missing_or_not_supported( $seo_plugin = '' ) {
+	$is_missing_or_not_supported = false;
+	if ( ! $seo_plugin || 'missing' === $seo_plugin || 'not-supported' === $seo_plugin ) {
+		$is_missing_or_not_supported = true;
+	}
+
+	return $is_missing_or_not_supported;
+}
+
+/**
+ * Check if no SEO plugin is used.
+ */
+function wtai_no_seo_plugin_used() {
+	$seo = get_option( 'wtai_installation_source', '' );
+
+	$no_seo_plugin_used = false;
+	if ( '' === $seo ) {
+		$no_seo_plugin_used = true;
+	}
+
+	if ( wtai_is_seo_plugin_missing_or_not_supported( $seo ) ) {
+		$no_seo_plugin_used = true;
+	}
+
+	return $no_seo_plugin_used;
+}
+
+/**
+ * Get text fields that require a supported SEO plugin.
+ */
+function wtai_get_seo_text_fields() {
+	return array( 'page_title', 'page_description', 'open_graph' );
+}
+
+/**
+ * Check if a text field requires a supported SEO plugin.
+ *
+ * @param string $field_name Field name.
+ */
+function wtai_is_seo_text_field( $field_name = '' ) {
+	return in_array( $field_name, wtai_get_seo_text_fields(), true );
+}
+
+/**
+ * Check if a text field is supported by the current SEO plugin setup.
+ *
+ * @param string $field_name Field name.
+ */
+function wtai_is_text_field_supported_by_seo_plugin( $field_name = '' ) {
+	if ( wtai_no_seo_plugin_used() && wtai_is_seo_text_field( $field_name ) ) {
+		return false;
+	}
+
+	return true;
+}
+
+/**
+ * Filter text fields to only those supported by the current SEO plugin setup.
+ *
+ * @param array $field_names Field names.
+ */
+function wtai_filter_text_fields_supported_by_seo_plugin( $field_names = array() ) {
+	return array_filter( $field_names, 'wtai_is_text_field_supported_by_seo_plugin' );
+}
+
+/**
+ * Get SEO plugins that only support category description for category text fields.
+ */
+function wtai_get_category_description_only_seo_plugins() {
+	return array( 'all-in-one-seo-pack' );
+}
+
+/**
+ * Check if the current SEO plugin only supports category description for category text fields.
+ *
+ * @param string $seo_plugin SEO plugin source.
+ */
+function wtai_seo_plugin_supports_only_category_description( $seo_plugin = '' ) {
+	if ( '' === $seo_plugin ) {
+		$seo_plugin = get_option( 'wtai_installation_source', '' );
+	}
+
+	return in_array( $seo_plugin, wtai_get_category_description_only_seo_plugins(), true );
+}
+
+/**
+ * Check if a category text field is supported by the current SEO plugin setup.
+ *
+ * @param string $field_name Field name.
+ * @param string $seo_plugin SEO plugin source.
+ */
+function wtai_is_category_text_field_supported_by_seo_plugin( $field_name = '', $seo_plugin = '' ) {
+	if ( wtai_seo_plugin_supports_only_category_description( $seo_plugin ) && 'category_description' !== $field_name ) {
+		return false;
+	}
+
+	return wtai_is_text_field_supported_by_seo_plugin( $field_name );
+}
+
+/**
+ * Filter category text fields to only those supported by the current SEO plugin setup.
+ *
+ * @param array  $field_names Field names.
+ * @param string $seo_plugin SEO plugin source.
+ */
+function wtai_filter_category_text_fields_supported_by_seo_plugin( $field_names = array(), $seo_plugin = '' ) {
+	return array_filter(
+		$field_names,
+		function ( $field_name ) use ( $seo_plugin ) {
+			return wtai_is_category_text_field_supported_by_seo_plugin( $field_name, $seo_plugin );
+		}
+	);
 }

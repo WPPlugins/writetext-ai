@@ -18,6 +18,7 @@ $id_suffix   = '-' . $bulk_popup_type;
 $trigger_disabled_class        = '';
 $trigger_option_disabled_state = '';
 
+$eligible_product_text_fields = wtai_filter_text_fields_supported_by_seo_plugin( array_keys( $product_text_fields ) );
 ?>
 <!-- Start: Product Fields -->
 <div class="wtai-bulk-keyword-sub-item-wrap wtai-bulk-keyword-rewrite-fields-wrap wtai-keyword-optimization-main-sub-content wtai-ko-product-fields-wrap">
@@ -30,7 +31,7 @@ $trigger_option_disabled_state = '';
 	</div>
 	
 	<?php
-	$check_all_product_fields = ( $ko_product_text_fields_value && count( $ko_product_text_fields_value ) === count( $product_text_fields ) ) ? 'checked' : '';
+	$check_all_product_fields = ( $ko_product_text_fields_value && count( $eligible_product_text_fields ) === count( array_intersect( $eligible_product_text_fields, $ko_product_text_fields_value ) ) ) ? 'checked' : '';
 	?>
 	<div class="wtai-keyword-options-wrap wtai-product-text-field-options-wrap wtai-flex-column-options <?php echo esc_attr( $trigger_disabled_class ); ?>" >
 		<div class="wtai-keyword-option-item-wrap wtai-select-all-wrap" >
@@ -45,14 +46,17 @@ $trigger_option_disabled_state = '';
 
 		<?php
 		foreach ( $product_text_fields as $option_key => $option_text ) {
-			$selected_product = ( $ko_product_text_fields_value && in_array( $option_key, $ko_product_text_fields_value, true ) ) ? 'checked' : '';
+			$is_supported_by_seo_plugin = wtai_is_text_field_supported_by_seo_plugin( $option_key );
+			$selected_product           = ( $is_supported_by_seo_plugin && $ko_product_text_fields_value && in_array( $option_key, $ko_product_text_fields_value, true ) ) ? 'checked' : '';
+			$field_disabled_class       = $is_supported_by_seo_plugin ? '' : 'wtai-disabled-seo-field';
+			$field_disabled_state       = $is_supported_by_seo_plugin ? $trigger_option_disabled_state : 'disabled';
 			?>
-			<div class="wtai-keyword-option-item-wrap" >
+			<div class="wtai-keyword-option-item-wrap <?php echo esc_attr( $field_disabled_class ); ?>" >
 				<label for="wtai-product-text-field-option-cb-<?php echo esc_attr( $option_key ); ?><?php echo esc_attr( $id_suffix ); ?>" >
 					<input type="checkbox" id="wtai-product-text-field-option-cb-<?php echo esc_attr( $option_key ); ?><?php echo esc_attr( $id_suffix ); ?>" 
 						name="wtai_ko_product_text_fields<?php echo esc_attr( $name_suffix ); ?>[]" 
 						<?php echo esc_attr( $selected_product ); ?> 
-						<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
+						<?php echo esc_attr( $field_disabled_state ); ?>
 						class="wtai-product-cb wtai-product-text-field-option-cb" 
 						value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>
 				</label>

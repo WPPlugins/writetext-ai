@@ -46,6 +46,11 @@ $max_cbp_count      = isset( $global_rule_fields['maxKeywords'] ) ? intval( $glo
 
 $source = get_option( 'wtai_installation_source', '' );
 
+$eligible_product_text_fields = wtai_filter_text_fields_supported_by_seo_plugin( array_keys( $product_text_fields ) );
+
+$eligible_category_text_fields = array_keys( $category_text_fields );
+$eligible_category_text_fields = wtai_filter_category_text_fields_supported_by_seo_plugin( $eligible_category_text_fields, $source );
+
 $tooltip_ko_content_text = '';
 if ( ! WTAI_PREMIUM ) {
 	$tooltip_ko_content_text = esc_attr( __( 'These settings are enabled for Professional and Enterprise accounts only.', 'writetext-ai' ) );
@@ -319,7 +324,7 @@ if ( ! $cron_status ) {
 						</div>
 
 						<?php
-						$check_all_product_fields = ( $ko_product_text_fields_value && count( $ko_product_text_fields_value ) === count( $product_text_fields ) ) ? 'checked' : '';
+						$check_all_product_fields = ( $ko_product_text_fields_value && count( $eligible_product_text_fields ) === count( array_intersect( $eligible_product_text_fields, $ko_product_text_fields_value ) ) ) ? 'checked' : '';
 						?>
 						<div class="wtai-keyword-options-wrap wtai-product-text-field-options-wrap wtai-flex-column-options <?php echo esc_attr( $trigger_disabled_class ); ?>" >
 							<div class="wtai-keyword-option-item-wrap wtai-select-all-wrap" >
@@ -334,14 +339,18 @@ if ( ! $cron_status ) {
 
 							<?php
 							foreach ( $product_text_fields as $option_key => $option_text ) {
-								$selected_product = ( $ko_product_text_fields_value && in_array( $option_key, $ko_product_text_fields_value, true ) ) ? 'checked' : '';
+								$is_supported_by_seo_plugin = wtai_is_text_field_supported_by_seo_plugin( $option_key );
+								$selected_product           = ( $is_supported_by_seo_plugin && $ko_product_text_fields_value && in_array( $option_key, $ko_product_text_fields_value, true ) ) ? 'checked' : '';
+								$field_disabled_class       = $is_supported_by_seo_plugin ? '' : 'wtai-disabled-seo-field wtai-no-supported-seo-field';
+								$field_disabled_state       = $is_supported_by_seo_plugin ? $trigger_option_disabled_state : 'disabled';
+								$tooltip_text               = $is_supported_by_seo_plugin ? '' : __( 'No supported SEO plugin found', 'writetext-ai' );
 								?>
-								<div class="wtai-keyword-option-item-wrap" >
-									<label for="wtai-product-text-field-option-cb-<?php echo esc_attr( $option_key ); ?>" >
+								<div class="wtai-keyword-option-item-wrap <?php echo esc_attr( $field_disabled_class ); ?>" >
+									<label for="wtai-product-text-field-option-cb-<?php echo esc_attr( $option_key ); ?>" title="<?php echo esc_attr( $tooltip_text ); ?>" >
 										<input type="checkbox" id="wtai-product-text-field-option-cb-<?php echo esc_attr( $option_key ); ?>" 
 											name="wtai_ko_product_text_fields[]" 
 											<?php echo esc_attr( $selected_product ); ?> 
-											<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
+											<?php echo esc_attr( $field_disabled_state ); ?>
 											class="wtai-product-cb wtai-product-text-field-option-cb" 
 											value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>
 									</label>
@@ -367,12 +376,7 @@ if ( ! $cron_status ) {
 						</div>
 
 						<?php
-						$category_field_total_count = count( $category_text_fields );
-						if ( 'all-in-one-seo-pack' === $source ) {
-							$category_field_total_count = 1;
-						}
-
-						$check_all_category_fields = ( $ko_category_text_fields_value && count( $ko_category_text_fields_value ) >= $category_field_total_count ) ? 'checked' : '';
+						$check_all_category_fields = ( $ko_category_text_fields_value && count( $eligible_category_text_fields ) === count( array_intersect( $eligible_category_text_fields, $ko_category_text_fields_value ) ) ) ? 'checked' : '';
 						?>
 						<div class="wtai-keyword-options-wrap wtai-category-text-field-options-wrap wtai-flex-column-options <?php echo esc_attr( $trigger_disabled_class ); ?>" >
 							<div class="wtai-keyword-option-item-wrap wtai-select-all-wrap" >
@@ -386,17 +390,19 @@ if ( ! $cron_status ) {
 							</div>
 							<?php
 							foreach ( $category_text_fields as $option_key => $option_text ) {
-								$selected_category = ( $ko_category_text_fields_value && in_array( $option_key, $ko_category_text_fields_value, true ) ) ? 'checked' : '';
+								$disabled_by_all_in_one_free = wtai_seo_plugin_supports_only_category_description( $source ) && 'category_description' !== $option_key;
+								$disabled_by_no_seo_plugin   = ! wtai_is_text_field_supported_by_seo_plugin( $option_key );
+								$is_disabled_by_seo          = $disabled_by_all_in_one_free || $disabled_by_no_seo_plugin;
+								$selected_category           = ( ! $is_disabled_by_seo && $ko_category_text_fields_value && in_array( $option_key, $ko_category_text_fields_value, true ) ) ? 'checked' : '';
+								$force_disable_class         = $is_disabled_by_seo ? 'wtai-disabled-seo-field' : '';
+								$forced_disable_cb           = $is_disabled_by_seo ? 'disabled' : $trigger_option_disabled_state;
+								$tooltip_text                = '';
 
-								$force_disable_class = '';
-								$forced_disable_cb   = '';
-								$tooltip_text        = '';
-
-								if ( 'all-in-one-seo-pack' === $source && 'category_description' !== $option_key ) {
-									$force_disable_class = 'wtai-disabled-seo-field';
-									$forced_disable_cb   = 'disabled';
-									$selected_category   = '';
-									$tooltip_text        = esc_attr( __( 'Field not supported by SEO plugin', 'writetext-ai' ) );
+								if ( $disabled_by_no_seo_plugin ) {
+									$force_disable_class .= ' wtai-no-supported-seo-field';
+									$tooltip_text         = __( 'No supported SEO plugin found', 'writetext-ai' );
+								} elseif ( $disabled_by_all_in_one_free ) {
+									$tooltip_text = __( 'Field not supported by SEO plugin', 'writetext-ai' );
 								}
 								?>
 								<div class="wtai-keyword-option-item-wrap <?php echo esc_attr( $force_disable_class ); ?>" >
@@ -404,7 +410,6 @@ if ( ! $cron_status ) {
 										<input type="checkbox" id="wtai-category-text-field-option-cb-<?php echo esc_attr( $option_key ); ?>" 
 											name="wtai_ko_category_text_fields[]" 
 											<?php echo esc_attr( $selected_category ); ?> 
-											<?php echo esc_attr( $trigger_option_disabled_state ); ?> 
 											<?php echo esc_attr( $forced_disable_cb ); ?> 
 											class="wtai-category-cb wtai-category-text-field-option-cb" 
 											value="<?php echo esc_attr( $option_key ); ?>" > <?php echo wp_kses_post( $option_text ); ?>

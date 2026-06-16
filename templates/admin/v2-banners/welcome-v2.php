@@ -27,16 +27,18 @@ if ( ! wtai_should_welcome_v2_be_displayed() ) {
 				</div>
 
 				<div class="wtai-v2-popup-content-header-wrapper">
-					<div class="wtai-v2-popup-content-main-header-text"><?php echo wp_kses_post( __( 'Welcome to WriteText.ai 4.4', 'writetext-ai' ) ); ?></div>
+					<div class="wtai-v2-popup-content-main-header-text"><?php echo wp_kses_post( __( 'Welcome to WriteText.ai 4.5', 'writetext-ai' ) ); ?></div>
 				</div>
 				<div class="wtai-v2-popup-content-text-wrapper">
 					<p>
-						<?php echo wp_kses_post( __( 'This release brings two major updates:', 'writetext-ai' ) ); ?>
+						<?php echo wp_kses_post( __( 'This release brings several updates:', 'writetext-ai' ) ); ?>
 					</p>
 					<p>
 						<ul class="wtai-checked-list wtai-checked-list-top" >
-							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( '<strong>Bulk actions for categories</strong> — Run keyword analysis, generate content, and transfer for multiple categories at once, fully automated, using the same workflow available for products.', 'writetext-ai' ) ); ?></span></li>
-							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( '<strong>Improved keyword analysis</strong> — Enriched product context helps the AI identify what each product actually is, producing more accurate seed keywords and competitor extraction.', 'writetext-ai' ) ); ?></span></li>
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( '<strong>Bypass SEO plugins</strong> — Write content directly to WooCommerce without relying on a separate SEO plugin.', 'writetext-ai' ) ); ?></span></li>
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( '<strong>Alt text for up to 22 images</strong> — Bulk alt text generation now covers up to 22 images per product, instead of stopping at 11.', 'writetext-ai' ) ); ?></span></li>
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( '<strong>Default templates for new webshops</strong> — New webshops start with a default template, preselected in Bulk Generate and Full Automation.', 'writetext-ai' ) ); ?></span></li>
+							<li><span class="wtai-checked-list-icon"></span><span class="wtai-checked-list-text"><?php echo wp_kses_post( __( '<strong>Live service status notices</strong> — See a notice in the grid, edit pages, and keyword pipeline when OpenAI or Serpstat is unavailable.', 'writetext-ai' ) ); ?></span></li>
 						</ul>
 					</p>
 				</div>

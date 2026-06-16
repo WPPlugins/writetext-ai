@@ -562,7 +562,7 @@ class WTAI_Bulk_Transfer extends WTAI_Init {
 
 			if ( $has_data_to_transfer ) {
 				// Record last date activity.
-				wtai_record_product_last_activity( $record_id, 'transfer' );
+				wtai_record_category_last_activity( $record_id, 'transfer' );
 
 				// Lets save the template meta data.
 				do_action( 'wtai_transfer_save_category_template_meta_data', $record_id, $fields, $api_results[ $record_id ] );

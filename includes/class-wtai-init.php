@@ -14,6 +14,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class WTAI_Init {
 	/**
+	 * Cached product field definitions for the current request.
+	 *
+	 * @var array|null
+	 */
+	protected $cached_fields_list = null;
+
+	/**
+	 * Cached category field definitions for the current request.
+	 *
+	 * @var array|null
+	 */
+	protected $cached_category_fields_list = null;
+
+	/**
 	 * Construct class.
 	 */
 	public function __construct() {
@@ -259,6 +273,10 @@ class WTAI_Init {
 	 * @param array $fields Fields.
 	 */
 	public function get_fields_list( $fields = array() ) {
+		if ( null !== $this->cached_fields_list ) {
+			return $this->cached_fields_list;
+		}
+
 		$fields = array(
 			'page_title'          => __( 'Meta title', 'writetext-ai' ),
 			'page_description'    => __( 'Meta description', 'writetext-ai' ),
@@ -267,7 +285,9 @@ class WTAI_Init {
 			'open_graph'          => __( 'Open Graph text', 'writetext-ai' ),
 		);
 
-		return $fields;
+		$this->cached_fields_list = $fields;
+
+		return $this->cached_fields_list;
 	}
 
 	/**
@@ -276,6 +296,10 @@ class WTAI_Init {
 	 * @param array $fields Fields.
 	 */
 	public function get_category_fields_list( $fields = array() ) {
+		if ( null !== $this->cached_category_fields_list ) {
+			return $this->cached_category_fields_list;
+		}
+
 		$fields = array(
 			'page_title'           => __( 'Meta title', 'writetext-ai' ),
 			'page_description'     => __( 'Meta description', 'writetext-ai' ),
@@ -283,7 +307,9 @@ class WTAI_Init {
 			'open_graph'           => __( 'Open Graph text', 'writetext-ai' ),
 		);
 
-		return $fields;
+		$this->cached_category_fields_list = $fields;
+
+		return $this->cached_category_fields_list;
 	}
 
 	/**
@@ -676,6 +702,13 @@ class WTAI_Init {
 				position: relative;
 				top: 5px;
 			}
+
+			<?php if ( wtai_is_wp_admin_modern() ) : ?>
+			/* WP 7+: white menu icon only — registered in get_menu_page(), no hover swap. */
+			#adminmenu #toplevel_page_write-text-ai .wp-menu-image.dashicons-before {
+				background-image: none !important;
+			}
+			<?php endif; ?>
 		</style>
 		<?php
 	}
@@ -2159,4 +2192,3 @@ require_once WTAI_ABSPATH . 'includes/class-wtai-global-settings.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-cron.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-rest.php';
 require_once WTAI_ABSPATH . 'includes/class-wtai-frontend.php';
-

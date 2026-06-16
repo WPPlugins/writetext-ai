@@ -151,6 +151,135 @@ function wtai_has_api_base_url() {
 }
 
 /**
+ * Check whether the temporary outage notice should be shown.
+ *
+ * This is intentionally hardcoded while waiting for the final status endpoint.
+ *
+ * @return bool
+ */
+function wtai_get_api_outage_notice_allowed_html() {
+	$allowed_tags = wtai_kses_allowed_html();
+
+	$allowed_tags['hr']  = array();
+	$allowed_tags['sub'] = array();
+
+	return $allowed_tags;
+}
+
+/**
+ * Get outage notice payload for admin UI.
+ *
+ * @return array
+ */
+function wtai_get_api_outage_notice_data_legacy() {
+	$is_active = wtai_is_api_outage_notice_active();
+
+	return array(
+		'active'         => $is_active,
+		'provider'       => 'openai',
+		'headline'       => __( 'OpenAI is currently experiencing an outage. This may affect text generation and related features. We’re monitoring the situation and apologize for any inconvenience.', 'writetext-ai' ),
+		'supportingText' => __( 'Features powered by external AI services may be temporarily limited until normal operations resume.', 'writetext-ai' ),
+		'hideLabel'      => __( 'Hide', 'writetext-ai' ),
+		'expandLabel'    => __( 'Show outage notice', 'writetext-ai' ),
+		'storageKey'     => 'wtaiApiOutageNoticeCollapsed',
+	);
+}
+
+/**
+ * Sanitize API outage notice HTML.
+ *
+ * @param string $message_html Outage notice HTML.
+ * @return string
+ */
+function wtai_sanitize_api_outage_notice_html( $message_html = '' ) {
+	if ( ! is_string( $message_html ) || '' === $message_html ) {
+		return '';
+	}
+
+	return trim( wp_kses( $message_html, wtai_get_api_outage_notice_allowed_html() ) );
+}
+
+/**
+ * Split outage notice HTML into main and subtext sections.
+ *
+ * @param string $message_html Outage notice HTML.
+ * @return array
+ */
+function wtai_split_api_outage_notice_html( $message_html = '' ) {
+	$message_html = wtai_sanitize_api_outage_notice_html( $message_html );
+	$parts        = preg_split( '/<hr\s*\/?>/i', $message_html, 2 );
+	$main_html    = isset( $parts[0] ) ? trim( $parts[0] ) : '';
+	$subtext_html = isset( $parts[1] ) ? trim( $parts[1] ) : '';
+
+	return array(
+		'mainHtml'    => $main_html,
+		'subtextHtml' => $subtext_html,
+	);
+}
+
+/**
+ * Check whether the API outage notice should be active.
+ *
+ * @param string $message_html Outage notice HTML.
+ * @param string $date_end     Outage notice end date in UTC.
+ * @return bool
+ */
+function wtai_is_api_outage_notice_active( $message_html = '', $date_end = '' ) {
+	$message_html = wtai_sanitize_api_outage_notice_html( $message_html );
+
+	if ( '' === trim( wp_strip_all_tags( $message_html, true ) ) ) {
+		return false;
+	}
+
+	if ( empty( $date_end ) ) {
+		return true;
+	}
+
+	$date_end_timestamp = strtotime( $date_end );
+
+	if ( false === $date_end_timestamp ) {
+		return false;
+	}
+
+	return $date_end_timestamp > time();
+}
+
+/**
+ * Get outage notice payload for admin UI.
+ *
+ * @param array $alert_data Optional outage alert payload.
+ * @return array
+ */
+function wtai_get_api_outage_notice_data( $alert_data = array() ) {
+	if ( empty( $alert_data ) ) {
+		$account_credit_details = wtai_get_account_credit_details( false, 'get_api_outage_notice_data' );
+
+		if ( isset( $account_credit_details['alert'] ) && is_array( $account_credit_details['alert'] ) ) {
+			$alert_data = $account_credit_details['alert'];
+		} elseif ( isset( $account_credit_details['api_response']['alert'] ) && is_array( $account_credit_details['api_response']['alert'] ) ) {
+			$alert_data = $account_credit_details['api_response']['alert'];
+		}
+	}
+
+	$message_html  = isset( $alert_data['text'] ) ? wtai_sanitize_api_outage_notice_html( strval( $alert_data['text'] ) ) : '';
+	$date_end      = isset( $alert_data['dateEnd'] ) ? sanitize_text_field( strval( $alert_data['dateEnd'] ) ) : '';
+	$provider      = isset( $alert_data['provider'] ) ? sanitize_text_field( strval( $alert_data['provider'] ) ) : '';
+	$message_parts = wtai_split_api_outage_notice_html( $message_html );
+
+	return array(
+		'active'      => wtai_is_api_outage_notice_active( $message_html, $date_end ),
+		'provider'    => $provider,
+		'messageHtml' => $message_html,
+		'mainHtml'    => $message_parts['mainHtml'],
+		'subtextHtml' => $message_parts['subtextHtml'],
+		'dateEnd'     => $date_end,
+		'hideLabel'   => __( 'Hide', 'writetext-ai' ),
+		'expandLabel' => __( 'Show outage notice', 'writetext-ai' ),
+		'storageKey'  => 'wtaiApiOutageNoticeCollapsed',
+	);
+}
+
+/**
  * Get login callback url.
  */
 function wtai_get_login_callback_url() {
@@ -196,7 +325,7 @@ function wtai_get_generation_limit_vars( $global_rule_fields = array(), $credit_
 		'minOutputWords'                        => 5,
 		'maxOutputWords'                        => 2000,
 		'altText'                               => 1,
-		'maxImageAltTextPerRequest'             => 10,
+		'maxImageAltTextPerRequest'             => 11,
 		'freeTrialCredits'                      => 35,
 		'freeTrialDays'                         => 14,
 	);
@@ -551,6 +680,7 @@ function wtai_get_account_credit_details( $refresh = false, $called_in = '' ) {
 			'unlocked_premium'             => false,
 			'unlocked_professional'        => false,
 			'unlocked_enterprise'          => false,
+			'alert'                        => array(),
 			'api_response'                 => array(),
 		);
 		if ( 200 === intval( $content['http_header'] ) ) {
@@ -605,6 +735,14 @@ function wtai_get_account_credit_details( $refresh = false, $called_in = '' ) {
 
 			if ( isset( $content['unlockedEnterprise'] ) && ( 'true' === $content['unlockedEnterprise'] || 1 === intval( $content['unlockedEnterprise'] ) ) ) {
 				$result['unlocked_enterprise'] = true;
+			}
+
+			if ( isset( $content['alert'] ) && is_array( $content['alert'] ) ) {
+				$result['alert'] = array(
+					'text'     => isset( $content['alert']['text'] ) ? strval( $content['alert']['text'] ) : '',
+					'dateEnd'  => isset( $content['alert']['dateEnd'] ) ? strval( $content['alert']['dateEnd'] ) : '',
+					'provider' => isset( $content['alert']['provider'] ) ? strval( $content['alert']['provider'] ) : '',
+				);
 			}
 		} elseif ( 400 === intval( $content['http_header'] ) ) {
 			$content = json_decode( $content['result'], true );

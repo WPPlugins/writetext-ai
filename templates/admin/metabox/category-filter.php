@@ -92,7 +92,7 @@ if ( wtai_has_user_role_access_viewer() ) {
 						</div>
 						<div class="wtai-tone-and-styles-select wtai-tone-and-style-form-select">
 							<span class="wtai-button-label wtai-tone-style-filter-label" data-type="tone_and_style" >
-								<span class="wtai-button-num"><?php echo wp_kses_post( $style_and_tones_count ); ?></span>&nbsp;<?php echo wp_kses_post( __( 'Selected', 'writetext-ai' ) ); ?>
+								<span class="wtai-button-label-text"><span class="wtai-button-num"><?php echo wp_kses_post( $style_and_tones_count ); ?></span>&nbsp;<?php echo wp_kses_post( __( 'selected', 'writetext-ai' ) ); ?></span>
 							</span>
 
 							<?php echo wp_kses( $style_and_tones_list, wtai_kses_allowed_html() ); ?>
@@ -107,23 +107,15 @@ if ( wtai_has_user_role_access_viewer() ) {
 						</div>
 						<div class="wtai-tone-and-styles-select wtai-audiences-form-select">
 							<span class="wtai-button-label wtai-audience-filter-label"  data-type="audiences" class="wtai-audiences-dropdown" >
-								<span class="wtai-button-num"><?php echo wp_kses_post( $audience_cont ); ?></span>&nbsp;<?php echo wp_kses_post( __( 'Selected', 'writetext-ai' ) ); ?>
+								<span class="wtai-button-label-text"><span class="wtai-button-num"><?php echo wp_kses_post( $audience_cont ); ?></span>&nbsp;<?php echo wp_kses_post( __( 'selected', 'writetext-ai' ) ); ?></span>
 							</span>
 							<?php echo wp_kses( $audience_list, wtai_kses_allowed_html() ); ?>
-							<div class="wtai-tooltip">
+							<div class="wtai-tooltip wtai-audience-filter-tooltip">
 								<span class="wtai-icon-tooltip dashicons dashicons-editor-help"></span>
 								<div class="wtai-tooltiptext">
 									<div class="wtai-tooltip-arrow"></div>
 									<?php
-									echo '<p>' . wp_kses_post( __( 'Select one or more tones to set the overall mood and attitude of the text, and then choose a style to set the voice and structure of the text.', 'writetext-ai' ) ) . '</p>';
-
-									if ( wtai_is_formal_informal_lang_supported() ) {
-										echo '<p>' . wp_kses_post( __( 'If you\'re aiming to write formally, you can check the "Highlight potentially incorrect pronouns" box to see informal pronouns in the text.', 'writetext-ai' ) ) . '</p>';
-									}
-
 									echo wp_kses_post( '<p>' . __( "Select the applicable audience for your category so WriteText.ai can generate text that will appeal to them.  If you don't select an audience, the generated text will default to a “neutral” audience. WriteText.ai also suggests more specific audiences based on your target keywords. Click on the audience to select it or type in your own custom audience in the box.", 'writetext-ai' ) . '</p>' );
-
-									echo '<p>' . wp_kses_post( __( 'If you want more precise control based on your own brand guidelines or existing content, you can build a brand voice instead.', 'writetext-ai' ) ) . '</p>';
 									?>
 							</div>
 						</div>

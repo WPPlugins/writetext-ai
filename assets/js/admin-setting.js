@@ -121,13 +121,13 @@ jQuery(document).ready(function($){
             $('.wtai-custom-style-text').removeClass('warning');
         }
 
-        if( $('.wtai-ko-product-fields-wrap .wtai-product-text-field-option-cb:checked').length <= 0 ){
-            $('.wtai-ko-product-fields-wrap .wtai-product-text-field-option-cb').addClass('warning');
+        if( $('.wtai-ko-product-fields-wrap .wtai-product-text-field-option-cb:not(:disabled):checked').length <= 0 ){
+            $('.wtai-ko-product-fields-wrap .wtai-product-text-field-option-cb:not(:disabled)').addClass('warning');
 
             hasError = true;
         }
         else{
-            $('.wtai-ko-product-fields-wrap .wtai-product-text-field-option-cb').removeClass('warning');
+            $('.wtai-ko-product-fields-wrap .wtai-product-text-field-option-cb:not(:disabled)').removeClass('warning');
         }
 
         if( $('.wtai-ko-category-fields-wrap .wtai-category-text-field-option-cb:checked').length <= 0 ){

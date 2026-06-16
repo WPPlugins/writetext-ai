@@ -26,6 +26,128 @@ function wtai_get_template_fields_with_image() {
 }
 
 /**
+ * Get default template IDs from template settings.
+ *
+ * @param array  $template_settings Template settings response.
+ * @param string $record_type       Record type.
+ * @return array
+ */
+function wtai_get_default_template_ids_from_settings( $template_settings = array(), $record_type = 'product' ) {
+	$default_template_ids = array();
+	$template_fields      = array();
+
+	if ( 'category' === $record_type ) {
+		$template_fields = array(
+			'category_page_title',
+			'category_description',
+		);
+	} else {
+		$template_fields = array(
+			'page_title',
+			'product_description',
+			'product_excerpt',
+		);
+	}
+
+	foreach ( $template_fields as $template_field ) {
+		if ( empty( $template_settings[ $template_field ]['default']['id'] ) ) {
+			continue;
+		}
+
+		$default_template_ids[ $template_field ] = $template_settings[ $template_field ]['default']['id'];
+	}
+
+	return $default_template_ids;
+}
+
+/**
+ * Get default template IDs for a record type.
+ *
+ * @param string $record_type Record type.
+ * @return array
+ */
+function wtai_get_default_template_ids( $record_type = 'product' ) {
+	$template_settings = wtai_get_field_api_templates();
+
+	return wtai_get_default_template_ids_from_settings( $template_settings, $record_type );
+}
+
+/**
+ * Check if a template ID represents "No template".
+ *
+ * @param mixed $template_id Template ID.
+ * @return bool
+ */
+function wtai_is_no_template_template_id( $template_id ) {
+	$template_id = is_string( $template_id ) ? trim( $template_id ) : $template_id;
+
+	return '' === $template_id ||
+		null === $template_id ||
+		0 === $template_id ||
+		'0' === $template_id ||
+		'00000000-0000-0000-0000-000000000000' === $template_id;
+}
+
+/**
+ * Get the meta key used to persist explicit no-template selections.
+ *
+ * @param string $language Language code.
+ * @return string
+ */
+function wtai_get_explicit_no_template_meta_key( $language = '' ) {
+	$meta_key = 'wtai_explicit_no_template_selection';
+
+	if ( $language ) {
+		$meta_key .= '_' . sanitize_key( str_replace( '-', '_', $language ) );
+	}
+
+	return $meta_key;
+}
+
+/**
+ * Get explicit no-template selections for a record.
+ *
+ * @param int    $record_id   Record ID.
+ * @param string $record_type Record type.
+ * @param string $language    Language code.
+ * @return array
+ */
+function wtai_get_explicit_no_template_selections( $record_id, $record_type = 'product', $language = '' ) {
+	$meta_key   = wtai_get_explicit_no_template_meta_key( $language );
+	$selections = 'category' === $record_type ? get_term_meta( $record_id, $meta_key, true ) : get_post_meta( $record_id, $meta_key, true );
+
+	return is_array( $selections ) ? $selections : array();
+}
+
+/**
+ * Update explicit no-template selections for a record.
+ *
+ * @param int    $record_id   Record ID.
+ * @param array  $selections  Field => bool map.
+ * @param string $record_type Record type.
+ * @param string $language    Language code.
+ * @return void
+ */
+function wtai_update_explicit_no_template_selections( $record_id, $selections = array(), $record_type = 'product', $language = '' ) {
+	if ( ! $record_id || ! is_array( $selections ) || empty( $selections ) ) {
+		return;
+	}
+
+	$meta_key          = wtai_get_explicit_no_template_meta_key( $language );
+	$existing_settings = wtai_get_explicit_no_template_selections( $record_id, $record_type, $language );
+
+	foreach ( $selections as $field => $is_no_template ) {
+		$existing_settings[ $field ] = $is_no_template ? '1' : '0';
+	}
+
+	if ( 'category' === $record_type ) {
+		update_term_meta( $record_id, $meta_key, $existing_settings );
+	} else {
+		update_post_meta( $record_id, $meta_key, $existing_settings );
+	}
+}
+
+/**
  * Get template option list.
  *
  * @param string $record_type Record Type.
@@ -277,14 +399,52 @@ function wtai_restore_literal_enclosure( $html ) {
 }
 
 /**
+ * Collapse duplicated Q/A line breaks inside FAQ template blocks.
+ *
+ * Some editor/render paths can serialize the FAQ question-to-answer spacing as
+ * multiple <br> tags. FAQ templates only need a single line break after the
+ * bolded question.
+ *
+ * @param string $html Input HTML.
+ * @return string
+ */
+function wtai_normalize_faq_question_answer_spacing( $html ) {
+	if ( ! is_string( $html ) || '' === trim( $html ) ) {
+		return $html;
+	}
+
+	if ( false === stripos( $html, 'data-wtai-block-id=' ) || false === stripos( $html, 'faq' ) ) {
+		return $html;
+	}
+
+	return preg_replace_callback(
+		'/<(section|div)\b([^>]*)data-wtai-block-id=("|\')([^"\']*faq[^"\']*)\3([^>]*)>(.*?)<\/\1>/is',
+		function ( $matches ) {
+			$tag_name    = $matches[1];
+			$before_attr = $matches[2];
+			$quote       = $matches[3];
+			$block_id    = $matches[4];
+			$after_attr  = $matches[5];
+			$inner_html  = $matches[6];
+
+			$inner_html = preg_replace( '/(<\/strong>\s*)(<br\s*\/?>\s*){2,}/i', '$1<br>', $inner_html );
+
+			return '<' . $tag_name . $before_attr . 'data-wtai-block-id=' . $quote . $block_id . $quote . $after_attr . '>' . $inner_html . '</' . $tag_name . '>';
+		},
+		$html
+	);
+}
+
+/**
  * Process rendered text.
  *
  * @param string $string_content String Content.
  * @param string $field_type Field Type.
  * @param int    $template_id Template ID.
+ * @param bool   $normalize_generated_faq_spacing Whether to normalize generated FAQ Q/A spacing.
  * @return bool
  */
-function wtai_render_template_text( $string_content = '', $field_type = '', $template_id = 0 ) {
+function wtai_render_template_text( $string_content = '', $field_type = '', $template_id = 0, $normalize_generated_faq_spacing = false ) {
 	// Trim newlines, spaces, and non-breaking spaces from the end.
 	$string_content = wtai_remove_trailing_new_lines( $string_content );
 
@@ -292,6 +452,8 @@ function wtai_render_template_text( $string_content = '', $field_type = '', $tem
 	if ( 'category_description' === $field_type || 'product_description' === $field_type || 'product_excerpt' === $field_type ) {
 		if ( wtai_has_markdown_or_newline_without_html( $string_content ) || ! $template_id ) {
 			$string_content = wtai_wpautop_preserve_script_style( $string_content );
+
+			$string_content = wtai_preserve_and_escape_literal_tags( $string_content );
 		} else {
 			$string_content = wtai_render_content_shortcodes( $string_content );
 		}
@@ -299,7 +461,10 @@ function wtai_render_template_text( $string_content = '', $field_type = '', $tem
 		// Ensure images with margin auto get display: block so centering works.
 		$string_content = wtai_ensure_centered_images_display_block( $string_content );
 
-		$string_content = wtai_preserve_and_escape_literal_tags( $string_content );
+		if ( $normalize_generated_faq_spacing ) {
+			// Generated FAQ template blocks should keep a single question-to-answer line break.
+			$string_content = wtai_normalize_faq_question_answer_spacing( $string_content );
+		}
 	} else {
 		// Remove all script and style tags for meta tags.
 		$string_content = preg_replace( '/<script[^>]*>.*?<\/script>/si', '', $string_content );
