@@ -11,12 +11,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 trait WTAI_API_Services_Transport_Trait {
 	/**
+	 * Shared outbound deadline for bounded connection and store-info requests.
+	 *
+	 * @var float
+	 */
+	protected $api_request_deadline = 0;
+
+	/**
 	 * Maximum number of retries for retryable API responses.
 	 *
 	 * @return int
 	 */
 	protected function get_transport_retry_limit() {
-		return 3;
+		return $this->api_request_deadline > 0 ? 0 : 3;
 	}
 
 	/**
@@ -141,8 +148,9 @@ trait WTAI_API_Services_Transport_Trait {
 	private function get_data_via_api( $curl_params = '', $settings = array(), $headers = array(), $method = 'POST', $notes = '' ) {
 		$current_user_id = get_current_user_id();
 		$start           = microtime( true );
+		$remaining       = $this->api_request_deadline > 0 ? $this->api_request_deadline - $start : null;
 
-		if ( ! $current_user_id && ! defined( 'WTAI_DOING_WP_CRON' ) && ! defined( 'WTAI_DOING_REST_API' ) ) {
+		if ( ( null !== $remaining && $remaining <= 0 ) || ( ! $current_user_id && ! defined( 'WTAI_DOING_WP_CRON' ) && ! defined( 'WTAI_DOING_REST_API' ) ) ) {
 			$time_elapsed_secs = microtime( true ) - $start;
 
 			return array(
@@ -171,8 +179,8 @@ trait WTAI_API_Services_Transport_Trait {
 
 		$request_args = array(
 			'headers'     => $headers,
-			'redirection' => 10,
-			'timeout'     => 300,
+			'redirection' => null !== $remaining ? 0 : 10,
+			'timeout'     => null !== $remaining ? $remaining : 300,
 			'httpversion' => '1.0',
 			'sslverify'   => true,
 		);
@@ -247,24 +255,20 @@ trait WTAI_API_Services_Transport_Trait {
 
 		$time_elapsed_secs = microtime( true ) - $start;
 		$user_agent        = isset( $_SERVER['HTTP_USER_AGENT'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) ) : '';
-		$referrer          = isset( $_SERVER['HTTP_REFERER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
 
 		if ( defined( 'WTAI_API_LOGGING' ) && WTAI_API_LOGGING ) {
+			$log_url_parts = wp_parse_url( $settings['remote_url'] );
+			$log_url       = is_array( $log_url_parts )
+				? ( isset( $log_url_parts['host'] ) ? $log_url_parts['host'] : '' ) . ( isset( $log_url_parts['path'] ) ? $log_url_parts['path'] : '' )
+				: '[invalid URL]';
 			$this->log( '--------' );
 			$this->log( 'api call' );
-			$this->log( 'url: ' . $settings['remote_url'] );
+			$this->log( 'url: ' . $log_url );
 			$this->log( 'method: ' . $method );
-			$this->log( 'payload: ' . print_r( $curl_params, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-			$this->log( 'headers: ' . print_r( $headers, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
 			$this->log( 'response code: ' . print_r( $httpcode, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-
-			if ( defined( 'WTAI_API_HOST' ) && false !== strpos( WTAI_API_HOST, 'dev' ) ) {
-				$this->log( 'response: ' . print_r( $return, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-			}
 
 			$is_doing_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ? 'Yes' : 'No';
 			$this->log( 'execution time: ' . $time_elapsed_secs . ' secs' );
-			$this->log( 'referrer: ' . $referrer );
 			$this->log( 'user_agent: ' . $user_agent );
 			$this->log( 'current_user_id: ' . $current_user_id );
 			$this->log( 'NOTES: ' . $notes );

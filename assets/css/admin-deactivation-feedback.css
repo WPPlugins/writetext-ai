@@ -60,23 +60,27 @@
 }
 
 .wtai-deactivation-feedback__title {
-	display: block;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 8px;
+	text-align: left;
 	margin: 0 0 18px 0;
 	padding: 0 0 18px;
 	border-bottom: 1px solid #ddd;
 	font-size: 18px;
 	font-weight: 700;
-	line-height: 22px;
+	line-height: 28px;
 	text-transform: uppercase;
 	color: #1d2327;
 }
 
-.wtai-deactivation-feedback__title-icon {
-	display: inline-block;
-	width: 22px;
-	height: 22px;
-	margin-right: 5px;
-	vertical-align: top;
+.wtai-deactivation-feedback__title-logo {
+	display: block;
+	flex-shrink: 0;
+	width: 28px;
+	height: 28px;
+	margin: 0;
 }
 
 .wtai-deactivation-feedback__description {

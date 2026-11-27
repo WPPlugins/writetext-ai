@@ -46,6 +46,7 @@ class WTAI_Installation extends WTAI_Init {
 	 */
 	public function init_hooks() {
 		add_action( 'init', array( $this, 'verify_seo_plugin_if_still_install' ) );
+		add_action( 'activated_plugin', array( $this, 'queue_seo_selection_after_activation' ) );
 
 		// Checking plugin status.
 		add_filter( 'wtai_seo_plugin_status', array( $this, 'get_seo_plugin_status' ), 10, 2 );
@@ -63,9 +64,39 @@ class WTAI_Installation extends WTAI_Init {
 		add_action( 'wp_ajax_wtai_get_process_seo_step', array( $this, 'get_process_seo_step' ) );
 
 		add_action( 'rest_api_init', array( $this, 'remote_install_and_activate_endpoints' ), 10 );
+	}
 
-		// Ajax setup.
-		add_action( 'wp_ajax_wtai_display_freemium_badge', array( $this, 'display_freemium_badge' ) );
+	/**
+	 * Reconcile setup after WordPress finishes activating all selected plugins.
+	 *
+	 * @param string $plugin Path of the activated plugin relative to the plugins directory.
+	 */
+	public function queue_seo_selection_after_activation( $plugin ) {
+		if ( $plugin && in_array( $plugin, wp_list_pluck( $this->get_list_of_seoplugin(), 'plugin_uri' ), true ) ) {
+			// Save the choice before the store-info service reads it at shutdown.
+			add_action( 'shutdown', array( $this, 'select_seo_after_activation' ), 9 );
+		}
+	}
+
+	/**
+	 * Select the sole active SEO family for a linked store that previously opted out.
+	 */
+	public function select_seo_after_activation() {
+		$source = get_option( 'wtai_installation_source', '' );
+		$step   = (int) get_option( 'wtai_installation_step', 1 );
+		if ( ! $source || ! wtai_is_seo_plugin_missing_or_not_supported( $source ) || ! get_option( 'wtai_api_token', '' ) ) {
+			return;
+		}
+		if ( 5 !== $step && ( 2 !== $step || 1 !== (int) get_option( 'wtai_installation_source_updated' ) ) ) {
+			return;
+		}
+
+		$active_source = $this->get_seo_plugin_installed();
+		if ( is_string( $active_source ) ) {
+			update_option( 'wtai_installation_source', $active_source );
+			update_option( 'wtai_installation_source_updated', '' );
+			update_option( 'wtai_installation_step', 5 );
+		}
 	}
 
 	/**
@@ -73,13 +104,16 @@ class WTAI_Installation extends WTAI_Init {
 	 */
 	public function verify_seo_plugin_if_still_install() {
 		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['page'] ) && in_array( $_GET['page'], array( 'write-text-ai', 'write-text-ai-settings', 'write-text-ai-category' ), true ) ) {
+		if ( isset( $_GET['page'] ) && in_array( $_GET['page'], array( 'write-text-ai', 'write-text-ai-settings' ), true ) ) {
 			$source = get_option( 'wtai_installation_source', '' );
 			if ( $source ) {
 				$verify_source_if_active = $this->get_seo_plugin_installed( $source );
 
 				if ( ! $verify_source_if_active ) {
-					update_option( 'wtai_installation_source', '' );
+					// Keep an explicit opt-out until the administrator confirms the new integration.
+					if ( ! wtai_is_seo_plugin_missing_or_not_supported( $source ) ) {
+						update_option( 'wtai_installation_source', '' );
+					}
 					update_option( 'wtai_installation_step', 2 );
 
 					update_option( 'wtai_installation_source_updated', '1' );
@@ -165,9 +199,13 @@ class WTAI_Installation extends WTAI_Init {
 						} else {
 							$verify_seo_plugin = $this->get_seo_plugin_installed();
 
-							update_option( 'wtai_installation_source', $verify_seo_plugin );
-
-							$step = 5;
+							if ( is_string( $verify_seo_plugin ) ) {
+								update_option( 'wtai_installation_source', $verify_seo_plugin );
+								$step = 5;
+							} else {
+								$message = __( 'Select an SEO plugin or continue without one.', 'writetext-ai' );
+								$status  = 0;
+							}
 						}
 
 						if ( 5 === $step ) {
@@ -175,16 +213,13 @@ class WTAI_Installation extends WTAI_Init {
 							update_option( 'wtai_seo_activated_from_wtai_setup_status', $seo_status );
 
 							if ( 'yes' === $is_new_installation ) {
-								// Set default tone, style and audience on setup.
-								apply_filters( 'wtai_set_default_tone_style_audience', array() );
-
 								// Lets update the cron ping time.
 								wtai_send_cron_ping_time_to_api();
 
-								$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
-
-								// Create WTAI rest token.
-								apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
+								if ( ! wtai_get_pending_rest_connection() ) {
+									$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
+									apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
+								}
 							}
 						}
 
@@ -258,8 +293,6 @@ class WTAI_Installation extends WTAI_Init {
 			$field_text_fields[ $field . '_max' ] = ( apply_filters( 'wtai_global_settings', 'wtai_installation_' . $field . '_max' ) ) ? apply_filters( 'wtai_global_settings', 'wtai_installation_' . $field . '_max' ) : $global_rule_fields['maxOutputWords'];
 		}
 
-		do_action( 'wtai_premium_modal' );
-
 		// Record step 1 loaded.
 		if ( 1 !== intval( get_option( 'wtai_installation_step_1_loaded' ) ) ) {
 			do_action( 'wtai_record_installation_statistics', 'Visited setup page', 0 );
@@ -270,8 +303,10 @@ class WTAI_Installation extends WTAI_Init {
 		if ( 2 === $get_current_step ) {
 			$seo_list_status  = $seo_lists['status'];
 			$seo_list_results = $seo_lists['results'];
+			$source           = get_option( 'wtai_installation_source', '' );
+			$was_opted_out    = $source && wtai_is_seo_plugin_missing_or_not_supported( $source );
 
-			if ( 'one_active' === $seo_list_status ) {
+			if ( 'one_active' === $seo_list_status && ! $was_opted_out ) {
 				// Get active SEO plugin.
 				$active_seo_plugin = '';
 				foreach ( $seo_list_results as $seo_id => $seo_data ) {
@@ -399,21 +434,17 @@ class WTAI_Installation extends WTAI_Init {
 			return false;
 		}
 
-		if ( 'seo-by-rank-math-pro' === $plugin_uri_key_set && ( in_array( 'seo-by-rank-math-pro', $seo_active, true ) && in_array( 'seo-by-rank-math', $seo_active, true ) ) ) {
-			return $plugin_uri_key_set;
-		}
-
-		if ( 'wordpress-seo-premium' === $plugin_uri_key_set && ( in_array( 'wordpress-seo-premium', $seo_active, true ) && in_array( 'wordpress-seo', $seo_active, true ) ) ) {
-			return $plugin_uri_key_set;
-		}
-
-		if ( 1 === count( $seo_active ) ) {
-			$seo_list_active = reset( $seo_active );
+		$families = array_unique( array_map( 'wtai_get_seo_plugin_family', $seo_active ) );
+		if ( 1 === count( $families ) ) {
 			if ( $plugin_uri_key_set ) {
-				return $seo_list_active === $plugin_uri_key_set ? $seo_list_active : false;
-			} else {
-				return $seo_list_active;
+				return $plugin_uri_key_set;
 			}
+			foreach ( $seo_active as $source ) {
+				if ( 'paid' === $plugin_uris[ $source ]['type'] ) {
+					return $source;
+				}
+			}
+			return reset( $seo_active );
 		}
 
 		return false;
@@ -511,9 +542,7 @@ class WTAI_Installation extends WTAI_Init {
 				}
 			}
 			$status = 'one_active';
-		} elseif ( 2 === $active && ( in_array( 'seo-by-rank-math-pro', $active_list, true ) && in_array( 'seo-by-rank-math', $active_list, true ) ) ) {
-			$status = 'one_active';
-		} elseif ( 2 === $active && ( in_array( 'wordpress-seo-premium', $active_list, true ) && in_array( 'wordpress-seo', $active_list, true ) ) ) {
+		} elseif ( 1 === count( array_unique( array_map( 'wtai_get_seo_plugin_family', $active_list ) ) ) ) {
 			$status = 'one_active';
 		} elseif ( $active > 1 ) {
 			foreach ( $results as $result_key => $result ) {
@@ -673,49 +702,6 @@ class WTAI_Installation extends WTAI_Init {
 		}
 
 		return $is_installed;
-	}
-
-	/**
-	 * Display freemium badge.
-	 */
-	public function display_freemium_badge() {
-		define( 'WTAI_DOING_AJAX', true );
-
-		$is_ajax = ( defined( 'DOING_AJAX' ) && DOING_AJAX );
-		$message = '';
-		$status  = 0;
-		$step    = 0;
-
-		$fremmium_badge_html = '';
-		if ( $is_ajax ) {
-			if ( isset( $_REQUEST['wtai_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['wtai_nonce'] ) ), 'wtai-install-nonce' ) ) {
-				if ( wtai_display_freemium_setup_badge() ) {
-					ob_start();
-					?>
-
-					<div class="wtai-card-wrapper wtai-step-freemium-wrapper" >
-						<div class="wtai-card-step-number-wrapper">
-						</div>
-						<div class="wtai-card wtai-card-details-wrapper">
-							<?php do_action( 'wtai_freemium_badge' ); ?>
-						</div>
-					</div>
-					<?php
-					$fremmium_badge_html = ob_get_clean();
-				}
-			}
-
-			echo wp_json_encode(
-				array(
-					'fremmium_badge_html' => $fremmium_badge_html,
-				)
-			);
-
-			// Clean up and properly terminate.
-			wtai_cleanup_memory_after_ajax();
-
-			wp_die(); // Better than exit.
-		}
 	}
 }
 

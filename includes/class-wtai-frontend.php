@@ -45,8 +45,6 @@ class WTAI_Frontend extends WTAI_Init {
 		add_filter( 'rank_math/frontend/description', array( $this, 'wtai_rankmath_filter_description' ) );
 		add_filter( 'rank_math/opengraph/facebook/og:description', array( $this, 'wtai_rankmath_filter_facebook_desc' ) );
 
-		add_action( 'admin_head', array( $this, 'wtai_hide_update_messages' ) );
-
 		add_action( 'template_redirect', array( $this, 'wtai_prevent_preview_url_redirects' ) );
 		add_action( 'template_redirect', array( $this, 'wtai_redirect_previewlink_if_not_logged_in' ) );
 
@@ -414,18 +412,6 @@ class WTAI_Frontend extends WTAI_Init {
 	}
 
 	/**
-	 * Hide update notice in writextai page.
-	 */
-	public function wtai_hide_update_messages() {
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['page'] ) && ( 'write-text-ai' === $_GET['page'] || 'write-text-ai-settings' === $_GET['page'] || 'write-text-ai-category' === $_GET['page'] ) ) {
-			if ( wtai_is_allowed_beta_language() ) {
-				remove_all_actions( 'admin_notices' );
-			}
-		}
-	}
-
-	/**
 	 * Set seo title for all in one seo.
 	 *
 	 * @param string $title Title.
@@ -589,7 +575,7 @@ class WTAI_Frontend extends WTAI_Init {
 			$current_url = $host . $request_uri;
 
 			// Check if the current URL contains the directory and the parameter.
-		// phpcs:ignore WordPress.Security.NonceVerification
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This flag only controls a redirect for logged-out visitors.
 			if ( false !== strpos( $current_url, '?wtai-preview' ) && isset( $_GET['wtai-preview'] ) && 'true' === $_GET['wtai-preview'] ) {
 				// Remove the 'wtai-preview' parameter from the URL.
 				$redirect_url = remove_query_arg( 'wtai-preview', $current_url );

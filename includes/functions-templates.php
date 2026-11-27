@@ -61,34 +61,6 @@ function wtai_get_default_template_ids_from_settings( $template_settings = array
 }
 
 /**
- * Get default template IDs for a record type.
- *
- * @param string $record_type Record type.
- * @return array
- */
-function wtai_get_default_template_ids( $record_type = 'product' ) {
-	$template_settings = wtai_get_field_api_templates();
-
-	return wtai_get_default_template_ids_from_settings( $template_settings, $record_type );
-}
-
-/**
- * Check if a template ID represents "No template".
- *
- * @param mixed $template_id Template ID.
- * @return bool
- */
-function wtai_is_no_template_template_id( $template_id ) {
-	$template_id = is_string( $template_id ) ? trim( $template_id ) : $template_id;
-
-	return '' === $template_id ||
-		null === $template_id ||
-		0 === $template_id ||
-		'0' === $template_id ||
-		'00000000-0000-0000-0000-000000000000' === $template_id;
-}
-
-/**
  * Get the meta key used to persist explicit no-template selections.
  *
  * @param string $language Language code.
@@ -145,82 +117,6 @@ function wtai_update_explicit_no_template_selections( $record_id, $selections = 
 	} else {
 		update_post_meta( $record_id, $meta_key, $existing_settings );
 	}
-}
-
-/**
- * Get template option list.
- *
- * @param string $record_type Record Type.
- * @param bool   $display_all_option Display all option.
- * @param string $selected_option Selected option.
- * @param string $selected_field_type Selected field type.
- * @param string $no_template_option_value No template option value.
- */
-function wtai_get_template_option_list( $record_type = 'product', $display_all_option = false, $selected_option = '', $selected_field_type = '', $no_template_option_value = '0' ) {
-	$field_templates            = wtai_get_field_api_templates();
-	$field_types_with_templates = wtai_get_all_field_types_with_templates();
-	if ( 'category' === $record_type ) {
-		$fields_text_types = apply_filters( 'wtai_category_fields', array() );
-	} else {
-		$fields_text_types = apply_filters( 'wtai_fields', array() );
-	}
-
-	$option_list_array = array();
-
-	foreach ( $fields_text_types as $field_text_type_id => $field_text_type_name ) {
-		$template_key = $field_text_type_id;
-		if ( 'page_title' === $field_text_type_id && 'category' === $record_type ) {
-			$template_key = 'category_page_title';
-		}
-
-		if ( in_array( $template_key, $field_types_with_templates, true ) ) {
-			$field_template_options = $field_templates[ $template_key ];
-
-			if ( $field_template_options && is_array( $field_template_options ) ) {
-				$selected_no_template_flag = '';
-				if ( $selected_option && $no_template_option_value === $selected_option && $selected_field_type === $template_key ) {
-					$selected_no_template_flag = 'selected';
-				}
-
-				$option_list = '<option value="' . esc_attr( $no_template_option_value ) . '" ' . esc_attr( $selected_no_template_flag ) . ' >' . wp_kses_post( __( 'No template', 'writetext-ai' ) ) . '</option>';
-
-				if ( $display_all_option ) {
-
-					$selected_all_flag = '';
-					if ( $selected_option && 'all' === $selected_option ) {
-						$selected_all_flag = 'selected';
-					}
-
-					$option_list .= '<option value="all" ' . esc_attr( $selected_all_flag ) . ' >' . wp_kses_post( __( 'All', 'writetext-ai' ) ) . '</option>';
-				}
-
-				$field_template_option_selections = $field_template_options['selections'];
-				foreach ( $field_template_option_selections as $field_template_option ) {
-					$field_template_option_id           = $field_template_option['id'];
-					$field_template_option_name         = $field_template_option['name'];
-					$field_template_option_name_trimmed = wp_html_excerpt( $field_template_option_name, 50, '...' );
-
-					$selected_flag = '';
-					if ( $selected_option && $field_template_option_id === $selected_option ) {
-						$selected_flag = 'selected';
-					}
-
-					$template_has_image = false;
-
-					$field_title = $field_template_option_name !== $field_template_option_name_trimmed ? esc_attr( $field_template_option_name ) : '';
-
-					$option_list .= '<option value="' . esc_attr( $field_template_option_id ) . '" ' . esc_attr( $selected_flag ) . ' ';
-					$option_list .= ' title="' . $field_title . '" >' . wp_kses_post( $field_template_option_name_trimmed ) . '&nbsp;</option>';
-				}
-
-				$option_list_array[ $template_key ] = $option_list;
-			} else {
-				$option_list_array[ $template_key ] = '<option value="' . esc_attr( $no_template_option_value ) . '" >' . wp_kses_post( __( 'No template', 'writetext-ai' ) ) . '</option>';
-			}
-		}
-	}
-
-	return $option_list_array;
 }
 
 /**

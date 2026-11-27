@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-$wtai_deactivation_icon_url = esc_url( WTAI_DIR_URL . 'assets/images/ic-wt-platform-menu.svg' );
+$wtai_deactivation_logo_url = wtai_versioned_plugin_asset_url( 'assets/images/ic-wt-platform-menu.svg' );
 ?>
 <div
 	id="wtai-deactivation-feedback-modal"
@@ -37,11 +37,11 @@ $wtai_deactivation_icon_url = esc_url( WTAI_DIR_URL . 'assets/images/ic-wt-platf
 			<form class="wtai-deactivation-feedback__form" novalidate>
 				<span id="wtai-deactivation-feedback-title" class="wtai-deactivation-feedback__title">
 					<img
-						class="wtai-deactivation-feedback__title-icon"
-						src="<?php echo $wtai_deactivation_icon_url; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_url() above. ?>"
+						class="wtai-deactivation-feedback__title-logo"
+						src="<?php echo esc_url( $wtai_deactivation_logo_url ); ?>"
 						alt=""
-						width="22"
-						height="22"
+						width="28"
+						height="28"
 					/>
 					<?php echo esc_html__( 'One quick question', 'writetext-ai' ); ?>
 				</span>
@@ -58,10 +58,10 @@ $wtai_deactivation_icon_url = esc_url( WTAI_DIR_URL . 'assets/images/ic-wt-platf
 
 				<div class="wtai-deactivation-feedback__footer">
 					<button type="submit" class="button button-primary button-large wtai-deactivation-feedback__submit">
-						<?php echo esc_html__( 'Submit & Deactivate', 'writetext-ai' ); ?>
+						<?php echo esc_html__( 'Submit & deactivate', 'writetext-ai' ); ?>
 					</button>
 					<button type="button" class="wtai-deactivation-feedback__skip">
-						<?php echo esc_html__( 'Skip & Deactivate', 'writetext-ai' ); ?>
+						<?php echo esc_html__( 'Skip & deactivate', 'writetext-ai' ); ?>
 					</button>
 				</div>
 			</form>

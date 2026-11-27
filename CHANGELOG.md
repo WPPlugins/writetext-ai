@@ -2,12 +2,57 @@
 # Change Log
 
 Plugin Name: WriteText.ai
-Plugin Description: Let AI automatically generate product descriptions and other content from your product data.
+Plugin Description: Enrich product data, generate product content, and publish to your store and other sales channels.
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
+
+## [5.0.1] - 2026-11-27
+
+### Added
+
+– The product attribute inventory supports filtering by store locale. Without a locale, it lists product-local attributes and custom fields across all languages. Newly written fields become available on the next inventory request.
+– Per-record transfer diagnostics record failure and skip reasons for generated content and product attributes, including API status, blocked built-in fields, unchanged values, validation failures, and attribute errors.
+– Active SEO plugin and Free/Pro edition discovery for connected stores, including refreshed store information after integration changes, so the platform can identify All in One SEO Free category metadata limitations.
+– Product data enrichment from the platform: read and update supported product fields, custom fields, and attributes, including attribute terms and missing variation combinations.
+– WordPress content synchronization: expose posts and pages alongside product and category data, with record totals and category representative-product selection for platform workflows.
+– Connected-store discovery for subdirectory multisite installations, with language-country mappings and language discovery for WPML and Polylang stores.
+
+### Changed
+
+– Skip WooCommerce-reserved attribute slugs during transfer while retaining the reserved-name reason in diagnostics; other attributes continue normally.
+– Built-in product attribute transfers update only the GTIN/UPC/EAN/ISBN barcode; other native commerce fields are skipped while custom attributes and custom fields remain transferable.
+– Storefront structured data and SEO output are handled by the store’s SEO integration; the connector no longer publishes its own schema or overrides SEO output.
+
+– WriteText.ai now runs enrichment, generation, keyword analysis, and publishing in one centralized platform. The WooCommerce plugin serves as the store connector, replacing the former in-plugin product grids, editing screens, and bulk automation controls with a focused connection page.
+– Simplified connection management with an authorized API user setting, direct access to the connected webshop in the platform, and a countdown redirect after setup that users can pause by choosing “Stay here”.
+– Updated plugin instructions, translatable copy, and WriteText.ai branding for the centralized platform workflow. The plugin readme explains the WooCommerce connector, bulk product and category workflows, and supported sales channels.
+
+– Updated the compatibility information for WordPress, PHP, WooCommerce, and supported SEO and multilingual integrations.
+
+### Fixed
+
+– Reconnecting a WooCommerce shop registers its REST API key for the new webshop and verifies the store connection before continuing to sync. A failed check can be retried from WordPress.
+– The product attribute inventory returns the same keys as product exports, including exact custom field keys. Attribute updates also accept legacy attr- keys.
+– RT-0036 preserves the original key when transferring an existing WordPress custom field and updates product-local WooCommerce attributes in place, preventing duplicate fields or attributes.
+– FR-0906: Preserve transferred casing on the same WooCommerce taxonomy term and return stored term names; leave product meta fields unchanged.
+
+– Synchronize EAN barcode updates and clearing across linked WPML and Polylang product translations, including stale translations, while preserving requested modification timestamps and rejecting barcodes used by unrelated products.
+– Stabilize product export pagination when products share modification timestamps, preventing repeated or missed products across pages on WordPress, WPML, and Polylang.
+– Restore the WriteText.ai header logo and matching display size consistently across connected-store builds. Version plugin image URLs by file contents so updated logos refresh automatically, including same-version rebuilds.
+– Export regular prices separately from current and sale prices for products and variations, preserving each variation’s own pricing for Google Merchant mapping.
+– Refresh connected-store SEO settings after supported plugin activation or deactivation. After a connected store opts out of SEO integration, activating Yoast SEO, All in One SEO, or Rank Math automatically selects it when it is the only active SEO family. Free and Pro editions count as one family.
+– Keep the SEO selection step visible whenever confirmation is required, including when only one integration is active. When different SEO families are active together, setup asks the administrator to resolve the conflict and the platform reports no confirmed integration.
+
+– Exclude internal bundle configuration fields from selectable attributes and generation context, including cached field lists, while preserving descriptive custom fields and final price, stock and SKU values.
+– Canonical REST locales now agree across store discovery, defaults and product/category/content exports, including neutral WordPress locales, configured country mappings and regional multilingual ownership.
+– Product attribute updates now preserve complete text and array values containing commas or pipes when their content type is specified, while retaining legacy splitting for existing integrations.
+– Improved connection and content-transfer reliability: renew expired connection tokens, discard cached delegated tokens missing required read scopes, and retry expired-token content reads once.
+– Failed generated-content reads, image-alt reads, and category content writes are now reported as failed transfers; successful reads with no generated content remain skipped transfers.
+– Transferring image alt text no longer automatically marks it as reviewed.
+– Corrected connection-popup spacing and the alignment and branding of the deactivation feedback heading.
 
 ## [4.5.1] - 2026-06-16
 

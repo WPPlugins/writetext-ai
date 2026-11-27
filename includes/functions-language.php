@@ -536,53 +536,6 @@ function wtai_match_language_locale( $language_code ) {
 }
 
 /**
- * Check if the current site language is EN.
- */
-function wtai_is_current_locale_en() {
-	$current_language = apply_filters( 'wtai_language_code', get_locale() );
-
-	$is_en = false;
-	if ( $current_language ) {
-		$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
-		$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
-
-		$locale_array = explode( '-', $current_language );
-		$locale_lang  = $locale_array[0];
-
-		if ( 'en' === $locale_lang ) {
-			$is_en = true;
-		}
-	}
-
-	return $is_en;
-}
-
-/**
- * Check if the country CTA popup should be hidden or not.
- */
-function wtai_is_country_selection_hidden() {
-	$default_locale = apply_filters( 'wtai_language_code', get_locale() );
-
-	$default_locale_array     = explode( '_', $default_locale );
-	$default_lang             = isset( $default_locale_array[0] ) ? $default_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
-	$default_country          = isset( $default_locale_array[1] ) ? $default_locale_array[1] : '';
-	$is_localized_country_set = wtai_is_site_localized_countries_set( $default_lang );
-
-	$is_hidden = false;
-	if ( ! $default_country ) {
-		$is_hidden = true;
-
-		if ( $is_localized_country_set ) {
-			$is_hidden = false;
-		}
-	}
-
-	$is_hidden = false;
-
-	return $is_hidden;
-}
-
-/**
  * Get the site language code (without the country code).
  *
  * @param bool $do_language_mapping Do language mapping.
@@ -626,11 +579,11 @@ function wtai_get_available_languages( $match_language = true ) {
 		);
 
 		foreach ( $language_list as $lang_code => $lang_data ) {
-			$locale = $lang_data['locale'];
+			$locale = str_replace( '_', '-', $lang_data['locale'] );
 
 			// Check if locale has no country code.
 			if ( false === strpos( $locale, '-' ) ) {
-				$countries = wtai_get_country_per_language( $locale );
+				$countries = $match_language ? wtai_get_country_per_language( $locale ) : array();
 				if ( $countries ) {
 					foreach ( $countries as $country ) {
 						$languages[] = $locale . '-' . $country['country'];
@@ -655,7 +608,7 @@ function wtai_get_available_languages( $match_language = true ) {
 				$locale = str_replace( '_', '-', $locale );
 
 				if ( false === strpos( $locale, '-' ) ) {
-					$countries = wtai_get_country_per_language( $locale );
+					$countries = $match_language ? wtai_get_country_per_language( $locale ) : array();
 					if ( $countries ) {
 						foreach ( $countries as $country ) {
 							$languages[] = $locale . '-' . $country['country'];
@@ -686,7 +639,7 @@ function wtai_get_available_languages( $match_language = true ) {
 				$locale = str_replace( '_', '-', $locale );
 
 				if ( false === strpos( $locale, '-' ) ) {
-					$countries = wtai_get_country_per_language( $locale );
+					$countries = $match_language ? wtai_get_country_per_language( $locale ) : array();
 					if ( $countries ) {
 						foreach ( $countries as $country ) {
 							$country_locale = $locale . '-' . $country['country'];
@@ -695,7 +648,7 @@ function wtai_get_available_languages( $match_language = true ) {
 							}
 						}
 					} else {
-						$language_code = wtai_match_language_locale( $locale );
+						$language_code = $match_language ? wtai_match_language_locale( $locale ) : $locale;
 						$language_code = str_replace( '_', '-', $language_code );
 
 						if ( ! in_array( $language_code, $languages, true ) ) {
@@ -708,7 +661,7 @@ function wtai_get_available_languages( $match_language = true ) {
 			}
 		}
 	} else {
-		$language_code = wtai_get_language_code();
+		$language_code = wtai_get_language_code( $match_language );
 		if ( $language_code ) {
 			$languages[] = $language_code;
 		}
@@ -874,10 +827,14 @@ function wtai_switch_polylang_language( $language ) {
 		return false;
 	}
 
-	// Remove the country code from the language code.
-	$language       = str_replace( '_', '-', $language );
-	$language_array = explode( '-', $language );
-	$language       = $language_array[0];
+	// Keep registered slugs (including regional slugs) intact; resolve locale inputs separately.
+	$language_slugs = function_exists( 'pll_languages_list' ) ? pll_languages_list( array( 'fields' => 'slug' ) ) : array();
+	if ( ! in_array( $language, (array) $language_slugs, true ) ) {
+		$source_language = wtai_get_polylang_language_code_from_locale( $language );
+		if ( $source_language ) {
+			$language = $source_language;
+		}
+	}
 
 	try {
 		// Method 1: Using PLL() function.
@@ -1122,7 +1079,6 @@ function wtai_get_language_code_from_locale( $locale = '' ) {
 	return $lang_code;
 }
 
-
 /**
  * Get current language locale.
  *
@@ -1153,30 +1109,6 @@ function wtai_get_current_language_locale() {
 	}
 
 	return $locale;
-}
-
-/**
- * Display country popup.
- *
- * @return bool
- */
-function wtai_display_country_popup() {
-	$display_country_popup = false;
-
-	$current_locale = wtai_get_current_language_locale();
-
-	$current_locale_array = explode( '_', $current_locale );
-
-	$current_lang    = isset( $current_locale_array[0] ) ? $current_locale_array[0] : 'en'; // Lets get the default language to English if no locale is found.
-	$current_country = isset( $current_locale_array[1] ) ? $current_locale_array[1] : '';
-
-	$is_multilingual_plugin_active = wtai_is_multilingual_plugin_active();
-
-	if ( $is_multilingual_plugin_active && '' === $current_country ) {
-		$display_country_popup = true;
-	}
-
-	return $display_country_popup;
 }
 
 /**

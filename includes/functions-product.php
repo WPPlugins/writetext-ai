@@ -9,12 +9,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
+require_once __DIR__ . '/functions-system-meta.php';
+
+/**
+ * Get the language assigned to a product by the multilingual plugin.
+ *
+ * @param int $product_id Product ID.
+ * @return string WPML language code or Polylang slug.
+ */
+function wtai_get_product_source_language( $product_id ) {
+	if ( function_exists( 'pll_get_post_language' ) ) {
+		return (string) pll_get_post_language( $product_id, 'slug' );
+	}
+
+	$details = apply_filters( 'wpml_post_language_details', null, $product_id );
+	return is_array( $details ) ? (string) ( $details['language_code'] ?? '' ) : '';
+}
+
 /**
  * Function to get product attribute.
  *
- * @param int $product_id Product ID.
+ * @param int         $product_id Product ID.
+ * @param string|null $language_code WPML code or Polylang slug. Empty includes all languages, null uses the current language.
  */
-function wtai_get_product_attr( $product_id = null ) {
+function wtai_get_product_attr( $product_id = null, $language_code = null ) {
 
 	if ( null !== $product_id ) {
 		$product = wc_get_product( $product_id );
@@ -133,10 +151,12 @@ function wtai_get_product_attr( $product_id = null ) {
 		if ( ! empty( $attr ) ) {
 			$wc_prod_attr_keys = array_keys( $wc_prod_attr );
 
-			// Return only attributes for the current site language.
+			// Match product-local attributes to the inventory language.
 			foreach ( $attr as $product_id => $attr_value ) {
 				$use_attr = false;
-				if ( wtai_is_multilingual_plugin_active() ) {
+				if ( null !== $language_code ) {
+					$use_attr = '' === $language_code || wtai_get_product_source_language( $product_id ) === $language_code;
+				} elseif ( wtai_is_multilingual_plugin_active() ) {
 					// Check if current product language is the same as the language locale.
 					$product_language = apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $product_id ) );
 					$product_language = str_replace( '_', '-', $product_language );
@@ -594,91 +614,6 @@ function wtai_direct_database_save( $product_id, $field_key, $field_value ) {
 }
 
 /**
- * Get product various meta values.
- *
- * @param int $post_id Post ID.
- */
-function wtai_get_product_data_values( $post_id ) {
-	$post                               = get_post( $post_id );
-	$post_return['post_status_ucfirst'] = ucfirst( get_post_status( $post_id ) );
-
-	switch ( $post->post_status ) {
-		case 'private':
-			$post_return['status'] = __( 'Privately Published', 'writetext-ai' );
-			break;
-		case 'publish':
-			$post_return['status'] = __( 'Published', 'writetext-ai' );
-			break;
-		case 'future':
-			$post_return['status'] = __( 'Scheduled', 'writetext-ai' );
-			break;
-		case 'pending':
-			$post_return['status'] = __( 'Pending Review', 'writetext-ai' );
-			break;
-		case 'draft':
-		case 'auto-draft':
-			$post_return['status'] = __( 'Draft', 'writetext-ai' );
-			break;
-	}
-
-	if ( 'private' === $post->post_status ) {
-		$post->post_password = '';
-		$visibility          = 'private';
-		$visibility_trans    = __( 'Private', 'writetext-ai' );
-	} elseif ( ! empty( $post->post_password ) ) {
-		$visibility       = 'password';
-		$visibility_trans = __( 'Password protected', 'writetext-ai' );
-	} elseif ( 'post' === $post->post_type && is_sticky( $post_id ) ) {
-		$visibility       = 'public';
-		$visibility_trans = __( 'Public, Sticky', 'writetext-ai' );
-	} else {
-		$visibility       = 'public';
-		$visibility_trans = __( 'Public', 'writetext-ai' );
-	}
-
-	$post_return['post_visibility'] = esc_html( $visibility_trans );
-
-	/* translators: Publish box date string. 1: Date, 2: Time. See https://www.php.net/manual/datetime.format.php */
-	$date_string = __( '%1$s at %2$s', 'writetext-ai' );
-
-	$date_format = get_option( 'date_format' );
-	$time_format = get_option( 'time_format' );
-	if ( 'future' === $post->post_status ) { // Scheduled for publishing at a future date.
-		/* translators: Post date information. %s: Date on which the post is currently scheduled to be published. */
-		$stamp = __( 'Scheduled for: %s', 'writetext-ai' );
-	} elseif ( 'publish' === $post->post_status || 'private' === $post->post_status ) { // Already published.
-		/* translators: Post date information. %s: Date on which the post was published. */
-		$stamp = __( 'Published on: %s', 'writetext-ai' );
-	} elseif ( '0000-00-00 00:00:00' === $post->post_date_gmt ) { // Draft, 1 or more saves, no date specified.
-		$stamp = __( 'Publish <b>immediately</b>', 'writetext-ai' );
-	} elseif ( time() < strtotime( $post->post_date_gmt . ' +0000' ) ) { // Draft, 1 or more saves, future date specified.
-		/* translators: Post date information. %s: Date on which the post is to be published. */
-		$stamp = __( 'Schedule for: %s', 'writetext-ai' );
-	} else { // Draft, 1 or more saves, date specified.
-		/* translators: Post date information. %s: Date on which the post is to be published. */
-		$stamp = __( 'Publish on: %s', 'writetext-ai' );
-	}
-
-	$date = sprintf(
-		$date_string,
-		date_i18n( $date_format, strtotime( $post->post_date ) ),
-		date_i18n( $time_format, strtotime( $post->post_date ) )
-	);
-
-	$post_return[''] = sprintf( $stamp, '<b>' . $date . '</b>' );
-
-	$row = array(
-		'wtai_id'            => $post_id,
-		'wtai_title'         => '<a href="' . get_permalink( $post_id ) . '" target="_blank" class="wtai-cwe-action-title">' . get_the_title( $post_id ) . '</a>',
-		'wtai_generate_date' => '',
-		'wtai_transfer_date' => get_post_meta( $post_id, 'wtai_transfer_date', true ),
-		'wtai_data'          => wp_json_encode( $post_return ),
-	);
-
-	return wp_json_encode( $post_return );
-}
-
-/**
  * Get product reference id.
  *
  * @param int $product_id Product id.
@@ -850,42 +785,6 @@ function wtai_get_product_field_last_activity( $product_id = 0, $field = '' ) {
 }
 
 /**
- * Get the product status.
- *
- * @param  int $post_id The post ID.
- * @return string Status display
- */
-function wtai_get_product_wp_status( $post_id = 0 ) {
-	if ( ! $post_id ) {
-		return;
-	}
-
-	$product_status = get_post_status( $post_id );
-
-	$status_display = '';
-	switch ( $product_status ) {
-		case 'private':
-			$status_display = __( 'Privately Published', 'writetext-ai' );
-			break;
-		case 'publish':
-			$status_display = __( 'Published', 'writetext-ai' );
-			break;
-		case 'future':
-			$status_display = __( 'Scheduled', 'writetext-ai' );
-			break;
-		case 'pending':
-			$status_display = __( 'Pending Review', 'writetext-ai' );
-			break;
-		case 'draft':
-		case 'auto-draft':
-			$status_display = __( 'Draft', 'writetext-ai' );
-			break;
-	}
-
-	return $status_display;
-}
-
-/**
  * Get product image /product galleries.
  *
  * @param int  $product_id Product ID.
@@ -898,30 +797,19 @@ function wtai_get_product_image( $product_id = 0, $include_featured_image = true
 	}
 
 	$product_images = array();
-	$image_ctr      = 0;
 
 	// Get the featured image ID.
 	$featured_image_id = get_post_thumbnail_id( $product_id );
-	if ( $featured_image_id ) {
-		if ( $include_featured_image ) {
-			$product_images[] = $featured_image_id;
-		}
-
-		++$image_ctr;
+	if ( $featured_image_id && $include_featured_image ) {
+		$product_images[] = $featured_image_id;
 	}
 
 	// Get the product gallery attachment IDs.
-	$gallery_max_limit = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT;
-
 	$gallery_attachment_ids = get_post_meta( $product_id, '_product_image_gallery', true );
 
 	if ( $gallery_attachment_ids ) {
 		foreach ( explode( ',', $gallery_attachment_ids ) as $attachment_id ) {
 			if ( ! in_array( $attachment_id, $product_images, true ) ) {
-				if ( $image_ctr >= $gallery_max_limit ) {
-					break;
-				}
-
 				if ( $check_missing ) {
 					$gallery_image_data = wp_get_attachment_image_src( $attachment_id, 'full' );
 					if ( ! $gallery_image_data ) {
@@ -932,8 +820,6 @@ function wtai_get_product_image( $product_id = 0, $include_featured_image = true
 				// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
 				if ( ! in_array( $attachment_id, $product_images ) ) {
 					$product_images[] = $attachment_id;
-
-					++$image_ctr;
 				}
 			}
 		}
@@ -969,141 +855,6 @@ function wtai_get_product_thumbnail( $product_id ) {
 }
 
 /**
- * Get alt product image html.
- *
- * @param int   $product_id      Product ID.
- * @param array $product_images  Product images.
- * @param array $api_alt_results API results.
- */
-function wtai_product_alt_image_html( $product_id = 0, $product_images = array(), $api_alt_results = array() ) {
-	if ( ! $product_id ) {
-		return;
-	}
-
-	if ( ! $product_images ) {
-		$product_images = wtai_get_product_image( $product_id, true, true );
-	}
-
-	$featured_image_id = get_post_thumbnail_id( $product_id );
-	$column_key        = 'image_alt_text';
-
-	ob_start();
-	if ( $product_images ) {
-		$alt_user_preference = wtai_is_image_alt_text_selected();
-		$img_ctr             = 1;
-
-		foreach ( $product_images as $attachment_id ) {
-			$is_featured_image = false;
-
-			/* translators: %s: Image ctr */
-			$suffix_text = '';
-			if ( $featured_image_id === $attachment_id ) {
-				$is_featured_image = true;
-				$suffix_text       = ' - ' . __( 'Product image', 'writetext-ai' );
-			} else {
-				++$img_ctr;
-			}
-
-			$api_alt_text         = '';
-			$api_alt_text_id      = '';
-			$api_alt_text_history = array();
-			if ( $api_alt_results && isset( $api_alt_results[ $attachment_id ]['altText'] ) ) {
-				$api_alt_text         = $api_alt_results[ $attachment_id ]['altText']['value'];
-				$api_alt_text_id      = $api_alt_results[ $attachment_id ]['altText']['id'];
-				$api_alt_text_history = $api_alt_results[ $attachment_id ]['altText']['history'];
-			}
-
-			$product_alt_user_preference = array();
-			$checked                     = false;
-			if ( $alt_user_preference ) {
-				$checked = true;
-			}
-
-			$current_alt_text      = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
-			$is_transferred        = false;
-			$transfer_button_class = '';
-			if ( $current_alt_text && $api_alt_text_id && $api_alt_text_history && 1 === intval( $api_alt_text_history[0]['publish'] ) ) {
-				$is_transferred        = true;
-				$transfer_button_class = ' wtai-disabled-button ';
-			}
-
-			if ( '' === $api_alt_text_id || '' === $api_alt_text ) {
-				$transfer_button_class = ' wtai-disabled-button ';
-			}
-
-			if ( $current_alt_text === $api_alt_text && '' !== $api_alt_text ) {
-				// lets check if current value is same as api value, then lets disable.
-				$transfer_button_class = ' wtai-disabled-button ';
-				$is_transferred        = true;
-			}
-			?>
-			<div class="wtai-col-row-wrapper wtai-image-alt-metabox wtai-image-alt-metabox-<?php echo esc_attr( $attachment_id ); ?>" data-id="<?php echo esc_attr( $attachment_id ); ?>" >
-				
-			<?php
-			echo wp_kses( wtai_get_image_template( $attachment_id, $product_id, $is_featured_image, $suffix_text, $api_alt_text, $api_alt_text_id, $api_alt_text_history, $checked, $is_transferred ), wtai_kses_allowed_html() );
-			?>
-				
-					<div class="wtai-col-row wtai-single-transfer-btn-wrapper">
-			<?php if ( wtai_current_user_can( 'writeai_transfer_generated_text' ) ) : ?>
-						<button type="button" class="button wtai-single-transfer-btn wtai-single-transfer-alt-btn <?php echo esc_attr( $transfer_button_class ); ?>" 
-							data-type="<?php echo esc_attr( $column_key ); ?>" 
-							data-image-id="<?php echo esc_attr( $attachment_id ); ?>" 
-							data-product-id="<?php echo esc_attr( $product_id ); ?>" 
-							data-id="<?php echo esc_attr( $api_alt_text_id ); ?>" 
-						><span class="dashicons dashicons-arrow-right-alt2"></span></button>
-			<?php endif; ?>
-					</div>
-					<div class="wtai-col-row wtai-current-value-wrapper">
-			<?php echo wp_kses( wtai_get_image_template_current( $attachment_id, $product_id ), wtai_kses_allowed_html() ); ?>
-					</div>
-				</div>
-			</div>
-		<?php } ?>
-
-	<?php } else { ?>
-		<div class="no-image-found"><?php echo wp_kses_post( __( 'No image found.', 'writetext-ai' ) ); ?></div>
-		<?php
-	}
-
-	$html = ob_get_clean();
-
-	return $html;
-}
-
-
-/**
- * Get post status label.
- *
- * @param string $post_status The post status.
- */
-function wtai_get_post_status_label( $post_status = '' ) {
-	$post_status_label = '';
-	switch ( $post_status ) {
-		case 'private':
-			$post_status_label = __( 'Privately Published', 'writetext-ai' );
-			break;
-		case 'publish':
-			$post_status_label = __( 'Published', 'writetext-ai' );
-			break;
-		case 'future':
-			$post_status_label = __( 'Scheduled', 'writetext-ai' );
-			break;
-		case 'pending':
-			$post_status_label = __( 'Pending Review', 'writetext-ai' );
-			break;
-		case 'draft':
-		case 'auto-draft':
-			$post_status_label = __( 'Draft', 'writetext-ai' );
-			break;
-		default:
-			$post_status_label = $post_status;
-			break;
-	}
-
-	return $post_status_label;
-}
-
-/**
  * Get product list per page screen options.
  */
 function wtai_get_product_list_per_page() {
@@ -1130,22 +881,6 @@ function wtai_get_product_list_per_page() {
 	}
 
 	return $per_page;
-}
-
-/**
- * Get product text fields.
- *
- * @param bool $include_alt_text Include alt text field or not.
- */
-function wtai_get_product_text_fields( $include_alt_text = true ) {
-	$fields = apply_filters( 'wtai_fields', array() );
-
-	// Lets add alt text in the field list.
-	if ( $include_alt_text ) {
-		$fields['alt_text'] = __( 'Image alt text', 'writetext-ai' );
-	}
-
-	return $fields;
 }
 
 /**
@@ -1250,22 +985,25 @@ function wtai_get_products_by_image_ids( $image_ids = array() ) {
 /**
  * Get product custom fields.
  *
- * @param bool $force_refresh Force refresh.
+ * @param bool        $force_refresh Force refresh.
+ * @param string|null $current_language_code WPML code or Polylang slug. Empty includes all languages, null uses the current language.
  *
  * @return array
  */
-function wtai_get_product_custom_fields( $force_refresh = false ) {
+function wtai_get_product_custom_fields( $force_refresh = false, $current_language_code = null ) {
 	global $wpdb;
 
-	$custom_fields = array();
+	$all_languages = '' === $current_language_code;
 
-	$current_language = apply_filters( 'wtai_language_code', wtai_get_site_language() );
-	$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
-	$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
+	if ( null === $current_language_code ) {
+		$current_language = apply_filters( 'wtai_language_code', wtai_get_site_language() );
+		$current_language = str_replace( '_', '-', str_replace( '_formal', '', $current_language ) );
+		$current_language = str_replace( '_', '-', str_replace( '_informal', '', $current_language ) );
 
-	$current_language_code = wtai_get_language_code_from_locale( $current_language );
+		$current_language_code = wtai_get_language_code_from_locale( $current_language );
+	}
 
-	$transient_key = 'wtai_custom_product_fields_' . $current_language_code;
+	$transient_key = $all_languages ? 'wtai_all_product_custom_fields' : 'wtai_custom_product_fields_' . $current_language_code;
 
 	$custom_fields = get_option( $transient_key, array() );
 
@@ -1317,7 +1055,7 @@ function wtai_get_product_custom_fields( $force_refresh = false ) {
 	}
 
 	if ( ! $custom_fields ) {
-		if ( wtai_is_multilingual_plugin_active() ) {
+		if ( ! $all_languages && wtai_is_multilingual_plugin_active() ) {
 			$custom_field_params[] = $current_language_code;
 
 			if ( function_exists( 'pll_the_languages' ) ) {
@@ -1452,6 +1190,13 @@ function wtai_get_product_custom_fields( $force_refresh = false ) {
 		}
 	}
 
+	// Filter cached inventories too, without changing the stored source metadata.
+	foreach ( $custom_fields as $custom_field ) {
+		if ( wtai_is_excluded_system_meta_key( $custom_field ) ) {
+			unset( $custom_fields[ $custom_field ] );
+		}
+	}
+
 	return $custom_fields;
 }
 
@@ -1472,6 +1217,10 @@ function wtai_get_product_custom_field_and_values_by_product_id( $product_id = 0
 	$custom_fields = wtai_get_product_custom_fields();
 
 	foreach ( $custom_fields as $custom_field ) {
+		if ( wtai_is_excluded_system_meta_key( $custom_field ) ) {
+			continue;
+		}
+
 		$custom_field_value = get_post_meta( $product_id, $custom_field, true );
 
 		if ( is_array( $custom_field_value ) ) {
@@ -1902,124 +1651,6 @@ function wtai_get_bundle_sell_products_array( $product_id, $bundle_sell_ids = ar
 	}
 
 	return $children_array;
-}
-
-/**
- * Get products type filter HTML.
- *
- * @return string Products type filter HTML.
- */
-function wtai_get_products_type_filter_html() {
-	$current_product_type = isset( $_REQUEST['wtai_product_type'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['wtai_product_type'] ) ) : false; // phpcs:ignore WordPress.Security.NonceVerification
-	$output               = '<select name="wtai_product_type" id="wtai-product-type" class="wtai-product-type" ><option value="">' . esc_html__( 'Filter by product type', 'writetext-ai' ) . '</option>';
-
-	foreach ( wc_get_product_types() as $value => $label ) {
-		$output .= '<option value="' . esc_attr( $value ) . '" ';
-		$output .= selected( $value, $current_product_type, false );
-		$output .= '>' . esc_html( $label ) . '</option>';
-
-		if ( 'simple' === $value ) {
-			$suffix = '';
-			// Add suffix if product bundle plugin is active.
-			if ( class_exists( 'WC_PB_BS_Product' ) ) {
-				$suffix = __( ' (Simple)', 'writetext-ai' );
-			}
-
-			$output .= '<option value="downloadable" ';
-			$output .= selected( 'downloadable', $current_product_type, false );
-			$output .= '> ' . ( is_rtl() ? '&larr;' : '&rarr;' ) . ' ' . esc_html__( 'Downloadable', 'writetext-ai' ) . $suffix . '</option>';
-
-			$output .= '<option value="virtual" ';
-			$output .= selected( 'virtual', $current_product_type, false );
-			$output .= '> ' . ( is_rtl() ? '&larr;' : '&rarr;' ) . ' ' . esc_html__( 'Virtual', 'writetext-ai' ) . $suffix . '</option>';
-		} elseif ( 'bundle' === $value ) {
-			$suffix = '';
-			// Add suffix if product bundle plugin is active.
-			if ( class_exists( 'WC_PB_BS_Product' ) ) {
-				$suffix = __( ' (Bundle)', 'writetext-ai' );
-			}
-
-			$output .= '<option value="downloadable_bundle" ';
-			$output .= selected( 'downloadable_bundle', $current_product_type, false );
-			$output .= '> ' . ( is_rtl() ? '&larr;' : '&rarr;' ) . ' ' . esc_html__( 'Downloadable', 'writetext-ai' ) . $suffix . '</option>';
-
-			$output .= '<option value="virtual_bundle" ';
-			$output .= selected( 'virtual_bundle', $current_product_type, false );
-			$output .= '> ' . ( is_rtl() ? '&larr;' : '&rarr;' ) . ' ' . esc_html__( 'Virtual', 'writetext-ai' ) . $suffix . '</option>';
-		}
-	}
-
-	$output .= '</select>';
-
-	return $output;
-}
-
-/**
- * Get children products HTML.
- *
- * @param int    $product_id Product ID.
- * @param array  $children_products Children products.
- * @param string $product_type Product type.
- * @param bool   $is_simple_bundle Is simple bundle product.
- *
- * @return string Children products HTML.
- */
-function wtai_get_children_products_metabox( $product_id = 0, $children_products = array(), $product_type = '', $is_simple_bundle = false ) {
-	if ( ! $product_id || ! $product_type ) {
-		return '';
-	}
-
-	if ( ! $children_products ) {
-		$children_products = array();
-	}
-
-	$is_allowed                  = false;
-	$product_types_with_children = array( 'variable', 'grouped', 'bundle' );
-	if ( in_array( $product_type, $product_types_with_children, true ) || $is_simple_bundle ) {
-		$is_allowed = true;
-	}
-
-	if ( ! $is_allowed ) {
-		return '';
-	}
-
-	$empty_message = '';
-	if ( ! $children_products ) {
-		switch ( $product_type ) {
-			case 'variable':
-				$empty_message = __( 'No variations found.', 'writetext-ai' );
-				break;
-			case 'grouped':
-				$empty_message = __( 'No products found in this group.', 'writetext-ai' );
-				break;
-			case 'bundle':
-				$empty_message = __( 'No products found in this bundle.', 'writetext-ai' );
-				break;
-		}
-	}
-
-	$tooltip_txt_content = '';
-	$headline_txt        = '';
-	switch ( $product_type ) {
-		case 'variable':
-			$tooltip_txt_content = __( 'All variations attached to this product are shown in this list. If a variation you expect to see is missing, check that it has been added to the product in your product settings before returning to this screen.', 'writetext-ai' );
-			$headline_txt        = __( 'Variations', 'writetext-ai' );
-			break;
-		case 'grouped':
-			$tooltip_txt_content = __( 'Only published or private products in the group are shown in this list. If a product you expect to see is missing, check that its status is set to published or private in your product catalog before returning to this screen.', 'writetext-ai' );
-			$headline_txt        = __( 'Grouped products', 'writetext-ai' );
-			break;
-		case 'bundle':
-			$tooltip_txt_content = __( 'Only published or private products in the bundle are shown in this list. If a product you expect to see is missing, check that its status is set to published or private in your product catalog before returning to this screen.', 'writetext-ai' );
-			$headline_txt        = __( 'Bundled products', 'writetext-ai' );
-			break;
-	}
-
-	ob_start();
-	include WTAI_ABSPATH . 'templates/admin/metabox/product-children.php';
-	$children_products_html = ob_get_clean();
-
-	return $children_products_html;
 }
 
 /**

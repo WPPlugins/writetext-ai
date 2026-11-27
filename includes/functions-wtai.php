@@ -10,22 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Generate placeholders for prepared statements.
- *
- * @param array $values Values array.
- */
-function wtai_generate_wpdb_prepare_placeholders_from_array( $values ) {
-	$placeholders = array_map(
-		function ( $item ) {
-			return is_string( $item ) ? '%s' : ( is_float( $item ) ? '%f' : ( is_int( $item ) ? '%d' : '' ) );
-		},
-		$values
-	);
-
-	return '(' . join( ',', $placeholders ) . ')';
-}
-
-/**
  * Get current site language used in WP Settings.
  */
 function wtai_get_site_language() {
@@ -58,86 +42,6 @@ function wtai_get_site_language() {
 	}
 
 	return $locale;
-}
-
-/**
- * Check if current beta language is allowed.
- */
-function wtai_is_allowed_beta_language() {
-	if ( WTAI_ALLOWED_ALL_LANGUAGES ) {
-		return true;
-	}
-
-	$excluded_domains = array(
-		// 'writetextai.test',
-		'writetextaim.1902dev3.com',
-		'writetextaim.1902dev3.com/dk',
-		'writetextdawp.1902dev3.com',
-		'scanlux3.1902dev3.com',
-	);
-	// tested bulk generate, bulk transfer, single generate text, rewrite,transfer text, save, prev/next, unsaved popup.
-	// bulk generate from grid pull the correct language, but in single generate, it pulls always the EN language. Informed Tel and she's currently working on it.
-	if ( WTAI_TRANSLATIONS_ENABLED ) {
-		$included_languages = array(
-			'en', // English (United States).
-			'da', // Dansk.
-			'de', // Deutsch (Schweiz), tested.
-			'no', // added nn_NO, same for nb because no lang='no'.
-			'nb', // added Norsk bokmål, tested.
-			'nn', // added Norsk nynorsk, tested.
-			'sv', // Svenska.
-			'fr', // Français.
-			'es', // Español.
-			'pt', // added pt_BR.
-			'is', // Íslenska.
-			'nl', // Nederlands.
-			'it', // italian.
-			'ca', // Catalan.
-		);
-	} else {
-		$included_languages = array(
-			'en', // English (United States).
-		);
-	}
-
-	$site_url = site_url();
-	$site_url = preg_replace( '(^https?://)', '', $site_url );
-
-	if ( in_array( $site_url, $excluded_domains, true ) ) {
-		return true;
-	}
-
-	// lets check if WPML is active.
-	$locale_lang = '';
-	if ( function_exists( 'pll_current_language' ) ) {
-		$locale_lang = pll_current_language( 'slug' );
-		if ( ! $locale_lang ) {
-			$locale_lang = pll_default_language( 'slug' );
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification
-		if ( isset( $_GET['lang'] ) && '' !== $_GET['lang'] ) {
-			$locale_lang = wp_kses( wp_unslash( $_GET['lang'] ), 'post' ); // phpcs:ignore WordPress.Security.NonceVerification
-		}
-	} else {
-		$current_language = apply_filters( 'wpml_current_language', null );
-		$default_lang     = apply_filters( 'wpml_default_language', null );
-		if ( $default_lang && $current_language ) {
-			$locale_lang = $current_language;
-		}
-	}
-
-	if ( '' === $locale_lang ) {
-		$locale       = wtai_get_site_language();
-		$locale_array = explode( '_', $locale );
-		$locale_lang  = $locale_array[0];
-	}
-
-	if ( ! in_array( $locale_lang, $included_languages, true ) ) {
-		return false;
-	}
-
-	return true;
 }
 
 /**
@@ -187,23 +91,6 @@ function wtai_is_wp_version_outdated() {
  */
 function wtai_is_wp_admin_modern() {
 	return version_compare( wtai_get_wp_version(), '7.0', '>=' );
-}
-
-/**
- * Stylesheet dependencies so admin-wp7-compat loads after plugin admin CSS.
- *
- * @return string[]
- */
-function wtai_get_wp7_compat_style_deps() {
-	$deps = array( 'wtai-admin-common' );
-
-	foreach ( array( 'wtai-admin-installed', 'wtai-admin-installation', 'wtai-admin-category' ) as $handle ) {
-		if ( wp_style_is( $handle, 'registered' ) ) {
-			$deps[] = $handle;
-		}
-	}
-
-	return $deps;
 }
 
 /**
@@ -274,6 +161,67 @@ function wtai_delete_user_meta( $user_id = 0, $meta_key = '' ) {
 	$meta_key = wtai_get_meta_key_user( $meta_key );
 
 	return delete_user_meta( $user_id, $meta_key );
+}
+
+/**
+ * Normalize a supported SEO plugin's free and paid variants to one family.
+ *
+ * @param string $source Plugin registry key.
+ * @return string SEO family, or an empty string for unsupported choices.
+ */
+function wtai_get_seo_plugin_family( $source ) {
+	$families = array(
+		'wordpress-seo'           => 'yoast',
+		'wordpress-seo-premium'   => 'yoast',
+		'seo-by-rank-math'        => 'rank-math',
+		'seo-by-rank-math-pro'    => 'rank-math',
+		'all-in-one-seo-pack'     => 'aioseo',
+		'all-in-one-seo-pack-pro' => 'aioseo',
+	);
+	return $families[ $source ] ?? '';
+}
+
+/**
+ * Identify the sole active SEO family for the current site.
+ *
+ * @return array Normalized plugin family and edition, without license data.
+ */
+function wtai_get_seo_store_info() {
+	$source          = get_option( 'wtai_installation_source', '' );
+	$plugins         = wtai_get_list_of_seoplugin();
+	$active_families = array();
+	foreach ( $plugins as $id => $plugin ) {
+		$family = wtai_get_seo_plugin_family( $id );
+		if ( $family && is_plugin_active( $plugin['plugin_uri'] ) ) {
+			if ( ! isset( $active_families[ $family ] ) || 'paid' === $plugin['type'] ) {
+				$active_families[ $family ] = $id;
+			}
+		}
+	}
+	if ( ! $active_families ) {
+		return array(
+			'seo-plugin'         => 'none',
+			'seo-plugin-edition' => 'none',
+		);
+	}
+	// Ambiguity takes precedence over a saved selection, even if it is active.
+	if ( 1 !== count( $active_families ) || ( '' !== $source && ! wtai_get_seo_plugin_family( $source ) ) ) {
+		return array(
+			'seo-plugin'         => 'unknown',
+			'seo-plugin-edition' => 'unknown',
+		);
+	}
+	if ( ! isset( $plugins[ $source ] ) || empty( $plugins[ $source ]['plugin_uri'] ) || ! is_plugin_active( $plugins[ $source ]['plugin_uri'] ) ) {
+		// Repair a stale setup choice only when the active integration is unambiguous.
+		$source = reset( $active_families );
+		update_option( 'wtai_installation_source', $source );
+	}
+	$family = key( $active_families );
+	$paid   = 'paid' === $plugins[ reset( $active_families ) ]['type'];
+	return array(
+		'seo-plugin'         => $family,
+		'seo-plugin-edition' => $paid ? 'pro' : 'free',
+	);
 }
 
 /**
@@ -500,53 +448,4 @@ function wtai_is_text_field_supported_by_seo_plugin( $field_name = '' ) {
  */
 function wtai_filter_text_fields_supported_by_seo_plugin( $field_names = array() ) {
 	return array_filter( $field_names, 'wtai_is_text_field_supported_by_seo_plugin' );
-}
-
-/**
- * Get SEO plugins that only support category description for category text fields.
- */
-function wtai_get_category_description_only_seo_plugins() {
-	return array( 'all-in-one-seo-pack' );
-}
-
-/**
- * Check if the current SEO plugin only supports category description for category text fields.
- *
- * @param string $seo_plugin SEO plugin source.
- */
-function wtai_seo_plugin_supports_only_category_description( $seo_plugin = '' ) {
-	if ( '' === $seo_plugin ) {
-		$seo_plugin = get_option( 'wtai_installation_source', '' );
-	}
-
-	return in_array( $seo_plugin, wtai_get_category_description_only_seo_plugins(), true );
-}
-
-/**
- * Check if a category text field is supported by the current SEO plugin setup.
- *
- * @param string $field_name Field name.
- * @param string $seo_plugin SEO plugin source.
- */
-function wtai_is_category_text_field_supported_by_seo_plugin( $field_name = '', $seo_plugin = '' ) {
-	if ( wtai_seo_plugin_supports_only_category_description( $seo_plugin ) && 'category_description' !== $field_name ) {
-		return false;
-	}
-
-	return wtai_is_text_field_supported_by_seo_plugin( $field_name );
-}
-
-/**
- * Filter category text fields to only those supported by the current SEO plugin setup.
- *
- * @param array  $field_names Field names.
- * @param string $seo_plugin SEO plugin source.
- */
-function wtai_filter_category_text_fields_supported_by_seo_plugin( $field_names = array(), $seo_plugin = '' ) {
-	return array_filter(
-		$field_names,
-		function ( $field_name ) use ( $seo_plugin ) {
-			return wtai_is_category_text_field_supported_by_seo_plugin( $field_name, $seo_plugin );
-		}
-	);
 }

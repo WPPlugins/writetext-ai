@@ -93,6 +93,10 @@ function wtai_reset_all_settings() {
 	// Reset site uid.
 	update_option( 'wtai_site_uid', '' );
 
+	// Reset language-country mappings.
+	update_option( 'wtai_localized_countries', array() );
+	update_option( 'wtai_localized_countries_enabled', array() );
+
 	// Reset auto transfer data.
 	update_option( 'wtai_email_sent_for_daily_cron', '' );
 	update_option( 'wtai_auto_transfer_queue_details', '' );
@@ -132,6 +136,7 @@ function wtai_reset_all_settings() {
 
 	// Reset grid visited for the first time.
 	update_option( 'wtai_is_grid_visited_for_the_first_time', '' );
+	delete_option( 'wtai_sync_initiated' );
 	update_option( 'wtai_seo_activated_from_wtai_setup', '' );
 	update_option( 'wtai_seo_activated_from_wtai_setup_status', '' );
 
@@ -183,8 +188,7 @@ function wtai_reset_user_tokens( $reset_current_site_only = false ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$result_users = $wpdb->get_results(
 		$wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder
-			'SELECT user_id, meta_key FROM %1s 
+			'SELECT user_id, meta_key FROM %i
 			WHERE meta_key LIKE %s OR meta_key LIKE %s GROUP BY user_id, meta_key',
 			$wpdb->usermeta,
 			$meta_key_token_field . '%',
@@ -378,8 +382,6 @@ function wtai_reset_bulk_options_values() {
 	);
 
 	update_option( 'wtai_bulk_transfer_users_done', '' );
-	update_option( 'wtai_localized_countries', '' ); // Reset localized countries.
-	update_option( 'wtai_localized_countries_enabled', array() ); // Reset localized countries.
 
 	if ( is_multisite() ) {
 		$current_blog_id = get_current_blog_id();
@@ -403,8 +405,6 @@ function wtai_reset_bulk_options_values() {
 			update_option( 'wtai_bulk_product_ids', '' );
 			update_option( 'wtai_bulk_generate_transfers', '' );
 			update_option( 'wtai_bulk_transfer_users_done', '' );
-			update_option( 'wtai_localized_countries', '' ); // Reset localized countries.
-			update_option( 'wtai_localized_countries_enabled', array() ); // Reset localized countries.
 
 			restore_current_blog();
 		}
@@ -655,8 +655,7 @@ function wtai_reset_bulk_generate_text_field_user_preference() {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	$user_data = $wpdb->get_results(
 		$wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder
-			'SELECT * FROM %1s 
+			'SELECT * FROM %i
 			WHERE meta_key IN (%s) ORDER BY user_id, meta_key ',
 			$wpdb->usermeta,
 			'wtai_bulk_generate_text_field_user_preference'
@@ -699,6 +698,7 @@ function wtai_remove_old_cron_events() {
 		'wtai_daily_new_products_tagging_process_sync',
 		'wtai_daily_auto_transfer_process_retry_sync',
 		'wtai_check_if_bulk_transfer_is_stucked',
+		'wtai_daily_new_products_tagging_process_sync',
 	);
 
 	foreach ( $cron_jobs as $cron_job ) {

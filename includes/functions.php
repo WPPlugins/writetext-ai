@@ -10,153 +10,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Get feedback template.
- *
- * @param string $column_key Custom class.
- * @param array  $generate_feedback_data Feedback data.
- */
-function wtai_render_generate_feedback( $column_key = '', $generate_feedback_data = array() ) {
-
-	$type                               = wtai_get_current_page_type();
-	$generate_feedback_class            = $type . '-' . $column_key;
-	$generate_feedback_data['language'] = apply_filters( 'wtai_language_code', wtai_get_site_language() );
-	$generate_feedback_data['type']     = $type;
-
-	$global_rule_fields  = apply_filters( 'wtai_global_rule_fields', array() );
-	$max_feedback_length = isset( $global_rule_fields['maxFeedbackCharacters'] ) ? $global_rule_fields['maxFeedbackCharacters'] : WTAI_MAX_FEEDBACK_LENGTH;
-
-	ob_start();
-	include WTAI_ABSPATH . 'templates/admin/generate-feedback.php';
-	$template = ob_get_clean();
-	return $template;
-}
-
-/**
- * Get field template for the product edit page.
- *
- * @param int    $post_id      Post ID.
- * @param string $column_key   Column key.
- * @param string $column_label Column label.
- * @param string $field_value  Field value.
- * @param string $field_id     Field ID.
- * @param int    $max_length   Max length.
- */
-function wtai_get_field_template( $post_id, $column_key, $column_label = '', $field_value = '', $field_id = '', $max_length = 0 ) {
-	$html             = '';
-	$max_length_count = $max_length;
-	$max_length       = ( $max_length ) ? 'maxlength="' . $max_length . '"' : '';
-	$field_value      = str_replace( '\\', '', $field_value );
-	switch ( $column_key ) {
-		case 'page_title':
-		case 'page_description':
-		case 'open_graph':
-			$html .= '<div class="wtai-generate-field-name-wrap">';
-			if ( $column_label ) {
-				/* translators: %s: column label */
-				$html .= '<label for="' . $column_key . '"><span class="wtai-field-name wtai-has-popup">' . __( 'WriteText.ai', 'writetext-ai' ) . ' ' . $column_label . '</span> <span class="wtai-generated-status-label" ></span><span class="wtai-transferred-status-label">' . __( 'Not transferred', 'writetext-ai' ) . '</span></label>';
-			}
-			$html .= wtai_render_generate_feedback(
-				$column_key,
-				array(
-					'field_type' => $column_key,
-				)
-			);
-			$html .= '</div>';
-			$html .= '<input type="hidden" class="wtai-api-data-text-id wtai-api-data-' . $column_key . '_id" data-postfield="' . $column_key . '_id" name="' . $column_key . '_id" id="wtai-wp-field-input-' . $column_key . '_id" />';
-			$html .= '<div class="wtai-generate-textarea-wrap" >
-						<textarea name="' . $column_key . '" id="wtai-wp-field-input-' . $column_key . '" class="wtai-wp-editor-setup-others wtai-api-data-' . $column_key . ' string-count-input wp_editor_trigger" data-postfield="' . $column_key . '"  style="resize:none;" ' . $max_length . ' disabled ></textarea>
-						<div class="wtai-generate-textarea-highlight-wrap-2"><textarea name="' . $column_key . '_cloned" id="wtai-wp-field-input-' . $column_key . '_cloned" class="wtai-wp-editor-setup-others-cloned wtai-wp-editor-cloned wtai-api-data-cloned' . $column_key . ' string-count-input wp_editor_trigger_cloned" data-postfield="' . $column_key . '"  style="resize:none;" ' . $max_length . ' disabled ></textarea></div>
-						<div class="wtai-generate-textarea-highlight-wrap" ></div>
-						<div class="wtai-generate-disable-overlay-wrap" title="' . __( 'No text generated yet.', 'writetext-ai' ) . '" ></div>
-					</div>';
-			break;
-		case 'product_description':
-		case 'product_excerpt':
-		case 'category_description':
-			$html .= '<div class="wtai-generate-field-name-wrap">';
-			if ( $column_label ) {
-				/* translators: %s: column label */
-				$html .= '<label for="' . $column_key . '">' . __( 'WriteText.ai', 'writetext-ai' ) . ' ' . $column_label . ' <span class="wtai-generated-status-label" ></span> <span class="wtai-transferred-status-label" >' . __( 'Not transferred', 'writetext-ai' ) . '</span></label>';
-			}
-
-			$html .= wp_kses(
-				wtai_render_generate_feedback(
-					$column_key,
-					array(
-						'field_type' => $column_key,
-					)
-				),
-				wtai_kses_allowed_html()
-			);
-
-			$html .= '</div>';
-			$html .= '<input type="hidden" value="' . esc_attr( $field_id ) . '" name="' . esc_attr( $column_key ) . '_id" id="wtai-wp-field-input-' . esc_attr( $column_key ) . '_id" class="wtai-api-data-text-id wtai-api-data-' . esc_attr( $column_key ) . '_id" />';
-			$html .= '<div class="wtai-generate-textarea-wrap" >
-						<textarea name="' . $column_key . '" id="wtai-wp-field-input-' . esc_attr( $column_key ) . '" style="resize:none;" ' . esc_attr( $max_length ) . ' class="wtai-wp-editor-setup wtai-api-data-' . esc_attr( $column_key ) . ' wp_editor_trigger" data-postfield="' . esc_attr( $column_key ) . '"  ></textarea>
-						
-						<div class="wtai-generate-textarea-highlight-wrap-2"><textarea name="' . esc_attr( $column_key ) . '_cloned" id="wtai-wp-field-input-' . esc_attr( $column_key ) . '_cloned" style="resize:none;" ' . esc_attr( $max_length ) . ' class="wtai-wp-editor-setup-cloned wtai-wp-editor-cloned wtai-api-data-cloned-' . esc_attr( $column_key ) . ' wp_editor_trigger_cloned" data-postfield="' . esc_attr( $column_key ) . '"  ></textarea></div>
-						<div class="wtai-generate-textarea-highlight-wrap wtai-has-tinymce-formatter" ></div>
-						<div class="wtai-generate-disable-overlay-wrap wtai-has-tinymce-formatter" title="' . __( 'No text generated yet.', 'writetext-ai' ) . '" ></div>
-					</div>';
-			break;
-		case 'otherproductdetails':
-			if ( $column_label ) {
-				$html .= '<label class="wtai-char-count-parent-wrap" for="' . esc_attr( $column_key ) . '">' . $column_label . '</label>';
-			}
-			$html .= '<textarea disabled name="' . esc_attr( $column_key ) . '" id="wtai-wp-field-input-' . esc_attr( $column_key ) . '" class="wtai-post-data wtai-max-length-field" 
-				data-postfield="otherproductdetails" style="resize:none;" ' . esc_attr( $max_length ) . ' ></textarea>
-				<div class="wtai-char-count-wrap"><span class="wtai-char-count">0</span>/<span class="wtai-max-count">' . esc_attr( $max_length_count ) . '</span> ' . __( ' Char', 'writetext-ai' ) . '</div>
-				';
-			break;
-		default:
-			// Nothing goes here.
-			break;
-	}
-
-	return apply_filters( 'render_template_offline_field', $html, $post_id, $column_key, $column_label );
-}
-
-/**
- * Get field template for the current WTA value.
- *
- * @param int    $post_id      The post ID.
- * @param string $column_key   The column key.
- * @param string $column_label The column label.
- * @param string $field_value  The field value.
- * @param string $field_id     The field ID.
- * @param int    $max_length   The max length.
- */
-function wtai_get_field_template_current( $post_id, $column_key, $column_label = '', $field_value = '', $field_id = '', $max_length = 0 ) {
-	$html        = '';
-	$max_length  = ( $max_length ) ? 'maxlength="' . $max_length . '"' : '';
-	$field_value = str_replace( '\\', '', $field_value );
-
-	$product_status = wtai_get_product_wp_status( $post_id );
-	if ( isset( $product_status ) && '' !== $product_status ) {
-		$product_status = strtolower( $product_status );
-	}
-
-	$product_status_display = '';
-	if ( isset( $product_status ) && '' !== $product_status ) {
-		$product_status_display = '(' . $product_status . ')';
-	}
-
-	/* translators: %s: column label */
-	$html = '<label>' . __( 'WooCommerce', 'writetext-ai' ) . ' ' . $column_label . ' <em class="wtai-field-product-status" >' . $product_status_display . '</em></label>
-			<div class="wtai-current-text">
-				<div class="wtai-current-value">
-					<p class="wtai-api-data-' . $column_key . '_value wtai-text-message" ></p>
-				</div>
-			</div>
-			<div class="wtai-static-count-display" >
-				<span class="wtai-char-count">0</span>' . __( ' Char', 'writetext-ai' ) . ' | <span class="word-count" >0</span>' . __( ' word/s', 'writetext-ai' ) . '
-			</div>
-			';
-
-	return apply_filters( 'render_template_offline_field', $html, $post_id, $column_key, $column_label );
-}
-
-/**
  * Get meta key source.
  *
  * @param string $size The size.
@@ -232,7 +85,7 @@ function wtai_current_user_can( $type = '' ) {
 	if ( is_super_admin() ) {
 		return true; // Super admin has all capabilities.
 	} else {
-		return current_user_can( $type );
+		return current_user_can( $type ); // phpcs:ignore WordPress.WP.Capabilities.Undetermined -- Generic capability wrapper; WordPress evaluates the caller-supplied capability.
 	}
 }
 
@@ -768,34 +621,6 @@ function wtai_maybe_migrate_wta_metas() {
 }
 
 /**
- * Get field type labels.
- *
- * @param string $record_type Record type.
- */
-function wtai_get_field_type_labels( $record_type = 'product' ) {
-	if ( 'product' === $record_type ) {
-		$field_type_labels = array(
-			'page_title'          => __( 'Meta title', 'writetext-ai' ),
-			'page_description'    => __( 'Meta description', 'writetext-ai' ),
-			'product_description' => __( 'Product description', 'writetext-ai' ),
-			'product_excerpt'     => __( 'Product short description', 'writetext-ai' ),
-			'open_graph'          => __( 'Open Graph text', 'writetext-ai' ),
-			'alt_text'            => __( 'Image alt text', 'writetext-ai' ),
-		);
-	} elseif ( 'category' === $record_type ) {
-		$field_type_labels = array(
-			'page_title'           => __( 'Meta title', 'writetext-ai' ),
-			'page_description'     => __( 'Meta description', 'writetext-ai' ),
-			'category_description' => __( 'Category description', 'writetext-ai' ),
-			'open_graph'           => __( 'Open Graph text', 'writetext-ai' ),
-			'alt_text'             => __( 'Error encountered while uploading some images.', 'writetext-ai' ),
-		);
-	}
-
-	return $field_type_labels;
-}
-
-/**
  * Filter empty array content.
  *
  * @param array $array_to_check Array to check.
@@ -954,16 +779,22 @@ function wtai_get_site_uid() {
 
 /**
  * Update the site UID.
+ *
+ * @param string $web_token Optional web token to use when the current token is not available through the filter.
  */
-function wtai_update_site_uid() {
+function wtai_update_site_uid( $web_token = '' ) {
 	$uid = wtai_get_site_uid();
 
 	if ( ! $uid ) {
-		$web_token = apply_filters( 'wtai_web_token', '' );
+		if ( ! $web_token ) {
+			$web_token = apply_filters( 'wtai_web_token', '' );
+		}
 
-		if ( $web_token ) {
+		$token_parts = $web_token ? explode( '.', $web_token ) : array();
+
+		if ( isset( $token_parts[1] ) ) {
 			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode
-			$jwt_token_data = json_decode( base64_decode( str_replace( '_', '/', str_replace( '-', '+', explode( '.', $web_token )[1] ) ) ) );
+			$jwt_token_data = json_decode( base64_decode( str_replace( '_', '/', str_replace( '-', '+', $token_parts[1] ) ) ) );
 
 			if ( $jwt_token_data && is_object( $jwt_token_data ) && isset( $jwt_token_data->url_id ) ) {
 				update_option( 'wtai_site_uid', $jwt_token_data->url_id );
@@ -994,43 +825,7 @@ function wtai_sanitize_keyword_string( $keyword_string = '' ) {
  * Check if v2 welcome popup should be displayed.
  */
 function wtai_should_welcome_v2_be_displayed() {
-	$display_welcome_v2 = false;
-
-	$current_version = wtai_get_version( true );
-
-	// Check if version is greater than or equal to 2.0.0.
-	$is_version_2 = false;
-	if ( version_compare( $current_version, '2.0.0', '>=' ) ) {
-		$is_version_2 = true;
-	}
-
-	// Check if user has already seen the welcome popup.
-	$welcome_v2_seen     = get_option( 'wtai_welcome_v2_seen', '0' );
-	$v2_new_install_flag = get_option( 'wtai_v2_new_install_flag', '0' );
-
-	if ( $is_version_2 && 0 === intval( $welcome_v2_seen ) && 0 === intval( $v2_new_install_flag ) && defined( 'WTAI_PREMIUM' ) && WTAI_PREMIUM ) {
-		$display_welcome_v2 = true;
-	}
-
-	$is_version_latest = false;
-	if ( version_compare( $current_version, '3.0.1', '>=' ) ) {
-		$is_version_latest = true;
-	}
-
-	$current_version_array = explode( '.', $current_version );
-	$current_version       = $current_version_array[0] . '.' . $current_version_array[1];
-
-	$current_version_slug = str_replace( '.', '_', $current_version );
-
-	// New flag for general updates moving forward.
-	$plugin_updated_flag     = get_option( 'wtai_plugin_updated_flag_' . $current_version_slug, '0' );
-	$plugin_new_install_flag = get_option( 'wtai_plugin_new_install_flag_' . $current_version_slug, '0' );
-
-	if ( $is_version_latest && 0 === intval( $plugin_updated_flag ) && 0 === intval( $plugin_new_install_flag ) ) {
-		$display_welcome_v2 = true;
-	}
-
-	return $display_welcome_v2;
+	return false;
 }
 
 /**
@@ -1047,76 +842,6 @@ function wtai_remove_invalid_characters( $input_value ) {
 	$sanitized_string = trim( $sanitized_string );
 
 	return $sanitized_string;
-}
-
-/**
- * Get last modified date.
- *
- * @param int    $record_id Record ID.
- * @param string $wtai_date_format Date format.
- * @param string $wtai_time_format Time format.
- */
-function wtai_get_grid_last_modified_date( $record_id = 0, $wtai_date_format = '', $wtai_time_format = '' ) {
-	if ( ! $wtai_date_format ) {
-		$wtai_date_format = get_option( 'date_format' );
-	}
-
-	if ( ! $wtai_time_format ) {
-		$wtai_time_format = get_option( 'time_format' );
-	}
-
-	global $mode;
-
-	$post = get_post( $record_id );
-
-	if ( ! $post ) {
-		return '';
-	}
-
-	if ( '0000-00-00 00:00:00' === $post->post_date ) {
-		$t_time    = __( 'Unpublished', 'writetext-ai' );
-		$time_diff = 0;
-	} else {
-		$t_time = sprintf(
-			/* translators: 1: Post date, 2: Post time. */
-			__( '%1$s at %2$s', 'writetext-ai' ),
-			/* translators: Post date format. See https://www.php.net/manual/datetime.format.php */
-			get_the_time( $wtai_date_format, $post ),
-			/* translators: Post time format. See https://www.php.net/manual/datetime.format.php */
-			get_the_time( $wtai_time_format, $post )
-		);
-
-		$time      = get_post_timestamp( $post );
-		$time_diff = time() - $time;
-	}
-
-	if ( 'publish' === $post->post_status ) {
-		$status = __( 'Published', 'writetext-ai' );
-	} elseif ( 'future' === $post->post_status ) {
-		if ( $time_diff > 0 ) {
-			$status = '<strong class="error-message">' . __( 'Missed schedule', 'writetext-ai' ) . '</strong>';
-		} else {
-			$status = __( 'Scheduled', 'writetext-ai' );
-		}
-	} else {
-		$status = __( 'Last Modified', 'writetext-ai' );
-	}
-
-	/**
-	 * Filters the status text of the post.
-	 *
-	 * @since 4.8.0
-	 *
-	 * @param string  $status      The status text.
-	 * @param WP_Post $post        Post object.
-	 * @param string  $column_name The column name.
-	 * @param string  $mode        The list display mode ('excerpt' or 'list').
-	 */
-	$status = apply_filters( 'post_date_column_status', $status, $post, 'date', $mode );
-
-	$date_formatted = wp_kses_post( $status ) . '<br />' . apply_filters( 'post_date_column_time', $t_time, $post, 'date', $mode );
-
-	return $date_formatted;
 }
 
 /**
@@ -1280,7 +1005,7 @@ function wtai_filter_empty_values( $filtered_array ) {
 }
 
 /**
- * Clean up Yoast SEO meta for a category
+ * Refresh the Yoast SEO indexable for a category.
  *
  * @param int $category_id Category ID.
  */
@@ -1289,27 +1014,14 @@ function wtai_clean_up_yoast_term_indexable( $category_id = 0 ) {
 		return;
 	}
 
-	global $wpdb;
-
-	// Add checking if the table exists.
-	if ( ! $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}yoast_indexable'" ) ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	$term = get_term( intval( $category_id ), 'product_cat' );
+	if ( ! $term || is_wp_error( $term ) ) {
 		return;
 	}
 
-	// Get the indexable ID.
-	$indexable_id = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->prepare(
-			'SELECT id FROM ' . $wpdb->prefix . 'yoast_indexable WHERE object_type = %s AND object_sub_type = %s AND object_id = %d LIMIT 1',
-			'term',
-			'product_cat',
-			$category_id
-		)
-	); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-	if ( $indexable_id ) {
-		// Prepare the statement.
-		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . $wpdb->prefix . 'yoast_indexable WHERE id = %d', $indexable_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-	}
+	// Yoast rebuilds the term indexable on this WordPress hook. Deleting the
+	// database row alone leaves the current request's indexable cache stale.
+	do_action( 'edited_term', $term->term_id, $term->term_taxonomy_id, 'product_cat' );
 }
 
 /**
@@ -1699,15 +1411,6 @@ function wtai_get_all_network_domains() {
 }
 
 /**
- * Get submit review notice HTML.
- */
-function wtai_get_submit_review_notice_html() {
-	ob_start();
-	require WTAI_ABSPATH . 'templates/admin/submit-review.php';
-	return ob_get_clean();
-}
-
-/**
  * Render gallery shortcode.
  *
  * @param string $content The content to render.
@@ -1859,34 +1562,6 @@ function wtai_ends_with_ellipsis( $text ) {
 }
 
 /**
- * Get product research html.
- */
-function wtai_get_product_research_html() {
-	$product_research_value = wtai_get_product_research_user_preference();
-
-	$checked = '';
-	if ( 'yes' === $product_research_value ) {
-		$checked = ' checked ';
-	}
-
-	$img_src = WTAI_DIR_URL . 'assets/images/product-research.png';
-	if ( function_exists( 'wtai_is_wp_admin_modern' ) && wtai_is_wp_admin_modern() ) {
-		$img_src = WTAI_DIR_URL . 'assets/images/wp_7_0/img_product research_7_0.svg';
-	}
-
-	$html  = '';
-	$html .= '<ul class="wtai-product-research-enabled-ul" data-is-checked="' . $is_checked . '" >
-				<li>
-					<input type="checkbox"  id="wtai-product-research-enabled-single" class="wtai-attr-checkboxes wtai-p-attr-checkboxes wtai-post-data wtai-product-research-enabled-single" data-postfield="wtai-product-research-enabled-single" data-apiname="wtai-product-research-enabled-single" value="1" ' . esc_attr( $checked ) . ' />
-					<div class="wtai-info-icon-image" ><img src="' . $img_src . '" alt="" /></div>
-					<div class="wtai-alt-text rel wtai-details">' . __( 'Product research', 'writetext-ai' ) . ' <span class="wtai-product-attribute-sub-text" >' . __( '(AI-powered research to improve writing accuracy)', 'writetext-ai' ) . '</span></div>
-				</li>
-			</ul>';
-
-	return $html;
-}
-
-/**
  * Cleanup memory after ajax.
  */
 function wtai_cleanup_memory_after_ajax() {
@@ -1978,15 +1653,6 @@ function wtai_is_grid_visited_for_the_first_time() {
 }
 
 /**
- * Get first visit notice HTML.
- */
-function wtai_get_first_visit_notice_html() {
-	ob_start();
-	require WTAI_ABSPATH . 'templates/admin/first-visit-notice.php';
-	return ob_get_clean();
-}
-
-/**
  * Check if development environment.
  *
  * @return bool
@@ -2000,34 +1666,6 @@ function wtai_is_development_environment() {
 	}
 
 	return $is_development_environment;
-}
-
-/**
- * Check if current user has viewer role access.
- *
- * @return bool
- */
-function wtai_has_user_role_access_viewer() {
-	if ( is_super_admin() ) {
-		return false;
-	}
-
-	$has_viewer_access = false;
-	if ( wtai_has_user_role_access( 'writetext_ai_viewer' ) || wtai_has_user_role_access( 'writetext_ai_reviewer' ) ) {
-		$has_viewer_access = true;
-	} else {
-		// Check current user role if part of our supported roles.
-		$supported_user_roles = wtai_get_supported_user_roles();
-
-		// If current user role is not part of our supported roles, check if current user has view capability.
-		if ( ! in_array( wp_get_current_user()->roles[0], $supported_user_roles, true ) ) {
-			if ( wtai_current_user_can( 'writeai_view' ) ) {
-				$has_viewer_access = true;
-			}
-		}
-	}
-
-	return $has_viewer_access;
 }
 
 /**
@@ -2124,7 +1762,7 @@ function wtai_get_brand_voice_tooltip_text() {
 	ob_start();
 	?>
 		<p><?php echo wp_kses_post( __( '<a href="https://platform.writetext.ai/brand-voices/" target="_blank" >Build your own custom brand voice</a> in the backend and link it to your webshop to make it available here.', 'writetext-ai' ) ); ?></p>
-		<p><?php echo wp_kses_post( __( "Upload PDFs or CSV files with brand guidelines or sample product text, or sync existing product content from your shop. WriteText.ai uses these samples to understand your brand's tone and writing style.", 'writetext-ai' ) ); ?></p>
+		<p><?php echo wp_kses_post( __( "Upload PDFs or CSV files with brand guidelines or sample product text, or sync existing product content from your shop. FrontReady uses these samples to understand your brand's tone and writing style.", 'writetext-ai' ) ); ?></p>
 		<p><?php echo wp_kses_post( __( 'Brand voice guides how text is written. Structure, sections, headings, and formatting are still controlled by your templates.', 'writetext-ai' ) ); ?></p>
 		<p><?php echo wp_kses_post( __( 'Tone, Style, and Audience use general writing presets, while brand voice follows your own content. You can only use one or the other.', 'writetext-ai' ) ); ?></p>
 	<?php
@@ -2171,6 +1809,21 @@ function wtai_serve_minified_asset_file() {
 }
 
 /**
+ * Shared admin console branding values for localized scripts.
+ *
+ * Update these values here once; installation and landing scripts both consume them.
+ *
+ * @return array
+ */
+function wtai_get_admin_console_localize_data() {
+	return array(
+		'consoleBrand'   => 'WriteText.ai',
+		'consoleTagline' => 'AI Power. Human voice.',
+		'consoleVersion' => 'WriteText.ai - Version: [' . WTAI_VERSION . '] - 2026-11-27 - 2',
+	);
+}
+
+/**
  * Check if current user has view capability.
  *
  * @return bool
@@ -2187,17 +1840,7 @@ function wtai_current_user_view_writetext_interface() {
 	if ( is_super_admin() || in_array( $current_user->roles[0], wtai_get_supported_user_roles(), true ) ) {
 		$can_access_product = true;
 	} else {
-		$product_caps = array(
-			'read_private_products',
-			'edit_products',
-		);
-
-		foreach ( $product_caps as $product_cap ) {
-			if ( current_user_can( $product_cap ) ) {
-				$can_access_product = true;
-				break;
-			}
-		}
+		$can_access_product = current_user_can( 'read_private_products' ) || current_user_can( 'edit_products' ); // phpcs:ignore WordPress.WP.Capabilities.Unknown -- Product capabilities are registered by the required WooCommerce plugin.
 	}
 
 	return $can_access_product;
@@ -2227,7 +1870,7 @@ function wtai_get_supported_user_roles() {
 /**
  * Plugin image/asset URL with cache-busting version query arg.
  *
- * Uses file modification time when the file exists; otherwise WTAI_VERSION.
+ * Uses a content hash for readable files; otherwise falls back to WTAI_VERSION.
  *
  * @param string $relative_path Path relative to the plugin root (e.g. 'assets/images/logo.svg').
  * @return string Full URL with `ver` query parameter.
@@ -2236,6 +1879,14 @@ function wtai_versioned_plugin_asset_url( $relative_path ) {
 	$relative_path = ltrim( str_replace( '\\', '/', (string) $relative_path ), '/' );
 	$url           = WTAI_DIR_URL . $relative_path;
 	$ver           = defined( 'WTAI_VERSION' ) ? WTAI_VERSION : '1';
+	$asset_path    = WTAI_ABSPATH . $relative_path;
+
+	if ( is_file( $asset_path ) && is_readable( $asset_path ) ) {
+		$asset_hash = hash_file( 'sha256', $asset_path );
+		if ( false !== $asset_hash ) {
+			$ver .= '-' . substr( $asset_hash, 0, 12 );
+		}
+	}
 
 	return add_query_arg( 'ver', $ver, $url );
 }

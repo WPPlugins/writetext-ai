@@ -2,8 +2,8 @@
 /**
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
- * Description: Let AI automatically generate product descriptions and other content from your product data.
- * Version: 4.5.1
+ * Description: Enrich product data, generate product content, and publish to your store and other sales channels.
+ * Version: 5.0.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -11,7 +11,7 @@
  * Text Domain: writetext-ai
  * Domain Path: /languages/
  * WC requires at least: 8.2
- * WC tested up to: 10.8.1
+ * WC tested up to: 11.3.1
  * Requires Plugins: woocommerce
  *
  * @package WriteText
@@ -26,7 +26,7 @@ if ( ! function_exists( 'is_plugin_active' ) ) {
 }
 
 if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
-	// ENABLE LOGGING.
+	// API logging.
 	if ( ! defined( 'WTAI_API_LOGGING' ) ) {
 		define( 'WTAI_API_LOGGING', false );
 	}
@@ -53,7 +53,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '4.5.1' );
+		define( 'WTAI_VERSION', '5.0.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -77,11 +77,6 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 		define( 'WTAI_API_HOST', 'api.writetext.ai' );
 	}
 
-	// Premium subscription link.
-	if ( ! defined( 'WTAI_PREMIUM_SUBSCRIPTION_LINK' ) ) {
-		define( 'WTAI_PREMIUM_SUBSCRIPTION_LINK', 'https://platform.writetext.ai/premium' );
-	}
-
 	// Auth host.
 	if ( ! defined( 'WTAI_AUTH_HOST' ) ) {
 		define( 'WTAI_AUTH_HOST', 'login.writetext.ai' );
@@ -89,83 +84,32 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 	// Backend link.
 	if ( ! defined( 'WTAI_BACKEND_LINK' ) ) {
-		define( 'WTAI_BACKEND_LINK', 'https://platform.writetext.ai/webshops' );
+		define( 'WTAI_BACKEND_LINK', 'https://platform.writetext.ai/' );
+	}
+
+	// Premium subscription link.
+	if ( ! defined( 'WTAI_PREMIUM_SUBSCRIPTION_LINK' ) ) {
+		define( 'WTAI_PREMIUM_SUBSCRIPTION_LINK', 'https://platform.writetext.ai/premium' );
 	}
 
 	if ( ! defined( 'WTAI_GENERATE_TEXT_PLATFORM' ) ) {
 		define( 'WTAI_GENERATE_TEXT_PLATFORM', 'WordPress' );
 	}
 
-	if ( ! defined( 'WTAI_MAX_CHOICE' ) ) {
-		define( 'WTAI_MAX_CHOICE', 1 );
-	}
-
 	if ( ! defined( 'WTAI_MAX_KEYWORD' ) ) {
 		define( 'WTAI_MAX_KEYWORD', 6 );
-	}
-
-	if ( ! defined( 'WTAI_MAX_MANUAL_KEYWORD' ) ) {
-		define( 'WTAI_MAX_MANUAL_KEYWORD', 15 );
-	}
-
-	if ( ! defined( 'WTAI_PAGE_TITLE_TEXT_LIMIT' ) ) {
-		define( 'WTAI_PAGE_TITLE_TEXT_LIMIT', 60 );
-	}
-
-	if ( ! defined( 'WTAI_MAX_PAGE_DESCRIPTION_LIMIT' ) ) {
-		define( 'WTAI_MAX_PAGE_DESCRIPTION_LIMIT', 160 );
-	}
-
-	if ( ! defined( 'WTAI_MAX_OPEN_GRAPH_LIMIT' ) ) {
-		define( 'WTAI_MAX_OPEN_GRAPH_LIMIT', 180 );
-	}
-
-	if ( ! defined( 'WTAI_MAX_HISTORY_PAGESIZE' ) ) {
-		define( 'WTAI_MAX_HISTORY_PAGESIZE', 150 );
 	}
 
 	if ( ! defined( 'WTAI_MAX_IMAGE_ALT_TEXT_LIMIT' ) ) {
 		define( 'WTAI_MAX_IMAGE_ALT_TEXT_LIMIT', 125 );
 	}
 
-	if ( ! defined( 'WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT' ) ) {
-		define( 'WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT', 22 );
-	}
-
-	if ( ! defined( 'WTAI_MAX_REPRESENTATIVE_PRODUCT' ) ) {
-		define( 'WTAI_MAX_REPRESENTATIVE_PRODUCT', 5 );
-	}
-
 	if ( ! defined( 'WTAI_REPRESENTATIVE_PRODUCT_LIMIT_PER_PAGE' ) ) {
 		define( 'WTAI_REPRESENTATIVE_PRODUCT_LIMIT_PER_PAGE', 10 );
 	}
 
-	if ( ! defined( 'WTAI_FREEMIUM_CREDITS' ) ) {
-		define( 'WTAI_FREEMIUM_CREDITS', 110 );
-	}
-
-	if ( ! defined( 'WTAI_KEYWORDS_MAX_ITEMS_PER_PAGE' ) ) {
-		define( 'WTAI_KEYWORDS_MAX_ITEMS_PER_PAGE', 5 );
-	}
-
-	if ( ! defined( 'WTAI_KEYWORDS_MAX_ITEM_PER_LOAD' ) ) {
-		define( 'WTAI_KEYWORDS_MAX_ITEM_PER_LOAD', 10 );
-	}
-
-	if ( ! defined( 'WTAI_MAX_CBP_COUNT' ) ) {
-		define( 'WTAI_MAX_CBP_COUNT', 5 );
-	}
-
-	if ( ! defined( 'WTAI_MAX_CBP_OVERALL_COUNT' ) ) {
-		define( 'WTAI_MAX_CBP_OVERALL_COUNT', 6 );
-	}
-
 	if ( ! defined( 'WTAI_MAX_RANK_POSITION_COUNT' ) ) {
 		define( 'WTAI_MAX_RANK_POSITION_COUNT', 100 );
-	}
-
-	if ( ! defined( 'WTAI_KEYWORD_POOL_PER_PAGE' ) ) {
-		define( 'WTAI_KEYWORD_POOL_PER_PAGE', 20 );
 	}
 
 	if ( ! defined( 'WTAI_MAX_FEEDBACK_LENGTH' ) ) {
@@ -188,18 +132,6 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	// Keyword Optimization ENV: development or live.
 	if ( ! defined( 'WTAI_KEYWORD_OPTIMIZATION_DEBUG' ) ) {
 		define( 'WTAI_KEYWORD_OPTIMIZATION_DEBUG', false );
-	}
-
-	if ( ! defined( 'WTAI_MAX_BULK_PRODUCTS_PER_QUEUE' ) ) {
-		define( 'WTAI_MAX_BULK_PRODUCTS_PER_QUEUE', 5000 );
-	}
-
-	if ( ! defined( 'WTAI_USE_SORTABLE_JS' ) ) {
-		define( 'WTAI_USE_SORTABLE_JS', true );
-	}
-
-	if ( ! defined( 'WTAI_BULK_TRANSFER_MAX_QUEUE_COUNT' ) ) {
-		define( 'WTAI_BULK_TRANSFER_MAX_QUEUE_COUNT', 10 );
 	}
 
 	if ( ! defined( 'WTAI_DEVELOPMENT_QUEUE_WAIT_TIME_IN_SECONDS' ) ) {
@@ -257,39 +189,14 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	add_action( 'activated_plugin', 'wtai_activation_redirect' );
 
 	/**
-	 * Create product schema and checking if current site language is supported.
+	 * Check WordPress compatibility and initialize activation state.
 	 */
 	function wtai_plugin_activation_hook() {
-		// Check if language is supported upon plugin installation.
-		if ( false === wtai_is_allowed_beta_language() ) {
-
-			if ( WTAI_TRANSLATIONS_ENABLED ) {
-				/* translators: %s: settings admin url */
-				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English, Danish, German, Norwegian, Swedish, French, Spanish, Portuguese, Dutch, Catalan, and Italian. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
-			} else {
-				/* translators: %s: settings admin url */
-				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
-			}
-
-			echo '<style>
-                body{    
-                    font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;
-                    font-size: 13px;
-                    line-height: 1.5;
-                    color: #3c434a;
-                    margin: 0
-                }
-                </style>';
-			echo '<p style="margin-bottom: 0;" >' . wp_kses_post( $message ) . '</p>';
-
-			wp_die();
-		}
-
 		$current_wp_version        = wtai_get_wp_version();
 		$minimum_wp_version        = '6.0';
 		$wp_version_compare_result = version_compare( $current_wp_version, $minimum_wp_version );
 		if ( -1 === $wp_version_compare_result ) {
-			$message = __( 'You need WordPress version 6.0 or higher to install and use Writetext.ai.', 'writetext-ai' );
+			$message = __( 'You need WordPress version 6.0 or higher to install and use FrontReady.', 'writetext-ai' );
 
 			echo '<style>
                 body{    
@@ -304,6 +211,9 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 			wp_die();
 		}
+
+		// Show the sync prompt again whenever the plugin is activated.
+		delete_option( 'wtai_sync_initiated' );
 
 		// Record activation statistics.
 		do_action( 'wtai_record_installation_statistics', 'Activate', 0 );
@@ -356,45 +266,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	register_deactivation_hook( __FILE__, 'wtai_plugin_deactivate' );
 
 	/**
-	 * Displays notice error if current language is not allowed.
-	 */
-	function wtai_check_beta_locale_language() {
-		if ( false === wtai_is_allowed_beta_language() ) {
-			if ( WTAI_TRANSLATIONS_ENABLED ) {
-				/* translators: %s: settings admin url */
-				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English, Danish, German, Norwegian, Swedish, French, Spanish, Portuguese, Dutch, Catalan, and Italian. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
-			} else {
-				/* translators: %s: settings admin url */
-				$message = sprintf( "Your default language is currently unsupported. At this stage, we only support English. <a href='%s' target='_blank' >Please switch to a supported language in your settings</a> if you want to use WriteText.ai.", admin_url( 'options-general.php' ) ); // No need to translate this text cause this will only appear on NON EN language that is NOT supported and no translation is available.
-			}
-
-			// phpcs:ignore WordPress.Security.NonceVerification
-			if ( isset( $_GET['page'] ) && ( 'write-text-ai' === $_GET['page'] || 'write-text-ai-category' === $_GET['page'] || 'write-text-ai-settings' === $_GET['page'] ) ) {
-				echo '<style>
-                    .notice{
-                        display: none;
-                    }
-                    .wtai-lang-error-notice,
-                    .wtai-update-notice{
-                        display: block;
-                    }
-                </style>';
-			}
-
-			echo '<div class="notice notice-error is-dismissible wtai-lang-error-notice wtai-notice">
-                <p>' . wp_kses( $message, 'post' ) . '</p>
-            </div>';
-		}
-	}
-	add_action( 'admin_notices', 'wtai_check_beta_locale_language' );
-
-	/**
 	 * Displays notice error if current plugin version is outdated and needs an update.
 	 */
 	function wtai_display_plugin_update_notice() {
 		if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
-			do_action( 'wtai_validate_etag_token', '', true );
-
 			if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
 				$latest_version_message = get_option( 'wtai_latest_version_message' );
 				?>

@@ -1,3 +1,38 @@
+.wtai-admin-header {
+	position: fixed;
+	top: 32px;
+	right: 0;
+	left: 0;
+	z-index: 9980;
+	display: flex;
+	align-items: center;
+	min-height: 40px;
+	margin: 0 0 18px 160px;
+	padding: 16px 14px;
+	box-sizing: border-box;
+	background: #fff;
+	border-bottom: 1px solid #e2e4e7;
+	box-shadow: 0 0 3px rgb(85 93 102 / 15%);
+}
+
+.auto-fold .wtai-admin-header {
+	margin-left: 160px;
+}
+
+.folded .wtai-admin-header {
+	margin-left: 36px;
+}
+
+.wtai-admin-header + .wrap {
+	margin-top: 90px;
+}
+
+.wtai-admin-header img {
+	display: block;
+	width: 147px;
+	height: auto;
+}
+
 .wtai-cart-install-wrapper {
 	margin-top: 40px;
 	max-width: 700px;
@@ -18,7 +53,7 @@
 }
 .wtai-token-expired-notice {
 	max-width: 480px;
-	margin: 0 auto 30px !important;
+	margin: 0 auto 15px !important;
 	padding: 10px 15px;
 	text-align: left;
 }
@@ -160,8 +195,8 @@
 
 .wtai-card-wrapper.wtai-active .wtai-card-step-number-wrapper .wtai-step-number{
 	color: #fff;
-	background: #2271B1;
-	border-color:#2271B1;
+	background: var(--wp-admin-theme-color, #2271b1);
+	border-color: var(--wp-admin-theme-color, #2271b1);
 	border-style: solid;
 }
 
@@ -170,9 +205,16 @@
 	background-image: url(../images/check_setup.png);
 	background-repeat: no-repeat;
 	background-position: center;
-	border-color: #2271B1;
+	border-color: var(--wp-admin-theme-color, #2271b1);
 	border-style: solid;
 	border-width: 2px;
+}
+
+body.wtai-wp70 .wtai-card-wrapper.wtai-completed .wtai-card-details-wrapper .wtai-step-completed {
+	color: var(--wp-admin-theme-color, #2271b1) !important;
+	background-color: #fff !important;
+	border-color: var(--wp-admin-theme-color, #2271b1) !important;
+	background-image: url(../images/check_setup_v2.png);
 }
 
 .wtai-card-wrapper .wtai-card-step-number-wrapper::after{
@@ -308,7 +350,7 @@
 	font-weight: 600;
 	font-size: 14px;
 	line-height: 34px;
-	color: #2271B1;
+	color: var(--wp-admin-theme-color, #2271b1);
 	background-image: url(../images/check_setup.png);
 	background-repeat: no-repeat;
 	background-position: 18px center;
@@ -407,6 +449,11 @@
 	height:auto;
 }
 
+/* Active setup steps must not clip native radio chrome (focus/checked ring). */
+.wtai-cart-install-wrapper.wtai-install-setup .wtai-card-wrapper.wtai-active .wtai-card-details-wrapper .wtai-content {
+	overflow: visible;
+}
+
 .wtai-cart-install-wrapper.wtai-settings-setup .wtai-card-details-wrapper .wtai-content{
 	height:auto;
 }
@@ -474,11 +521,28 @@
 	}
 }
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li > label {
-	padding-left: 1px;
+	padding-left: 2px;
 	display: flex;
 	align-items: center;
 	flex-wrap: nowrap;
-	gap: 5px;
+	gap: 8px;
+	overflow: visible;
+}
+
+.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li > label .wtai-seo-button-radio-list,
+.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li > label input[type="radio"] {
+	position: static;
+	top: auto;
+	flex: 0 0 auto;
+	flex-shrink: 0;
+	align-self: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	min-width: 1.25rem;
+	min-height: 1.25rem;
+	margin: 0 0 0 1px;
+	border-radius: 50%;
+	box-sizing: border-box;
 }
 
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .button-status {
@@ -492,7 +556,7 @@
 		padding: 10px 0;
 	}
 	.wtai-seo-button-radio-list {
-		margin-top: 1px !important;
+		margin-top: 0 !important;
 	}
 }
 @media screen and (min-width: 0px) and (max-width: 479px) {
@@ -525,8 +589,8 @@
 		align-items: center;
 	}
 	.wtai-seo-button-radio-list {
-		top: 3px;
-		margin-top: 1px !important;
+		top: auto;
+		margin-top: 0 !important;
 	}
 }
 
@@ -543,7 +607,7 @@
 		align-items: center;
 	}
 	.wtai-seo-button-radio-list {
-		top: 3px;
+		top: auto;
 	}
 }
 
@@ -604,8 +668,8 @@
 
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content a.wtai-next {
 	color: #fff;
-	background-color: #2271B1;
-	border:1px solid #2271B1;
+	background-color: var(--wp-admin-theme-color, #2271b1);
+	border:1px solid var(--wp-admin-theme-color, #2271b1);
 	padding:0 10px;
 	font-style: normal;
 	font-weight: 400;
@@ -789,13 +853,13 @@
 
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content  .wtai-verify-button {
 	background: #F6F7F7;
-	border: 1px solid #2271B1;
+	border: 1px solid var(--wp-admin-theme-color, #2271b1);
 	border-radius: 3px;
 	font-style: normal;
 	font-weight: 400;
 	font-size: 14px;
 	line-height: 34px;
-	color: #2271B1;
+	color: var(--wp-admin-theme-color, #2271b1);
 	padding: 0 10px 0 10px;
 	text-decoration: none;
 	position:relative;
@@ -811,7 +875,7 @@
 .wtai-card-wrapper .wtai-card-details-wrapper .wtai-content  .wtai-verify-button .dashicons{
 	font-size: 16px;
 	line-height: 0px;
-	color: #2271B1;
+	color: var(--wp-admin-theme-color, #2271b1);
 	position: absolute;
 	height: 10.75px;
 	width: 10.75px;
@@ -1251,7 +1315,7 @@
 }
 
 .wtai-table-of-contents-list .wtai-table-of-contents-list-item.wtai-active a{
-	color: #2271B1;
+	color: var(--wp-admin-theme-color, #2271b1);
 	outline: none;
 	box-shadow: none;
 }
@@ -2071,6 +2135,10 @@ select.wtai-auto-transfer-time{
 	margin-top: 10px;
 }
 
+body.wtai-wp70 .wtai-seo-button-wrapper .wtai-setup-button-loader{
+	background: url(../images/spinner-1s-20px-v2.gif) 0 center no-repeat;
+}
+
 .wtai-seo-button-wrapper .wtai-setup-button-loader.wtai-shown{
 	display: block;
 }
@@ -2202,5 +2270,505 @@ select.wtai-auto-transfer-time{
 	.wtai-card-wrapper .wtai-card-details-wrapper .wtai-content .wtai-seo-lists li > label{
 		justify-content: flex-start;
 		text-align: left;
+	}
+}
+
+.wtai-landing-page-wrap {
+	margin-top: 18px;
+}
+
+.wtai-landing-page {
+	display: flex;
+	gap: 76px;
+	align-items: flex-start;
+	justify-content: center;
+	padding: 48px 24px 24px;
+}
+
+.wtai-landing-page__intro {
+	max-width: 360px;
+}
+
+.wtai-landing-page__icon {
+	display: block;
+	width: 62px;
+	height: 61px;
+	margin-bottom: 10px;
+}
+
+.wtai-landing-page__headline,
+.wtai-landing-page__description,
+.wtai-api-access-card__title,
+.wtai-api-access-card__text,
+.wtai-api-access-card__label,
+.wtai-api-access-card__select,
+.wtai-api-access-card__status,
+.wtai-settings-page__title {
+	font-family: "Segoe UI", sans-serif;
+}
+
+.wtai-landing-page__headline {
+	margin: 0 0 16px!important;
+	font-size: 28px!important;
+	font-weight: 600!important;
+	line-height: 1.32!important;
+	color: #1d2327!important;
+}
+
+.wtai-landing-page__description {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 1.45;
+	color: #50575e;
+}
+
+.wtai-landing-page__actions {
+	margin: 24px 0 0;
+}
+
+.wtai-landing-page__button.button.button-primary {
+	min-height: 38px;
+	padding: 0 14px;
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	background: var(--wp-admin-theme-color, #2271b1);
+	font-family: "Segoe UI", sans-serif;
+	font-size: 14px;
+	line-height: 36px;
+}
+
+.wtai-landing-page__settings {
+	width: 100%;
+	max-width: 600px;
+	padding-top: 80px;
+}
+
+.wtai-api-access-card {
+	margin: 0;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 2px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.wtai-api-access-card__body {
+	padding: 20px;
+}
+
+.wtai-api-access-card__title {
+	margin: 0 0 12px;
+	font-size: 18px;
+	font-weight: 400;
+	line-height: 1.35;
+	color: #1d2327;
+}
+
+.wtai-api-access-card__text {
+	margin: 0 0 12px;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: #50575e;
+}
+
+.wtai-api-access-card__field-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-top: 18px;
+	justify-content: space-between;
+}
+
+.wtai-api-access-card__label {
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: #1d2327;
+	width: 40%;
+}
+
+.wtai-api-access-card__select {
+	width: 211px;
+	min-height: 26px;
+	font-size: 10px;
+	line-height: 1.2;
+}
+
+.wtai-api-access-card__footer {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 18px;
+}
+
+.wtai-api-access-card__status {
+	font-size: 11px;
+	line-height: 1.4;
+	color: #50575e;
+}
+
+.wtai-api-access-card__status-label {
+	font-weight: 600;
+}
+
+.wtai-api-access-card__status-value {
+	font-weight: 400;
+}
+
+.wtai-api-access-card__button.button.button-primary {
+	padding: 0 10px;
+	font-family: "Segoe UI", sans-serif;
+	font-size: 13px;
+	line-height: 18px;
+	min-width: 60px;
+}
+
+.wtai-api-access-card--landing .wtai-api-access-card__footer {
+	justify-content: flex-end;
+}
+
+.wtai-api-access-card--landing .wtai-api-access-card__status {
+	display: none;
+}
+
+.wtai-sync-products-modal {
+	position: fixed;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: 999991;
+	background: rgba(0, 0, 0, 0.7);
+	opacity: 1;
+}
+
+.wtai-sync-products-modal.is-hidden {
+	display: none;
+}
+
+.wtai-sync-products-modal {
+	left: 160px;
+}
+
+.folded .wtai-sync-products-modal {
+	left: 36px;
+}
+
+.wtai-sync-products-modal__dialog {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	display: flex;
+	width: 650px;
+	transform: translate(-50%, -50%);
+	margin-left: 0;
+	background: #fff;
+	border-radius: 5px;
+	box-shadow: none;
+	overflow: hidden;
+}
+
+.wtai-sync-products-modal__image {
+	display: flex;
+	flex: 0 0 220px;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(137.86deg, #00376D 23.75%, #0066CC 76.25%);
+}
+
+.wtai-sync-products-modal__image img {
+	display: block;
+	width: 180px;
+	height: 180px;
+	object-fit: contain;
+	mix-blend-mode: Luminosity;
+}
+
+.wtai-sync-products-modal__content {
+	position: relative;
+	flex: 1;
+	padding: 30px;
+}
+
+.wtai-sync-products-modal__content h2 {
+	margin: 0 0 12px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 23px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: #303030;
+}
+
+.wtai-sync-products-modal__content p {
+	margin: 0 0 20px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 20px;
+	color: #303030;
+}
+
+.wtai-sync-products-modal__close {
+	position: absolute;
+	top: 15px;
+	right: 15px;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: #50575e;
+	cursor: pointer;
+	font-size: 0;
+	line-height: 16px;
+	z-index: 2;
+}
+
+.wtai-sync-products-modal__close img {
+	display: block;
+	width: 16px;
+	height: 16px;
+}
+
+.wtai-sync-products-modal__actions {
+	margin-top: 30px;
+	text-align: right;
+}
+
+.wtai-sync-products-modal__actions .button {
+	min-height: 32px;
+	margin-left: 8px;
+	padding: 0 12px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 13px;
+	line-height: 30px;
+}
+
+.wtai-settings-page__title {
+	margin-bottom: 20px;
+}
+
+.wtai-settings-page__content {
+	max-width: 860px;
+}
+
+.wtai-api-access-card--standalone .wtai-api-access-card__body {
+	padding: 20px;
+}
+
+.wtai-api-access-card--standalone .wtai-api-access-card__title {
+	font-size: 20px;
+	font-weight: 600;
+}
+
+.wtai-api-access-card--standalone .wtai-api-access-card__text,
+.wtai-api-access-card--standalone .wtai-api-access-card__label,
+.wtai-api-access-card--standalone .wtai-api-access-card__status {
+	font-size: 13px;
+}
+
+.wtai-api-access-card--standalone .wtai-api-access-card__select {
+	width: 320px;
+	max-width: 100%;
+	font-size: 13px;
+}
+
+.wtai-api-access-card--standalone .wtai-api-access-card__button.button.button-primary {
+	min-width: 90px;
+	min-height: 30px;
+	font-size: 13px;
+	line-height: 28px;
+}
+
+@media screen and (max-width: 1080px) {
+	.wtai-landing-page {
+		gap: 40px;
+	}
+
+	.wtai-api-access-card__field-row{
+		display: block;
+	}
+
+	.wtai-api-access-card__label{
+		padding-bottom: 10px;
+        display: block;
+        width: 100%;
+	}
+}
+
+@media screen and (max-width: 900px) {
+	.wtai-landing-page {
+		flex-direction: column;
+		align-items: stretch;
+		padding-top: 24px;
+	}
+
+	.wtai-landing-page__intro,
+	.wtai-landing-page__settings {
+		max-width: none;
+	}
+
+	.wtai-landing-page__intro {
+		padding-top: 0;
+	}
+
+	.wtai-landing-page__settings {
+		padding-top: 0;
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.wtai-sync-products-modal {
+		left: 0;
+	}
+}
+
+@media screen and (max-width: 640px) {
+	.wtai-sync-products-modal__dialog {
+		flex-direction: column;
+		width: 90%;
+		margin-left: 0;
+	}
+
+	.wtai-sync-products-modal__image {
+		display: none;
+	}
+
+	.wtai-landing-page {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	.wtai-api-access-card__field-row,
+	.wtai-api-access-card__footer {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.wtai-api-access-card__select,
+	.wtai-api-access-card--standalone .wtai-api-access-card__select {
+		width: 100%;
+	}
+
+	.wtai-api-access-card__button.button.button-primary,
+	.wtai-api-access-card--standalone .wtai-api-access-card__button.button.button-primary {
+		width: 100%;
+	}
+}
+
+@media screen and (max-width: 960px) {
+	.wtai-sync-products-modal__dialog {
+		width: 75%;
+		margin-left: 0;
+	}
+}
+
+@media screen and (max-width: 767px) {
+	.wtai-sync-products-modal__dialog {
+		width: 90%;
+	}
+}
+
+.wtai-footer-wrap {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 99999;
+	margin-left: 160px;
+	padding: 0;
+	background: #fff;
+	color: #50575e;
+	box-shadow: 0 0 3px rgb(85 93 102 / 15%);
+}
+
+.folded .wtai-footer-wrap {
+	margin-left: 36px;
+}
+
+.wtai-footer-content-wrap {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	padding: 10px 20px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font-size: 12px;
+}
+
+.wtai-site-credits-wrap {
+	display: flex;
+	align-items: center;
+	gap: 15px;
+}
+
+.wtai-footer-separator {
+	width: 1px;
+	height: 14px;
+	background: #a7aaad;
+}
+
+.wtai-site-credits,
+.wtai-site-credits a {
+	font-size: 12px;
+	font-style: normal;
+	font-weight: 400;
+	line-height: normal;
+}
+
+.wtai-site-credits {
+	color: #50575e;
+}
+
+.wtai-site-credits a {
+	color: var(--wp-admin-theme-color, #2271b1);
+	text-decoration: underline;
+}
+
+.wtai-site-credits__former {
+	color: #50575e;
+}
+
+.wtai-site-credits__former strong {
+	font-weight: 700;
+}
+
+@media screen and (max-width: 782px) {
+	.wtai-admin-header,
+	.folded .wtai-admin-header,
+	.auto-fold .wtai-admin-header {
+		top: 46px;
+		margin-left: 0;
+	}
+
+	html #wpadminbar{
+		position: fixed!important;
+	}
+
+	.wtai-footer-wrap,
+	.folded .wtai-footer-wrap,
+	.auto-fold .wtai-footer-wrap {
+		margin-left: 0;
+	}
+
+	.wtai-footer-content-wrap {
+		justify-content: center;
+	}
+}
+
+@media screen and (max-width: 520px) {
+	.wtai-site-credits-wrap {
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 8px;
+	}
+
+	.wtai-site-credits-1 {
+		width: 100%;
+		text-align: center;
+	}
+
+	.wtai-footer-separator-first{
+		display: none;
 	}
 }

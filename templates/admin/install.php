@@ -51,7 +51,7 @@ if ( ! $is_token_expired && 1 !== intval( $installation_source_updated ) ) {
 $seo_list_status = $seo_lists['status'];
 
 $wizard_class = '';
-if ( 'one_active' === $seo_list_status ) {
+if ( 'one_active' === $seo_list_status && 2 !== $get_current_step ) {
 	$wizard_class = ' wtai-ready-for-final-steps ';
 } else {
 	$wizard_class = ' wtai-not-ready-for-final-steps ';
@@ -60,11 +60,8 @@ if ( 'one_active' === $seo_list_status ) {
 
 <input type="hidden" id="wtai-install-nonce" value="<?php echo esc_attr( $installation_nonce ); ?>">
 
-<div class="wtai-woocommerce-layout-header">
-	<div class="wtai-woocommerce-layout-wtai-header-wrapper">
-		<h1 data-wp-c16t="true" data-wp-component="Text" class="wtai-woocommerce-layout-header-heading"><?php echo wp_kses_post( __( 'WriteText.ai', 'writetext-ai' ) ); ?></h1>
-	</div>
-</div>
+<?php require WTAI_ABSPATH . 'templates/admin/partials/admin-header.php'; ?>
+
 <div class="wrap wtai-installation-main-wrap wtai-cart-install-wrapper wtai-install-setup <?php echo esc_attr( $wizard_class ); ?>" 
 	data-current-step="<?php echo esc_attr( $get_current_step ); ?>" 
 	data-seo-list-status="<?php echo esc_attr( $seo_list_status ); ?>" 
@@ -78,7 +75,7 @@ if ( 'one_active' === $seo_list_status ) {
 		}
 
 		if ( 1 === intval( $installation_source_updated ) && ! $is_token_expired ) {
-			$message_seo_updated = __( 'You have been redirected here because we detected a change in the SEO plugin that you use. You will need to set an SEO plugin so WriteText.ai can have a place to transfer your SEO text to. You will be redirected back to your dashboard after setting this up.', 'writetext-ai' );
+			$message_seo_updated = __( 'You have been redirected here because we detected a change in the SEO plugin that you use. You will need to set an SEO plugin so WriteText.ai can have a place to send your SEO text to. You will be redirected back to your dashboard after setting this up.', 'writetext-ai' );
 			if ( ! $is_allowed ) {
 				$message_seo_updated = __( 'We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. You will be redirected back to your dashboard after your administrator has set this up.', 'writetext-ai' );
 			}
@@ -96,7 +93,7 @@ if ( 'one_active' === $seo_list_status ) {
 		if ( ! $is_allowed ) {
 			?>
 			<div id="wtai-seo-change-message" class="updated error notice wtai-notice is-dismissible">
-				<p><?php echo wp_kses( __( 'We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. You will be redirected back to your dashboard after your administrator has set this up.', 'writetext-ai' ), 'post' ); ?></p>
+					<p><?php echo wp_kses( __( 'We have detected a change in the SEO plugin used in your site. An administrator needs to set this up before you can continue using WriteText.ai. You will be redirected back to your dashboard after your administrator has set this up.', 'writetext-ai' ), 'post' ); ?></p>
 			</div>
 			<?php
 			return;
@@ -117,14 +114,10 @@ if ( 'one_active' === $seo_list_status ) {
 			<?php echo wp_kses_post( __( 'Please log in again to set up your API region correctly in order to fetch data faster.', 'writetext-ai' ) ); ?>
 		</div>
 		<?php } ?>
-
-		<?php
-		require WTAI_ABSPATH . 'templates/admin/translation-ongoing.php';
-		?>
 	</div>
    
 	<div class="wtai-card-title-wrapper">
-		<div class="wtai-site-title"><img src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/logo_writetext.svg' ) ); ?>"></h1>
+		<div class="wtai-site-title">
 		<div class="wtai-plugin-setup-guide"><?php echo wp_kses_post( __( 'Plugin setup guide', 'writetext-ai' ) ); ?></div>
 	</div>
 	
@@ -136,11 +129,11 @@ if ( 'one_active' === $seo_list_status ) {
 				</div>
 				<div class="wtai-card wtai-card-details-wrapper">
 					<div class="wtai-step"><?php echo wp_kses_post( __( 'Step 1', 'writetext-ai' ) ); ?> </div>
-					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Connect your WriteText.ai account', 'writetext-ai' ) ); ?> </div>
+					<div class="wtai-step-title"><?php echo wp_kses_post( __( 'Link your WriteText.ai account', 'writetext-ai' ) ); ?> </div>
 					<div class="wtai-step-completed"><?php echo wp_kses_post( __( 'Completed', 'writetext-ai' ) ); ?></div>
 					<div class="wtai-content">
 
-						<p><?php echo wp_kses_post( __( 'Link this site to your WriteText.ai account to start generating and publishing texts. <strong>We only access your product and category details—never customer data.</strong> Upon successful signup/login, you will be redirected back to the WriteText.ai dashboard and you can start generating text.', 'writetext-ai' ) ); ?></p>
+						<p><?php echo wp_kses_post( __( "Link this webshop to your WriteText.ai account to start enriching your product data and generating and publishing content. Once you sign up or log in, you'll be redirected to the WriteText.ai dashboard, where you can sync your products and get started.", 'writetext-ai' ) ); ?></p>
 						
 						<?php if ( ! $domain_validate || $is_token_expired || ! wtai_has_api_base_url() ) : ?>
 							<div class="wtai-validate-url-wrapper">
@@ -160,10 +153,6 @@ if ( 'one_active' === $seo_list_status ) {
 				</div>
 			</div>
 			<!-- End Step 1 -->
-			
-			<!-- Freemium badge -->
-			<div class="wtai-freemium-badge-placeholder-wrapper"></div>
-			<!-- End freemium badge -->
 
 			<!-- Step 2 -->
 			<div class="wtai-card-wrapper wtai-step-2-wrapper  <?php echo 2 === $get_current_step ? 'wtai-active' : ''; ?> <?php echo $get_current_step > 2 ? 'wtai-completed' : ''; ?>" data-step="2" >
@@ -178,29 +167,29 @@ if ( 'one_active' === $seo_list_status ) {
 						<?php
 						if ( 'no_active_no_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'No SEO plugin detected. WriteText.ai will still generate content, but SEO metadata will not be automatically applied. You can add it manually or install a supported SEO plugin for full functionality.', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( "No SEO plugin detected. You can still generate SEO metadata, but your webshop has no fields to receive it, so it won't be applied when you send text to your webshop. Install a supported SEO plugin to send text seamlessly.", 'writetext-ai' ) ); ?></p>
 							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose an SEO plugin or continue without one:', 'writetext-ai' ) ); ?></p>
 							<?php
 						} elseif ( 'no_active_single_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'No SEO plugin is active. WriteText.ai will still generate content, but SEO metadata will not be applied automatically. You can add it manually or install and activate a supported SEO plugin for full functionality.', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( "No SEO plugin is active. You can still generate SEO metadata, but your webshop has no fields to receive it, so it won't be applied when you send text to your webshop. Install a supported SEO plugin to send text seamlessly.", 'writetext-ai' ) ); ?></p>
 							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose an SEO plugin or continue without one:', 'writetext-ai' ) ); ?></p>
 							<?php
 						} elseif ( 'no_active_multi_install' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( 'No SEO plugin is active. WriteText.ai will still generate content, but SEO metadata will not be applied automatically. You can add it manually or install and activate a supported SEO plugin for full functionality.', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( "No SEO plugin is active. You can still generate SEO metadata, but your webshop has no fields to receive it, so it won't be applied when you send text to your webshop. Install a supported SEO plugin to send text seamlessly.", 'writetext-ai' ) ); ?></p>
 							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'Choose an SEO plugin or continue without one:', 'writetext-ai' ) ); ?></p>
 							<?php
 						} elseif ( 'multi_active' === $seo_lists['status'] ) {
 							?>
-							<p><?php echo wp_kses_post( __( "We've found that you have more than one SEO plugin installed and activated on your WordPress site. WriteText.ai can only work with one active SEO plugin at a time, so you'll need to manually deactivate any others and keep only your preferred plugin activated. This ensures that WriteText.ai knows exactly where to transfer the SEO text it generates.", 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( '<strong>Important:</strong> Having more than one active SEO plugin can cause conflicts or duplicate SEO tags. Be sure to double-check before deactivating to avoid losing any data.', 'writetext-ai' ) ); ?></p>
-							<p><?php echo wp_kses_post( __( "Once you've finished, please go back to the WriteText.ai dashboard to start generating text. (Click WriteText.ai from the left sidebar menu.)", 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( "We've found that you have more than one SEO plugin installed and activated on your WordPress site. WriteText.ai can only work with one active SEO plugin at a time, so you'll need to manually deactivate any others and keep only your preferred plugin activated.", 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( "<strong>Important:</strong> Having more than one active SEO plugin can cause conflicts or duplicate SEO tags. Deactivate any SEO plugins you no longer need, but check their settings first so you don't lose any data.", 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( "Once you've finished, please go back to the WriteText.ai dashboard at platform.writetext.ai.", 'writetext-ai' ) ); ?></p>
 							<p style="font-weight:600;"><?php echo wp_kses_post( __( 'SEO plugin(s) detected', 'writetext-ai' ) ); ?>:</p>
 							<?php
 						} else {
 							?>
-							<p><?php echo wp_kses_post( __( 'Great! You already have a compatible SEO plugin installed and activated. This is where WriteText.ai will transfer the SEO texts (meta title, meta description, Open Graph text) that it generates.', 'writetext-ai' ) ); ?></p>
+							<p><?php echo wp_kses_post( __( 'Great! You already have a compatible SEO plugin installed and activated. This is where FrontReady will transfer the SEO texts (meta title, meta description, Open Graph text) that it generates.', 'writetext-ai' ) ); ?></p>
 							<?php
 						}
 						?>
@@ -299,3 +288,4 @@ if ( 'one_active' === $seo_list_status ) {
 			<!-- End Step 2 -->
 	</div>
 </div>
+<?php require WTAI_ABSPATH . 'templates/admin/footer.php'; ?>

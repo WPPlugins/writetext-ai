@@ -94,12 +94,12 @@ if ( ! class_exists( 'WTAI_Deactivation_Feedback' ) ) {
 					'pluginSlug'              => self::PLUGIN_SLUG,
 					'pluginBasename'          => $plugin_basename,
 					'preloadedQuestions'      => isset( $questions_data['questions'] ) && is_array( $questions_data['questions'] ) ? $questions_data['questions'] : array(),
-					'preloadedQuestionsError' => isset( $questions_data['success'] ) && $questions_data['success'] ? '' : $this->get_error_message( $questions_data, __( 'We could not load the deactivation survey. Please try again or use Skip & Deactivate.', 'writetext-ai' ) ),
+					'preloadedQuestionsError' => isset( $questions_data['success'] ) && $questions_data['success'] ? '' : $this->get_error_message( $questions_data, __( 'We could not load the deactivation survey. Please try again or click Skip & deactivate.', 'writetext-ai' ) ),
 					'focusableSelector'       => 'a[href], area[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]',
-					'fetchError'              => __( 'We could not load the deactivation survey. Please try again or use Skip & Deactivate.', 'writetext-ai' ),
-					'submitError'             => __( 'We could not submit your feedback. Please try again or use Skip & Deactivate.', 'writetext-ai' ),
+					'fetchError'              => __( 'We could not load the deactivation survey. Please try again or click Skip & deactivate.', 'writetext-ai' ),
+					'submitError'             => __( 'We could not submit your feedback. Please try again or use Skip & deactivate.', 'writetext-ai' ),
 					'submitMissingRequired'   => __( 'Please choose a reason before submitting.', 'writetext-ai' ),
-					'questionLoadUnavailable' => __( 'The deactivation survey is not available right now. Please try again or use Skip & Deactivate.', 'writetext-ai' ),
+					'questionLoadUnavailable' => __( 'The deactivation survey is not available right now. Please try again or click Skip & deactivate.', 'writetext-ai' ),
 				)
 			);
 		}
@@ -152,9 +152,9 @@ if ( ! class_exists( 'WTAI_Deactivation_Feedback' ) ) {
 			$this->assert_ajax_permissions();
 
 			$choices = array();
-			// phpcs:ignore WordPress.Security.NonceVerification 
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- assert_ajax_permissions() verifies the nonce above.
 			if ( isset( $_POST['choices'] ) ) {
-				// phpcs:ignore WordPress.Security.NonceVerification
+				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- assert_ajax_permissions() verifies the nonce above.
 				$choices_json = sanitize_textarea_field( wp_unslash( $_POST['choices'] ) );
 				$choices      = json_decode( $choices_json, true );
 				$choices      = $this->sanitize_choices_payload( $choices );

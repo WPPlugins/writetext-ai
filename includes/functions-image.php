@@ -9,158 +9,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-
-/**
- * Check if attachment is not trashed.
- *
- * @param int $attachment_id Attachment ID.
- * @return bool
- */
-function wtai_is_attachment_not_trashed( $attachment_id ) {
-	if ( ! $attachment_id ) {
-		return false;
-	}
-
-	$post_status = get_post_field( 'post_status', $attachment_id );
-	return $post_status && 'trash' !== $post_status;
-}
-
-/**
- * Get image template.
- *
- * @param int    $attachment_id        Attahcment ID.
- * @param int    $product_id           Product ID.
- * @param bool   $is_featured_image    Is featured image.
- * @param string $suffix_text          Suffix text.
- * @param string $api_alt_text         API Alt text.
- * @param string $api_alt_text_id      API Alt text id.
- * @param array  $api_alt_text_history API Alt text history.
- * @param bool   $checked              Checked state.
- * @param bool   $is_transferred       Transferred state.
- */
-function wtai_get_image_template( $attachment_id, $product_id, $is_featured_image = false, $suffix_text = '', $api_alt_text = '', $api_alt_text_id = '', $api_alt_text_history = array(), $checked = false, $is_transferred = false ) {
-	$html                    = '';
-	$gallery_image_data      = wp_get_attachment_image_src( $attachment_id, array( 89, 89 ) );
-	$gallery_image_popup     = wp_get_attachment_image_src( $attachment_id, 'full' );
-	$gallery_image_popup_url = $gallery_image_popup[0];
-
-	if ( $gallery_image_data ) {
-		$gallery_image_url = $gallery_image_data[0];
-		$alt_text          = ''; // This should be from writetext.ai.
-		$column_key        = 'image_alt_text';
-
-		$checked_flag = '';
-		if ( $checked ) {
-			$checked_flag = ' checked ';
-		}
-
-		$generated_label = '(' . __( 'not generated', 'writetext-ai' ) . ')';
-		if ( '' !== $api_alt_text_id ) {
-			$generated_label = '(' . __( 'generated', 'writetext-ai' ) . ')';
-		}
-
-		$hide_transfer_label_class = '';
-		if ( $is_transferred || '' === $api_alt_text_id ) {
-			$hide_transfer_label_class = ' wtai-hide-not-transferred-label ';
-		}
-
-		$no_generated_overlay_class = '';
-		if ( '' === $api_alt_text_id ) {
-			$no_generated_overlay_class = 'tooltipstered wtai-shown';
-		}
-
-		$html .= '<div class="cb_and_image wtai-d-flex align-self-end" data-product-id="' . esc_attr( $product_id ) . '" >';
-		$html .= '<input type="checkbox" value="' . esc_attr( $attachment_id ) . '" class="wtai-checkboxes-alt wtai-init-fields" ' . esc_attr( $checked_flag ) . ' />';
-		$html .= '<div class="wtai-alt-image" data-popimage="' . esc_url( $gallery_image_popup_url ) . '"><img src="' . esc_attr( $gallery_image_data[0] ) . '" alt="' . esc_attr( $alt_text ) . '" /><span>' . __( 'View image', 'writetext-ai' ) . '</span></div>';
-		$html .= '</div>';
-
-		$html .= '<div class="generated_transfer_current_box wtai-d-flex">';
-		$html .= '<div class="wtai-col-row wtai-generate-value-wrapper"><div class="wtai-d-flex wtai-image-alt-text flex-dir-col">';
-		$html .= '<div class="wtai-generate-field-name-wrap">';
-		$html .= '<label for="' . esc_attr( $attachment_id ) . '"><span class="wtai-field-name">' . __( 'WriteText.ai image alt text', 'writetext-ai' ) . $suffix_text . '</span> <span class="wtai-generated-status-label" >' . $generated_label . '</span><span class="wtai-alt-transferred-status-label wtai-status-label ' . esc_attr( $hide_transfer_label_class ) . ' " >' . __( 'Not transferred', 'writetext-ai' ) . '</span></label>';
-		$html .= wtai_render_generate_feedback(
-			$column_key,
-			array(
-				'field_type' => 'ImageAltText',
-			)
-		);
-		$html .= '</div>';
-		$html .= '<input type="hidden" class="wtai-api-data-' . esc_attr( $column_key ) . '_id" data-postfield="' . esc_attr( $column_key ) . '_id" name="' . esc_attr( $column_key ) . '_id" id="wtai-wp-field-input-' . esc_attr( $column_key ) . '_id" value="' . esc_attr( $api_alt_text_id ) . '" />';
-
-		$html .= '<div class="wtai-generate-textarea-wrap" >
-							<textarea name="' . esc_attr( $column_key ) . '_' . esc_attr( $attachment_id ) . '" id="wtai-wp-field-input-' . esc_attr( $column_key ) . '_' . esc_attr( $attachment_id ) . '" class="wtai-wp-editor-setup-alt wtai-api-data-' . esc_attr( $column_key ) . ' string-count-input wp_editor_alt_trigger" data-postfield="' . esc_attr( $column_key ) . '"  style="resize:none;" disabled >' . esc_attr( $api_alt_text ) . '</textarea>
-							
-							<div class="wtai-generate-disable-overlay-wrap ' . esc_attr( $no_generated_overlay_class ) . '" title="' . __( 'No text generated yet.', 'writetext-ai' ) . '" ></div>
-
-							<div class="wtai-typing-cursor-alt-wrap" ><span class="typing-cursor">&nbsp;</span></div>
-							
-							<div class="wtai-highlight-alt-wrap" ></div>
-						</div>';
-		$html .= '<span class="wtai-text-count-details"><span class="wtai-char-counting"><span class="wtai-char-count" data-count="0">0/' . WTAI_MAX_IMAGE_ALT_TEXT_LIMIT . ' ' . __( 'char', 'writetext-ai' ) . '</span> | <span class="word-count" data-count="0">0 ' . __( 'word/s', 'writetext-ai' ) . '</span></span></span>';
-		$html .= '</div></div>';
-	}
-	return $html;
-}
-
-/**
- * Get image template current.
- *
- * @param int $attachment_id Attahcment ID.
- * @param int $product_id    Product ID.
- */
-function wtai_get_image_template_current( $attachment_id, $product_id ) {
-	$html     = '';
-	$alt_text = get_post_meta( $attachment_id, '_wp_attachment_image_alt', true );
-	$html    .= '<div class="wtai-d-flex wtai-image-alt-text flex-dir-col" data-product-id="' . $product_id . '" >';
-	$html    .= '<label for="' . $attachment_id . '">' . __( 'WooCommerce image alt text', 'writetext-ai' ) . '</label>';
-	$html    .= '<div class="wtai-current-text"><div class="wtai-current-value"><p class="wtai-api-data-product_image_alt_text_value wtai-text-message">' . wp_kses_post( $alt_text ) . '</p></div></div>';
-	$html    .= '<div class="wtai-static-count-display">
-						<span class="wtai-char-count" wtai-char-count-credit="0">0</span> Char | <span class="word-count">0</span> word/s
-					</div>';
-	$html    .= '</div>';
-
-	return $html;
-}
-
-/**
- * Get main image.
- *
- * @param int  $product_id Product ID.
- * @param bool $is_premium Is premium.
- */
-function wtai_get_main_image( $product_id, $is_premium = false ) {
-	if ( ! $is_premium ) {
-		$is_premium = false;
-	}
-
-	$is_checked = wtai_get_generation_featured_image_user_preference();
-
-	$checked = '';
-	if ( $is_checked ) {
-		$checked = ' checked ';
-	}
-
-	$featured_image_id = get_post_thumbnail_id( $product_id );
-	$html              = '';
-
-	if ( $featured_image_id ) {
-		$attachment_id           = $featured_image_id;
-		$gallery_image_data      = wp_get_attachment_image_src( $attachment_id, array( 60, 60 ) );
-		$gallery_image_popup     = wp_get_attachment_image_src( $attachment_id, 'full' );
-		$gallery_image_popup_url = $gallery_image_popup[0];
-		$html                   .= '<ul class="wtai-post-main-image" data-is-checked="' . $is_checked . '" >
-										<li>
-											<input type="checkbox"  id="wtai-product-main-image" class="wtai-attr-checkboxes wtai-p-attr-checkboxes wtai-post-data" data-postfield="product-main-image_checked" data-apiname="product-main-image" value="1" ' . esc_attr( $checked ) . ' />
-											<div class="wtai-alt-image" data-popimage="' . esc_url( $gallery_image_popup_url ) . '"><img src="' . esc_url( $gallery_image_data[0] ) . '" alt="' . esc_attr( $alt_text ) . '" /><span>' . __( 'View', 'writetext-ai' ) . '</span></div>
-											<div class="wtai-alt-text rel wtai-details">' . __( 'Product image', 'writetext-ai' ) . ' <span class="wtai-featured-image-sub" >' . __( '(Analyze image to generate more relevant text)', 'writetext-ai' ) . '</span>
-											</div>
-										</li>
-									</ul>';
-	}
-
-	return $html;
-}
-
 /**
  * Check if an image is publicly visible.
  *
@@ -184,7 +32,6 @@ function wtai_is_image_publicly_available( $image_url ) {
 
 	return false; // Image is not publicly accessible or the URL is invalid.
 }
-
 
 /**
  * Extract image URLs from content by parsing img tags.
@@ -264,8 +111,7 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 		$product = wc_get_product( $record_id );
 		if ( $product ) {
 			// Get featured image ID.
-			$thumbnail_id       = $product->get_image_id();
-			$max_gallery_images = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT;
+			$thumbnail_id = $product->get_image_id();
 
 			if ( $thumbnail_id ) {
 				// Get full size image URL.
@@ -287,38 +133,31 @@ function wtai_get_template_image_urls( $record_id = 0, $record_type = 'product',
 					'width'     => $featured_image_width,
 					'height'    => $featured_image_height,
 				);
-
-				$max_gallery_images = WTAI_MAX_PRODUCT_IMAGES_FOR_ALT_TEXT - 1;
 			}
 
 			// Get gallery image IDs.
 			$gallery_image_ids = $product->get_gallery_image_ids();
 
 			if ( ! empty( $gallery_image_ids ) ) {
-				// Limit the gallery image ids to the max gallery images.
-				$gallery_image_ids = array_slice( $gallery_image_ids, 0, $max_gallery_images );
+				foreach ( $gallery_image_ids as $gallery_image_id ) {
+					$gallery_image_data = wp_get_attachment_image_src( $gallery_image_id, $template_image_size );
 
-				if ( $gallery_image_ids ) {
-					foreach ( $gallery_image_ids as $gallery_image_id ) {
-						$gallery_image_data = wp_get_attachment_image_src( $gallery_image_id, $template_image_size );
+					if ( $gallery_image_data ) {
+						$gallery_image_url    = $gallery_image_data[0];
+						$gallery_image_width  = $gallery_image_data[1];
+						$gallery_image_height = $gallery_image_data[2];
 
-						if ( $gallery_image_data ) {
-							$gallery_image_url    = $gallery_image_data[0];
-							$gallery_image_width  = $gallery_image_data[1];
-							$gallery_image_height = $gallery_image_data[2];
-
-							if ( $for_api ) {
-								$gallery_image_id = strval( $gallery_image_id );
-							}
-
-							$gallery_image_urls[] = array(
-								'imageId'   => $gallery_image_id,
-								'url'       => $gallery_image_url,
-								'imageSize' => $template_image_size,
-								'width'     => $gallery_image_width,
-								'height'    => $gallery_image_height,
-							);
+						if ( $for_api ) {
+							$gallery_image_id = strval( $gallery_image_id );
 						}
+
+						$gallery_image_urls[] = array(
+							'imageId'   => $gallery_image_id,
+							'url'       => $gallery_image_url,
+							'imageSize' => $template_image_size,
+							'width'     => $gallery_image_width,
+							'height'    => $gallery_image_height,
+						);
 					}
 				}
 			}
@@ -518,31 +357,6 @@ function wtai_attach_image_data_to_content( $content = '', $record_type = 'produ
 	$content = preg_replace( '/data-mce-src=["\'][^"\']*["\']/i', '', $content );
 
 	return $content;
-}
-
-/**
- * Check if image should be skipped.
- *
- * @param string $image_url Image URL.
- * @return bool
- */
-function wtai_should_image_be_skipped( $image_url = '' ) {
-	$image_extension = '';
-
-	if ( $image_url ) {
-		$image_extension = pathinfo( $image_url, PATHINFO_EXTENSION );
-		$image_extension = strtolower( $image_extension );
-	}
-
-	$skipped_image_extensions = array( 'avif' );
-
-	$skip_image = false;
-
-	if ( in_array( $image_extension, $skipped_image_extensions, true ) ) {
-		$skip_image = true;
-	}
-
-	return $skip_image;
 }
 
 /**
