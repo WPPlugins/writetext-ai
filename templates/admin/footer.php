@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<div class="wtai-site-credits wtai-site-credits-1">
 				<?php
 				/* translators: %s: copyright year */
-				echo wp_kses_post( sprintf( __( '&copy; %s', 'writetext-ai' ), current_time( 'Y' ) ) ) . ' &nbsp;';
+				echo wp_kses_post( sprintf( __( '&copy; %s', 'writetext-ai' ), current_time( 'Y' ) ) ) . ' ';
 				/* translators: %1$s: WriteText.ai site link, %2$s: 1902 Software site link */
 				echo wp_kses_post( sprintf( __( '<a href="%1$s" target="_blank" rel="noopener noreferrer">WriteText.ai</a> by <a href="%2$s" target="_blank" rel="noopener noreferrer">1902 Software</a>', 'writetext-ai' ), 'https://writetext.ai/', 'https://1902software.com/wordpress/' ) );
 				?>

@@ -3,13 +3,15 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Enrich product data, generate product content, and publish to your store and other sales channels.
- * Version: 5.0.1
+ * Version: 5.1.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
  * License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
  * Text Domain: writetext-ai
  * Domain Path: /languages/
+ * Requires at least: 6.7
+ * Requires PHP: 7.4
  * WC requires at least: 8.2
  * WC tested up to: 11.3.1
  * Requires Plugins: woocommerce
@@ -53,7 +55,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '5.0.1' );
+		define( 'WTAI_VERSION', '5.1.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -84,7 +86,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 
 	// Backend link.
 	if ( ! defined( 'WTAI_BACKEND_LINK' ) ) {
-		define( 'WTAI_BACKEND_LINK', 'https://platform.writetext.ai/' );
+		define( 'WTAI_BACKEND_LINK', 'https://platform.writetext.ai/webshops' );
 	}
 
 	// Premium subscription link.
@@ -193,10 +195,10 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	 */
 	function wtai_plugin_activation_hook() {
 		$current_wp_version        = wtai_get_wp_version();
-		$minimum_wp_version        = '6.0';
+		$minimum_wp_version        = '6.7';
 		$wp_version_compare_result = version_compare( $current_wp_version, $minimum_wp_version );
 		if ( -1 === $wp_version_compare_result ) {
-			$message = __( 'You need WordPress version 6.0 or higher to install and use FrontReady.', 'writetext-ai' );
+			$message = __( 'You need WordPress version 6.7 or higher to install and use WriteText.ai.', 'writetext-ai' );
 
 			echo '<style>
                 body{    

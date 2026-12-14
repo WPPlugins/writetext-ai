@@ -9,6 +9,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [5.1.1] - 2026-12-07
+
+### Added
+
+– The WooCommerce connector can return related product IDs for a product in the connected store and requested language. Results use stable pagination and include page and product totals.
+– WooCommerce global attribute definitions and stable IDs are available for a requested store language. Product sync preserves the ID of an assigned global attribute even when its value is blank.
+
+### Changed
+
+– Updated the WooCommerce connector setup and welcome screens. Webshops can link their WriteText.ai account, select a supported SEO plugin or confirm that they want to continue without one, then open the connected webshop from a dedicated setup completion screen.
+– Moved the authorized API user to a dedicated settings screen. First-time setup assigns API access to the WordPress administrator who links the webshop.
+– Shows a centered spinner while installing or activating an SEO plugin, finishing setup without one, or saving the authorized API user.
+– Shows the save confirmation or error below the authorized API user heading and keeps the connector footer visible while scrolling.
+– Shows connection recovery feedback below the welcome heading, puts the next step on its own line after success, and shows a centered spinner while retrying the webshop connection.
+– Records Start generating text clicks and reports the first welcome-screen visit once under Visited welcome page.
+– Records separate visits to the SEO selection screen and the screen for multiple active SEO plugins.
+– Shows which SEO plugins are active when more than one is detected and links to WordPress Plugins to resolve the conflict.
+– Adds an external-link icon to Start generating text and Manage plugins and aligns each icon with its label.
+– The plugin declares WordPress 6.7 and PHP 7.4 as minimum requirements, and the activation notice shows the WordPress minimum.
+
+### Fixed
+
+– Open the connected webshop directly when starting text generation from the plugin.
+
 ## [5.0.1] - 2026-11-27
 
 ### Added
@@ -53,6 +77,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 – Failed generated-content reads, image-alt reads, and category content writes are now reported as failed transfers; successful reads with no generated content remain skipped transfers.
 – Transferring image alt text no longer automatically marks it as reviewed.
 – Corrected connection-popup spacing and the alignment and branding of the deactivation feedback heading.
+– Fixed the live platform link in the WooCommerce landing page and the automatic return after connecting a webshop.
 
 ## [4.5.1] - 2026-06-16
 

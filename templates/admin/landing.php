@@ -1,84 +1,104 @@
 <?php
 /**
- * Minimal landing page template.
+ * First-time and returning connector welcome screens.
  *
  * @package WriteText
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit; // Exit if accessed directly.
+	exit;
 }
 
-$is_grid_visited_for_the_first_time = get_option( 'wtai_is_grid_visited_for_the_first_time', '' );
-$wtai_backend_link                  = trailingslashit( WTAI_BACKEND_LINK ) . 'webshop/' . rawurlencode( (string) wtai_get_site_uid() );
-
-if ( 'yes' !== $is_grid_visited_for_the_first_time ) {
-	// Send statistics to API.
-	do_action( 'wtai_record_installation_statistics', 'Visited grid after setup', 0 );
-
-	// Remove old CRON events.
+if ( 'yes' !== get_option( 'wtai_is_grid_visited_for_the_first_time', '' ) ) {
+	do_action( 'wtai_record_installation_statistics', 'Visited welcome page', 0 );
 	wtai_remove_old_cron_events();
-
-	// Set grid visited for the first time.
 	update_option( 'wtai_is_grid_visited_for_the_first_time', 'yes' );
 }
+
+// The live configuration points to the webshop list.
+$platform_base = preg_replace( '#/webshops/?$#', '', WTAI_BACKEND_LINK );
+$platform_url  = trailingslashit( $platform_base ) . 'webshop/' . rawurlencode( (string) wtai_get_site_uid() );
 ?>
-<?php require WTAI_ABSPATH . 'templates/admin/partials/admin-header.php'; ?>
-<div class="wrap wtai-landing-page-wrap">
-	<div class="wtai-landing-page">
-		<section class="wtai-landing-page__intro" aria-labelledby="wtai-landing-page-title">
-			<img class="wtai-landing-page__icon" src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/wtai-landing-icon.svg' ) ); ?>" alt="" width="62" height="61">
-			<h1 id="wtai-landing-page-title" class="wtai-landing-page__headline"><?php echo esc_html__( 'Welcome to WriteText.ai 5.0', 'writetext-ai' ); ?></h1>
-			<p class="wtai-landing-page__description"><?php echo esc_html__( 'WriteText.ai has fully moved into one centralized platform. This plugin now works as a connector between your store and the platform, where all enrichment, generation, and publishing happen.', 'writetext-ai' ); ?></p>
-			<?php if ( $rest_connection_ready ) : ?>
-				<p class="wtai-landing-page__actions">
-					<a class="button button-primary wtai-landing-page__button" href="<?php echo esc_url( $wtai_backend_link ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Return to WriteText.ai', 'writetext-ai' ); ?></a>
-				</p>
-			<?php else : ?>
-				<div class="notice notice-error inline" role="alert">
-					<p><?php echo esc_html__( 'WriteText.ai couldn’t verify the WooCommerce API connection. A WordPress administrator can retry it before syncing.', 'writetext-ai' ); ?></p>
+<main class="wtai-admin-screen wtai-admin-screen--connected">
+	<?php if ( $show_api_access ) : ?>
+		<?php require WTAI_ABSPATH . 'templates/admin/partials/api-access-card.php'; ?>
+	<?php else : ?>
+		<section class="wtai-admin-card" aria-labelledby="wtai-admin-title">
+			<div class="wtai-admin-card__intro">
+				<?php require WTAI_ABSPATH . 'templates/admin/partials/admin-header.php'; ?>
+				<div class="wtai-admin-card__copy">
+					<h1 id="wtai-admin-title"<?php echo $show_setup_complete ? '' : ' class="wtai-admin-copy-inter"'; ?>>
+						<?php if ( $show_setup_complete ) : ?>
+							<?php esc_html_e( 'Setup complete.', 'writetext-ai' ); ?><br>
+						<?php endif; ?>
+						<?php esc_html_e( 'Welcome to WriteText.ai', 'writetext-ai' ); ?>
+					</h1>
+					<?php if ( ! $rest_connection_ready ) : ?>
+						<div class="wtai-admin-feedback" role="alert">
+							<?php
+							esc_html_e( 'WriteText.ai couldn’t connect to your webshop.', 'writetext-ai' );
+							if ( $can_retry_rest_connection ) {
+								/* translators: %s: Retry API connection button label. */
+								echo ' ' . wp_kses_post( sprintf( __( 'Select %s to try again.', 'writetext-ai' ), '<strong>' . esc_html__( 'Retry API connection', 'writetext-ai' ) . '</strong>' ) );
+							} elseif ( $site_uid && ! $can_manage_api_access ) {
+								echo ' ' . esc_html__( 'A WordPress administrator can retry the connection.', 'writetext-ai' );
+							}
+							?>
+						</div>
+					<?php elseif ( $rest_connection_updated ) : ?>
+						<div class="wtai-admin-feedback is-success" role="status">
+							<?php esc_html_e( 'WriteText.ai updated your webshop’s connection settings.', 'writetext-ai' ); ?><br>
+							<?php
+							/* translators: %s: Start generating text button label. */
+							echo wp_kses_post( sprintf( __( 'Select %s to return to the WriteText.ai platform.', 'writetext-ai' ), '<strong>' . esc_html__( 'Start generating text', 'writetext-ai' ) . '</strong>' ) );
+							?>
+						</div>
+					<?php endif; ?>
+					<p<?php echo $show_setup_complete ? ' class="wtai-admin-copy-inter"' : ''; ?>><?php esc_html_e( 'This plugin keeps your webshop connected to WriteText.ai, where you can generate text, enrich product attributes, optimize keywords, and publish to sales channels. To do all this, WriteText.ai first needs to fetch your products, categories, and attributes. After that, daily sync automatically fetches updates to your products, categories, and attributes, and detects any new products and categories added to your catalog. You can turn this on or off in your WriteText.ai platform settings.', 'writetext-ai' ); ?></p>
 				</div>
-				<?php if ( $pending_rest_connection && wtai_current_user_can( 'manage_options' ) ) : ?>
-					<form class="wtai-landing-page__actions" method="post" action="<?php echo esc_url( admin_url( 'admin.php?page=write-text-ai' ) ); ?>">
-						<?php wp_nonce_field( 'wtai-retry-rest-connection-' . $pending_rest_connection['url_id'], 'wtai_retry_rest_connection' ); ?>
-						<button type="submit" class="button button-primary wtai-landing-page__button"><?php echo esc_html__( 'Retry API connection', 'writetext-ai' ); ?></button>
+			</div>
+
+			<div class="wtai-welcome-actions">
+				<?php if ( $rest_connection_ready ) : ?>
+					<div class="wtai-welcome-actions__start">
+						<a class="wtai-admin-button wtai-admin-button--start wtai-admin-button--icon-link" href="<?php echo esc_url( $platform_url ); ?>" target="_blank" rel="noopener noreferrer" data-wtai-start-generating-text>
+							<span><?php esc_html_e( 'Start generating text', 'writetext-ai' ); ?></span>
+							<span class="wtai-admin-button__icon" aria-hidden="true">
+								<img src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/admin-open-link-white.svg' ) ); ?>" alt="">
+							</span>
+						</a>
+						<p><?php esc_html_e( 'Clicking this button takes you to the WriteText.ai platform.', 'writetext-ai' ); ?></p>
+					</div>
+				<?php elseif ( $can_retry_rest_connection ) : ?>
+					<form method="post" action="<?php echo esc_url( $dashboard_url ); ?>" data-wtai-retry-connection>
+						<?php wp_nonce_field( 'wtai-retry-rest-connection-' . $site_uid, 'wtai_retry_rest_connection' ); ?>
+						<button type="submit" class="wtai-admin-button">
+							<span class="wtai-admin-button__label"><?php esc_html_e( 'Retry API connection', 'writetext-ai' ); ?></span>
+						</button>
 					</form>
+					<span class="screen-reader-text" role="status" data-wtai-retry-progress="<?php esc_attr_e( 'Retrying API connection…', 'writetext-ai' ); ?>"></span>
 				<?php endif; ?>
-			<?php endif; ?>
-		</section>
-		<section class="wtai-landing-page__settings" aria-label="<?php echo esc_attr__( 'API access settings', 'writetext-ai' ); ?>">
-			<?php
-			$wtai_settings_form_action   = admin_url( 'admin.php?page=write-text-ai-settings' );
-			$wtai_settings_redirect_page = 'write-text-ai';
-			$wtai_api_access_card_class  = 'wtai-api-access-card--landing';
-			require WTAI_ABSPATH . 'templates/admin/partials/api-access-card.php';
-			?>
-		</section>
-	</div>
-</div>
-<?php if ( ! empty( $show_sync_products_popup ) ) : ?>
-	<div class="wtai-sync-products-modal" role="dialog" aria-modal="true" aria-labelledby="wtai-sync-products-modal-title">
-		<div class="wtai-sync-products-modal__dialog">
-			<button type="button" class="wtai-sync-products-modal__close" aria-label="<?php echo esc_attr__( 'Close', 'writetext-ai' ); ?>">
-				<img src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/ic_outline-close.svg' ) ); ?>" alt="" width="16" height="16">
-			</button>
-			<div class="wtai-sync-products-modal__image">
-				<img src="<?php echo esc_url( wtai_versioned_plugin_asset_url( 'assets/images/sync-products.svg' ) ); ?>" alt="" width="210" height="210">
-			</div>
-			<div class="wtai-sync-products-modal__content">
-				<h2 id="wtai-sync-products-modal-title"><?php echo esc_html__( 'Your webshop is connected', 'writetext-ai' ); ?></h2>
-				<p><?php echo esc_html__( "Your webshop is now connected to WriteText.ai. You'll be redirected back to the platform, where you can sync your products and start enriching, generating, and publishing your product content.", 'writetext-ai' ); ?></p>
-				<div class="wtai-sync-products-modal__actions">
-					<button type="button" class="button wtai-sync-products-modal__later"><?php echo esc_html__( 'Stay here', 'writetext-ai' ); ?></button>
-					<a class="button button-primary" data-wtai-auto-return href="<?php echo esc_url( $wtai_backend_link ); ?>">
+
+				<?php if ( $authorized_user ) : ?>
+					<p>
 						<?php
-						/* translators: %d: seconds remaining before returning to WriteText.ai. */
-						echo esc_html( sprintf( __( 'Return to WriteText.ai (%ds)', 'writetext-ai' ), 15 ) );
+						$api_user = '<strong>' . esc_html( $authorized_user->display_name . ' (' . $authorized_user->user_email . ')' ) . '</strong>';
+						/* translators: %s: The name and email of the authorized WordPress user. */
+						echo wp_kses_post( sprintf( __( 'WriteText.ai uses the WordPress user %s for API access.', 'writetext-ai' ), $api_user ) );
+						if ( $can_manage_api_access && $show_setup_complete ) {
+							/* translators: %s: Link to change the authorized WordPress user. */
+							echo ' ' . wp_kses_post( sprintf( __( 'You can come back here anytime to %s.', 'writetext-ai' ), '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'change the user', 'writetext-ai' ) . '</a>' ) );
+						} elseif ( $can_manage_api_access ) {
+							/* translators: %s: Link to change the authorized WordPress user. */
+							echo ' ' . wp_kses_post( sprintf( __( 'You can %s anytime.', 'writetext-ai' ), '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'change the assigned user', 'writetext-ai' ) . '</a>' ) );
+						}
 						?>
-					</a>
-				</div>
+					</p>
+				<?php elseif ( $can_manage_api_access ) : ?>
+					<p><a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( 'Select WordPress user for API access', 'writetext-ai' ); ?></a></p>
+				<?php endif; ?>
 			</div>
-		</div>
-	</div>
-<?php endif; ?>
-<?php require WTAI_ABSPATH . 'templates/admin/footer.php'; ?>
+		</section>
+	<?php endif; ?>
+	<?php require WTAI_ABSPATH . 'templates/admin/footer.php'; ?>
+</main>

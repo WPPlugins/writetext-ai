@@ -287,6 +287,11 @@ class WTAI_API_Services extends WTAI_Init {
 				wtai_update_site_uid( $token );
 				$url_id = wtai_get_site_uid();
 				if ( $url_id && ( $previous_url_id !== $url_id || $previous_token !== $get_token_value ) ) {
+					// First-time setup authorizes the WordPress administrator who linked the webshop.
+					if ( ! $previous_url_id && ! get_option( 'wtai_auto_transfer_user' ) && wtai_current_user_can( 'manage_options' ) ) {
+						update_option( 'wtai_auto_transfer_user', get_current_user_id() );
+					}
+
 					update_option(
 						'wtai_pending_rest_connection',
 						array(

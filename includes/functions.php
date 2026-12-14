@@ -1819,7 +1819,7 @@ function wtai_get_admin_console_localize_data() {
 	return array(
 		'consoleBrand'   => 'WriteText.ai',
 		'consoleTagline' => 'AI Power. Human voice.',
-		'consoleVersion' => 'WriteText.ai - Version: [' . WTAI_VERSION . '] - 2026-11-27 - 2',
+		'consoleVersion' => 'WriteText.ai - Version: [' . WTAI_VERSION . '] - 2026-12-11 - 2',
 	);
 }
 

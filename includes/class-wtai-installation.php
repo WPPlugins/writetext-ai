@@ -378,7 +378,7 @@ class WTAI_Installation extends WTAI_Init {
 			);
 
 			// Add checking if download link is valid.
-			$download_link = esc_url_raw( $api->download_link );
+			$download_link = is_wp_error( $api ) ? '' : esc_url_raw( $api->download_link ?? '' );
 
 			if ( current_user_can( 'install_plugins' ) && filter_var( $download_link, FILTER_VALIDATE_URL ) ) {
 				$skin     = new WP_Ajax_Upgrader_Skin( array( 'api' => $api ) );

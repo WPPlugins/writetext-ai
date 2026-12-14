@@ -2,8 +2,8 @@
 Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.7
-Tested up to: 7.1.5
-Stable tag: 5.0.1
+Tested up to: 7.2
+Stable tag: 5.1.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -15,23 +15,30 @@ WooCommerce AI for SEO, AEO, and GEO. Enrich attributes, generate content, and s
 
 **WriteText.ai generates product descriptions, category descriptions, short descriptions, meta titles, meta descriptions, Open Graph text, image alt text, and enriched product attributes, all from one platform.**
 
-This plugin is the WooCommerce integration for WriteText.ai. It connects your store to the platform, keeps your products and categories in sync, and receives finished content and enriched attributes back into WooCommerce. The work happens at [platform.writetext.ai](https://platform.writetext.ai).
+WriteText.ai for WooCommerce connects your store to the WriteText.ai platform, keeps your products and categories in sync, and receives finished content and enriched attributes back into WooCommerce. The work happens at [platform.writetext.ai](https://platform.writetext.ai).
 
-This matters because shoppers no longer only look in one place. They browse and search the classic way, turn to an AI for answers, or let an AI agent do all the work for them. All three reward the same thing: complete, structured, well-written product data. That is what **Search Engine Optimization (SEO), Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO)** come down to for an ecommerce catalog, and it is what WriteText.ai produces.
+Shoppers now search the classic way, ask an AI for answers, or let an AI agent shop for them. All three reward complete, structured, well-written product data. That is what **Search Engine Optimization (SEO), Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO)** come down to, and it is what WriteText.ai produces.
 
-One subscription, one account, up to 20 webshops. Full automation from enrichment through to publishing, reusable templates, brand voices, and 29 languages.
+One subscription, one account, up to 20 webshops. Full automation from enrichment through to publishing, reusable templates, brand voices, and 46 languages.
 
-== Key Platform Highlights in Version 5 ==
+== Key Platform Highlights in Version 5.1 ==
 
-* ✅ **Attribute enrichment:** WriteText.ai now completes and improves your product data before any text is written. Fill empty attributes, review existing values, or discover new attributes your products don't have yet, so your content starts from better information.
-* ✅ **One platform for every webshop:** Sign in once and work across up to 20 connected WooCommerce, Shopify, or Magento webshops. Each webshop gets its own home page, settings, and workspace.
-* ✅ **Publishing beyond your webshop:** Publish enriched product data to Google Merchant Center directly from the platform. Other sales channels, such as Meta, Lazada, eBay, and Microsoft Merchant Center are being rolled out gradually.
-* ✅ **Bring your own AI key (BYOK):** Connect your own OpenAI, xAI, or Anthropic key, choose the model for each task, and pay your provider directly. Set one key for the account or a different one per webshop.
-* ✅ **Users, roles, and access:** Invite your team and give each person one of five built-in roles, or create your own custom role. Choose which webshops they can work with, and what they can view or change.
-* ✅ **Simpler pricing:** One subscription with every feature included, and pay only for what you use.
-* ✅ **Improved full automation:** Attribute enrichment, keyword analysis, and text generation now run in one streamlined workflow, with a guided setup and a review step before anything starts.
-* ✅ **Improved new product detection:** New products are automatically detected and can be enriched, written, and sent to your webshop without manual intervention.
-* ✅ **Better reports:** See who changed what, track every unit spent, and identify which products need work for AI search visibility.
+* ✅ **Additional language support:** Added support for 17 new languages.
+* ✅ **Synced products per language:** On webshop home, click on View next to the synced products total to see the product and category count per language.
+* ✅ **Target keywords in the text generation drawer:** If you've run keyword analysis, the text generation drawer now shows your target keywords and highlights them in the generated text.
+* ✅ **Cannibalization report to text generation:** In the keyword cannibalization report, clicking a competing product or category now opens it in the text generation drawer.
+* ✅ **Keyword refresh in the task list:** Refreshing keywords now creates an entry in the task list, so you can follow its status.
+* ✅ **Bulk negative keyword updates:** You can now select multiple negative keywords and choose, in one step, whether to enable or disable their exclusion from generated text or keyword analysis.
+* ✅ **Improved product identifier lookup:** Product identifier lookup in attribute enrichment has been improved, so the identifiers it finds are more accurate.
+* ✅ **Reject selected values:** The attribute enrichment product view has a new button that lets you reject selected attribute values at once.
+* ✅ **Conversational attributes:** Conversational attributes are now supported for Google Merchant Center. You can select them, map them to your sales channels, and include them when you publish.
+* ✅ **Google Merchant Center language check:** Before you connect or reconnect Google Merchant Center, WriteText.ai checks whether your store's language is supported and flags unsupported languages before the connection is attempted.
+* ✅ **Direct Meta connection:** You can now connect Meta directly from the platform, without creating a support ticket.
+* ✅ **Persistent selection:** Selected items now stay selected after you filter or search a grid.
+* ✅ **Clickable completed tasks:** Completed tasks in the task list now open the page or drawer they relate to.
+* ✅ **Needs attention screen:** A new "Needs attention" screen lists the items that need your action. These items also appear in the task list with a Needs attention status, where you can review or dismiss each one.
+* ✅ **Option to turn off Daily product fetch:** Automation settings now include a toggle to turn off the automatic daily product fetch.
+* ✅ **Dismissible alerts:** Alert messages now include a Hide button so you can dismiss them.
 
 
 
@@ -39,7 +46,7 @@ One subscription, one account, up to 20 webshops. Full automation from enrichmen
 
 WriteText.ai is built for **real ecommerce operations**, not just copy generation.
 
-It covers **three stages that connect**: it enriches your raw product data, writes the content on top of it, then publishes the result to WooCommerce and to your sales channels, across thousands of products **while maintaining your brand's authentic voice**.
+It enriches your raw product data, writes content on top of it, and publishes the result to WooCommerce and your sales channels, across thousands of products **in your brand's voice**.
 
 You’ll get:
 * 🧬 *Complete product data:* Attribute enrichment fills gaps, corrects existing values, and discovers new attributes using image analysis, online research, and your existing content.
@@ -47,9 +54,8 @@ You’ll get:
 * 🔍 *Smarter SEO, AEO, and GEO:* Keyword pipelines that evolve from easy-to-rank terms to high-value targets, with structured content for answer engines and generative AI systems.
 * 🤖 *Full automation:* Detect new products, enrich attributes, analyze keywords, generate, and send to webshop automatically.
 * 🏗️ *Custom templates:* Structured layouts with reusable blocks (introductions, features, FAQs, images) and overall instructions for complete control.
-* 🌍 *Multilingual power:* 29 languages with cultural tone and phrasing adjustments.
-* ⚙️ *Built for large catalogs:* Process thousands of products in the background while you keep working. If anything interrupts the run, it picks up where it left off.
-* 📦 *Product type support:* Generate content suited to how each product is structured and sold, including simple, bundled, grouped, variable, and external products.
+* 🌍 *Multilingual power:* 46 languages with cultural tone and phrasing adjustments.
+* ⚙️ *Built for large catalogs:* Process thousands of products in the background, with runs that resume if interrupted.
 * 🛒 *Reach beyond your store:* Publish enriched product data to Google Merchant Center, with more sales channels rolling out.
 * 🔐 *Bring your own AI key:* Use WriteText.ai units, or connect your own OpenAI, xAI, or Anthropic key and pay your provider directly.
 
@@ -77,18 +83,13 @@ Generate descriptions, meta tags, Open Graph text, and image alt text in one pas
 
 * Multi-selection across filters and pages
 * Bulk keyword optimization and generation modes
-* Your new text sits next to the text currently in your webshop, so you can compare before you send
+* Compare new text with the text currently in your webshop before you send
 * Character and word counts to help you stay within search limits
 * Pick which enriched attributes guide the writing, and turn online research and image analysis on or off per run
 * Failed deliveries are handled automatically, with retries managed by the platform
-* Work runs in the background and the task list shows you where everything stands, so you can keep working, pause all tasks, or cancel the ones you no longer need
+* Work runs in the background, and the task list lets you track, pause, or cancel tasks
 
-Category bulk actions
-
-* Bulk keyword analysis: run keyword analysis across multiple categories at once; WriteText.ai identifies the target keywords for each and adds results to the pipeline
-* Bulk generation: generate descriptions, meta titles, meta descriptions, and Open Graph text across a selection of categories in one run
-* Bulk send to webshop: send generated content to your store for multiple categories at once
-* Full automation: enable automated keyword analysis, content generation, and publishing without manual intervention
+* Category bulk actions: run keyword analysis, generate text, send to webshop, and automate for many categories at once
 
 = 🔄 Full Automation =
 
@@ -98,6 +99,7 @@ Set and forget. Automatically detect new products, enrich their attributes, run 
 * A review screen shows every step and its settings before anything runs, and nothing starts until you confirm
 * Choose whether attributes, text, or both are sent to your webshop
 * Daily detection of new and updated products at a time you choose
+* Option to turn off the automatic daily product fetch in automation settings
 * Published products update live, and drafts stay drafts until you are ready
 
 
@@ -111,8 +113,8 @@ Create visually structured, SEO-optimized layouts that match your brand’s tone
 * HTML and CSS-ready output  
 * Integrated image blocks with automatic alt text  
 * Web research options (basic and advanced) for content enrichment
-* People Also Ask (PAA) question blocks: add PAA questions sourced from search data as individual content blocks, each generating a focused answer in paragraph or bullet format with an optional heading
-* FAQ questions can be sourced from PAA data, so the questions generated reflect real search behavior rather than being inferred from the product information alone
+* People Also Ask (PAA) question blocks, each generating a focused answer in paragraph or bullet format
+* FAQ questions sourced from PAA data to reflect real search behavior
 
 = 🎨 Brand Voice for Authentic Content =
 
@@ -121,7 +123,7 @@ Create custom brand voices that define how all your generated content should sou
 * Select between 5 and 15 representative products from your connected webshops or upload product data via CSV
 * Provide brand documents, marketing copy, or style guides as PDFs for AI analysis 
 * Connect brand voices to one or more stores for centralized brand management 
-* Brand voice integrates seamlessly with templates, automation, multilingual generation, and bulk processing 
+* Brand voice works with templates, automation, multilingual generation, and bulk processing
 * Edit existing brand voices at any point to update tone, vocabulary, or style instructions as your approach evolves
 
 = 📦 Product type support =
@@ -130,20 +132,22 @@ WriteText.ai recognizes the product type it is generating content for and adjust
 
 * Supported product types: simple, bundled, grouped, variable, and external
 * Descriptions and meta fields are generated to match how each product type is structured and sold 
-* No additional setup is required. WriteText.ai reads the product type from your store automatically
+* WriteText.ai reads the product type from your store automatically, with no setup
 
 = 🔑 SEO, AEO & GEO Optimization =
 
 Built for **Search Engine Optimization (SEO)**, **Answer Engine Optimization (AEO)**, and **Generative Engine Optimization (GEO)**:
 
 * Structured Q&A and FAQ sections for higher AI visibility  
-* People Also Ask (PAA) question blocks for targeted answer content in templates
-* FAQ questions sourced from PAA data for FAQs grounded in real search behavior
 * Keyword and negative keyword management  
 * Intent-based optimization for voice and AI search  
 * Competitor and traffic potential insights  
-* Improved keyword analysis: better evaluation and ranking of keyword candidates surfaces terms that more closely match real search demand
+* Improved keyword analysis that surfaces terms closer to real search demand
 * AEO and GEO report: review text freshness and check whether your products include FAQs and People Also Ask content, so you can prioritize which pages need work for AI search visibility
+* Target keywords shown in the text generation drawer and highlighted in the generated text, once keyword analysis has run
+* Keyword cannibalization report: click a competing product or category to open it in the text generation drawer
+* Keyword refresh tracked in the task list, so you can follow its status
+* Bulk negative keyword updates: enable or disable exclusion from generated text or keyword analysis for multiple negative keywords in one step
 
 
 = 🖼️ Image Intelligence =
@@ -160,7 +164,8 @@ Enrich your content visually with AI image analysis and alt text generation.
 Your content no longer has to stop at your webshop.
 
 * Publish enriched product data to **Google Merchant Center** by connecting your account directly
-* Other sales channels, such as Meta, Lazada, eBay, and Microsoft Merchant Center, are being rolled out gradually
+* Language check before you connect or reconnect Google Merchant Center, so unsupported store languages are flagged before the connection is attempted
+* Connect **Google Merchant Center** and **Meta** directly, with Lazada, eBay, and Microsoft Merchant Center being rolled out gradually
 * See each channel's status, feed completeness, and open issues in one view
 * Connecting a channel and publishing to it do not consume units
 
@@ -190,7 +195,7 @@ Already have an AI provider account? Use it, and pay your provider directly.
 
 = 🌐 Multi-Language and Multi-Webshop =
 
-* Supports [**29 languages**](https://writetext.ai/supported-languages)  
+* Supports [**46 languages**](https://writetext.ai/supported-languages)
 * Connect up to **20 WooCommerce, Shopify, or Magento webshops** to one account
 * Each webshop has its own home page, settings, and workspace, covering tones, style, audiences, brand voice, attributes, automation, and BYOK
 * Product and category counts and last sync time at a glance, with one-click fetch when your catalog changes
@@ -232,7 +237,7 @@ Units replace credits. A unit is much smaller than a credit, so small tasks are 
 
 = Minimum Requirements =
 
-- WordPress 6.7 or later. Tested up to 7.1.5.
+- WordPress 6.7 or later. Tested up to 7.2.
 - PHP version 7.4 or later. Tested up to 8.5.
 - WooCommerce 8.2 or later. Tested up to 11.3.1.
 
@@ -240,7 +245,7 @@ SEO plugins
 
 An SEO plugin is required to generate meta titles, meta descriptions, and Open Graph text. Without one, WriteText.ai can still generate product descriptions, short descriptions, and category descriptions.
 
-- Yoast SEO 20.7 or later. Tested up to 28.9.
+- Yoast SEO 20.7 or later. Tested up to 29.0.
 - All in One SEO 4.3.9 or later. Tested up to 5.0.5.1.
 - Rank Math SEO 1.0.114 or later. Tested up to 1.0.282.
 
@@ -259,9 +264,9 @@ Other bundling plugins are not supported. When an unsupported bundling plugin is
 
 == Frequently Asked Questions ==
 
-= Where do I work in version 5? =
+= Where do I work in version 5.1? =
 
-You sign in at [https://platform.writetext.ai](https://platform.writetext.ai) and work there. The WooCommerce integration keeps your store connected, syncs your products and categories, and receives the finished text and attributes back. Version 5 brings the work into one place, so you can manage every connected webshop from a single account instead of inside each store's admin.
+You sign in at [https://platform.writetext.ai](https://platform.writetext.ai) and work there. The WooCommerce integration keeps your store connected, syncs your products and categories, and receives the finished text and attributes back. Version 5.1 keeps the work in one place, so you can manage every connected webshop from a single account instead of inside each store's admin.
 
 = What is attribute enrichment? =
 
@@ -299,7 +304,7 @@ Yes. With automation enabled, WriteText.ai can detect new products, enrich their
 
 = Does WriteText.ai support multiple languages? =
 
-Yes. WriteText.ai supports 29 languages, with automatic detection based on your WooCommerce store’s language. If a language is not supported, it defaults to English.
+Yes. WriteText.ai supports 46 languages, with automatic detection based on your WooCommerce store’s language. If a language is not supported, it defaults to English.
 
 = Can I use WriteText.ai on multiple webshops? =
 
@@ -311,37 +316,46 @@ Yes. With Bring Your Own Key (BYOK), you can connect your own OpenAI, xAI, or An
 
 = Where can my content be published? =
 
-To your WooCommerce store, and to your connected sales channels. Google Merchant Center can be connected directly. Meta, Lazada, eBay, and Microsoft Merchant Center are available on request while we roll them out. Connecting a channel and publishing to it do not consume units.
+To your WooCommerce store, and to your connected sales channels. Google Merchant Center and Meta can be connected directly. Lazada, eBay, and Microsoft Merchant Center are available on request while we roll them out. Connecting a channel and publishing to it do not consume units.
 
 == Screenshots ==
 
-1. WordPress admin: Connect your store to WriteText.ai through the setup wizard.
-2. WordPress admin: View the WriteText.ai plugin landing page and access the WriteText.ai platform.
-3. WriteText.ai platform: See every connected webshop on one page, with recent activity across all of them.
-4. WriteText.ai platform: Open a webshop to reach full automation, text generation, attribute enrichment, keyword optimization, sales channels, reports, and settings.
-5. WriteText.ai platform: Review attribute gaps and enrichment status for every product, and enrich one product or many in bulk.
-6. WriteText.ai platform: Run keyword analysis for either products or categories, set search intent, configure pipeline triggers, and manage negative keywords before generating text.
-7. WriteText.ai platform: Generate product and category text based on your settings for template preference, voice and style, audience, adding more context, selected attributes, and special instructions.
-8. WriteText.ai platform: Review generated text field by field with a display of the text currently in your store before sending it to your webshop.
-9. WriteText.ai platform: Send finished text and enriched attributes to your webshop in one step.
+1. WordPress admin: Link your webshop to your WriteText.ai account by logging in or signing up.
+2. WordPress admin: Choose a supported SEO plugin to install or activate, or continue without one.
+3. WordPress admin: Finish setup and open the WriteText.ai platform with "Start generating text."
+4. WriteText.ai platform: Connect your webshops and see them all on one page, with recent activity across every connected webshop.
+5. WriteText.ai platform: Open a webshop to reach full automation, text generation, attribute enrichment, keyword optimization, sales channels, reports, and settings.
+6. WriteText.ai platform: Review attribute gaps and enrichment status for every product, and enrich one product or many in bulk.
+7. WriteText.ai platform: Run keyword analysis for either products or categories, set search intent, configure pipeline triggers, and manage negative keywords before generating text.
+8. WriteText.ai platform: Generate product and category text based on your settings for template preference, voice and style, audience, adding more context, selected attributes, and special instructions.
+9. WriteText.ai platform: Review generated text field by field with a display of the text currently in your store before sending it to your webshop.
 10. WriteText.ai platform: Configure the keyword optimization pipeline and track progress toward higher-value terms.
 11. WriteText.ai platform: Build reusable templates with structured sections such as intros, features, specs, FAQs, and People Also Ask question blocks.
 12. WriteText.ai platform: Create and manage custom brand voices from products, CSV uploads, or brand guideline PDFs.
 13. WriteText.ai platform: Review and confirm every step before full automation starts.
-14. WriteText.ai platform: Connect sales channels and see feed completeness and open issues in one view.
-15. WriteText.ai platform: Connect your own AI key and choose the model for each task.
+14. WriteText.ai platform: Connect your own AI key and choose the model for each task.
 
 == Changelog ==
+
+= 5.1.1 2026-12-11 =
+
+* Update – WooCommerce plugin pages redesign: redesigned the WriteText.ai pages in WordPress admin for a smoother experience and a better interface.
+* Update – Webshop linking: "Log in or sign up" opens the WriteText.ai platform in the same tab and returns you to WordPress once your webshop is linked.
+* Update – SEO plugin step: when no supported SEO plugin is active, pick one to install or activate, or choose "None" and confirm. When more than one SEO plugin is active, you're asked to deactivate the extras before you continue.
+* Update – Welcome screen: shows "Setup complete" after setup, and "Start generating text" opens the platform in a new tab, where your store data is fetched first.
+* Update – API access: change the WordPress user used for API access from the welcome screen.
+
+For details about new platform features, see the [WriteText.ai platform release notes](https://writetext.ai/version-history).
 
 = 5.0.1 2026-11-27 =
 
 * Update – WooCommerce connection: updated the integration to support the latest WriteText.ai platform, where text generation, attribute enrichment, keyword optimization, and automation are managed.
-* Update – Plugin landing page: updated the WordPress admin page with information about the platform and how to access it.
+* Update – WriteText.ai landing page: updated the WordPress admin page with information about the platform and how to access it.
 * Update – REST API product synchronization: updated how WooCommerce product data is shared with the platform.
 * Update – REST API category synchronization: updated how WooCommerce product categories are shared with the platform.
 * Update – REST API attribute retrieval: updated how product attribute definitions and existing values are made available to the platform.
-* Update – REST API attribute transfers: updated support for saving enriched attribute values to WooCommerce products.
-* Update – REST API content transfers: updated how generated product content is saved to WooCommerce.
+* Update – REST API attribute sending to webshop: updated support for saving enriched attribute values to WooCommerce products.
+* Update – REST API content sending to webshop: updated how generated product content is saved to WooCommerce.
 
 For details about new platform features, see the [WriteText.ai platform release notes](https://writetext.ai/whats-new-5.0).
 
@@ -712,6 +726,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 5.0.1 =
+= 5.1.1 =
 
-Version 5 moves the work into the WriteText.ai platform, and this plugin becomes your WooCommerce integration. Please upgrade to keep your store connected and to use attribute enrichment, sales channels, BYOK, and the new unit-based pricing. Your text generation, templates, brand voice, keyword tools, and automation all carry over.
+Version 5 moves your work to the WriteText.ai platform, and this plugin becomes your WooCommerce integration. Please upgrade to stay connected and use attribute enrichment, sales channels, BYOK, and unit-based pricing. Your templates, brand voice, keyword tools, and automation carry over.

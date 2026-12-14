@@ -189,6 +189,49 @@ class WTAI_Rest {
 			)
 		);
 
+		// Related products endpoint.
+		register_rest_route(
+			$namespace,
+			'/related-products',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_related_products' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(
+						'page'     => array(
+							'type'        => array( 'integer', 'string' ),
+							'default'     => 1,
+							'description' => __( 'Page number, starting at 1. Defaults to 1.', 'writetext-ai' ),
+						),
+						'pageSize' => array(
+							'type'        => array( 'integer', 'string' ),
+							'default'     => 5,
+							'description' => __( 'Number of related products per page. Defaults to 5.', 'writetext-ai' ),
+						),
+						'recordId' => array(
+							'type'        => 'integer',
+							'minimum'     => 1,
+							'required'    => true,
+							'description' => __( 'WooCommerce product ID.', 'writetext-ai' ),
+						),
+						'language' => array(
+							'type'        => 'string',
+							'minLength'   => 1,
+							'required'    => true,
+							'description' => __( 'Product locale from stores-languages.', 'writetext-ai' ),
+						),
+						'storeId'  => array(
+							'type'        => 'string',
+							'minLength'   => 1,
+							'required'    => true,
+							'description' => __( 'Store ID from stores-languages.', 'writetext-ai' ),
+						),
+					),
+				),
+			)
+		);
+
 		// Standard WordPress content endpoint.
 		register_rest_route(
 			$namespace,
@@ -227,6 +270,10 @@ class WTAI_Rest {
 					'callback'            => array( $this, 'get_product_attributes' ),
 					'permission_callback' => array( $this, 'validate_api_access' ),
 					'args'                => array(
+						'scope'    => array(
+							'type' => 'string',
+							'enum' => array( 'global' ),
+						),
 						'language' => array(
 							'description' => __( 'Filter by a locale from stores-languages. Omit to include all languages.', 'writetext-ai' ),
 							'type'        => 'string',
@@ -2326,9 +2373,10 @@ class WTAI_Rest {
 		$languages = $this->get_store_rest_languages();
 
 		$output = array(
-			'storeIds'        => $store_ids,
-			'languages'       => $languages,
-			'languageCountry' => $languages,
+			'storeIds'                    => $store_ids,
+			'languages'                   => $languages,
+			'languageCountry'             => $languages,
+			'wooCommerceGlobalAttributes' => $this->supports_global_product_attributes(),
 		);
 
 		return new WP_REST_Response( $output, 200 );
@@ -2522,6 +2570,183 @@ class WTAI_Rest {
 				'defaultCurrency'    => get_woocommerce_currency(),
 			),
 		);
+	}
+
+	/**
+	 * Get related product record IDs for the requested product and locale.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_related_products( $request ) {
+		$store_validation = $this->validate_store_id( sanitize_text_field( $request->get_param( 'storeId' ) ) );
+		if ( is_wp_error( $store_validation ) ) {
+			return $store_validation;
+		}
+
+		$language = $this->normalize_rest_language_code( $request->get_param( 'language' ) );
+		if ( ! in_array( $language, $this->get_store_rest_languages(), true ) ) {
+			return new WP_Error( 'wtai_language_not_found', __( 'Language not found.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$language_code = '';
+		if ( wtai_is_multilingual_plugin_active() ) {
+			$language_code = $this->get_rest_language_source_code( $language );
+			if ( '' === $language_code ) {
+				return new WP_Error( 'wtai_language_not_found', __( 'Language not found.', 'writetext-ai' ), array( 'status' => 400 ) );
+			}
+		}
+
+		$record_id = (int) $request->get_param( 'recordId' );
+		if ( 'product' !== get_post_type( $record_id ) || 'trash' === get_post_status( $record_id ) || $language !== $this->get_product_rest_language( $record_id ) ) {
+			return new WP_Error( 'wtai_product_not_found', __( 'Product not found.', 'writetext-ai' ), array( 'status' => 404 ) );
+		}
+
+		$page      = max( 1, (int) $request->get_param( 'page' ) );
+		$page_size = (int) $request->get_param( 'pageSize' );
+		$page_size = $page_size > 0 ? $page_size : 5;
+		$result    = $this->query_related_product_page( $record_id, $language_code, $page, $page_size );
+
+		return is_wp_error( $result ) ? $result : new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Query related products in the source product's language.
+	 *
+	 * @param int    $product_id Product ID.
+	 * @param string $language_code Source language code, or empty for single-language stores.
+	 * @param int    $page Page number.
+	 * @param int    $page_size Products per page.
+	 * @return array|WP_Error
+	 */
+	private function query_related_product_page( $product_id, $language_code, $page, $page_size ) {
+		if ( '' === $language_code ) {
+			return $this->get_woocommerce_related_page( $product_id, $language_code, $page, $page_size );
+		}
+
+		$is_polylang       = function_exists( 'pll_the_languages' );
+		$previous_language = null;
+		$switch_language   = null;
+		try {
+			if ( $is_polylang ) {
+				$previous_language = pll_current_language();
+				wtai_switch_polylang_language( $language_code );
+			} else {
+				global $sitepress;
+				$switch_language = new WPML_Temporary_Switch_Language( $sitepress, $language_code );
+			}
+
+			return $this->get_woocommerce_related_page( $product_id, $language_code, $page, $page_size );
+		} finally {
+			if ( $is_polylang && $previous_language ) {
+				wtai_switch_polylang_language( $previous_language );
+			} elseif ( $is_polylang && function_exists( 'PLL' ) ) {
+				PLL()->curlang = null;
+			} elseif ( $switch_language ) {
+				$switch_language->restore_lang();
+			}
+		}
+	}
+
+	/**
+	 * Count and page WooCommerce's related product matches in the database.
+	 *
+	 * @param int    $product_id Product ID.
+	 * @param string $language_code Source language code, or empty for single-language stores.
+	 * @param int    $page Page number.
+	 * @param int    $page_size Products per page.
+	 * @return array|WP_Error
+	 */
+	private function get_woocommerce_related_page( $product_id, $language_code, $page, $page_size ) {
+		global $wpdb;
+
+		$categories = array();
+		$tags       = array();
+		if ( apply_filters( 'woocommerce_product_related_posts_relate_by_category', true, $product_id ) ) {
+			$categories = apply_filters( 'woocommerce_get_related_product_cat_terms', wc_get_product_term_ids( $product_id, 'product_cat' ), $product_id );
+		}
+		if ( apply_filters( 'woocommerce_product_related_posts_relate_by_tag', true, $product_id ) ) {
+			$tags = apply_filters( 'woocommerce_get_related_product_tag_terms', wc_get_product_term_ids( $product_id, 'product_tag' ), $product_id );
+		}
+		if ( empty( $categories ) && empty( $tags ) && ! apply_filters( 'woocommerce_product_related_posts_force_display', false, $product_id ) ) {
+			return array(
+				'data'       => array(),
+				'pageCount'  => 0,
+				'totalCount' => 0,
+			);
+		}
+
+		$data_store   = WC_Data_Store::load( 'product' );
+		$excluded_ids = array( 0, $product_id );
+		$query        = $data_store->get_related_products_query( $categories, $tags, $excluded_ids, $page_size );
+		if ( ! is_array( $query ) || ! isset( $query['where'] ) ) {
+			return new WP_Error( 'wtai_related_products_unavailable', __( 'Related products are unavailable.', 'writetext-ai' ), array( 'status' => 500 ) );
+		}
+
+		$query = apply_filters(
+			'woocommerce_product_related_posts_query',
+			$query,
+			$product_id,
+			array(
+				'categories'  => $categories,
+				'tags'        => $tags,
+				'exclude_ids' => $excluded_ids,
+				'limit'       => $page_size,
+			)
+		);
+		unset( $query['limits'] );
+
+		// Enforce the exact locale independently of storefront language fallbacks.
+		if ( '' !== $language_code && function_exists( 'pll_the_languages' ) ) {
+			$language_term = get_term_by( 'slug', $language_code, 'language' );
+			if ( ! $language_term ) {
+				return new WP_Error( 'wtai_language_not_found', __( 'Language not found.', 'writetext-ai' ), array( 'status' => 400 ) );
+			}
+			$query['where'] .= $wpdb->prepare(
+				" AND EXISTS (SELECT 1 FROM {$wpdb->term_relationships} WHERE object_id = p.ID AND term_taxonomy_id = %d)",
+				$language_term->term_taxonomy_id
+			);
+		} elseif ( '' !== $language_code ) {
+			$query['where'] .= $wpdb->prepare(
+				" AND EXISTS (SELECT 1 FROM {$wpdb->prefix}icl_translations WHERE element_id = p.ID AND element_type = 'post_product' AND language_code = %s)",
+				$language_code
+			);
+		}
+
+		$matches = implode( ' ', $query );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- WooCommerce builds the base query; language parameters are prepared above.
+		$total_count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM ( $matches ) AS wtai_related" );
+		if ( $wpdb->last_error ) {
+			return new WP_Error( 'wtai_related_products_unavailable', __( 'Related products are unavailable.', 'writetext-ai' ), array( 'status' => 500 ) );
+		}
+
+		$page_count = (int) ceil( $total_count / $page_size );
+		$ids        = array();
+		if ( $page <= $page_count ) {
+			$limits = $wpdb->prepare( ' LIMIT %d OFFSET %d', $page_size, ( $page - 1 ) * $page_size );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- WooCommerce builds the base query; language and pagination parameters are prepared.
+			$ids = $wpdb->get_col( "SELECT ID FROM ( $matches ) AS wtai_related ORDER BY ID ASC $limits" );
+			if ( $wpdb->last_error ) {
+				return new WP_Error( 'wtai_related_products_unavailable', __( 'Related products are unavailable.', 'writetext-ai' ), array( 'status' => 500 ) );
+			}
+		}
+
+		return array(
+			'data'       => array_map( 'strval', $ids ),
+			'pageCount'  => $page_count,
+			'totalCount' => $total_count,
+		);
+	}
+
+	/**
+	 * Get the canonical REST locale used for a product record.
+	 *
+	 * @param int $product_id Product ID.
+	 * @return string
+	 */
+	private function get_product_rest_language( $product_id ) {
+		$language = apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $product_id ), false );
+		return $this->get_rest_language_with_country_mapping( $language );
 	}
 
 	/**
@@ -2762,8 +2987,7 @@ class WTAI_Rest {
 				// Make the category ids as an array of strings.
 				$category_ids_strings = array_map( 'strval', $category_ids );
 
-				$product_language = apply_filters( 'wtai_language_code_by_product', wtai_get_site_language(), array( $product_id ), false );
-				$product_language = $this->get_rest_language_with_country_mapping( $product_language );
+				$product_language = $this->get_product_rest_language( $product_id );
 
 				if ( $product_language !== $language ) {
 					continue;
@@ -4220,13 +4444,15 @@ class WTAI_Rest {
 			$attribute_name  = '';
 			$attribute_value = '';
 			$attribute_key   = sanitize_title( $key );
+			$global_id       = 0;
 
 			if ( $attribute instanceof WC_Product_Attribute ) {
 				$attribute_name  = $attribute->get_name();
 				$attribute_value = str_replace( ', ', '|', $product->get_attribute( $key ) );
 				$attribute_key   = sanitize_title( $attribute_name );
 
-				if ( 0 !== $attribute->get_id() ) {
+				$global_id = $attribute->get_id();
+				if ( 0 !== $global_id ) {
 					$attribute_name  = wc_attribute_label( $key, $product );
 					$attribute_value = str_replace( ', ', '|', $product->get_attribute( $key ) );
 					$attribute_key   = sanitize_title( preg_replace( '/^pa_/', '', $key ) );
@@ -4248,19 +4474,25 @@ class WTAI_Rest {
 				$attribute_value = implode( ', ', array_map( 'trim', $attribute_value ) );
 			}
 
-			$product_attributes[] = array(
+			$item = array(
 				'key'       => $attribute_key,
 				'label'     => $attribute_name,
 				'value'     => $attribute_value,
 				'type'      => 'attribute',
 				'valueType' => 'Text',
 			);
+			if ( $global_id > 0 ) {
+				$item['id'] = (string) $global_id;
+			}
+			$product_attributes[] = $item;
 		}
 
 		return array_values(
 			array_filter(
 				$product_attributes,
-				array( $this, 'has_product_rest_attribute_value' )
+				function ( $attribute ) {
+					return isset( $attribute['id'] ) || $this->has_product_rest_attribute_value( $attribute );
+				}
 			)
 		);
 	}
@@ -4515,13 +4747,18 @@ class WTAI_Rest {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function get_product_attributes( $request ) {
-		$store_id_validation = $this->validate_store_id( sanitize_text_field( $request->get_param( 'storeId' ) ) );
+		$store_id            = sanitize_text_field( $request->get_param( 'storeId' ) );
+		$store_id_validation = $this->validate_store_id( $store_id );
 		if ( is_wp_error( $store_id_validation ) ) {
 			return $store_id_validation;
 		}
 
+		$globals_only  = 'global' === $request->get_param( 'scope' );
 		$language      = $request->get_param( 'language' );
 		$language_code = null;
+		if ( $globals_only && null === $language ) {
+			return new WP_Error( 'wtai_invalid_language', __( 'Invalid language.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
 		if ( null !== $language ) {
 			$language = is_string( $language ) ? $this->normalize_rest_language_code( $language ) : '';
 			if ( '' === $language ) {
@@ -4540,6 +4777,10 @@ class WTAI_Rest {
 			}
 		} elseif ( wtai_is_multilingual_plugin_active() ) {
 			$language_code = '';
+		}
+
+		if ( $globals_only ) {
+			return $this->get_global_product_attributes( $store_id, $language );
 		}
 
 		$product_attr  = wtai_get_product_attr( null, $language_code );
@@ -4583,6 +4824,47 @@ class WTAI_Rest {
 		return new WP_REST_Response(
 			array(
 				'data' => $this->normalize_product_attribute_list_for_response( $response_data ),
+			),
+			200
+		);
+	}
+
+	/**
+	 * Confirm WooCommerce registry support on the connected site.
+	 *
+	 * @return bool
+	 */
+	private function supports_global_product_attributes() {
+		return class_exists( 'WooCommerce' ) && function_exists( 'wc_get_attribute_taxonomies' );
+	}
+
+	/**
+	 * Return the definitions registered for the exact store and validated language.
+	 *
+	 * @param string $store_id Current store ID.
+	 * @param string $language Advertised store language.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function get_global_product_attributes( $store_id, $language ) {
+		if ( ! $this->supports_global_product_attributes() ) {
+			return new WP_Error( 'wtai_global_attributes_unavailable', __( 'WooCommerce global attributes are unavailable.', 'writetext-ai' ), array( 'status' => 404 ) );
+		}
+
+		$definitions = array();
+		foreach ( wc_get_attribute_taxonomies() as $attribute ) {
+			$definitions[] = array(
+				'attributeId' => (int) $attribute->attribute_id,
+				'key'         => $attribute->attribute_name,
+				'label'       => '' !== trim( $attribute->attribute_label ) ? $attribute->attribute_label : $attribute->attribute_name,
+			);
+		}
+
+		return new WP_REST_Response(
+			array(
+				'scope'    => 'global',
+				'storeId'  => $store_id,
+				'language' => $language,
+				'data'     => $definitions,
 			),
 			200
 		);

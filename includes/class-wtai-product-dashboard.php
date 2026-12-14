@@ -34,7 +34,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		add_action( 'admin_menu', array( $this, 'get_menu_page' ) );
 		add_action( 'admin_menu', array( $this, 'remove_duplicate_submenu' ), 999 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_script' ) );
-		add_action( 'wp_ajax_wtai_mark_sync_initiated', array( $this, 'mark_sync_initiated' ) );
+		add_action( 'wp_ajax_wtai_record_start_generating_text_click', array( $this, 'record_start_generating_text_click' ) );
 		add_action( 'wp_head', array( $this, 'add_product_custom_body_class' ) );
 		add_filter( 'admin_body_class', array( $this, 'add_wp70_admin_body_class' ) );
 	}
@@ -85,11 +85,12 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 		$is_installation_page       = 'write-text-ai' === $page && $this->should_render_installation_page();
 
 		wp_enqueue_style( 'wtai-admin-installation', WTAI_DIR_URL . 'assets/css/admin-installation' . $serve_minified_file_prefix . '.css', array(), $cache_buster_version );
+		wp_enqueue_script( 'wtai-admin-layout', WTAI_DIR_URL . 'assets/js/admin-layout' . $serve_minified_file_prefix . '.js', array(), $cache_buster_version, true );
 
 		$console_localize = wtai_get_admin_console_localize_data();
 
 		if ( $is_installation_page ) {
-			wp_enqueue_script( 'wtai-admin-installation', WTAI_DIR_URL . 'assets/js/admin-installation' . $serve_minified_file_prefix . '.js', array( 'jquery' ), $cache_buster_version, false );
+			wp_enqueue_script( 'wtai-admin-installation', WTAI_DIR_URL . 'assets/js/admin-installation' . $serve_minified_file_prefix . '.js', array(), $cache_buster_version, true );
 			wp_localize_script(
 				'wtai-admin-installation',
 				'WTAI_OBJ',
@@ -98,7 +99,7 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 					array(
 						'ajaxUrl'           => admin_url( 'admin-ajax.php' ),
 						'adminPageSettings' => admin_url( 'admin.php?page=write-text-ai' ),
-						'isPremium'         => WTAI_PREMIUM ? '1' : '0',
+						'seoSetupError'     => __( 'Unable to finish SEO setup. Please try again.', 'writetext-ai' ),
 					)
 				)
 			);
@@ -116,19 +117,28 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 				array_merge(
 					$console_localize,
 					array(
-						'ajaxUrl'                => admin_url( 'admin-ajax.php' ),
-						'syncInitiatedAction'    => 'wtai_mark_sync_initiated',
-						'syncInitiatedNonce'     => wp_create_nonce( 'wtai-sync-products' ),
-						/* translators: %d: seconds remaining before returning to WriteText.ai. */
-						'returnCountdownFormat'  => __( 'Return to WriteText.ai (%ds)', 'writetext-ai' ),
-						'savingText'             => __( 'Saving...', 'writetext-ai' ),
-						'unexpectedResponseText' => __( 'Unexpected server response.', 'writetext-ai' ),
-						'settingsSavedText'      => __( 'Settings saved.', 'writetext-ai' ),
-						'unableToSaveText'       => __( 'Unable to save settings.', 'writetext-ai' ),
+						'ajaxUrl'                  => admin_url( 'admin-ajax.php' ),
+						'startGeneratingTextNonce' => wp_create_nonce( 'wtai_record_start_generating_text_click' ),
+						'savingText'               => __( 'Saving...', 'writetext-ai' ),
+						'settingsSavedText'        => __( 'Settings saved.', 'writetext-ai' ),
+						'unableToSaveText'         => __( 'Unable to save settings.', 'writetext-ai' ),
 					)
 				)
 			);
 		}
+	}
+
+	/**
+	 * Record activation of the welcome page link to the platform.
+	 */
+	public function record_start_generating_text_click() {
+		if ( ! wtai_current_user_view_writetext_interface() ) {
+			wp_send_json_error( null, 403 );
+		}
+
+		check_ajax_referer( 'wtai_record_start_generating_text_click', 'nonce' );
+		do_action( 'wtai_record_installation_statistics', 'Clicked Start generating text', 0 );
+		wp_send_json_success();
 	}
 
 	/**
@@ -142,55 +152,66 @@ class WTAI_Product_Dashboard extends WTAI_Init {
 			return;
 		}
 
-		if ( '1' !== get_option( 'wtai_landing_page_loaded', '0' ) ) {
-			do_action( 'wtai_record_installation_statistics', 'Visited landing page', 0 );
-			update_option( 'wtai_landing_page_loaded', '1' );
-		}
-
+		$site_uid                = wtai_get_site_uid();
+		$can_manage_api_access   = wtai_current_user_can( 'manage_options' );
 		$pending_rest_connection = wtai_get_pending_rest_connection();
-		if ( $pending_rest_connection ) {
-			if ( wtai_current_user_can( 'manage_options' ) ) {
-				// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified before retry.
-				$retry_nonce = isset( $_POST['wtai_retry_rest_connection'] ) ? sanitize_text_field( wp_unslash( $_POST['wtai_retry_rest_connection'] ) ) : '';
-				$retry       = $retry_nonce && wp_verify_nonce( $retry_nonce, 'wtai-retry-rest-connection-' . $pending_rest_connection['url_id'] );
+		$rest_connection_ready   = $site_uid && ! $pending_rest_connection;
+		$rest_connection_updated = false;
+		// Reuse the existing acknowledgement so previously connected shops open the returning screen.
+		$first_connected_visit = '1' !== get_option( 'wtai_sync_initiated', '0' );
+
+		if ( $site_uid && $can_manage_api_access ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Verified before retry.
+			$retry_nonce = isset( $_POST['wtai_retry_rest_connection'] ) ? sanitize_text_field( wp_unslash( $_POST['wtai_retry_rest_connection'] ) ) : null;
+			$retry       = $retry_nonce && wp_verify_nonce( $retry_nonce, 'wtai-retry-rest-connection-' . $site_uid );
+
+			if ( $pending_rest_connection ) {
+				$is_recovery = $retry || ! $first_connected_visit || ! empty( $pending_rest_connection['attempted'] );
 				do_action( 'wtai_complete_rest_connection', $retry );
 				$pending_rest_connection = wtai_get_pending_rest_connection();
-			}
-
-			$rest_key_id = (int) ( $pending_rest_connection['key_id'] ?? get_option( 'wtai_rest_api_key_id', 0 ) );
-		} else {
-			$rest_key_id = wtai_get_rest_current_token_id();
-			if ( wtai_get_site_uid() && 0 === intval( $rest_key_id ) ) {
-				$rest_nonce = wp_create_nonce( 'wtai-create-rest-token-nonce' );
-				apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
-				$rest_key_id = wtai_get_rest_current_token_id();
+				$rest_connection_ready   = wtai_get_site_uid() === $site_uid && ! $pending_rest_connection;
+				$rest_connection_updated = $rest_connection_ready && $is_recovery;
+			} elseif ( ! wtai_get_rest_current_token_id() ) {
+				$rest_connection_ready = false;
+				if ( null === $retry_nonce || $retry ) {
+					$rest_nonce              = wp_create_nonce( 'wtai-create-rest-token-nonce' );
+					$result                  = apply_filters( 'wtai_create_rest_token', array( 'nonce' => $rest_nonce ) );
+					$rest_connection_ready   = is_array( $result ) && ! empty( $result['success'] );
+					$rest_connection_updated = $rest_connection_ready && empty( $result['already_exists'] );
+				}
 			}
 		}
 
-		$rest_connection_ready    = wtai_get_site_uid() && ! $pending_rest_connection;
-		$show_sync_products_popup = $rest_connection_ready && '1' !== get_option( 'wtai_sync_initiated', '0' );
+		// These query arguments only select the screen and its back link.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$from_setup = isset( $_GET['from'] ) && 'setup-complete' === $_GET['from'];
 
-		$auto_transfer_user = intval( apply_filters( 'wtai_global_settings', 'wtai_auto_transfer_user' ) );
-		$product_managers   = wtai_get_product_managers();
+		$dashboard_url             = admin_url( 'admin.php?page=write-text-ai' );
+		$show_api_access           = 'api-access' === $view && $can_manage_api_access;
+		$can_retry_rest_connection = $site_uid && $can_manage_api_access && ! $rest_connection_ready;
+		$show_setup_complete       = $rest_connection_ready && ( $first_connected_visit || 'setup-complete' === $view );
+
+		if ( $rest_connection_ready && $first_connected_visit && ! $show_api_access ) {
+			update_option( 'wtai_sync_initiated', '1' );
+		}
+
+		$authorized_user = wtai_get_authorized_rest_user();
+		$settings_url    = add_query_arg( 'view', 'api-access', $dashboard_url );
+		$back_url        = $from_setup ? add_query_arg( 'view', 'setup-complete', $dashboard_url ) : $dashboard_url;
+		if ( $show_setup_complete ) {
+			$settings_url = add_query_arg( 'from', 'setup-complete', $settings_url );
+		}
+		if ( $show_api_access ) {
+			$auto_transfer_user = $authorized_user ? $authorized_user->ID : 0;
+			$product_managers   = wtai_get_product_managers();
+			if ( $authorized_user && ! in_array( $auto_transfer_user, wp_list_pluck( $product_managers, 'ID' ), true ) ) {
+				array_unshift( $product_managers, $authorized_user );
+			}
+		}
 
 		include WTAI_ABSPATH . 'templates/admin/landing.php';
-	}
-
-	/**
-	 * Record that the user dismissed or opened the sync-products popup.
-	 */
-	public function mark_sync_initiated() {
-		if ( ! wtai_current_user_view_writetext_interface() ) {
-			wp_send_json_error( array( 'message' => __( 'You are not allowed to perform this action.', 'writetext-ai' ) ), 403 );
-		}
-
-		check_ajax_referer( 'wtai-sync-products', 'nonce' );
-		if ( ! wtai_get_site_uid() || wtai_get_pending_rest_connection() ) {
-			wp_send_json_error( array( 'message' => __( 'Verify the webshop API connection before syncing.', 'writetext-ai' ) ), 409 );
-		}
-
-		update_option( 'wtai_sync_initiated', '1' );
-		wp_send_json_success();
 	}
 
 	/**

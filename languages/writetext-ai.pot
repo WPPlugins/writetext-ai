@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WriteText.ai 5.0.1\n"
+"Project-Id-Version: WriteText.ai 5.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/writetext-ai\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -712,6 +712,10 @@ msgstr ""
 msgid "WooCommerce REST API not available."
 msgstr ""
 
+#: includes/class-wtai-rest.php:4850
+msgid "WooCommerce global attributes are unavailable."
+msgstr ""
+
 #: includes/class-wtai-rest.php:1319
 msgid "WooCommerce is not active"
 msgstr ""
@@ -763,8 +767,8 @@ msgstr ""
 msgid "You have been redirected here because we detected a change in the SEO plugin that you use. You will need to set an SEO plugin so WriteText.ai can have a place to send your SEO text to. You will be redirected back to your dashboard after setting this up."
 msgstr ""
 
-#: writetext-ai.php:194
-msgid "You need WordPress version 6.0 or higher to install and use FrontReady."
+#: writetext-ai.php:196
+msgid "You need WordPress version 6.7 or higher to install and use WriteText.ai."
 msgstr ""
 
 #: templates/admin/install.php:105
@@ -805,10 +809,34 @@ msgstr ""
 msgid "Verify the webshop API connection before syncing."
 msgstr ""
 
-#: templates/admin/landing.php:39
-msgid "WriteText.ai couldn’t verify the WooCommerce API connection. A WordPress administrator can retry it before syncing."
+#: templates/admin/landing.php:37
+msgid "WriteText.ai couldn’t connect to your webshop."
 msgstr ""
 
-#: templates/admin/landing.php:44
+#. translators: %s: Retry API connection button label.
+#: templates/admin/landing.php:40
+#, php-format
+msgid "Select %s to try again."
+msgstr ""
+
+#: templates/admin/landing.php:42
+msgid "A WordPress administrator can retry the connection."
+msgstr ""
+
+#: templates/admin/landing.php:49
+msgid "WriteText.ai updated your webshop’s connection settings."
+msgstr ""
+
+#. translators: %s: Start generating text button label.
+#: templates/admin/landing.php:51
+#, php-format
+msgid "Select %s to return to the WriteText.ai platform."
+msgstr ""
+
+#: templates/admin/landing.php:40 templates/admin/landing.php:69
 msgid "Retry API connection"
+msgstr ""
+
+#: templates/admin/landing.php:72
+msgid "Retrying API connection…"
 msgstr ""
