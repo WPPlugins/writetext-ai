@@ -3,7 +3,7 @@
  * Plugin Name: WriteText.ai
  * Plugin URI: https://writetext.ai/woocommerce
  * Description: Enrich product data, generate product content, and publish to your store and other sales channels.
- * Version: 5.1.1
+ * Version: 5.2.1
  * Author:  1902 Software
  * Author URI: https://writetext.ai/
  * License: GPLv3 or later
@@ -55,7 +55,7 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	}
 
 	if ( ! defined( 'WTAI_VERSION' ) ) {
-		define( 'WTAI_VERSION', '5.1.1' );
+		define( 'WTAI_VERSION', '5.2.1' );
 	}
 
 	if ( ! defined( 'WTAI_POST_TYPE' ) ) {
@@ -268,19 +268,31 @@ if ( is_plugin_active( 'woocommerce/woocommerce.php' ) ) {
 	register_deactivation_hook( __FILE__, 'wtai_plugin_deactivate' );
 
 	/**
-	 * Displays notice error if current plugin version is outdated and needs an update.
+	 * Show one update notice, even when a required update sets both flags.
+	 *
+	 * @param bool $landing_page Whether the connected welcome page is rendering the notice directly.
 	 */
-	function wtai_display_plugin_update_notice() {
-		if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
-			if ( '1' === get_option( 'wtai_latest_version_outdated' ) || '1' === get_option( 'wtai_force_version_update' ) ) {
-				$latest_version_message = get_option( 'wtai_latest_version_message' );
-				?>
-				<div class="wtai-update-notice notice wtai-notice notice-error is-dismissible">
-					<p><?php echo wp_kses( $latest_version_message, 'post' ); ?></p>
-				</div>
-				<?php
-			}
+	function wtai_display_plugin_update_notice( $landing_page = false ) {
+		$required = '1' === get_option( 'wtai_force_version_update' );
+		if ( ! $required && '1' !== get_option( 'wtai_latest_version_outdated' ) ) {
+			return;
 		}
+
+		$message = get_option( 'wtai_latest_version_message', '' );
+		if ( ! is_string( $message ) || '' === trim( wp_strip_all_tags( $message ) ) ) {
+			$message = $required
+				? __( 'Please update WriteText.ai to the latest version to continue.', 'writetext-ai' )
+				: __( 'A new version of WriteText.ai is available.', 'writetext-ai' );
+		}
+		$classes = 'notice-error is-dismissible';
+		if ( $landing_page ) {
+			$classes = $required ? 'notice-error' : 'notice-warning is-dismissible';
+		}
+		?>
+		<div class="wtai-update-notice notice wtai-notice <?php echo esc_attr( $classes ); ?>" role="alert">
+			<p><?php echo wp_kses_post( $message ); ?></p>
+		</div>
+		<?php
 	}
 	add_action( 'admin_notices', 'wtai_display_plugin_update_notice' );
 

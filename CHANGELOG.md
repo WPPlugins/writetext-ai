@@ -9,6 +9,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/). 
 
+## [5.2.1] - 2026-12-18
+
+### Added
+
+– Connected WooCommerce stores can prepare, inspect, and publish a storefront llms.txt file for supported store languages.
+– The connector supplies shipping markets, eligible brands and products, WooCommerce sales rankings, public guides, and policy pages for llms.txt. It can surface candidate Shipping, FAQ, and Contact pages when they have no eligible assignment.
+– The connector can retrieve category and product rankings separately. Category results return public top-level archives with eligible products, ordered by net sales over the past 90 days, with eligible zero-sales categories filling remaining spots.
+– The connected platform can check the installed WriteText.ai, WordPress, WooCommerce, PHP, and SEO plugin versions through an authenticated request.
+– The welcome page shows active service alerts. You can collapse an alert, reopen it, or leave it to disappear when it expires.
+
+### Changed
+
+– Selecting “Start generating text” after setup now requests the first catalog sync automatically when the webshop is ready.
+– The llms.txt generator excludes storefront links when WordPress discourages indexing and skips categories, brands, products, guides and policy pages marked noindex by Yoast SEO, Rank Math or All in One SEO.
+– Category sync reports whether each category URL is eligible for inclusion in llms.txt.
+– The plugin readme explains the Free, Growth and Scale plans, monthly generation limits, and US dollar credits that replace units. It also lists which sales channels can be connected directly and which require a support request.
+
+### Fixed
+
+– Connected WordPress Multisite stores can generate and publish llms.txt for their own subsite and supported language routes.
+– The llms.txt Brands option recognizes public brands shared across WPML languages and uses the selected language’s archive links when WordPress returns default-language links.
+– On single sites using WPML or Polylang, publishing a new language-specific llms.txt no longer creates a folder that can block the language homepage. Existing files keep their current locations.
+– Managed llms.txt files now open correctly when WriteText.ai adds a cache-busting parameter to check for the latest content.
+– The llms.txt shipping countries now match the destinations configured in WooCommerce, even when no shipping method is active.
+– The welcome page shows a single WriteText.ai update notice and distinguishes optional updates from required ones.
+
 ## [5.1.1] - 2026-12-07
 
 ### Added

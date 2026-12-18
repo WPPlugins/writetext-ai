@@ -17,7 +17,11 @@ if ( 'yes' !== get_option( 'wtai_is_grid_visited_for_the_first_time', '' ) ) {
 
 // The live configuration points to the webshop list.
 $platform_base = preg_replace( '#/webshops/?$#', '', WTAI_BACKEND_LINK );
-$platform_url  = trailingslashit( $platform_base ) . 'webshop/' . rawurlencode( (string) wtai_get_site_uid() );
+$platform_url  = trailingslashit( $platform_base ) . 'webshop/' . rawurlencode( (string) wtai_get_site_uid() ) . '?startSync=1';
+
+// This page suppresses WordPress admin_notices. Render only our own notices.
+wtai_display_plugin_update_notice( true );
+$service_alert = apply_filters( 'wtai_get_service_alert', array() );
 ?>
 <main class="wtai-admin-screen wtai-admin-screen--connected">
 	<?php if ( $show_api_access ) : ?>
@@ -101,4 +105,26 @@ $platform_url  = trailingslashit( $platform_base ) . 'webshop/' . rawurlencode( 
 		</section>
 	<?php endif; ?>
 	<?php require WTAI_ABSPATH . 'templates/admin/footer.php'; ?>
+	<?php if ( ! empty( $service_alert['text'] ) ) : ?>
+		<div class="wtai-service-alert" data-expires="<?php echo esc_attr( $service_alert['expires'] ); ?>">
+			<div class="wtai-outage-panel" id="wtai-outage-panel">
+				<span class="wtai-outage-icon" aria-hidden="true">!</span>
+				<div class="wtai-outage-content">
+					<div class="wtai-outage-body" role="status">
+						<?php
+						$allowed_tags = array_fill_keys( array( 'p', 'hr', 'sub', 'span', 'br', 'strong', 'em', 'u' ), array() );
+						echo wp_kses( wpautop( $service_alert['text'] ), $allowed_tags );
+						?>
+					</div>
+					<button type="button" class="wtai-outage-hide" aria-controls="wtai-outage-panel">
+						<?php esc_html_e( 'Hide', 'writetext-ai' ); ?>
+						<span aria-hidden="true">&rsaquo;</span>
+					</button>
+				</div>
+			</div>
+			<button type="button" class="wtai-outage-expand" aria-controls="wtai-outage-panel" aria-label="<?php echo esc_attr( __( 'Show outage notice', 'writetext-ai' ) ); ?>" hidden>
+				<span class="wtai-outage-icon" aria-hidden="true">!</span>
+			</button>
+		</div>
+	<?php endif; ?>
 </main>

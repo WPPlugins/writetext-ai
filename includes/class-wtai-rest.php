@@ -41,6 +41,7 @@ class WTAI_Rest {
 	 */
 	public function __construct() {
 		add_action( 'rest_api_init', array( $this, 'register_rest_endpoints' ) );
+		add_action( 'template_redirect', array( $this, 'serve_managed_llms' ), 0 );
 
 		add_filter( 'wtai_create_rest_token', array( $this, 'create_rest_token' ) );
 
@@ -71,6 +72,20 @@ class WTAI_Rest {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'connection_check' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+					'args'                => array(),
+				),
+			)
+		);
+
+		// Version status endpoint.
+		register_rest_route(
+			$namespace,
+			'/versionstatus',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'get_plugin_status' ),
 					'permission_callback' => array( $this, 'validate_api_access' ),
 					'args'                => array(),
 				),
@@ -143,6 +158,24 @@ class WTAI_Rest {
 					'callback'            => array( $this, 'get_stores_languages' ),
 					'permission_callback' => array( $this, 'validate_api_access' ),
 					'args'                => array(),
+				),
+			)
+		);
+
+		// Storefront llms.txt read and conditional publication share the existing connection auth.
+		register_rest_route(
+			$namespace,
+			'/llms',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'handle_llms' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
+				),
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'handle_llms' ),
+					'permission_callback' => array( $this, 'validate_api_access' ),
 				),
 			)
 		);
@@ -762,24 +795,21 @@ class WTAI_Rest {
 	}
 
 	/**
-	 * Get plugin status information
+	 * Get the installed plugin and environment versions.
+	 *
+	 * @return array Version information for the connected store.
 	 */
-	private function get_plugin_status() {
-		$wtai_version = wtai_get_version();
-		$wtai_version = str_replace( '-dev', '', $wtai_version );
-
+	public function get_plugin_status() {
 		$seo_data = wtai_get_active_seo_data();
 
-		$output = array(
-			'wtai_wp_version'     => wtai_get_wp_version(),
-			'wtai_version'        => $wtai_version,
+		return array(
+			'wp_version'          => wtai_get_wp_version(),
+			'wtai_version'        => wtai_get_version(),
 			'php_version'         => phpversion(),
 			'woocommerce_version' => wtai_get_woocommerce_version(),
 			'seo_source'          => $seo_data['source'],
 			'seo_version'         => $seo_data['version'],
 		);
-
-		return $output;
 	}
 
 	/**
@@ -2508,26 +2538,31 @@ class WTAI_Rest {
 			return $store_id_validation;
 		}
 
-		$is_multistore = $this->is_subdirectory_multisite();
-		$output        = array();
+		$output = array();
 
-		if ( $is_multistore ) {
-			$sites = get_sites(
+		if ( is_multisite() && $this->is_writetext_connected_site() && $this->site_matches_url_id( $url_id_param ) ) {
+			$connection = wtai_get_site_uid();
+			$sites      = get_sites(
 				array(
 					'network_id' => get_current_network_id(),
+					'archived'   => 0,
+					'spam'       => 0,
+					'deleted'    => 0,
+					'number'     => 0,
 				)
 			);
 
 			foreach ( $sites as $site ) {
 				switch_to_blog( $site->blog_id );
-
-				$this->refresh_wpml_site_context();
-
-				if ( $this->is_writetext_connected_site() && $this->site_matches_url_id( $url_id_param ) ) {
-					$output[] = $this->get_store_info_response_item( true );
+				try {
+					if ( $this->site_matches_url_id( $connection ) ) {
+						$this->refresh_wpml_site_context();
+						$output[] = $this->get_store_info_response_item( $this->is_subdirectory_multisite() );
+					}
+				} finally {
+					restore_current_blog();
+					$this->refresh_wpml_site_context();
 				}
-
-				restore_current_blog();
 			}
 		} elseif ( $this->site_matches_url_id( $url_id_param ) ) {
 			$output[] = $this->get_store_info_response_item( false );
@@ -2556,13 +2591,14 @@ class WTAI_Rest {
 				array(
 					'supported-seo-in-use' => wtai_has_supported_active_seo_plugin() ? 'true' : 'false',
 					'is-multistore'        => $is_multistore ? 'true' : 'false',
+					'storefront-url'       => home_url( '/' ),
 				)
 			),
 			'properties' => array(
 				'storeName'          => get_bloginfo( 'name' ),
 				'logoImageUrl'       => $this->get_rest_attachment_image_url( $logo_image_id, 'full' ),
 				'availableCountries' => $this->normalize_rest_country_codes( array_keys( $wc_countries->get_allowed_countries() ) ),
-				'shippingCountries'  => $this->normalize_rest_country_codes( array_keys( $wc_countries->get_shipping_countries() ) ),
+				'shippingCountries'  => $this->get_store_info_shipping_countries(),
 				'languages'          => array_values( array_unique( wp_list_pluck( $language_countries, 'locale' ) ) ),
 				'defaultLanguage'    => $default_language,
 				'languageCountry'    => $language_countries,
@@ -2571,6 +2607,175 @@ class WTAI_Rest {
 			),
 		);
 	}
+
+	/**
+	 * Read or publish llms.txt for the registered store and an advertised locale.
+	 *
+	 * @param WP_REST_Request $request WordPress REST request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function handle_llms( $request ) {
+		require_once __DIR__ . '/class-wtai-llms.php';
+
+		$writing = 'POST' === $request->get_method();
+		if ( $writing && strlen( $request->get_body() ) > 350000 ) {
+			return WTAI_Llms_Publication::error( 'file_too_large', 413 );
+		}
+		$input = $writing ? $request->get_json_params() : $request->get_query_params();
+		if ( ! is_array( $input ) || ( $writing && array_diff( array_keys( $input ), array( 'storeId', 'language', 'operationId', 'expectedFileHash', 'content', 'expectedPublicUrl' ) ) ) ) {
+			return WTAI_Llms_Publication::error( 'invalid_request', 400 );
+		}
+		$store_id     = $input['storeId'] ?? null;
+		$raw_language = $input['language'] ?? null;
+		if ( ! is_string( $store_id ) || strlen( $store_id ) > 512 || ( ( $writing || null !== $raw_language ) &&
+			( ! is_string( $raw_language ) || ! preg_match( '/\A[A-Za-z0-9_-]{1,40}\z/', $raw_language ) ) ) ) {
+			return WTAI_Llms_Publication::error( 'invalid_request', 400 );
+		}
+
+		if ( wtai_get_store_id() === $store_id ) {
+			return $this->handle_llms_for_site( $request, $input, $store_id, $raw_language, $writing );
+		}
+
+		// The REST key belongs to the current connection. A foreign site ID alone grants no access.
+		if ( ! is_multisite() || ! get_current_blog_id() || ! $this->is_writetext_connected_site() ) {
+			return $this->validate_store_id( $store_id );
+		}
+		$connection = wtai_get_site_uid();
+		$site_url   = wp_parse_url( 'https://' . $store_id );
+		if ( empty( $site_url['host'] ) || array_diff( array_keys( $site_url ), array( 'scheme', 'host', 'path', 'port' ) ) ) {
+			return WTAI_Llms_Publication::error( 'invalid_request', 400 );
+		}
+		$site = get_site_by_path( $site_url['host'], trailingslashit( $site_url['path'] ?? '/' ) );
+		if ( ! $site || get_current_network_id() !== (int) $site->site_id || $site->archived || $site->spam || $site->deleted ) {
+			return $this->validate_store_id( $store_id );
+		}
+
+		switch_to_blog( (int) $site->blog_id );
+		try {
+			if ( wtai_get_store_id() !== $store_id || ! $this->site_matches_url_id( $connection ) ) {
+				return WTAI_Llms_Publication::error( 'unknown_store', 404 );
+			}
+			$active   = array_merge( (array) get_option( 'active_plugins', array() ), array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+			$polylang = (bool) array_intersect( $active, array( 'polylang/polylang.php', 'polylang-pro/polylang.php' ) );
+			$wpml     = in_array( 'sitepress-multilingual-cms/sitepress.php', $active, true );
+			if ( function_exists( 'pll_languages_list' ) !== $polylang || function_exists( 'icl_get_languages' ) !== $wpml ) {
+				return WTAI_Llms_Publication::error( 'site_language_context_unavailable', 422 );
+			}
+			$this->refresh_wpml_site_context();
+			return $this->handle_llms_for_site( $request, $input, $store_id, $raw_language, $writing );
+		} finally {
+			restore_current_blog();
+			$this->refresh_wpml_site_context();
+		}
+	}
+
+	/**
+	 * Read or write in the resolved site's catalog and language context.
+	 *
+	 * @param WP_REST_Request $request Authorized connector request.
+	 * @param array           $input Request fields.
+	 * @param string          $store_id Resolved store ID.
+	 * @param string|null     $raw_language Requested language, if supplied.
+	 * @param bool            $writing Whether this is a publication request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	private function handle_llms_for_site( $request, $input, $store_id, $raw_language, $writing ) {
+		list( $default, $bindings ) = $this->llms_site_bindings();
+		$language                   = null === $raw_language ? $default : $this->normalize_rest_language_code( $raw_language );
+		if ( ! isset( $bindings[ $language ], $bindings[ $default ] ) ) {
+			return new WP_Error( 'wtai_language_not_found', __( 'Language not found.', 'writetext-ai' ), array( 'status' => 400 ) );
+		}
+
+		$binding = $bindings[ $language ];
+		if ( $writing ) {
+			if ( ! $binding['publishable'] ) {
+				return WTAI_Llms_Publication::error( 'unsupported_locale', 400 );
+			}
+			$expected_url = $input['expectedPublicUrl'] ?? null;
+			if ( ( $binding['routed'] || null !== $expected_url ) && $expected_url !== $binding['publicUrl'] ) {
+				return WTAI_Llms_Publication::error( 'file_conflict', 409 );
+			}
+			$receipt = WTAI_Llms_Publication::write( $binding, $input );
+			return is_wp_error( $receipt ) ? $receipt : new WP_REST_Response( $receipt, 200 );
+		}
+
+		return WTAI_Llms::read(
+			$request,
+			$store_id,
+			$default,
+			$binding,
+			$bindings,
+			function ( $catalog ) {
+				return $catalog->markets( $this->get_store_info_shipping_countries(), $this->get_store_info_currency_map() );
+			}
+		);
+	}
+
+	/**
+	 * Return the site's configured default locale and its available storefront bindings.
+	 *
+	 * @return array Default locale followed by the language bindings.
+	 */
+	private function llms_site_bindings() {
+		$default_source = WTAI_Llms::default_source();
+		$default_locale = wtai_get_language_code( false );
+		if ( $default_source && function_exists( 'pll_default_language' ) ) {
+			$default_locale = pll_default_language( 'locale' );
+		} elseif ( $default_source && function_exists( 'icl_get_languages' ) ) {
+			global $sitepress;
+			if ( is_object( $sitepress ) && method_exists( $sitepress, 'get_locale' ) ) {
+				$default_locale = $sitepress->get_locale( $default_source );
+			}
+		}
+
+		$default = $this->get_rest_language_with_country_mapping( $default_locale );
+		$sources = array();
+		foreach ( $this->get_store_rest_languages() as $locale ) {
+			$sources[ $locale ] = $this->get_rest_language_source_code( $locale );
+		}
+		return array( $default, WTAI_Llms::bindings( $sources, $default ) );
+	}
+
+	/**
+	 * Serve only the saved content for an exact public route on the current site.
+	 */
+	public function serve_managed_llms() {
+		// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The method, host and path are matched exactly against allowed values.
+		$method = wp_unslash( $_SERVER['REQUEST_METHOD'] ?? '' );
+		$path   = wp_unslash( $_SERVER['REQUEST_URI'] ?? '' );
+		$host   = strtolower( wp_unslash( $_SERVER['HTTP_HOST'] ?? '' ) );
+		// phpcs:enable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		// Match only the platform's freshness parameter. Keep the canonical host and path check below.
+		if ( str_contains( $path, '?' ) && preg_match( '~\A([^?]*/llms\.txt)\?wtai_cb=[0-9]{13,20}\z~', $path, $matches ) ) {
+			$path = $matches[1];
+		}
+		if ( ! in_array( $method, array( 'GET', 'HEAD' ), true ) || ! str_ends_with( $path, '/llms.txt' ) || ! $this->is_writetext_connected_site() ) {
+			return;
+		}
+		$host = preg_replace( '/:443$/', '', $host );
+		require_once __DIR__ . '/class-wtai-llms.php';
+
+		list( , $bindings ) = $this->llms_site_bindings();
+		foreach ( $bindings as $binding ) {
+			if ( ! $binding['publishable'] || ! $binding['routed'] || 'https://' . $host . $path !== $binding['publicUrl'] ) {
+				continue;
+			}
+			header( 'X-WriteText-Llms-Route: ' . WTAI_Llms_Publication::route_token( $binding ) );
+			$record = WTAI_Llms_Publication::managed_record( $binding );
+			if ( ! $record ) {
+				return;
+			}
+			status_header( 200 );
+			nocache_headers();
+			header( 'Content-Type: text/plain; charset=UTF-8' );
+			header( 'X-Content-Type-Options: nosniff' );
+			if ( 'GET' === $method ) {
+				echo $record['content']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Exact bytes in a text/plain response.
+			}
+			exit;
+		}
+	}
+
 
 	/**
 	 * Get related product record IDs for the requested product and locale.
@@ -3207,6 +3412,9 @@ class WTAI_Rest {
 		$fields = array_keys( $fields );
 
 		if ( $term_ids ) {
+			require_once __DIR__ . '/class-wtai-llms.php';
+			$llms_catalog = WTAI_Llms::category_catalog( $language_code );
+
 			foreach ( $term_ids as $term_id ) {
 				$term = get_term( $term_id, 'product_cat' );
 
@@ -3244,6 +3452,8 @@ class WTAI_Rest {
 					'openGraphText'       => $open_graph_text,
 					'categoryDescription' => $category_description,
 					'url'                 => $term_url,
+					// Keep the existing field name for clients that read synced llms.txt eligibility.
+					'llmsIndexable'       => $llms_catalog->category_is_eligible( $term, $term_url ),
 					'mainImageUrl'        => $this->get_rest_attachment_image_url( get_term_meta( $term_id, 'thumbnail_id', true ), 'woocommerce_product_image' ),
 					'thumbnailImageUrl'   => $this->get_rest_attachment_image_url( get_term_meta( $term_id, 'thumbnail_id', true ), 'thumbnail' ),
 					'date'                => null,
@@ -6489,6 +6699,15 @@ class WTAI_Rest {
 		}
 
 		return implode( '-', $parts );
+	}
+
+	/**
+	 * Return the configured shipping destinations for both store info and llms.txt.
+	 *
+	 * @return string[]
+	 */
+	private function get_store_info_shipping_countries() {
+		return $this->normalize_rest_country_codes( array_keys( WC()->countries->get_shipping_countries() ) );
 	}
 
 	/**

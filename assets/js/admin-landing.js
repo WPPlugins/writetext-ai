@@ -6,6 +6,68 @@
 	console.log( '%c' + ( config.consoleTagline || '' ), 'color: #059669; font-size: 12px;' );
 	console.log( config.consoleVersion || '' );
 
+	const outage = document.querySelector( '.wtai-service-alert' );
+	const storageKey = 'wtaiApiOutageNoticeCollapsed';
+
+	function rememberCollapsed( collapsed ) {
+		try {
+			if ( collapsed ) {
+				window.localStorage.setItem( storageKey, '1' );
+			} else {
+				window.localStorage.removeItem( storageKey );
+			}
+		} catch ( error ) {
+			// The controls still work when the browser blocks storage.
+		}
+	}
+
+	if ( outage ) {
+		const panel = outage.querySelector( '.wtai-outage-panel' );
+		const hide = outage.querySelector( '.wtai-outage-hide' );
+		const expand = outage.querySelector( '.wtai-outage-expand' );
+		const expires = Number( outage.dataset.expires ) * 1000;
+
+		function setCollapsed( collapsed ) {
+			panel.hidden = collapsed;
+			expand.hidden = ! collapsed;
+		}
+
+		function toggleOutage() {
+			const collapsed = ! panel.hidden;
+			setCollapsed( collapsed );
+			rememberCollapsed( collapsed );
+			( collapsed ? expand : hide ).focus( { preventScroll: true } );
+		}
+
+		function checkExpiry() {
+			const remaining = expires - Date.now();
+			if ( remaining <= 0 ) {
+				outage.remove();
+				rememberCollapsed( false );
+			} else {
+				window.setTimeout( checkExpiry, Math.min( remaining, 2147483647 ) );
+			}
+		}
+
+		try {
+			setCollapsed( window.localStorage.getItem( storageKey ) === '1' );
+		} catch ( error ) {
+			// Keep the server-rendered panel expanded.
+		}
+		hide.addEventListener( 'click', toggleOutage );
+		expand.addEventListener( 'click', toggleOutage );
+		window.addEventListener( 'storage', function ( event ) {
+			if ( event.key === storageKey ) {
+				setCollapsed( event.newValue === '1' );
+			}
+		} );
+		if ( expires ) {
+			checkExpiry();
+		}
+	} else {
+		rememberCollapsed( false );
+	}
+
 	const startGeneratingText = document.querySelector( '[data-wtai-start-generating-text]' );
 	if ( startGeneratingText ) {
 		function recordStartGeneratingTextClick() {

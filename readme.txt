@@ -3,7 +3,7 @@ Contributors: writetextai
 Tags: ai, WooCommerce, product description, seo, aeo
 Requires at least: 6.7
 Tested up to: 7.2
-Stable tag: 5.1.1
+Stable tag: 5.2.1
 Requires PHP: 7.4
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.en.html
@@ -19,26 +19,13 @@ WriteText.ai for WooCommerce connects your store to the WriteText.ai platform, k
 
 Shoppers now search the classic way, ask an AI for answers, or let an AI agent shop for them. All three reward complete, structured, well-written product data. That is what **Search Engine Optimization (SEO), Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO)** come down to, and it is what WriteText.ai produces.
 
-One subscription, one account, up to 20 webshops. Full automation from enrichment through to publishing, reusable templates, brand voices, and 46 languages.
+One account for all your WooCommerce, Shopify, and Magento webshops. Full automation from enrichment through to publishing, reusable templates, brand voices, and 46 languages.
 
-== Key Platform Highlights in Version 5.1 ==
+== Key Platform Highlights in Version 5.2 ==
 
-* ✅ **Additional language support:** Added support for 17 new languages.
-* ✅ **Synced products per language:** On webshop home, click on View next to the synced products total to see the product and category count per language.
-* ✅ **Target keywords in the text generation drawer:** If you've run keyword analysis, the text generation drawer now shows your target keywords and highlights them in the generated text.
-* ✅ **Cannibalization report to text generation:** In the keyword cannibalization report, clicking a competing product or category now opens it in the text generation drawer.
-* ✅ **Keyword refresh in the task list:** Refreshing keywords now creates an entry in the task list, so you can follow its status.
-* ✅ **Bulk negative keyword updates:** You can now select multiple negative keywords and choose, in one step, whether to enable or disable their exclusion from generated text or keyword analysis.
-* ✅ **Improved product identifier lookup:** Product identifier lookup in attribute enrichment has been improved, so the identifiers it finds are more accurate.
-* ✅ **Reject selected values:** The attribute enrichment product view has a new button that lets you reject selected attribute values at once.
-* ✅ **Conversational attributes:** Conversational attributes are now supported for Google Merchant Center. You can select them, map them to your sales channels, and include them when you publish.
-* ✅ **Google Merchant Center language check:** Before you connect or reconnect Google Merchant Center, WriteText.ai checks whether your store's language is supported and flags unsupported languages before the connection is attempted.
-* ✅ **Direct Meta connection:** You can now connect Meta directly from the platform, without creating a support ticket.
-* ✅ **Persistent selection:** Selected items now stay selected after you filter or search a grid.
-* ✅ **Clickable completed tasks:** Completed tasks in the task list now open the page or drawer they relate to.
-* ✅ **Needs attention screen:** A new "Needs attention" screen lists the items that need your action. These items also appear in the task list with a Needs attention status, where you can review or dismiss each one.
-* ✅ **Option to turn off Daily product fetch:** Automation settings now include a toggle to turn off the automatic daily product fetch.
-* ✅ **Dismissible alerts:** Alert messages now include a Hide button so you can dismiss them.
+* ✅ **New plans:** Version 5.2 introduces three plans: Free, Growth, and Scale. New accounts start on Free, and you upgrade when your catalog needs more. Paid plans include monthly usage credits. See [writetext.ai/pricing](https://writetext.ai/pricing) for what each plan includes.
+* ✅ **Credits replace units:** Units are retired. Your balance is now in credits counted in US dollars, so $10 of credits is $10 to spend, with no conversion. Your balance, each top-up, and the cost of each action are all shown in US dollars.
+* ✅ **llms.txt file generation:** Version 5.2 adds llms.txt file generation. The WooCommerce integration now includes the REST API endpoints that llms.txt generation needs.
 
 
 
@@ -56,8 +43,8 @@ You’ll get:
 * 🏗️ *Custom templates:* Structured layouts with reusable blocks (introductions, features, FAQs, images) and overall instructions for complete control.
 * 🌍 *Multilingual power:* 46 languages with cultural tone and phrasing adjustments.
 * ⚙️ *Built for large catalogs:* Process thousands of products in the background, with runs that resume if interrupted.
-* 🛒 *Reach beyond your store:* Publish enriched product data to Google Merchant Center, with more sales channels rolling out.
-* 🔐 *Bring your own AI key:* Use WriteText.ai units, or connect your own OpenAI, xAI, or Anthropic key and pay your provider directly.
+* 🛒 *Reach beyond your store:* Publish enriched product data to Google Merchant Center and Meta, with eBay, Lazada, and Microsoft Merchant Center available on request.
+* 🔐 *Bring your own AI key:* Use WriteText.ai credits, or connect your own OpenAI, xAI, or Anthropic key and pay your provider directly.
 
 
 == Main Features ==
@@ -148,13 +135,14 @@ Built for **Search Engine Optimization (SEO)**, **Answer Engine Optimization (AE
 * Keyword cannibalization report: click a competing product or category to open it in the text generation drawer
 * Keyword refresh tracked in the task list, so you can follow its status
 * Bulk negative keyword updates: enable or disable exclusion from generated text or keyword analysis for multiple negative keywords in one step
+* llms.txt file generation, with the REST API endpoints it needs included in the WooCommerce integration
 
 
 = 🖼️ Image Intelligence =
 
 Enrich your content visually with AI image analysis and alt text generation.
 
-* Featured image and gallery image alt text support, covering up to 22 images per product
+* Featured image and gallery image alt text support, with the number of images per product set by your plan
 * Automatic alt text regeneration during bulk or full automation  
 * Image analysis as an enrichment source, turning visual details into usable product attributes
 * Images are retrieved from your webshop and processed by the platform for analysis and alt text generation
@@ -165,9 +153,10 @@ Your content no longer has to stop at your webshop.
 
 * Publish enriched product data to **Google Merchant Center** by connecting your account directly
 * Language check before you connect or reconnect Google Merchant Center, so unsupported store languages are flagged before the connection is attempted
-* Connect **Google Merchant Center** and **Meta** directly, with Lazada, eBay, and Microsoft Merchant Center being rolled out gradually
+* Connect **Google Merchant Center** and **Meta** directly. eBay, Lazada, and Microsoft Merchant Center are available on request: create a ticket and we'll set it up for you
+* More channels are on the way
 * See each channel's status, feed completeness, and open issues in one view
-* Connecting a channel and publishing to it do not consume units
+* Connecting a channel and publishing to it do not consume credits
 
 = 🔐 Bring Your Own Key (BYOK) =
 
@@ -175,10 +164,10 @@ Already have an AI provider account? Use it, and pay your provider directly.
 
 * Connect your own **OpenAI, xAI, or Anthropic** key, encrypted before it is stored
 * Choose the model for each task, such as product research, text generation, attribute enrichment, and more, or keep the recommended defaults
-* Use your WriteText.ai units first, then switch to your own key automatically
+* Turn on the setting to use your included WriteText.ai credits first, and the platform switches to your own key after that
 * Set one key for the whole account, or a different provider per webshop, which helps agencies keep client costs separate
 * The token usage report shows every request by action, user, provider, and model
-* Keyword analysis always uses WriteText.ai units, even when your own key is connected
+* Keyword analysis always uses WriteText.ai credits, even when your own key is connected
 
 = 👥 Users, Roles & Access =
 
@@ -196,7 +185,7 @@ Already have an AI provider account? Use it, and pay your provider directly.
 = 🌐 Multi-Language and Multi-Webshop =
 
 * Supports [**46 languages**](https://writetext.ai/supported-languages)
-* Connect up to **20 WooCommerce, Shopify, or Magento webshops** to one account
+* Connect your **WooCommerce, Shopify, and Magento webshops** to one account, with the number of webshops set by your plan
 * Each webshop has its own home page, settings, and workspace, covering tones, style, audiences, brand voice, attributes, automation, and BYOK
 * Product and category counts and last sync time at a glance, with one-click fetch when your catalog changes
 
@@ -208,8 +197,8 @@ Already have an AI provider account? Use it, and pay your provider directly.
 WriteText.ai relies on third-party services to fulfill different functions. The WriteText.ai platform at [https://platform.writetext.ai](https://platform.writetext.ai) communicates with the WooCommerce integration to handle:
 
 - Connecting to the appropriate regional server to ensure performance
-- Validating the user's subscription and monitoring unit balance
-- Calculating the unit cost for certain actions
+- Validating the user's subscription and monitoring credit balance
+- Calculating the credit cost for certain actions
 - Getting up-to-date keyword data
 - Conducting real-time web research
 - Enriching product attributes
@@ -221,17 +210,19 @@ A valid WriteText.ai account is required. You can read the [Terms of Service](ht
 
 
 
-== Plans & Units ==
+== Start free. Upgrade when your catalog needs more. ==
 
-One subscription includes every feature. There are no tiers to compare and nothing to upgrade to unlock.
+Every new account starts on the Free plan. Upgrade to a paid plan when you need more products, more webshops, or more features.
 
-* **Free trial:** 14 days with 1,000,000 units to try everything on 10 products from your own catalog.
-* **Subscription:** $99 a month or $999 a year, with every feature included.
-* **Add-on units:** Buy from $10 or any custom amount, and turn on auto top-up so your work doesn't stop when your balance runs low.
-* **Bring your own key:** Use your own OpenAI, xAI, or Anthropic API key for supported AI tasks and pay your provider directly. Keyword analysis continues to use WriteText.ai units.
-* **Managed setup:** A one-time $999 package with guided setup, tailored templates, a dedicated account manager, and one-to-one training.
+* **Free, $0:** 100 product or category generations per month on 1 webshop. Regenerating also counts against the allowance.
+* **Growth, $15 a month or $150 a year:** monthly credits, 5 webshops, templates, brand voices, product data enrichment, bulk generation, full automation, and llms.txt.
+* **Scale, $59 a month or $590 a year:** everything in Growth, plus more monthly credits, 10 webshops, keyword optimization, sales channel publishing, and bring your own key.
 
-Units replace credits. A unit is much smaller than a credit, so small tasks are charged for just what they use. Existing credit balances convert at **15,000 units per credit**.
+**Credits replace units.** Units are retired. Your balance is now in credits counted in US dollars, so $10 of credits is $10 to spend, with no conversion. Your balance, each top-up, and the cost of each action are all shown in US dollars.
+
+Paid plans include monthly usage credits. When they run out, add credits in preset or custom amounts, or turn on auto top-up to keep work running. Compare plans at [writetext.ai/pricing](https://writetext.ai/pricing).
+
+**Managed setup:** A one-time $999 package that includes 3 months of Scale with its monthly credits, a discovery and planning session, up to 5 custom templates, setup support, 4 hours of one-to-one onboarding, and priority support.
 
 == Installation ==
 
@@ -264,9 +255,9 @@ Other bundling plugins are not supported. When an unsupported bundling plugin is
 
 == Frequently Asked Questions ==
 
-= Where do I work in version 5.1? =
+= Where do I work in version 5.2? =
 
-You sign in at [https://platform.writetext.ai](https://platform.writetext.ai) and work there. The WooCommerce integration keeps your store connected, syncs your products and categories, and receives the finished text and attributes back. Version 5.1 keeps the work in one place, so you can manage every connected webshop from a single account instead of inside each store's admin.
+You sign in at [https://platform.writetext.ai](https://platform.writetext.ai) and work there. The WooCommerce integration keeps your store connected, syncs your products and categories, and receives the finished text and attributes back. Version 5.2 keeps the work in one place, so you can manage every connected webshop from a single account instead of inside each store's admin.
 
 = What is attribute enrichment? =
 
@@ -308,15 +299,15 @@ Yes. WriteText.ai supports 46 languages, with automatic detection based on your 
 
 = Can I use WriteText.ai on multiple webshops? =
 
-Yes. You can connect and manage up to 20 WooCommerce, Shopify, or Magento webshops under one WriteText.ai account, making it suitable for agencies, brands with multiple sites, or multi-store setups. Contact us if you need more than 20. Each webshop keeps its own settings, and you can choose which webshops each team member can work on.
+Yes. You can connect and manage multiple WooCommerce, Shopify, or Magento webshops under one WriteText.ai account, making it suitable for agencies, brands with multiple sites, or multi-store setups. The Free plan includes 1 webshop, Growth includes 5, and Scale includes 10, with extra webshops available on Scale for $2.95 each. Each webshop keeps its own settings, and you can choose which webshops each team member can work on.
 
 = Can I use my own AI provider? =
 
-Yes. With Bring Your Own Key (BYOK), you can connect your own OpenAI, xAI, or Anthropic API key and pay your provider directly instead of consuming WriteText.ai units. Your key is encrypted before it is stored, and you can pick which model handles each task. You can set one key for the whole account or a different one per webshop. Keyword analysis always uses WriteText.ai units, even when your own key is connected.
+Yes. With Bring Your Own Key (BYOK), you can connect your own OpenAI, xAI, or Anthropic API key and pay your provider directly instead of using WriteText.ai credits. Your key is encrypted before it is stored, and you can pick which model handles each task. You can set one key for the whole account or a different one per webshop. Keyword analysis always uses WriteText.ai credits, even when your own key is connected.
 
 = Where can my content be published? =
 
-To your WooCommerce store, and to your connected sales channels. Google Merchant Center and Meta can be connected directly. Lazada, eBay, and Microsoft Merchant Center are available on request while we roll them out. Connecting a channel and publishing to it do not consume units.
+To your WooCommerce store, and to your connected sales channels. Google Merchant Center and Meta are ready to connect. eBay, Lazada, and Microsoft Merchant Center are available on request. Create a ticket and we'll set it up for you. More channels are on the way. Connecting a channel and publishing to it do not consume credits.
 
 == Screenshots ==
 
@@ -336,6 +327,14 @@ To your WooCommerce store, and to your connected sales channels. Google Merchant
 14. WriteText.ai platform: Connect your own AI key and choose the model for each task.
 
 == Changelog ==
+
+= 5.2.1 2026-12-18 =
+
+* Add – llms.txt REST API endpoints: added the REST API endpoints that the WriteText.ai platform needs to generate an llms.txt file for your store.
+* Add – Plugin version endpoint: a new endpoint shares your installed plugin version with WriteText.ai, so the platform can let you know when an update is available.
+* Update – New plans: WriteText.ai now offers Free, Growth, and Scale plans. See [writetext.ai/pricing](https://writetext.ai/pricing) for what each plan includes.
+
+For details about new platform features, see the [WriteText.ai platform release notes](https://writetext.ai/version-history).
 
 = 5.1.1 2026-12-11 =
 
@@ -726,6 +725,6 @@ See version history here: [https://writetext.ai/version-history](https://writete
 
 == Upgrade Notice ==
 
-= 5.1.1 =
+= 5.2.1 =
 
-Version 5 moves your work to the WriteText.ai platform, and this plugin becomes your WooCommerce integration. Please upgrade to stay connected and use attribute enrichment, sales channels, BYOK, and unit-based pricing. Your templates, brand voice, keyword tools, and automation carry over.
+Version 5.2 adds llms.txt support and the new Free, Growth, and Scale plans. It also lets the WriteText.ai platform tell you when a plugin update is available. Upgrade to stay connected.

@@ -645,3 +645,163 @@ body.toplevel_page_write-text-ai #wpfooter {
 		appearance: auto;
 	}
 }
+
+/* Keep service outages above the sticky connector footer, separate from updates. */
+.wtai-service-alert {
+	--wtai-outage-offset: 52px;
+	position: fixed;
+	right: 0;
+	bottom: max(var(--wtai-outage-offset), calc(var(--wtai-footer-height, 0px) + 8px));
+	z-index: 10000000;
+	max-width: calc(100vw - 20px);
+	pointer-events: none;
+}
+
+.wtai-outage-panel,
+.wtai-outage-expand {
+	pointer-events: auto;
+}
+
+.wtai-outage-panel:not([hidden]) {
+	display: flex;
+	gap: 10px;
+	box-sizing: border-box;
+	width: 425px;
+	max-width: 100%;
+	min-height: 130px;
+	padding: 10px 10px 8px;
+	border: 1px solid #f4cfcf;
+	border-radius: 3px;
+	background: #fae0e0;
+	box-shadow: 0 8px 22px rgba(0, 0, 0, .12);
+}
+
+.wtai-outage-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	flex: 0 0 20px;
+	height: 20px;
+	border: 2px solid currentColor;
+	border-radius: 50%;
+	color: #dc3232;
+	font: 700 13px/1 var(--wtai-admin-font);
+}
+
+.wtai-outage-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.wtai-outage-body {
+	max-height: min(150px, 50vh);
+	overflow: auto;
+	overflow-wrap: anywhere;
+	color: #303030;
+	font-size: 14px;
+	line-height: 16px;
+}
+
+.wtai-outage-body hr {
+	height: 1px;
+	margin: 12.5px 0;
+	border: 0;
+	background: #f4d9d9;
+}
+
+.wtai-outage-body sub {
+	color: #8b949f;
+	font-size: 12px;
+	line-height: 14px;
+	vertical-align: baseline;
+}
+
+.wtai-outage-hide,
+.wtai-outage-expand {
+	border: 0;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.wtai-outage-hide {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 8px 0 0 auto;
+	padding: 0;
+	background: transparent;
+	color: #006fdd;
+	font: 400 12px/14px var(--wtai-admin-font);
+}
+
+.wtai-outage-hide span {
+	font-size: 14px;
+}
+
+.wtai-outage-hide:hover,
+.wtai-outage-hide:focus {
+	color: #0051a8;
+}
+
+.wtai-outage-expand:not([hidden]) {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	width: 50px;
+	height: 40px;
+	margin-bottom: 90px;
+	padding: 0 0 0 11px;
+	border-radius: 3px 0 0 3px;
+	background: #dc3232;
+}
+
+.wtai-outage-expand .wtai-outage-icon {
+	color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.wtai-outage-panel,
+	.wtai-outage-expand {
+		animation: wtai-outage-appear 180ms ease;
+	}
+}
+
+@keyframes wtai-outage-appear {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+/* Let the bottom of the card scroll clear of the panel when they share space. */
+@media (max-width: 1510px) {
+	.wtai-admin-screen.has-fixed-footer:has(.wtai-outage-panel:not([hidden])) {
+		padding-block-end: calc(var(--wtai-footer-height) + 230px);
+	}
+}
+
+@media (min-width: 768px) and (max-width: 1200px) {
+	.wtai-service-alert {
+		--wtai-outage-offset: 78px;
+	}
+}
+
+@media (max-width: 767px) {
+	.wtai-service-alert {
+		--wtai-outage-offset: 58px;
+		right: 10px;
+	}
+
+	.wtai-outage-panel:not([hidden]) {
+		min-height: 0;
+	}
+
+	.wtai-outage-body hr {
+		margin: 7px 0;
+	}
+
+	.wtai-outage-hide {
+		margin-top: 10px;
+	}
+}

@@ -85,6 +85,7 @@ class WTAI_API_Services extends WTAI_Init {
 		add_action( 'wtai_default_generate_text_filters', array( $this, 'process_default_generate_text_filters' ), 10 );
 
 		add_filter( 'wtai_get_credits_count', array( $this, 'get_credits_count' ), 10, 1 );
+		add_filter( 'wtai_get_service_alert', array( $this, 'get_service_alert' ) );
 
 		add_filter( 'wtai_check_connect_token_api', array( $this, 'check_connect_token_api' ), 10, 2 );
 
@@ -687,10 +688,6 @@ class WTAI_API_Services extends WTAI_Init {
 					&& version_compare( $response_headers['writetextai-latestversion'][0], $wtai_version, '>' ) ) {
 					$latest_plugin_version = isset( $response_headers['writetextai-pluginversionmessage'] ) ? $response_headers['writetextai-pluginversionmessage'][0] : '';
 
-					if ( ! $latest_plugin_version ) {
-						$latest_plugin_version = __( 'This FrontReady plugin version is outdated. Please update to the latest version.', 'writetext-ai' );
-					}
-
 					update_option( 'wtai_force_version_update', '' );
 					update_option( 'wtai_latest_version_outdated', '1' );
 					update_option( 'wtai_latest_version_available', $response_headers['writetextai-latestversion'][0] );
@@ -708,17 +705,12 @@ class WTAI_API_Services extends WTAI_Init {
 				update_option( 'wtai_latest_version_message', '' );
 			}
 		} elseif ( 400 === intval( $content['http_header'] ) ) {
-				$result = json_decode( $content['result'], true );
+			$result = json_decode( $content['result'], true );
 
-				$latest_plugin_version = __( 'This FrontReady plugin version is outdated. Please update to the latest version.', 'writetext-ai' );
-			if ( isset( $result['error'] ) ) {
-				$latest_plugin_version = $result['error'];
-			}
-
-				update_option( 'wtai_force_version_update', '1' );
-				update_option( 'wtai_latest_version_outdated', '1' );
-				update_option( 'wtai_latest_version_available', '' );
-				update_option( 'wtai_latest_version_message', $latest_plugin_version );
+			update_option( 'wtai_force_version_update', '1' );
+			update_option( 'wtai_latest_version_outdated', '1' );
+			update_option( 'wtai_latest_version_available', '' );
+			update_option( 'wtai_latest_version_message', $result['error'] ?? '' );
 		} else {
 			update_option( 'wtai_force_version_update', '' );
 			update_option( 'wtai_latest_version_outdated', '' );
@@ -1726,6 +1718,71 @@ class WTAI_API_Services extends WTAI_Init {
 	}
 
 	/**
+	 * Fetch generation settings, including the current platform service alert.
+	 *
+	 * @return array
+	 */
+	private function request_generation_credits() {
+		$token = $this->get_web_token();
+		if ( ! $token ) {
+			return array();
+		}
+
+		$settings = array( 'remote_url' => 'https://' . $this->api_base_url . '/text/Generate/Credits' );
+		$headers  = array(
+			'Cache-Control' => 'no-cache',
+			'Authorization' => 'Bearer ' . $token,
+		);
+		$response = $this->get_data_via_api( array(), $settings, $headers, 'GET' );
+		if ( 200 !== intval( $response['http_header'] ) ) {
+			return array();
+		}
+
+		$credits = json_decode( $response['result'], true );
+		return is_array( $credits ) ? $credits : array();
+	}
+
+	/**
+	 * Reuse the account alert loaded on admin_init. Product managers without
+	 * account access can still read the service alert in generation settings.
+	 *
+	 * @return array Active message and Unix expiry (zero for no expiry), or an empty array.
+	 */
+	public function get_service_alert() {
+		$credits = defined( 'WTAI_CREDIT_ACCOUNT_DETAILS' ) ? WTAI_CREDIT_ACCOUNT_DETAILS : array();
+		if ( empty( $credits['api_response'] ) ) {
+			// The pricing cache can outlive an outage. Bound this fallback to one short request.
+			$previous_deadline = $this->api_request_deadline;
+			try {
+				$deadline                   = microtime( true ) + 2;
+				$this->api_request_deadline = $previous_deadline ? min( $previous_deadline, $deadline ) : $deadline;
+				$credits                    = $this->request_generation_credits();
+			} finally {
+				$this->api_request_deadline = $previous_deadline;
+			}
+		}
+
+		$alert = $credits['alert'] ?? null;
+		if ( ! is_array( $alert ) || ! is_string( $alert['text'] ?? null ) || '' === trim( wp_strip_all_tags( $alert['text'] ) ) ) {
+			return array();
+		}
+
+		$end     = $alert['dateEnd'] ?? '';
+		$expires = 0;
+		if ( '' !== $end ) {
+			$expires = is_string( $end ) ? strtotime( $end ) : false;
+			if ( false === $expires || $expires <= time() ) {
+				return array();
+			}
+		}
+
+		return array(
+			'text'    => $alert['text'],
+			'expires' => $expires,
+		);
+	}
+
+	/**
 	 * Get credits count.
 	 *
 	 * @param array $credits Credits.
@@ -1788,21 +1845,9 @@ class WTAI_API_Services extends WTAI_Init {
 					update_option( 'wtai_etag_credit_key', $credits_key );
 					update_option( 'wtai_etag_credit_key_lasttime', strtotime( current_time( 'mysql' ) ) );
 
-					$settings_credits = array(
-						'remote_url' => 'https://' . $this->api_base_url . '/text/Generate/Credits',
-					);
-					$headers_key      = array(
-						'Cache-Control' => 'no-cache',
-						'Authorization' => 'Bearer ' . $this->get_web_token(),
-					);
-
-					$response_credit = $this->get_data_via_api( array(), $settings_credits, $headers_key, 'GET' );
-					if ( 200 === intval( $response_credit['http_header'] ) ) {
-						$credits = json_decode( $response_credit['result'], true );
-
-						if ( $credits ) {
-							update_option( 'wtai_credits_count', $credits );
-						}
+					$credits = $this->request_generation_credits();
+					if ( $credits ) {
+						update_option( 'wtai_credits_count', $credits );
 					}
 				}
 			}
